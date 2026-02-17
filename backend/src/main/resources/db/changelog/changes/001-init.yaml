@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-init
+      author: ryan
+      changes:
+        - createTable:
+            tableName: test_table
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
