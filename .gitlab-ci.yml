@@ -17,35 +17,45 @@ build_backend_image:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
     - when: never
   script:
     - IMAGE="$CI_REGISTRY_IMAGE/backend"
     - |
-      set -- "--destination=$IMAGE:$CI_COMMIT_SHORT_SHA"
       if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        set -- "$@" "--destination=$IMAGE:latest"
+        /kaniko/executor \
+          --context "$CI_PROJECT_DIR/backend" \
+          --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile" \
+          --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
+          --destination "$IMAGE:latest"
+      else
+        /kaniko/executor \
+          --context "$CI_PROJECT_DIR/backend" \
+          --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile" \
+          --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
+          --no-push
       fi
-      /kaniko/executor \
-        --context "$CI_PROJECT_DIR/backend" \
-        --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile" \
-        "$@"
 
 build_frontend_image:
   stage: build
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
     - when: never
   script:
     - IMAGE="$CI_REGISTRY_IMAGE/frontend"
     - |
-      set -- "--destination=$IMAGE:$CI_COMMIT_SHORT_SHA"
       if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        set -- "$@" "--destination=$IMAGE:latest"
+        /kaniko/executor \
+          --context "$CI_PROJECT_DIR/frontend" \
+          --dockerfile "$CI_PROJECT_DIR/frontend/Dockerfile" \
+          --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
+          --destination "$IMAGE:latest"
+      else
+        /kaniko/executor \
+          --context "$CI_PROJECT_DIR/frontend" \
+          --dockerfile "$CI_PROJECT_DIR/frontend/Dockerfile" \
+          --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
+          --no-push
       fi
-      /kaniko/executor \
-        --context "$CI_PROJECT_DIR/frontend" \
-        --dockerfile "$CI_PROJECT_DIR/frontend/Dockerfile" \
-        "$@"
