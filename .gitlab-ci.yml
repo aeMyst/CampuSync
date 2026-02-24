@@ -15,27 +15,45 @@ default:
 build_backend_image:
   stage: build
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - when: never
   script:
+    - IMAGE="$CI_REGISTRY_IMAGE/backend"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        OUTPUT="type=image,name=$IMAGE:$CI_COMMIT_SHORT_SHA,name=$IMAGE:latest,push=true"
+      else
+        OUTPUT="type=image,name=$IMAGE:$CI_COMMIT_SHORT_SHA,push=true"
+      fi
     - >
       buildctl-daemonless.sh build
       --frontend dockerfile.v0
       --local context="$CI_PROJECT_DIR/backend"
       --local dockerfile="$CI_PROJECT_DIR/backend"
       --opt filename=Dockerfile
-      --output type=image,name="$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA,$CI_REGISTRY_IMAGE/backend:latest",push=true
+      --output "$OUTPUT"
 
 build_frontend_image:
   stage: build
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - when: never
   script:
+    - IMAGE="$CI_REGISTRY_IMAGE/frontend"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        OUTPUT="type=image,name=$IMAGE:$CI_COMMIT_SHORT_SHA,name=$IMAGE:latest,push=true"
+      else
+        OUTPUT="type=image,name=$IMAGE:$CI_COMMIT_SHORT_SHA,push=true"
+      fi
     - >
       buildctl-daemonless.sh build
       --frontend dockerfile.v0
       --local context="$CI_PROJECT_DIR/frontend"
       --local dockerfile="$CI_PROJECT_DIR/frontend"
       --opt filename=Dockerfile
-      --output type=image,name="$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA,$CI_REGISTRY_IMAGE/frontend:latest",push=true
+      --output "$OUTPUT"
