@@ -1,6 +1,9 @@
 stages:
   - build
 
+variables:
+  BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
+
 default:
   image:
     name: moby/buildkit:rootless
