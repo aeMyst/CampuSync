@@ -1,17 +1,16 @@
 stages:
   - build
 
-variables:
-  DOCKER_HOST: tcp://docker:2375
-  DOCKER_TLS_CERTDIR: ""
-  DOCKER_DRIVER: overlay2
-
 default:
-  image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
+  image:
+    name: moby/buildkit:rootless
+    entrypoint: [""]
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - mkdir -p ~/.docker
+    - |
+      cat > ~/.docker/config.json <<EOF
+      {"auths":{"$CI_REGISTRY":{"username":"$CI_REGISTRY_USER","password":"$CI_REGISTRY_PASSWORD"}}}
+      EOF
 
 build_backend_image:
   stage: build
@@ -19,14 +18,13 @@ build_backend_image:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - when: never
   script:
-    - BACKEND_IMAGE="$CI_REGISTRY_IMAGE/backend"
-    - docker build -t "$BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA" -f backend/Dockerfile backend
-    - docker push "$BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA"
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        docker tag "$BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA" "$BACKEND_IMAGE:latest"
-        docker push "$BACKEND_IMAGE:latest"
-      fi
+    - >
+      buildctl-daemonless.sh build
+      --frontend dockerfile.v0
+      --local context="$CI_PROJECT_DIR/backend"
+      --local dockerfile="$CI_PROJECT_DIR/backend"
+      --opt filename=Dockerfile
+      --output type=image,name="$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA,$CI_REGISTRY_IMAGE/backend:latest",push=true
 
 build_frontend_image:
   stage: build
@@ -34,11 +32,10 @@ build_frontend_image:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - when: never
   script:
-    - FRONTEND_IMAGE="$CI_REGISTRY_IMAGE/frontend"
-    - docker build -t "$FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA" -f frontend/Dockerfile frontend
-    - docker push "$FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA"
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        docker tag "$FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA" "$FRONTEND_IMAGE:latest"
-        docker push "$FRONTEND_IMAGE:latest"
-      fi
+    - >
+      buildctl-daemonless.sh build
+      --frontend dockerfile.v0
+      --local context="$CI_PROJECT_DIR/frontend"
+      --local dockerfile="$CI_PROJECT_DIR/frontend"
+      --opt filename=Dockerfile
+      --output type=image,name="$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA,$CI_REGISTRY_IMAGE/frontend:latest",push=true
