@@ -28,25 +28,13 @@ build_backend_image:
           --context "$CI_PROJECT_DIR/backend" \
           --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile" \
           --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
-          --destination "$IMAGE:latest" \
-          --insecure \
-          --skip-tls-verify \
-          --insecure-pull \
-          --skip-tls-verify-pull \
-          --insecure-registry "$CI_REGISTRY" \
-          --skip-tls-verify-registry "$CI_REGISTRY"
+          --destination "$IMAGE:latest"
       else
         /kaniko/executor \
           --context "$CI_PROJECT_DIR/backend" \
           --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile" \
           --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
-          --no-push \
-          --insecure \
-          --skip-tls-verify \
-          --insecure-pull \
-          --skip-tls-verify-pull \
-          --insecure-registry "$CI_REGISTRY" \
-          --skip-tls-verify-registry "$CI_REGISTRY"
+          --no-push
       fi
 
 build_frontend_image:
@@ -64,25 +52,13 @@ build_frontend_image:
           --context "$CI_PROJECT_DIR/frontend" \
           --dockerfile "$CI_PROJECT_DIR/frontend/Dockerfile" \
           --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
-          --destination "$IMAGE:latest" \
-          --insecure \
-          --skip-tls-verify \
-          --insecure-pull \
-          --skip-tls-verify-pull \
-          --insecure-registry "$CI_REGISTRY" \
-          --skip-tls-verify-registry "$CI_REGISTRY"
+          --destination "$IMAGE:latest"
       else
         /kaniko/executor \
           --context "$CI_PROJECT_DIR/frontend" \
           --dockerfile "$CI_PROJECT_DIR/frontend/Dockerfile" \
           --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
-          --no-push \
-          --insecure \
-          --skip-tls-verify \
-          --insecure-pull \
-          --skip-tls-verify-pull \
-          --insecure-registry "$CI_REGISTRY" \
-          --skip-tls-verify-registry "$CI_REGISTRY"
+          --no-push
       fi
 
 publish_project_image:
@@ -99,10 +75,4 @@ publish_project_image:
       /kaniko/executor \
         --context "$CI_PROJECT_DIR/backend" \
         --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile" \
-        --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
-        --insecure \
-        --skip-tls-verify \
-        --insecure-pull \
-        --skip-tls-verify-pull \
-        --insecure-registry "$CI_REGISTRY" \
-        --skip-tls-verify-registry "$CI_REGISTRY"
+        --destination "$IMAGE:$CI_COMMIT_SHORT_SHA"
