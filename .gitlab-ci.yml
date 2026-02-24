@@ -2,17 +2,14 @@ stages:
   - build
   - publish
 
-variables:
-  BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
-
 default:
   image:
-    name: moby/buildkit:rootless
+    name: gcr.io/kaniko-project/executor:debug
     entrypoint: [""]
   before_script:
-    - mkdir -p ~/.docker
+    - mkdir -p /kaniko/.docker
     - |
-      cat > ~/.docker/config.json <<EOF
+      cat > /kaniko/.docker/config.json <<EOF
       {"auths":{"$CI_REGISTRY":{"username":"$CI_REGISTRY_USER","password":"$CI_REGISTRY_PASSWORD"}}}
       EOF
 
@@ -27,16 +24,18 @@ build_backend_image:
     - IMAGE="$CI_REGISTRY_IMAGE/backend"
     - |
       if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        OUTPUT="type=image,name=$IMAGE:$CI_COMMIT_SHORT_SHA,name=$IMAGE:latest,push=true"
+        /kaniko/executor \
+          --context "$CI_PROJECT_DIR/backend" \
+          --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile" \
+          --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
+          --destination "$IMAGE:latest"
       else
-        OUTPUT="type=image,name=$IMAGE:$CI_COMMIT_SHORT_SHA,push=false"
+        /kaniko/executor \
+          --context "$CI_PROJECT_DIR/backend" \
+          --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile" \
+          --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
+          --no-push
       fi
-      buildctl-daemonless.sh build \
-        --frontend dockerfile.v0 \
-        --local context="$CI_PROJECT_DIR/backend" \
-        --local dockerfile="$CI_PROJECT_DIR/backend" \
-        --opt filename=Dockerfile \
-        --output "$OUTPUT"
 
 build_frontend_image:
   stage: build
@@ -49,16 +48,18 @@ build_frontend_image:
     - IMAGE="$CI_REGISTRY_IMAGE/frontend"
     - |
       if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        OUTPUT="type=image,name=$IMAGE:$CI_COMMIT_SHORT_SHA,name=$IMAGE:latest,push=true"
+        /kaniko/executor \
+          --context "$CI_PROJECT_DIR/frontend" \
+          --dockerfile "$CI_PROJECT_DIR/frontend/Dockerfile" \
+          --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
+          --destination "$IMAGE:latest"
       else
-        OUTPUT="type=image,name=$IMAGE:$CI_COMMIT_SHORT_SHA,push=false"
+        /kaniko/executor \
+          --context "$CI_PROJECT_DIR/frontend" \
+          --dockerfile "$CI_PROJECT_DIR/frontend/Dockerfile" \
+          --destination "$IMAGE:$CI_COMMIT_SHORT_SHA" \
+          --no-push
       fi
-      buildctl-daemonless.sh build \
-        --frontend dockerfile.v0 \
-        --local context="$CI_PROJECT_DIR/frontend" \
-        --local dockerfile="$CI_PROJECT_DIR/frontend" \
-        --opt filename=Dockerfile \
-        --output "$OUTPUT"
 
 publish_project_image:
   stage: publish
@@ -71,9 +72,7 @@ publish_project_image:
   script:
     - IMAGE="$CI_REGISTRY_IMAGE"
     - |
-      buildctl-daemonless.sh build \
-        --frontend dockerfile.v0 \
-        --local context="$CI_PROJECT_DIR/backend" \
-        --local dockerfile="$CI_PROJECT_DIR/backend" \
-        --opt filename=Dockerfile \
-        --output "type=image,name=$IMAGE:$CI_COMMIT_SHORT_SHA,push=true"
+      /kaniko/executor \
+        --context "$CI_PROJECT_DIR/backend" \
+        --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile" \
+        --destination "$IMAGE:$CI_COMMIT_SHORT_SHA"
