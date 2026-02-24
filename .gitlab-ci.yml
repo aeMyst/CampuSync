@@ -61,7 +61,7 @@ build_frontend_image:
           --no-push
       fi
 
-publish_backend_image:
+publish_project_image:
   stage: publish
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -70,25 +70,9 @@ publish_backend_image:
       when: manual
     - when: never
   script:
-    - IMAGE="$CI_REGISTRY_IMAGE/backend"
+    - IMAGE="$CI_REGISTRY_IMAGE"
     - |
       /kaniko/executor \
         --context "$CI_PROJECT_DIR/backend" \
         --dockerfile "$CI_PROJECT_DIR/backend/Dockerfile" \
-        --destination "$IMAGE:$CI_COMMIT_SHORT_SHA"
-
-publish_frontend_image:
-  stage: publish
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: manual
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-      when: manual
-    - when: never
-  script:
-    - IMAGE="$CI_REGISTRY_IMAGE/frontend"
-    - |
-      /kaniko/executor \
-        --context "$CI_PROJECT_DIR/frontend" \
-        --dockerfile "$CI_PROJECT_DIR/frontend/Dockerfile" \
         --destination "$IMAGE:$CI_COMMIT_SHORT_SHA"
