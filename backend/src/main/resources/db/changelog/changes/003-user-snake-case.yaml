@@ -8,7 +8,7 @@ databaseChangeLog:
             tableName: users
             oldColumnName: userId
             newColumnName: user_id
-            columnDataType: BIGINT
+            columnDataType: UUID
         - renameColumn:
             tableName: users
             oldColumnName: firstname

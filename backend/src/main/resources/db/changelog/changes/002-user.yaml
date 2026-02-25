@@ -9,8 +9,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: userId
-                  type: BIGINT
-                  autoIncrement: true
+                  type: UUID
                   constraints:
                     primaryKey: true
                     nullable: false

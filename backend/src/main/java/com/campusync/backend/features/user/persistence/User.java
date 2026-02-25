@@ -2,19 +2,17 @@ package com.campusync.backend.features.user.persistence;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.util.UUID;
 
 @Entity
 @Table(name = "users")
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id", nullable = false)
-    private Long userId;
+    private UUID userId;
 
     @Column(name = "first_name", nullable = false)
     private String firstName;
@@ -31,14 +29,15 @@ public class User {
     protected User() {
     }
 
-    public User(String firstName, String lastName, String password, String email) {
+    public User(UUID userId, String firstName, String lastName, String password, String email) {
+        this.userId = userId;
         this.firstName = firstName;
         this.lastName = lastName;
         this.password = password;
         this.email = email;
     }
 
-    public Long getUserId() {
+    public UUID getUserId() {
         return userId;
     }
 
