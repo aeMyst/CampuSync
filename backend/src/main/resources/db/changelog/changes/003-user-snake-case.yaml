@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-user-snake-case
+      author: ryan
+      objectQuotingStrategy: QUOTE_ALL_OBJECTS
+      changes:
+        - renameColumn:
+            tableName: users
+            oldColumnName: userId
+            newColumnName: user_id
+            columnDataType: BIGINT
+        - renameColumn:
+            tableName: users
+            oldColumnName: firstname
+            newColumnName: first_name
+            columnDataType: VARCHAR(255)
+        - renameColumn:
+            tableName: users
+            oldColumnName: lastname
+            newColumnName: last_name
+            columnDataType: VARCHAR(255)
