@@ -8,6 +8,7 @@ import com.campusync.backend.features.user.application.LoginUserService;
 import com.campusync.backend.features.user.application.RegisterUserService;
 import com.campusync.backend.features.user.exceptions.EmailAlreadyRegisteredException;
 import com.campusync.backend.features.user.exceptions.InvalidCredentialsException;
+import io.swagger.v3.oas.annotations.Operation;
 
 import jakarta.validation.Valid;
 import java.util.LinkedHashMap;
@@ -35,12 +36,14 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @Operation(summary = "Register a new user", security = {})
     public ResponseEntity<RegisterUserResponse> register(@Valid @RequestBody RegisterUserRequest request) {
         RegisterUserResponse response = registerUserService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
+    @Operation(summary = "Login user and return JWT", security = {})
     public ResponseEntity<LoginUserResponse> login(@Valid @RequestBody LoginUserRequest request) {
         LoginUserResponse response = loginUserService.login(request);
         return ResponseEntity.ok(response);

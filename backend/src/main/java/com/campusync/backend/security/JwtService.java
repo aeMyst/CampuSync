@@ -1,12 +1,14 @@
 package com.campusync.backend.security;
 
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import java.time.Instant;
 import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
+import io.jsonwebtoken.Claims;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -36,5 +38,26 @@ public class JwtService {
                 .claims(Map.of("userId", userId.toString()))
                 .signWith(signingKey)
                 .compact();
+    }
+
+    public boolean isTokenValid(String token) {
+        try {
+            parseAllClaims(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException exception) {
+            return false;
+        }
+    }
+
+    public String extractEmail(String token) {
+        return parseAllClaims(token).getSubject();
+    }
+
+    private Claims parseAllClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(signingKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }
