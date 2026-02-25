@@ -1,9 +1,14 @@
 package com.campusync.backend.features.user.api.controller;
 
+import com.campusync.backend.features.user.api.dto.LoginUserRequest;
+import com.campusync.backend.features.user.api.dto.LoginUserResponse;
 import com.campusync.backend.features.user.api.dto.RegisterUserRequest;
 import com.campusync.backend.features.user.api.dto.RegisterUserResponse;
+import com.campusync.backend.features.user.application.LoginUserService;
 import com.campusync.backend.features.user.application.RegisterUserService;
 import com.campusync.backend.features.user.exceptions.EmailAlreadyRegisteredException;
+import com.campusync.backend.features.user.exceptions.InvalidCredentialsException;
+
 import jakarta.validation.Valid;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -22,9 +27,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final RegisterUserService registerUserService;
+    private final LoginUserService loginUserService;
 
-    public AuthController(RegisterUserService registerUserService) {
+    public AuthController(RegisterUserService registerUserService, LoginUserService loginUserService) {
         this.registerUserService = registerUserService;
+        this.loginUserService = loginUserService;
     }
 
     @PostMapping("/register")
@@ -33,9 +40,21 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PostMapping("/login")
+    public ResponseEntity<LoginUserResponse> login(@Valid @RequestBody LoginUserRequest request) {
+        LoginUserResponse response = loginUserService.login(request);
+        return ResponseEntity.ok(response);
+    }
+
     @ExceptionHandler(EmailAlreadyRegisteredException.class)
     public ResponseEntity<Map<String, String>> handleEmailAlreadyRegistered(EmailAlreadyRegisteredException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidCredentials(InvalidCredentialsException exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", exception.getMessage()));
     }
 
