@@ -14,3 +14,7 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
+
+jwt:
+  secret: ${JWT_SECRET:1NcVqA8NpJSKoV86oK0a2Cm3EIn5U1xb0cJET3pdVWf}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
