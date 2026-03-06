@@ -8,28 +8,34 @@ import {
 
 const Navbar: React.FC = () => {
   return (
-    <nav className="w-full border-b bg-white">
-      <div className="container mx-auto px-4">
+    <nav className="fixed left-0 top-0 h-full w-64 bg-white border-r shadow-sm">
+      <div className="p-4">
         <NavigationMenu>
-          <NavigationMenuList>
+          <NavigationMenuList className="flex flex-col space-y-2">
             <NavigationMenuItem>
-              <NavigationMenuLink href="/global-calendar">
+              <NavigationMenuLink href="/global-calendar" className="block px-4 py-2 rounded-md hover:bg-gray-100">
                 Global Calendar
               </NavigationMenuLink>
             </NavigationMenuItem>
             <NavigationMenuItem>
-              <NavigationMenuLink href="/calendar">Calendar</NavigationMenuLink>
+              <NavigationMenuLink href="/calendar" className="block px-4 py-2 rounded-md hover:bg-gray-100">
+                Calendar
+              </NavigationMenuLink>
             </NavigationMenuItem>
             <NavigationMenuItem>
-              <NavigationMenuLink href="/following">
+              <NavigationMenuLink href="/following" className="block px-4 py-2 rounded-md hover:bg-gray-100">
                 Following
               </NavigationMenuLink>
             </NavigationMenuItem>
             <NavigationMenuItem>
-              <NavigationMenuLink href="/explore">Explore</NavigationMenuLink>
+              <NavigationMenuLink href="/explore" className="block px-4 py-2 rounded-md hover:bg-gray-100">
+                Explore
+              </NavigationMenuLink>
             </NavigationMenuItem>
             <NavigationMenuItem>
-              <NavigationMenuLink href="/my-clubs">My Clubs</NavigationMenuLink>
+              <NavigationMenuLink href="/my-clubs" className="block px-4 py-2 rounded-md hover:bg-gray-100">
+                My Clubs
+              </NavigationMenuLink>
             </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
