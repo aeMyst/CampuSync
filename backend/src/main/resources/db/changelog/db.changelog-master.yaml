@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/changes/003-user-snake-case.yaml
   - include:
       file: db/changelog/changes/004-user-role.yaml
+  - include:
+      file: db/changelog/changes/005-universities.yaml
