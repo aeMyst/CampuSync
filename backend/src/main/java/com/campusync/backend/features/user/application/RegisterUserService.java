@@ -1,5 +1,7 @@
 package com.campusync.backend.features.user.application;
 
+import com.campusync.backend.features.calendar.persistence.Calendar;
+import com.campusync.backend.features.calendar.persistence.CalendarRepository;
 import com.campusync.backend.features.user.api.dto.RegisterUserRequest;
 import com.campusync.backend.features.user.api.dto.RegisterUserResponse;
 import com.campusync.backend.features.user.exceptions.EmailAlreadyRegisteredException;
@@ -17,10 +19,12 @@ public class RegisterUserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CalendarRepository calendarRepository;
     private final JwtService jwtService;
 
-    public RegisterUserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public RegisterUserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService, CalendarRepository calendarRepository) {
         this.userRepository = userRepository;
+        this.calendarRepository = calendarRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -48,6 +52,11 @@ public class RegisterUserService {
         );
 
         User savedUser = userRepository.save(user);
+
+        UUID calendarId = UuidCreator.getTimeOrderedEpoch();
+        Calendar calendar = new Calendar(calendarId, savedUser.getUserId());
+        calendarRepository.save(calendar);
+
         String token = jwtService.generateToken(savedUser.getUserId(), savedUser.getEmail());
 
         return new RegisterUserResponse(token);
