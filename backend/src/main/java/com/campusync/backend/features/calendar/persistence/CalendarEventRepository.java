@@ -18,5 +18,7 @@ public interface CalendarEventRepository extends JpaRepository<CalendarEvent, UU
 
     Optional<CalendarEvent> findByEventIdAndCalendar_CalendarId(UUID eventId, UUID calendarId);
 
+    Optional<CalendarEvent> findByCalendar_CalendarIdAndExternalUid(UUID calendarId, String externalUid);
+
     long deleteByEventIdAndCalendar_CalendarId(UUID eventId, UUID calendarId);
 }

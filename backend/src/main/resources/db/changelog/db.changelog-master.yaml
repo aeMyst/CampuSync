@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-calendar-table.yaml
   - include:
       file: db/changelog/changes/005-calendar-snake-case.yaml
+  - include:
+      file: db/changelog/changes/006-user-calendar-event-ics.yaml

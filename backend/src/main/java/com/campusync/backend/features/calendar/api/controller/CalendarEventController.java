@@ -8,10 +8,13 @@ import com.campusync.backend.features.calendar.application.CalendarEventService;
 import com.campusync.backend.features.calendar.persistence.CalendarEvent;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/users/me/calendar/events")
@@ -30,6 +33,15 @@ public class CalendarEventController {
     ) {
         CalendarEvent created = service.createEvent(principal.getName(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(toCreateResponse(created));
+    }
+
+    @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Map<String, Integer>> importIcs(
+            @RequestParam("file") MultipartFile file,
+            Principal principal
+    ) {
+        int importedCount = service.importIcsEvents(principal.getName(), file);
+        return ResponseEntity.ok(Map.of("importedCount", importedCount));
     }
 
     @PutMapping("/{eventId}")

@@ -13,7 +13,10 @@ import java.util.UUID;
 @Entity
 @Table(
         name = "user_calendar_event",
-        indexes = @Index(name = "idx_calendar_event_calendar_start", columnList = "calendar_id,start_at")
+        indexes = {
+                @Index(name = "idx_user_calendar_event_calendar_start", columnList = "calendar_id,start_at"),
+                @Index(name = "idx_user_calendar_event_calendar_uid", columnList = "calendar_id,external_uid")
+        }
 )
 public class CalendarEvent {
 
@@ -31,6 +34,15 @@ public class CalendarEvent {
     @Column(name = "location")
     private String location;
 
+    @Column(name = "description", length = 4000)
+    private String description;
+
+    @Column(name = "external_uid")
+    private String externalUid;
+
+    @Column(name = "source_type", nullable = false)
+    private String sourceType;
+
     @Column(name = "start_at", nullable = false)
     private OffsetDateTime startAt;
 
@@ -45,6 +57,9 @@ public class CalendarEvent {
             Calendar calendar,
             String title,
             String location,
+            String description,
+            String externalUid,
+            String sourceType,
             OffsetDateTime startAt,
             OffsetDateTime endAt
     ) {
@@ -52,6 +67,9 @@ public class CalendarEvent {
         this.calendar = calendar;
         this.title = title;
         this.location = location;
+        this.description = description;
+        this.externalUid = externalUid;
+        this.sourceType = sourceType;
         this.startAt = startAt;
         this.endAt = endAt;
     }
@@ -82,6 +100,30 @@ public class CalendarEvent {
 
     public void setLocation(String location) {
         this.location = location;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getExternalUid() {
+        return externalUid;
+    }
+
+    public void setExternalUid(String externalUid) {
+        this.externalUid = externalUid;
+    }
+
+    public String getSourceType() {
+        return sourceType;
+    }
+
+    public void setSourceType(String sourceType) {
+        this.sourceType = sourceType;
     }
 
     public OffsetDateTime getStartAt() {

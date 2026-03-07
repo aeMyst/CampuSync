@@ -18,11 +18,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class RegisterUserService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
     private final CalendarRepository calendarRepository;
+    private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public RegisterUserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService, CalendarRepository calendarRepository) {
+    public RegisterUserService(
+            UserRepository userRepository,
+            CalendarRepository calendarRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService
+    ) {
         this.userRepository = userRepository;
         this.calendarRepository = calendarRepository;
         this.passwordEncoder = passwordEncoder;
@@ -44,21 +49,22 @@ public class RegisterUserService {
         String encodedPassword = passwordEncoder.encode(request.password());
 
         User user = new User(
-            userId,
+                userId,
                 request.firstName().trim(),
-            normalizedLastName,
+                normalizedLastName,
                 encodedPassword,
                 normalizedEmail
         );
 
         User savedUser = userRepository.save(user);
 
-        UUID calendarId = UuidCreator.getTimeOrderedEpoch();
-        Calendar calendar = new Calendar(calendarId, savedUser.getUserId());
+        Calendar calendar = new Calendar(
+                UuidCreator.getTimeOrderedEpoch(),
+                savedUser.getUserId()
+        );
         calendarRepository.save(calendar);
 
         String token = jwtService.generateToken(savedUser.getUserId(), savedUser.getEmail());
-
         return new RegisterUserResponse(token);
     }
 }
