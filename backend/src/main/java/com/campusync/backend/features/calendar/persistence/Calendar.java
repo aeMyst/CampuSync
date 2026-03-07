@@ -7,7 +7,7 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 
 @Entity
-@Table(name = "calendar")
+@Table(name = "user_calendar")
 public class Calendar {
 
     @Id

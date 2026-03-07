@@ -6,7 +6,7 @@ databaseChangeLog:
       changes:
 
         - createTable:
-            tableName: calendar
+            tableName: user_calendar
             columns:
               - column:
                   name: calendarid
@@ -23,7 +23,7 @@ databaseChangeLog:
                     nullable: false
 
         - createTable:
-            tableName: calendar_event
+            tableName: user_calendar_event
             columns:
               - column:
                   name: eventid
@@ -63,14 +63,14 @@ databaseChangeLog:
 
         - addForeignKeyConstraint:
             constraintName: fk_calendar_users
-            baseTableName: calendar
+            baseTableName: user_calendar
             baseColumnNames: userid
             referencedTableName: users
             referencedColumnNames: user_id
 
         - addForeignKeyConstraint:
             constraintName: fk_calendar_event_calendar
-            baseTableName: calendar_event
+            baseTableName: user_calendar_event
             baseColumnNames: calendarid
-            referencedTableName: calendar
+            referencedTableName: user_calendar
             referencedColumnNames: calendarid

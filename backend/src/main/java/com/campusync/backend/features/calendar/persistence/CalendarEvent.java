@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @Entity
 @Table(
-        name = "calendar_event",
+        name = "user_calendar_event",
         indexes = @Index(name = "idx_calendar_event_calendar_start", columnList = "calendar_id,start_at")
 )
 public class CalendarEvent {

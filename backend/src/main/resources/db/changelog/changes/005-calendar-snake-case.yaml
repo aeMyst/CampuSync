@@ -5,37 +5,37 @@ databaseChangeLog:
       objectQuotingStrategy: QUOTE_ALL_OBJECTS
       changes:
         - renameColumn:
-            tableName: calendar_event
+            tableName: user_calendar_event
             oldColumnName: startat
             newColumnName: start_at
             columnDataType: TIMESTAMP
 
         - renameColumn:
-            tableName: calendar_event
+            tableName: user_calendar_event
             oldColumnName: endat
             newColumnName: end_at
             columnDataType: TIMESTAMP
 
         - renameColumn:
-            tableName: calendar_event
+            tableName: user_calendar_event
             oldColumnName: calendarid
             newColumnName: calendar_id
             columnDataType: UUID
 
         - renameColumn:
-            tableName: calendar_event
+            tableName: user_calendar_event
             oldColumnName: eventid
             newColumnName: event_id
             columnDataType: UUID
 
         - renameColumn:
-            tableName: calendar
+            tableName: user_calendar
             oldColumnName: calendarid
             newColumnName: calendar_id
             columnDataType: UUID
 
         - renameColumn:
-            tableName: calendar
+            tableName: user_calendar
             oldColumnName: userid
             newColumnName: user_id
             columnDataType: UUID
