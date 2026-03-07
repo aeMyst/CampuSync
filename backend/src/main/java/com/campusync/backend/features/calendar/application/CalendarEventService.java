@@ -18,8 +18,10 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class CalendarEventService {
+
+    private static final int MAX_RECURRING_OCCURRENCES = 200;
 
     private final CalendarRepository calendarRepository;
     private final CalendarEventRepository eventRepository;
@@ -56,6 +60,9 @@ public class CalendarEventService {
                 null,
                 null,
                 "manual",
+                false,
+                null,
+                null,
                 req.startAt(),
                 req.endAt()
         );
@@ -87,61 +94,85 @@ public class CalendarEventService {
                 String title = rawEvent.getOrDefault("SUMMARY", "Untitled Event");
                 String location = rawEvent.get("LOCATION");
                 String description = rawEvent.get("DESCRIPTION");
-                String externalUid = rawEvent.get("UID");
+                String baseUid = rawEvent.get("UID");
+                String rrule = rawEvent.get("RRULE");
 
-                OffsetDateTime startAt = parseIcsDateTime(rawEvent.get("DTSTART"));
-                OffsetDateTime endAt = parseIcsDateTime(rawEvent.get("DTEND"));
+                OffsetDateTime baseStartAt = parseIcsDateTime(rawEvent.get("DTSTART"));
+                OffsetDateTime baseEndAt = parseIcsDateTime(rawEvent.get("DTEND"));
 
-                if (startAt == null) {
+                if (baseStartAt == null) {
                     continue;
                 }
 
-                if (endAt == null) {
-                    endAt = startAt.plusHours(1);
+                if (baseEndAt == null) {
+                    baseEndAt = baseStartAt.plusHours(1);
                 }
 
-                validateTimeRange(startAt, endAt);
+                validateTimeRange(baseStartAt, baseEndAt);
 
-                CalendarEvent event;
+                List<OccurrenceWindow> occurrences = expandOccurrences(
+                        baseStartAt,
+                        baseEndAt,
+                        rrule,
+                        rawEvent.get("EXDATE")
+                );
 
-                if (externalUid != null && !externalUid.isBlank()) {
-                    OffsetDateTime finalEndAt = endAt;
-                    event = eventRepository
-                            .findByCalendar_CalendarIdAndExternalUid(calendar.getCalendarId(), externalUid)
-                            .orElseGet(() -> new CalendarEvent(
-                                    UuidCreator.getTimeOrderedEpoch(),
-                                    calendar,
-                                    title,
-                                    location,
-                                    description,
-                                    externalUid,
-                                    "ics_import",
-                                    startAt,
-                                    finalEndAt
-                            ));
-                } else {
-                    event = new CalendarEvent(
-                            UuidCreator.getTimeOrderedEpoch(),
-                            calendar,
-                            title,
-                            location,
-                            description,
-                            null,
-                            "ics_import",
-                            startAt,
-                            endAt
-                    );
+                String recurrenceGroupId = baseUid != null && !baseUid.isBlank()
+                        ? baseUid
+                        : UuidCreator.getTimeOrderedEpoch().toString();
+
+                for (OccurrenceWindow occurrence : occurrences) {
+                    String occurrenceExternalUid = buildOccurrenceExternalUid(baseUid, occurrence.startAt());
+
+                    CalendarEvent event;
+
+                    if (occurrenceExternalUid != null) {
+                        event = eventRepository
+                                .findByCalendar_CalendarIdAndExternalUid(calendar.getCalendarId(), occurrenceExternalUid)
+                                .orElseGet(() -> new CalendarEvent(
+                                        UuidCreator.getTimeOrderedEpoch(),
+                                        calendar,
+                                        title,
+                                        location,
+                                        description,
+                                        occurrenceExternalUid,
+                                        "ics_import",
+                                        rrule != null,
+                                        recurrenceGroupId,
+                                        rrule,
+                                        occurrence.startAt(),
+                                        occurrence.endAt()
+                                ));
+                    } else {
+                        event = new CalendarEvent(
+                                UuidCreator.getTimeOrderedEpoch(),
+                                calendar,
+                                title,
+                                location,
+                                description,
+                                null,
+                                "ics_import",
+                                rrule != null,
+                                recurrenceGroupId,
+                                rrule,
+                                occurrence.startAt(),
+                                occurrence.endAt()
+                        );
+                    }
+
+                    event.setTitle(title);
+                    event.setLocation(location);
+                    event.setDescription(description);
+                    event.setSourceType("ics_import");
+                    event.setRecurring(rrule != null);
+                    event.setRecurrenceGroupId(recurrenceGroupId);
+                    event.setRrule(rrule);
+                    event.setStartAt(occurrence.startAt());
+                    event.setEndAt(occurrence.endAt());
+
+                    eventRepository.save(event);
+                    importedCount++;
                 }
-
-                event.setTitle(title);
-                event.setLocation(location);
-                event.setDescription(description);
-                event.setSourceType("ics_import");
-                event.setStartAt(startAt);
-                event.setEndAt(endAt);
-
-                eventRepository.save(event);
-                importedCount++;
             }
 
             return importedCount;
@@ -265,7 +296,11 @@ public class CalendarEventService {
                     ? rawKey.substring(0, rawKey.indexOf(';'))
                     : rawKey;
 
-            currentEvent.put(key, unescapeIcsText(value));
+            currentEvent.merge(
+                    key,
+                    unescapeIcsText(value),
+                    (existing, incoming) -> existing + "," + incoming
+            );
         }
 
         return events;
@@ -327,5 +362,147 @@ public class CalendarEventService {
         } catch (Exception exception) {
             return null;
         }
+    }
+
+    private List<OccurrenceWindow> expandOccurrences(
+            OffsetDateTime baseStartAt,
+            OffsetDateTime baseEndAt,
+            String rrule,
+            String exdateRaw
+    ) {
+        List<OccurrenceWindow> occurrences = new ArrayList<>();
+        Set<OffsetDateTime> excludedStarts = parseExdates(exdateRaw);
+
+        if (rrule == null || rrule.isBlank()) {
+            if (!excludedStarts.contains(baseStartAt)) {
+                occurrences.add(new OccurrenceWindow(baseStartAt, baseEndAt));
+            }
+            return occurrences;
+        }
+
+        Map<String, String> rruleMap = parseRrule(rrule);
+        String frequency = rruleMap.get("FREQ");
+
+        if (frequency == null) {
+            if (!excludedStarts.contains(baseStartAt)) {
+                occurrences.add(new OccurrenceWindow(baseStartAt, baseEndAt));
+            }
+            return occurrences;
+        }
+
+        int interval = parsePositiveInt(rruleMap.get("INTERVAL"), 1);
+        Integer count = parseNullablePositiveInt(rruleMap.get("COUNT"));
+        OffsetDateTime until = parseIcsDateTime(rruleMap.get("UNTIL"));
+
+        OffsetDateTime currentStart = baseStartAt;
+        OffsetDateTime currentEnd = baseEndAt;
+        int generated = 0;
+
+        while (generated < MAX_RECURRING_OCCURRENCES) {
+            if (count != null && generated >= count) {
+                break;
+            }
+
+            if (until != null && currentStart.isAfter(until)) {
+                break;
+            }
+
+            if (!excludedStarts.contains(currentStart)) {
+                occurrences.add(new OccurrenceWindow(currentStart, currentEnd));
+            }
+
+            generated++;
+
+            switch (frequency) {
+                case "DAILY" -> {
+                    currentStart = currentStart.plusDays(interval);
+                    currentEnd = currentEnd.plusDays(interval);
+                }
+                case "WEEKLY" -> {
+                    currentStart = currentStart.plusWeeks(interval);
+                    currentEnd = currentEnd.plusWeeks(interval);
+                }
+                case "MONTHLY" -> {
+                    currentStart = currentStart.plusMonths(interval);
+                    currentEnd = currentEnd.plusMonths(interval);
+                }
+                default -> {
+                    return occurrences;
+                }
+            }
+        }
+
+        return occurrences;
+    }
+
+    private Map<String, String> parseRrule(String rrule) {
+        Map<String, String> map = new HashMap<>();
+        String[] parts = rrule.split(";");
+
+        for (String part : parts) {
+            int equalsIndex = part.indexOf('=');
+            if (equalsIndex < 0) {
+                continue;
+            }
+
+            String key = part.substring(0, equalsIndex).trim().toUpperCase();
+            String value = part.substring(equalsIndex + 1).trim();
+            map.put(key, value);
+        }
+
+        return map;
+    }
+
+    private Set<OffsetDateTime> parseExdates(String exdateRaw) {
+        Set<OffsetDateTime> exdates = new HashSet<>();
+
+        if (exdateRaw == null || exdateRaw.isBlank()) {
+            return exdates;
+        }
+
+        String[] parts = exdateRaw.split(",");
+        for (String part : parts) {
+            OffsetDateTime parsed = parseIcsDateTime(part.trim());
+            if (parsed != null) {
+                exdates.add(parsed);
+            }
+        }
+
+        return exdates;
+    }
+
+    private int parsePositiveInt(String raw, int fallback) {
+        try {
+            if (raw == null) {
+                return fallback;
+            }
+            int parsed = Integer.parseInt(raw);
+            return parsed > 0 ? parsed : fallback;
+        } catch (Exception exception) {
+            return fallback;
+        }
+    }
+
+    private Integer parseNullablePositiveInt(String raw) {
+        try {
+            if (raw == null) {
+                return null;
+            }
+            int parsed = Integer.parseInt(raw);
+            return parsed > 0 ? parsed : null;
+        } catch (Exception exception) {
+            return null;
+        }
+    }
+
+    private String buildOccurrenceExternalUid(String baseUid, OffsetDateTime occurrenceStart) {
+        if (baseUid == null || baseUid.isBlank()) {
+            return null;
+        }
+
+        return baseUid + "__" + occurrenceStart.toInstant();
+    }
+
+    private record OccurrenceWindow(OffsetDateTime startAt, OffsetDateTime endAt) {
     }
 }

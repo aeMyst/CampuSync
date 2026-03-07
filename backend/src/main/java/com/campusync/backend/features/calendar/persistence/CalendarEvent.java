@@ -15,7 +15,8 @@ import java.util.UUID;
         name = "user_calendar_event",
         indexes = {
                 @Index(name = "idx_user_calendar_event_calendar_start", columnList = "calendar_id,start_at"),
-                @Index(name = "idx_user_calendar_event_calendar_uid", columnList = "calendar_id,external_uid")
+                @Index(name = "idx_user_calendar_event_calendar_uid", columnList = "calendar_id,external_uid"),
+                @Index(name = "idx_user_calendar_event_recurrence_group", columnList = "calendar_id,recurrence_group_id")
         }
 )
 public class CalendarEvent {
@@ -43,6 +44,15 @@ public class CalendarEvent {
     @Column(name = "source_type", nullable = false)
     private String sourceType;
 
+    @Column(name = "is_recurring", nullable = false)
+    private boolean recurring;
+
+    @Column(name = "recurrence_group_id")
+    private String recurrenceGroupId;
+
+    @Column(name = "rrule", length = 1000)
+    private String rrule;
+
     @Column(name = "start_at", nullable = false)
     private OffsetDateTime startAt;
 
@@ -60,6 +70,9 @@ public class CalendarEvent {
             String description,
             String externalUid,
             String sourceType,
+            boolean recurring,
+            String recurrenceGroupId,
+            String rrule,
             OffsetDateTime startAt,
             OffsetDateTime endAt
     ) {
@@ -70,6 +83,9 @@ public class CalendarEvent {
         this.description = description;
         this.externalUid = externalUid;
         this.sourceType = sourceType;
+        this.recurring = recurring;
+        this.recurrenceGroupId = recurrenceGroupId;
+        this.rrule = rrule;
         this.startAt = startAt;
         this.endAt = endAt;
     }
@@ -124,6 +140,30 @@ public class CalendarEvent {
 
     public void setSourceType(String sourceType) {
         this.sourceType = sourceType;
+    }
+
+    public boolean isRecurring() {
+        return recurring;
+    }
+
+    public void setRecurring(boolean recurring) {
+        this.recurring = recurring;
+    }
+
+    public String getRecurrenceGroupId() {
+        return recurrenceGroupId;
+    }
+
+    public void setRecurrenceGroupId(String recurrenceGroupId) {
+        this.recurrenceGroupId = recurrenceGroupId;
+    }
+
+    public String getRrule() {
+        return rrule;
+    }
+
+    public void setRrule(String rrule) {
+        this.rrule = rrule;
     }
 
     public OffsetDateTime getStartAt() {

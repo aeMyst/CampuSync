@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-user-calendar-recurrence
+      author: peter
+      objectQuotingStrategy: QUOTE_ALL_OBJECTS
+      changes:
+        - addColumn:
+            tableName: user_calendar_event
+            columns:
+              - column:
+                  name: is_recurring
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: recurrence_group_id
+                  type: VARCHAR(255)
+              - column:
+                  name: rrule
+                  type: VARCHAR(1000)
+
+        - createIndex:
+            indexName: idx_user_calendar_event_recurrence_group
+            tableName: user_calendar_event
+            columns:
+              - column:
+                  name: calendar_id
+              - column:
+                  name: recurrence_group_id
