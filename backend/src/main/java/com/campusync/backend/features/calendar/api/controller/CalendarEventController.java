@@ -2,12 +2,14 @@ package com.campusync.backend.features.calendar.api.controller;
 
 import com.campusync.backend.features.calendar.api.dto.CreateEventRequest;
 import com.campusync.backend.features.calendar.api.dto.CreateEventResponse;
+import com.campusync.backend.features.calendar.api.dto.GetEventResponse;
 import com.campusync.backend.features.calendar.api.dto.UpdateEventRequest;
 import com.campusync.backend.features.calendar.api.dto.UpdateEventResponse;
 import com.campusync.backend.features.calendar.application.CalendarEventService;
 import com.campusync.backend.features.calendar.persistence.CalendarEvent;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -33,6 +35,11 @@ public class CalendarEventController {
     ) {
         CalendarEvent created = service.createEvent(principal.getName(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(toCreateResponse(created));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<GetEventResponse>> getAllEvents(Principal principal) {
+        return ResponseEntity.ok(service.getAllEvents(principal.getName()));
     }
 
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
