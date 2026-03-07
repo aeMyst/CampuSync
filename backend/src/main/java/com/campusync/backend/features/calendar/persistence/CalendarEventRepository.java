@@ -23,4 +23,6 @@ public interface CalendarEventRepository extends JpaRepository<CalendarEvent, UU
     List<CalendarEvent> findByCalendar_CalendarIdAndRecurrenceGroupId(UUID calendarId, String recurrenceGroupId);
 
     long deleteByEventIdAndCalendar_CalendarId(UUID eventId, UUID calendarId);
+
+    long deleteByCalendar_CalendarIdAndRecurrenceGroupId(UUID calendarId, String recurrenceGroupId);
 }

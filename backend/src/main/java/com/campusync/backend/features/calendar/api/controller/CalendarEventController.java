@@ -54,6 +54,16 @@ public class CalendarEventController {
         return toUpdateResponse(updated);
     }
 
+    @PutMapping("/{eventId}/series")
+    public ResponseEntity<Void> updateSeries(
+            @PathVariable UUID eventId,
+            @RequestBody UpdateEventRequest request,
+            Principal principal
+    ) {
+        service.updateSeries(principal.getName(), eventId, request);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{eventId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(
@@ -61,6 +71,15 @@ public class CalendarEventController {
             Principal principal
     ) {
         service.deleteEvent(principal.getName(), eventId);
+    }
+
+    @DeleteMapping("/{eventId}/series")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteSeries(
+            @PathVariable UUID eventId,
+            Principal principal
+    ) {
+        service.deleteSeries(principal.getName(), eventId);
     }
 
     private CreateEventResponse toCreateResponse(CalendarEvent e) {
