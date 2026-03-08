@@ -26,6 +26,9 @@ public class University {
     @Column(name = "approved_by")
     private UUID approvedBy;
 
+    @Column(name = "deny_reason", columnDefinition = "TEXT")
+    private String denyReason;
+
     @Column(name = "email_domain", nullable = false)
     private String emailDomain;
 
@@ -35,11 +38,12 @@ public class University {
     protected University() {
     }
 
-    public University(UUID id, String universityName, ApprovalStatus approvalStatus, UUID approvedBy, String emailDomain, UUID requestedUserId) {
+    public University(UUID id, String universityName, ApprovalStatus approvalStatus, UUID approvedBy, String denyReason, String emailDomain, UUID requestedUserId) {
         this.id = id;
         this.universityName = universityName;
         this.approvalStatus = approvalStatus;
         this.approvedBy = approvedBy;
+        this.denyReason = denyReason;
         this.emailDomain = emailDomain;
         this.requestedUserId = requestedUserId;
     }
@@ -70,6 +74,14 @@ public class University {
 
     public void setApprovedBy(UUID approvedBy) {
         this.approvedBy = approvedBy;
+    }
+
+    public String getDenyReason() {
+        return denyReason;
+    }
+
+    public void setDenyReason(String denyReason) {
+        this.denyReason = denyReason;
     }
 
     public String getEmailDomain() {

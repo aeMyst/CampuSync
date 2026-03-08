@@ -19,3 +19,5 @@ databaseChangeLog:
       file: db/changelog/changes/007-user-calendar-event-ics.yaml
   - include:
       file: db/changelog/changes/008-user-calendar-recurrence.yaml
+  - include:
+      file: db/changelog/changes/009-university-deny-reason.yaml

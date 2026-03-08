@@ -3,6 +3,7 @@ package com.campusync.backend.features.university.api.controller;
 import com.campusync.backend.features.university.api.dto.ApproveUniversityResponseDto;
 import com.campusync.backend.features.university.api.dto.CreateUniversityRequestDto;
 import com.campusync.backend.features.university.api.dto.CreateUniversityResponseDto;
+import com.campusync.backend.features.university.api.dto.DenyUniversityRequestDto;
 import com.campusync.backend.features.university.api.dto.DenyUniversityResponseDto;
 import com.campusync.backend.features.university.application.ApproveUniversityService;
 import com.campusync.backend.features.university.application.CreateUniversityRequestService;
@@ -66,9 +67,10 @@ public class UniversityController {
     @Operation(summary = "Deny a university registration request (ADMIN only)", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<DenyUniversityResponseDto> deny(
             @PathVariable UUID id,
+            @Valid @RequestBody DenyUniversityRequestDto request,
             Principal principal
     ) {
-        DenyUniversityResponseDto response = denyUniversityService.deny(id, principal.getName());
+        DenyUniversityResponseDto response = denyUniversityService.deny(id, principal.getName(), request);
         return ResponseEntity.ok(response);
     }
 }
