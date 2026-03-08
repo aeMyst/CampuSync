@@ -5,20 +5,14 @@ import com.campusync.backend.features.university.api.dto.CreateUniversityRequest
 import com.campusync.backend.features.university.api.dto.CreateUniversityResponseDto;
 import com.campusync.backend.features.university.application.ApproveUniversityService;
 import com.campusync.backend.features.university.application.CreateUniversityRequestService;
-import com.campusync.backend.features.university.exceptions.UniversityNotFoundException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import java.security.Principal;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -60,19 +54,5 @@ public class UniversityController {
     ) {
         ApproveUniversityResponseDto response = approveUniversityService.approve(id, principal.getName());
         return ResponseEntity.ok(response);
-    }
-
-    @ExceptionHandler(UniversityNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleUniversityNotFound(UniversityNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", exception.getMessage()));
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleValidationErrors(MethodArgumentNotValidException exception) {
-        Map<String, String> errors = new LinkedHashMap<>();
-        for (FieldError fieldError : exception.getBindingResult().getFieldErrors()) {
-            errors.put(fieldError.getField(), fieldError.getDefaultMessage());
-        }
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
 }

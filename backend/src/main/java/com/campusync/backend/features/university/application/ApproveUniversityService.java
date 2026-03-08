@@ -1,6 +1,7 @@
 package com.campusync.backend.features.university.application;
 
 import com.campusync.backend.features.university.api.dto.ApproveUniversityResponseDto;
+import com.campusync.backend.features.university.exceptions.UniversityAlreadyApprovedException;
 import com.campusync.backend.features.university.exceptions.UniversityNotFoundException;
 import com.campusync.backend.features.university.persistence.ApprovalStatus;
 import com.campusync.backend.features.university.persistence.University;
@@ -30,6 +31,10 @@ public class ApproveUniversityService {
 
         University university = universityRepository.findById(universityId)
                 .orElseThrow(() -> new UniversityNotFoundException(universityId));
+
+        if (university.getApprovalStatus() == ApprovalStatus.APPROVED) {
+            throw new UniversityAlreadyApprovedException(universityId);
+        }
 
         university.setApprovalStatus(ApprovalStatus.APPROVED);
         university.setApprovedBy(approver.getUserId());
