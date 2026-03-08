@@ -8,6 +8,7 @@ import com.campusync.backend.features.user.exceptions.EmailAlreadyRegisteredExce
 import com.campusync.backend.features.user.persistence.User;
 import com.campusync.backend.features.user.persistence.UserRepository;
 import com.campusync.backend.security.JwtService;
+import com.campusync.backend.features.user.persistence.UserRole;
 import com.github.f4b6a3.uuid.UuidCreator;
 import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -53,10 +54,12 @@ public class RegisterUserService {
                 request.firstName().trim(),
                 normalizedLastName,
                 encodedPassword,
-                normalizedEmail
+                normalizedEmail,
+                UserRole.USER
         );
 
         User savedUser = userRepository.save(user);
+        String token = jwtService.generateToken(savedUser.getUserId(), savedUser.getEmail(), savedUser.getRole().name());
 
         Calendar calendar = new Calendar(
                 UuidCreator.getTimeOrderedEpoch(),

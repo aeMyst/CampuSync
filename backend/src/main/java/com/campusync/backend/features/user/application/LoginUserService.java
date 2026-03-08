@@ -33,7 +33,7 @@ public class LoginUserService {
             throw new InvalidCredentialsException();
         }
 
-        String token = jwtService.generateToken(user.getUserId(), user.getEmail());
+        String token = jwtService.generateToken(user.getUserId(), user.getEmail(), user.getRole().name());
         return new LoginUserResponse(token);
     }
 }
