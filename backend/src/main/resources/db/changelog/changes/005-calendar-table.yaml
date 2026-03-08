@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 004-calendar-table
+      id: 005-calendar-table
       author: peter
       objectQuotingStrategy: QUOTE_ALL_OBJECTS
       changes:

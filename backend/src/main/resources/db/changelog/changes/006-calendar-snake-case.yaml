@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 005-calendar-snake-case
+      id: 006-calendar-snake-case
       author: peter
       objectQuotingStrategy: QUOTE_ALL_OBJECTS
       changes:

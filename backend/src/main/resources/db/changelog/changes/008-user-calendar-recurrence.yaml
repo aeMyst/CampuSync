@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 007-user-calendar-recurrence
+      id: 008-user-calendar-recurrence
       author: peter
       objectQuotingStrategy: QUOTE_ALL_OBJECTS
       changes:
