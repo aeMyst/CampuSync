@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-user-role.yaml
   - include:
       file: db/changelog/changes/005-universities.yaml
+  - include:
+      file: db/changelog/changes/006-university-email-domain.yaml

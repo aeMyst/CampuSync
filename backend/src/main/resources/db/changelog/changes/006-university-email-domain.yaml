@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-university-email-domain
+      author: ryan
+      changes:
+        - renameColumn:
+            tableName: universities
+            oldColumnName: email
+            newColumnName: email_domain
+            columnDataType: VARCHAR(255)
+      rollback:
+        - renameColumn:
+            tableName: universities
+            oldColumnName: email_domain
+            newColumnName: email
+            columnDataType: VARCHAR(255)
