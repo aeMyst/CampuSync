@@ -27,7 +27,7 @@ public class JwtService {
         this.expirationMs = expirationMs;
     }
 
-    public String generateToken(UUID userId, String email, String role) {
+    public String generateToken(UUID userId, String email) {
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plusMillis(expirationMs);
 
@@ -35,7 +35,7 @@ public class JwtService {
                 .subject(email)
                 .issuedAt(Date.from(issuedAt))
                 .expiration(Date.from(expiresAt))
-                .claims(Map.of("userId", userId.toString(), "role", role))
+                .claims(Map.of("userId", userId.toString()))
                 .signWith(signingKey)
                 .compact();
     }
@@ -51,10 +51,6 @@ public class JwtService {
 
     public String extractEmail(String token) {
         return parseAllClaims(token).getSubject();
-    }
-
-    public String extractRole(String token) {
-        return (String) parseAllClaims(token).get("role");
     }
 
     private Claims parseAllClaims(String token) {

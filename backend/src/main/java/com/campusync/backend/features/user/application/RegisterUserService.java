@@ -59,7 +59,7 @@ public class RegisterUserService {
         );
 
         User savedUser = userRepository.save(user);
-        String token = jwtService.generateToken(savedUser.getUserId(), savedUser.getEmail(), savedUser.getRole().name());
+        String token = jwtService.generateToken(savedUser.getUserId(), savedUser.getEmail());
 
         Calendar calendar = new Calendar(
                 UuidCreator.getTimeOrderedEpoch(),
@@ -67,7 +67,6 @@ public class RegisterUserService {
         );
         calendarRepository.save(calendar);
 
-        String token = jwtService.generateToken(savedUser.getUserId(), savedUser.getEmail());
         return new RegisterUserResponse(token);
     }
 }
