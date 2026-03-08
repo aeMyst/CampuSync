@@ -1,0 +1,76 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-calendar-table
+      author: peter
+      objectQuotingStrategy: QUOTE_ALL_OBJECTS
+      changes:
+
+        - createTable:
+            tableName: user_calendar
+            columns:
+              - column:
+                  name: calendarid
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: userid
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: user_calendar_event
+            columns:
+              - column:
+                  name: eventid
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: calendarid
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: title
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: location
+                  type: VARCHAR(255)
+
+              - column:
+                  name: startat
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: endat
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            constraintName: fk_calendar_users
+            baseTableName: user_calendar
+            baseColumnNames: userid
+            referencedTableName: users
+            referencedColumnNames: user_id
+
+        - addForeignKeyConstraint:
+            constraintName: fk_calendar_event_calendar
+            baseTableName: user_calendar_event
+            baseColumnNames: calendarid
+            referencedTableName: user_calendar
+            referencedColumnNames: calendarid

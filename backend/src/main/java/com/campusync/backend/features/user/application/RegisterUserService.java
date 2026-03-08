@@ -1,5 +1,7 @@
 package com.campusync.backend.features.user.application;
 
+import com.campusync.backend.features.calendar.persistence.Calendar;
+import com.campusync.backend.features.calendar.persistence.CalendarRepository;
 import com.campusync.backend.features.user.api.dto.RegisterUserRequest;
 import com.campusync.backend.features.user.api.dto.RegisterUserResponse;
 import com.campusync.backend.features.user.exceptions.EmailAlreadyRegisteredException;
@@ -17,11 +19,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class RegisterUserService {
 
     private final UserRepository userRepository;
+    private final CalendarRepository calendarRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public RegisterUserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public RegisterUserService(
+            UserRepository userRepository,
+            CalendarRepository calendarRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService
+    ) {
         this.userRepository = userRepository;
+        this.calendarRepository = calendarRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -41,9 +50,9 @@ public class RegisterUserService {
         String encodedPassword = passwordEncoder.encode(request.password());
 
         User user = new User(
-            userId,
+                userId,
                 request.firstName().trim(),
-            normalizedLastName,
+                normalizedLastName,
                 encodedPassword,
                 normalizedEmail,
                 UserRole.USER
@@ -52,6 +61,13 @@ public class RegisterUserService {
         User savedUser = userRepository.save(user);
         String token = jwtService.generateToken(savedUser.getUserId(), savedUser.getEmail(), savedUser.getRole().name());
 
+        Calendar calendar = new Calendar(
+                UuidCreator.getTimeOrderedEpoch(),
+                savedUser.getUserId()
+        );
+        calendarRepository.save(calendar);
+
+        String token = jwtService.generateToken(savedUser.getUserId(), savedUser.getEmail());
         return new RegisterUserResponse(token);
     }
 }
