@@ -1,5 +1,7 @@
 package com.campusync.backend.security;
 
+import com.campusync.backend.features.user.persistence.User;
+import com.campusync.backend.features.user.persistence.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,9 +19,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -43,8 +47,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String email = jwtService.extractEmail(token);
-        String role = jwtService.extractRole(token);
-        String authority = (role != null) ? "ROLE_" + role : "ROLE_USER";
+        String authority = userRepository.findByEmail(email)
+                .map(User::getRole)
+                .map(role -> "ROLE_" + role.name())
+                .orElse("ROLE_USER");
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
                 email,
                 null,
