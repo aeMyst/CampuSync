@@ -7,6 +7,8 @@ import com.campusync.backend.features.calendar.api.dto.UpdateEventRequest;
 import com.campusync.backend.features.calendar.api.dto.UpdateEventResponse;
 import com.campusync.backend.features.calendar.application.CalendarEventService;
 import com.campusync.backend.features.calendar.persistence.CalendarEvent;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.List;
@@ -19,7 +21,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/users/me/calendar/events")
+@RequestMapping("/api/calendar/events")
+@SecurityRequirement(name = "bearerAuth")
 public class CalendarEventController {
 
     private final CalendarEventService service;
@@ -29,6 +32,7 @@ public class CalendarEventController {
     }
 
     @PostMapping
+    @Operation(summary = "Create a calendar event")
     public ResponseEntity<CreateEventResponse> create(
             @Valid @RequestBody CreateEventRequest request,
             Principal principal
@@ -38,11 +42,13 @@ public class CalendarEventController {
     }
 
     @GetMapping
+    @Operation(summary = "Get all calendar events for the authenticated user")
     public ResponseEntity<List<GetEventResponse>> getAllEvents(Principal principal) {
         return ResponseEntity.ok(service.getAllEvents(principal.getName()));
     }
 
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Import calendar events from an ICS file")
     public ResponseEntity<Map<String, Integer>> importIcs(
             @RequestParam("file") MultipartFile file,
             Principal principal
@@ -52,6 +58,7 @@ public class CalendarEventController {
     }
 
     @PutMapping("/{eventId}")
+    @Operation(summary = "Update a single calendar event")
     public UpdateEventResponse update(
             @PathVariable UUID eventId,
             @RequestBody UpdateEventRequest request,
@@ -62,6 +69,7 @@ public class CalendarEventController {
     }
 
     @PutMapping("/{eventId}/series")
+    @Operation(summary = "Update an entire recurring event series")
     public ResponseEntity<Void> updateSeries(
             @PathVariable UUID eventId,
             @RequestBody UpdateEventRequest request,
@@ -73,6 +81,7 @@ public class CalendarEventController {
 
     @DeleteMapping("/{eventId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete a single calendar event")
     public void delete(
             @PathVariable UUID eventId,
             Principal principal
@@ -82,6 +91,7 @@ public class CalendarEventController {
 
     @DeleteMapping("/{eventId}/series")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete an entire recurring event series")
     public void deleteSeries(
             @PathVariable UUID eventId,
             Principal principal
