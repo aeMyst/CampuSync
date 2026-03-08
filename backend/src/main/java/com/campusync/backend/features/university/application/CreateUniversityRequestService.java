@@ -33,6 +33,7 @@ public class CreateUniversityRequestService {
                 request.universityName().trim(),
                 ApprovalStatus.PENDING,
                 null,
+                null,
                 request.emailDomain().trim().toLowerCase(),
                 requester.getUserId()
         );

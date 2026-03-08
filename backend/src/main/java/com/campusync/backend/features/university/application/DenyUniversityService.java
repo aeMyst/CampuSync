@@ -1,5 +1,6 @@
 package com.campusync.backend.features.university.application;
 
+import com.campusync.backend.features.university.api.dto.DenyUniversityRequestDto;
 import com.campusync.backend.features.university.api.dto.DenyUniversityResponseDto;
 import com.campusync.backend.features.university.exceptions.UniversityAlreadyDeniedException;
 import com.campusync.backend.features.university.exceptions.UniversityNotFoundException;
@@ -24,7 +25,7 @@ public class DenyUniversityService {
     }
 
     @Transactional
-    public DenyUniversityResponseDto deny(UUID universityId, String denierEmail) {
+    public DenyUniversityResponseDto deny(UUID universityId, String denierEmail, DenyUniversityRequestDto request) {
         userRepository.findByEmail(denierEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + denierEmail));
 
@@ -36,6 +37,7 @@ public class DenyUniversityService {
         }
 
         university.setApprovalStatus(ApprovalStatus.DENIED);
+        university.setDenyReason(request.denyReason());
 
         University saved = universityRepository.save(university);
 
@@ -45,7 +47,8 @@ public class DenyUniversityService {
                 saved.getEmailDomain(),
                 saved.getApprovalStatus(),
                 saved.getRequestedUserId(),
-                saved.getApprovedBy()
+                saved.getApprovedBy(),
+                saved.getDenyReason()
         );
     }
 }
