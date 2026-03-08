@@ -20,4 +20,10 @@ public class UniversityExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("error", exception.getMessage()));
     }
+
+    @ExceptionHandler(UniversityAlreadyDeniedException.class)
+    public ResponseEntity<Map<String, String>> handleUniversityAlreadyDenied(UniversityAlreadyDeniedException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", exception.getMessage()));
+    }
 }

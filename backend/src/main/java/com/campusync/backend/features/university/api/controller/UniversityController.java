@@ -3,8 +3,10 @@ package com.campusync.backend.features.university.api.controller;
 import com.campusync.backend.features.university.api.dto.ApproveUniversityResponseDto;
 import com.campusync.backend.features.university.api.dto.CreateUniversityRequestDto;
 import com.campusync.backend.features.university.api.dto.CreateUniversityResponseDto;
+import com.campusync.backend.features.university.api.dto.DenyUniversityResponseDto;
 import com.campusync.backend.features.university.application.ApproveUniversityService;
 import com.campusync.backend.features.university.application.CreateUniversityRequestService;
+import com.campusync.backend.features.university.application.DenyUniversityService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -26,13 +28,16 @@ public class UniversityController {
 
     private final CreateUniversityRequestService createUniversityRequestService;
     private final ApproveUniversityService approveUniversityService;
+    private final DenyUniversityService denyUniversityService;
 
     public UniversityController(
             CreateUniversityRequestService createUniversityRequestService,
-            ApproveUniversityService approveUniversityService
+            ApproveUniversityService approveUniversityService,
+            DenyUniversityService denyUniversityService
     ) {
         this.createUniversityRequestService = createUniversityRequestService;
         this.approveUniversityService = approveUniversityService;
+        this.denyUniversityService = denyUniversityService;
     }
 
     @PostMapping("/createRequest")
@@ -53,6 +58,17 @@ public class UniversityController {
             Principal principal
     ) {
         ApproveUniversityResponseDto response = approveUniversityService.approve(id, principal.getName());
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/deny")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Deny a university registration request (ADMIN only)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<DenyUniversityResponseDto> deny(
+            @PathVariable UUID id,
+            Principal principal
+    ) {
+        DenyUniversityResponseDto response = denyUniversityService.deny(id, principal.getName());
         return ResponseEntity.ok(response);
     }
 }
