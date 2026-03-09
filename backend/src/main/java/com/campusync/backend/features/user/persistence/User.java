@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
 
+/** Application user. {@code lastName} is optional. Passwords are stored bcrypt-encoded. */
 @Entity
 @Table(name = "users")
 public class User {

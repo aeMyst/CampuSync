@@ -17,6 +17,7 @@ public class SuExceptionHandler {
 
     @ExceptionHandler(UniversityNotApprovedException.class)
     public ResponseEntity<Map<String, String>> handleUniversityNotApproved(UniversityNotApprovedException exception) {
+        // 422 Unprocessable Entity: request is valid but the university isn't in an approved state
         return ResponseEntity.status(422)
                 .body(Map.of("error", exception.getMessage()));
     }
