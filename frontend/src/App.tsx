@@ -50,6 +50,18 @@ function App() {
 function App() {
   return (
     <BrowserRouter>
+      <div className="flex">
+        <Navbar />
+        <div className="flex-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/global-calendar" element={<GlobalCalendar />} />
+            <Route path="/my-calendar" element={<PersonalCalendar />} />
+            <Route path="/explore" element={<Explore />} />
+            <Route path="/my-clubs" element={<MyClubs />} />
+          </Routes>
+        </div>
+      </div>
       <div className="flex flex-col h-screen">
         {/*TopNav */}
         <TopNav />
