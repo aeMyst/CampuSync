@@ -185,6 +185,50 @@ const Navbar: React.FC = () => {
         {/* Divider */}
         <div className="border-t border-white border-opacity-20"></div>
 
+        {/* Upcoming Events Section */}
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold text-white text-opacity-80 px-3 py-1 uppercase tracking-wide">
+            Upcoming Events
+          </h3>
+        </div>
+        <div className="space-y-2">
+          {Object.entries(groupedEvents).map(([dateLabel, events]) => (
+            <div key={dateLabel} className="space-y-1">
+              <h4 className="text-xs font-medium text-white text-opacity-60 px-3 uppercase tracking-wide">
+                {dateLabel}
+              </h4>
+              {events.map((event) => (
+                <div
+                  key={event.id}
+                  className="mx-3 bg-white bg-opacity-10 rounded-lg p-2 border border-white border-opacity-20 hover:bg-opacity-20 transition-colors cursor-pointer"
+                >
+                  <div className="text-gray-500 text-sm font-medium mb-1">
+                    {event.title}
+                  </div>
+                  <div className="text-gray-500 text-opacity-80 text-xs space-y-0.5">
+                    <div className="flex items-center gap-1">
+                      <Calendar size={10} />
+                      <span>
+                        {event.startAt} - {event.endAt}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <MapPin size={10} />
+                      <span>{event.location}</span>
+                    </div>
+                    <div className="text-coral text-xs font-medium">
+                      {event.club}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        {/* Divider */}
+        <div className="border-t border-white border-opacity-20"></div>
+
         <NavigationMenu className="w-full">
           <NavigationMenuList className="flex flex-col space-y-2 w-full">
             {/* Main Navigation Items */}
@@ -203,50 +247,6 @@ const Navbar: React.FC = () => {
             ))}
           </NavigationMenuList>
         </NavigationMenu>
-
-        {/* Divider */}
-        <div className="border-t border-white border-opacity-20"></div>
-
-        {/* Upcoming Events Section */}
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-white text-opacity-80 px-3 py-1 uppercase tracking-wide">
-            Upcoming Events
-          </h3>
-          <div className="space-y-2">
-            {Object.entries(groupedEvents).map(([dateLabel, events]) => (
-              <div key={dateLabel} className="space-y-1">
-                <h4 className="text-xs font-medium text-white text-opacity-60 px-3 uppercase tracking-wide">
-                  {dateLabel}
-                </h4>
-                {events.map((event) => (
-                  <div
-                    key={event.id}
-                    className="mx-3 bg-white bg-opacity-10 rounded-lg p-2 border border-white border-opacity-20 hover:bg-opacity-20 transition-colors cursor-pointer"
-                  >
-                    <div className="text-gray-500 text-sm font-medium mb-1">
-                      {event.title}
-                    </div>
-                    <div className="text-gray-500 text-opacity-80 text-xs space-y-0.5">
-                      <div className="flex items-center gap-1">
-                        <Calendar size={10} />
-                        <span>
-                          {event.startAt} - {event.endAt}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <MapPin size={10} />
-                        <span>{event.location}</span>
-                      </div>
-                      <div className="text-coral text-xs font-medium">
-                        {event.club}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
 
         {/* Divider */}
         <div className="border-t border-white border-opacity-20"></div>
