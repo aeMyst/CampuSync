@@ -1,13 +1,19 @@
 package com.campusync.backend.features.university.application;
 
+import com.campusync.backend.features.su.persistence.StudentUnion;
+import com.campusync.backend.features.su.persistence.StudentUnionRepository;
+import com.campusync.backend.features.su.persistence.SuMembership;
+import com.campusync.backend.features.su.persistence.SuMembershipRepository;
+import com.campusync.backend.features.su.persistence.SuMembershipRole;
+import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.features.university.api.dto.ApproveUniversityResponseDto;
 import com.campusync.backend.features.university.exceptions.UniversityAlreadyApprovedException;
 import com.campusync.backend.features.university.exceptions.UniversityNotFoundException;
-import com.campusync.backend.features.university.persistence.ApprovalStatus;
 import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
 import com.campusync.backend.features.user.persistence.User;
 import com.campusync.backend.features.user.persistence.UserRepository;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -18,10 +24,19 @@ public class ApproveUniversityService {
 
     private final UniversityRepository universityRepository;
     private final UserRepository userRepository;
+    private final StudentUnionRepository studentUnionRepository;
+    private final SuMembershipRepository suMembershipRepository;
 
-    public ApproveUniversityService(UniversityRepository universityRepository, UserRepository userRepository) {
+    public ApproveUniversityService(
+            UniversityRepository universityRepository,
+            UserRepository userRepository,
+            StudentUnionRepository studentUnionRepository,
+            SuMembershipRepository suMembershipRepository
+    ) {
         this.universityRepository = universityRepository;
         this.userRepository = userRepository;
+        this.studentUnionRepository = studentUnionRepository;
+        this.suMembershipRepository = suMembershipRepository;
     }
 
     @Transactional
@@ -40,6 +55,23 @@ public class ApproveUniversityService {
         university.setApprovedBy(approver.getUserId());
 
         University saved = universityRepository.save(university);
+
+        StudentUnion studentUnion = new StudentUnion(
+                UUID.randomUUID(),
+                saved.getUniversityName() + " Student Union",
+                saved.getId(),
+                ApprovalStatus.PENDING
+        );
+        StudentUnion savedSu = studentUnionRepository.save(studentUnion);
+
+        SuMembership presidentMembership = new SuMembership(
+                UUID.randomUUID(),
+                savedSu.getId(),
+                saved.getRequestedUserId(),
+                SuMembershipRole.SU_PRESIDENT,
+                LocalDateTime.now()
+        );
+        suMembershipRepository.save(presidentMembership);
 
         return new ApproveUniversityResponseDto(
                 saved.getId(),

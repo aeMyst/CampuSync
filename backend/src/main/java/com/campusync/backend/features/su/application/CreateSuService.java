@@ -6,7 +6,7 @@ import com.campusync.backend.features.su.exceptions.SuUniversityNotFoundExceptio
 import com.campusync.backend.features.su.exceptions.UniversityNotApprovedException;
 import com.campusync.backend.features.su.persistence.StudentUnion;
 import com.campusync.backend.features.su.persistence.StudentUnionRepository;
-import com.campusync.backend.features.university.persistence.ApprovalStatus;
+import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
 import java.util.UUID;
@@ -39,7 +39,8 @@ public class CreateSuService {
         StudentUnion studentUnion = new StudentUnion(
                 UUID.randomUUID(),
                 request.name(),
-                request.universityId()
+                request.universityId(),
+                ApprovalStatus.PENDING
         );
 
         StudentUnion saved = studentUnionRepository.save(studentUnion);
