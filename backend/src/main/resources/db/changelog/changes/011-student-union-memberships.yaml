@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-student-union-memberships
+      author: ryan
+      changes:
+        - createTable:
+            tableName: student_unions_memberships
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: student_union_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_sum_student_union
+                    references: student_unions(id)
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_sum_user
+                    references: users(user_id)
+              - column:
+                  name: role
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: join_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unjoin_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true

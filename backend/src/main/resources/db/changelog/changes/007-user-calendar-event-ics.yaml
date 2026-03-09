@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-user-calendar-event-ics
+      author: peter
+      objectQuotingStrategy: QUOTE_ALL_OBJECTS
+      changes:
+        - addColumn:
+            tableName: user_calendar_event
+            columns:
+              - column:
+                  name: description
+                  type: VARCHAR(4000)
+              - column:
+                  name: external_uid
+                  type: VARCHAR(255)
+              - column:
+                  name: source_type
+                  type: VARCHAR(50)
+                  defaultValue: manual
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            indexName: idx_user_calendar_event_calendar_uid
+            tableName: user_calendar_event
+            columns:
+              - column:
+                  name: calendar_id
+              - column:
+                  name: external_uid

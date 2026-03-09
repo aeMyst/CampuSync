@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-su-status
+      author: ryan
+      changes:
+        - addColumn:
+            tableName: student_unions
+            columns:
+              - column:
+                  name: status
+                  type: VARCHAR(50)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
