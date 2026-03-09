@@ -17,7 +17,7 @@ export default function TopNav() {
           <Input
             type="text"
             placeholder="Search clubs and events..."
-            className="w-full rounded-full border-[#EF6F6C] pl-10 focus:border-[#EF6F6C] focus:ring-[#EF6F6C]/20 focus-visible:border-[#EF6F6C] focus-visible:ring-[#EF6F6C]/20"
+            className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
           />
         </div>
       </div>
@@ -26,11 +26,11 @@ export default function TopNav() {
       <div className="flex items-center gap-3">
         <button
           type="button"
-          className="rounded-full border border-[#EF6F6C] px-4 py-1 text-sm font-medium text-[#EF6F6C] bg-transparent"
+          className="rounded-full border border-university-accent px-4 py-1 text-sm font-medium text-university-accent bg-transparent"
         >
           Student
         </button>
-        <div className="h-9 w-9 rounded-full bg-[#EF6F6C]" />
+        <div className="h-9 w-9 rounded-full bg-university-accent" />
       </div>
     </header>
   );
