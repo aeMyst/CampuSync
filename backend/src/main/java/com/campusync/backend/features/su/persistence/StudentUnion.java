@@ -1,5 +1,6 @@
 package com.campusync.backend.features.su.persistence;
 
+import com.campusync.backend.common.enums.ApprovalStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -24,12 +25,12 @@ public class StudentUnion {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    private SuStatus status;
+    private ApprovalStatus status;
 
     protected StudentUnion() {
     }
 
-    public StudentUnion(UUID id, String name, UUID universityId, SuStatus status) {
+    public StudentUnion(UUID id, String name, UUID universityId, ApprovalStatus status) {
         this.id = id;
         this.name = name;
         this.universityId = universityId;
@@ -56,11 +57,11 @@ public class StudentUnion {
         this.universityId = universityId;
     }
 
-    public SuStatus getStatus() {
+    public ApprovalStatus getStatus() {
         return status;
     }
 
-    public void setStatus(SuStatus status) {
+    public void setStatus(ApprovalStatus status) {
         this.status = status;
     }
 }
