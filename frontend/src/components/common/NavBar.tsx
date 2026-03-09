@@ -30,6 +30,12 @@ interface CalendarEvent {
   date: Date;
 }
 
+interface Club {
+  id: string;
+  name: string;
+  role: string;
+}
+
 const Navbar: React.FC = () => {
   // dynamic styling for selected nav menu item
   const location = useLocation();
@@ -121,6 +127,20 @@ const Navbar: React.FC = () => {
       location: "Gym A",
       club: "Sports Club",
       date: new Date(2026, 2, 9), // Today
+    },
+  ];
+
+  // Mock executive member clubs data
+  const mockExecutiveClubs: Club[] = [
+    {
+      id: "1",
+      name: "Computer Science Club",
+      role: "President",
+    },
+    {
+      id: "2",
+      name: "Debate Society",
+      role: "Vice President",
     },
   ];
 
@@ -229,9 +249,9 @@ const Navbar: React.FC = () => {
         {/* Divider */}
         <div className="border-t border-white border-opacity-20"></div>
 
+        {/* Calendar Items */}
         <NavigationMenu className="w-full">
           <NavigationMenuList className="flex flex-col space-y-2 w-full">
-            {/* Main Navigation Items */}
             {mainNavigation.items.map((item) => (
               <NavigationMenuItem key={item.href} className="w-full">
                 <NavigationMenuLink
@@ -247,6 +267,36 @@ const Navbar: React.FC = () => {
             ))}
           </NavigationMenuList>
         </NavigationMenu>
+
+        {/* Divider */}
+        <div className="border-t border-white border-opacity-20"></div>
+
+        {/* Executive Member Section */}
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold text-white text-opacity-80 px-3 py-1 uppercase tracking-wide">
+            Executive Member
+          </h3>
+          <div className="space-y-2">
+            {mockExecutiveClubs.map((club) => (
+              <div
+                key={club.id}
+                className="mx-3 bg-white bg-opacity-10 rounded-lg p-2 border border-white border-opacity-20 hover:bg-opacity-20 transition-colors cursor-pointer"
+              >
+                <div className="text-coral text-sm font-medium mb-1">
+                  {club.name}
+                </div>
+                <div className="text-gray-500 text-opacity-80 text-xs space-y-0.5">
+                  <div className="text-gray-500 text-xs font-medium">
+                    {club.role}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Users size={10} />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* Divider */}
         <div className="border-t border-white border-opacity-20"></div>
