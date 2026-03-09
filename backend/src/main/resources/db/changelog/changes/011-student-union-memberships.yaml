@@ -25,7 +25,7 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     foreignKeyName: fk_sum_user
-                    references: users(id)
+                    references: users(user_id)
               - column:
                   name: role
                   type: VARCHAR(50)
