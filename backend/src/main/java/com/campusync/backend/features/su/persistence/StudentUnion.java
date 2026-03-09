@@ -2,6 +2,8 @@ package com.campusync.backend.features.su.persistence;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
@@ -20,13 +22,18 @@ public class StudentUnion {
     @Column(name = "university_id", nullable = false)
     private UUID universityId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private SuStatus status;
+
     protected StudentUnion() {
     }
 
-    public StudentUnion(UUID id, String name, UUID universityId) {
+    public StudentUnion(UUID id, String name, UUID universityId, SuStatus status) {
         this.id = id;
         this.name = name;
         this.universityId = universityId;
+        this.status = status;
     }
 
     public UUID getId() {
@@ -47,6 +54,14 @@ public class StudentUnion {
 
     public void setUniversityId(UUID universityId) {
         this.universityId = universityId;
+    }
+
+    public SuStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(SuStatus status) {
+        this.status = status;
     }
 }
 
