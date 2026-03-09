@@ -23,3 +23,5 @@ databaseChangeLog:
       file: db/changelog/changes/009-university-deny-reason.yaml
   - include:
       file: db/changelog/changes/010-su-table.yaml
+  - include:
+      file: db/changelog/changes/011-student-union-memberships.yaml
