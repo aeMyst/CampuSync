@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import logoSrc from "@/assets/campusync-logo.svg";
 import {
   Collapsible,
@@ -51,10 +52,12 @@ export default function TopNav({
   const initials = getInitials(userName);
 
   return (
-    <header className="relative flex w-full items-center justify-between bg-white px-6 py-2 border-b border-gray-200">
+    <header className="relative flex w-full items-center justify-between px-6">
       {/* Left: Logo */}
       <div className="flex items-center">
-        <img src={logoSrc} alt="CampuSync Logo" className="h-16 w-auto" />
+        <Link to="/">
+          <img src={logoSrc} alt="CampuSync Logo" className="h-22 w-auto" />
+        </Link>
       </div>
 
       {/* Center: Search Bar */}
