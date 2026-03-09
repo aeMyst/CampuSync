@@ -24,7 +24,7 @@ const Navbar: React.FC = () => {
   };
 
   return (
-    <nav className="fixed left-0 top-0 h-full w-64 bg-coral text-white font-medium border-r shadow-sm">
+    <nav className="h-full w-64 bg-coral text-white font-medium border-r shadow-sm shrink-0">
       <div className="p-4">
         <NavigationMenu className="w-full">
           <NavigationMenuList className="flex flex-col space-y-2 w-full">
