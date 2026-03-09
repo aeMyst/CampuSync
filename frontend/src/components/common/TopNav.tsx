@@ -32,14 +32,14 @@ export default function TopNav({
   const initials = getInitials(userName);
 
   return (
-    <header className="flex w-full items-center justify-between bg-white px-6 py-2 border-b border-gray-200">
+    <header className="relative flex w-full items-center justify-between bg-white px-6 py-2 border-b border-gray-200">
       {/* Left: Logo */}
       <div className="flex items-center">
         <img src={logoSrc} alt="CampuSync Logo" className="h-16 w-auto" />
       </div>
 
       {/* Center: Search Bar */}
-      <div className="flex-1 max-w-xl mx-8">
+      <div className="absolute left-1/2 -translate-x-1/2 w-full max-w-xl px-6">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <Input
@@ -71,9 +71,14 @@ export default function TopNav({
             align="end"
             className="bg-university-accent border-none p-3 rounded-2xl shadow-lg"
           >
-            <div className="px-3 py-2 text-white">
-              <p className="font-semibold">{userName}</p>
-              <p className="text-sm text-white/70">{universityName}</p>
+            <div className="flex items-center gap-3 px-3 py-2">
+              <div className="h-10 w-10 rounded-full bg-university-accent border-2 border-white flex items-center justify-center text-white text-sm font-semibold shrink-0">
+                {initials}
+              </div>
+              <div className="text-white">
+                <p className="font-semibold">{userName}</p>
+                <p className="text-sm text-white/70">{universityName}</p>
+              </div>
             </div>
             <DropdownMenuSeparator className="bg-white/30 my-2" />
             <div className="space-y-2">
