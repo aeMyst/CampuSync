@@ -18,13 +18,13 @@ const Navbar: React.FC = () => {
   const getLinkClass = (path: string) => {
     const baseClass = "block w-full text-left px-4 py-2 rounded-md";
     const activeClass = isActive(path)
-      ? "bg-white text-coral"
-      : "hover:bg-white hover:text-coral";
+      ? "bg-white text-university-accent"
+      : "hover:bg-white hover:text-university-accent";
     return `${baseClass} ${activeClass}`;
   };
 
   return (
-    <nav className="h-full w-64 bg-coral text-white font-medium border-r shadow-sm shrink-0">
+    <nav className="h-full w-64 bg-university-accent text-white font-medium border-r shadow-sm shrink-0">
       <div className="p-4">
         <NavigationMenu className="w-full">
           <NavigationMenuList className="flex flex-col space-y-2 w-full">
