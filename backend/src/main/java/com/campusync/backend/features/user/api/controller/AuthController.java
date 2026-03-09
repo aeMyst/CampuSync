@@ -23,6 +23,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Handles user registration and login.
+ * Exception handlers are kept local to this controller since auth errors are specific to these endpoints.
+ */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {

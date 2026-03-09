@@ -9,6 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
 
+/**
+ * Represents a Student Union (SU) tied to a specific university.
+ * An SU starts in PENDING status and must be approved before it is active.
+ */
 @Entity
 @Table(name = "student_unions")
 public class StudentUnion {

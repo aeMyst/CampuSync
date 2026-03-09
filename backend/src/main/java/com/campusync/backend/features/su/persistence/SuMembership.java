@@ -9,6 +9,10 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/**
+ * Tracks a user's membership in a Student Union.
+ * {@code unjoinAt} is null while the membership is active; set when the user leaves.
+ */
 @Entity
 @Table(name = "student_unions_memberships")
 public class SuMembership {

@@ -56,6 +56,8 @@ public class ApproveUniversityService {
 
         University saved = universityRepository.save(university);
 
+        // Auto-create a default Student Union for the newly approved university.
+        // The user who originally submitted the request becomes its SU_PRESIDENT.
         StudentUnion studentUnion = new StudentUnion(
                 UUID.randomUUID(),
                 saved.getUniversityName() + " Student Union",
