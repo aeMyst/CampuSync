@@ -128,6 +128,16 @@ const Navbar: React.FC = () => {
       club: "Sports Club",
       date: new Date(2026, 2, 9), // Today
     },
+    {
+      id: "3",
+      calendarID: "1",
+      title: "Basketball Game",
+      startAt: "7:00 PM",
+      endAt: "8:00 PM",
+      location: "Gym A",
+      club: "Sports Club",
+      date: new Date(2026, 2, 9), // Today
+    },
   ];
 
   // Mock executive member clubs data
@@ -181,7 +191,7 @@ const Navbar: React.FC = () => {
   const groupedEvents = groupEventsByDate(mockUpcomingEvents);
 
   return (
-    <nav className="left-0 top-0 m-2 h-[calc(100vh-1rem)] w-80 bg-coral text-white font-medium border-r shadow-sm overflow-y-auto rounded-2xl">
+    <nav className="left-0 top-0 m-2 h-[calc(100vh-1rem)] w-60 bg-coral text-white font-medium border-r shadow-sm overflow-y-auto rounded-2xl">
       <div className="p-3 space-y-4">
         {/* Calendar Items */}
         <NavigationMenu className="w-full">
@@ -206,44 +216,36 @@ const Navbar: React.FC = () => {
         <div className="border-t border-white border-opacity-20"></div>
 
         {/* Upcoming Events Section */}
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-white text-opacity-80 px-3 py-1 uppercase tracking-wide">
+        <div className="space-y-3 px-3 bg-white rounded-2xl">
+          <h3 className="text-sm font-semibold text-coral py-1 uppercase tracking-wide">
             Upcoming Events
           </h3>
-        </div>
-        <div className="space-y-2">
-          {Object.entries(groupedEvents).map(([dateLabel, events]) => (
-            <div key={dateLabel} className="space-y-1">
-              <h4 className="text-xs font-medium text-white text-opacity-60 px-3 uppercase tracking-wide">
-                {dateLabel}
-              </h4>
-              {events.map((event) => (
-                <div
-                  key={event.id}
-                  className="mx-3 bg-white bg-opacity-10 rounded-lg p-2 border border-white border-opacity-20 hover:bg-opacity-20 transition-colors cursor-pointer"
-                >
-                  <div className="text-gray-500 text-sm font-medium mb-1">
-                    {event.title}
-                  </div>
-                  <div className="text-gray-500 text-opacity-80 text-xs space-y-0.5">
-                    <div className="flex items-center gap-1">
-                      <Calendar size={10} />
-                      <span>
-                        {event.startAt} - {event.endAt}
-                      </span>
+          <div className="space-y-3">
+            {Object.entries(groupedEvents).map(([dateLabel, events]) => (
+              <div key={dateLabel} className="space-y-2">
+                <h4 className="text-xs font-medium text-gray-400 uppercase tracking-wide">
+                  {dateLabel}
+                </h4>
+                {events.map((event) => (
+                  <div
+                    key={event.id}
+                    className="hover:opacity-80 transition-opacity cursor-pointer"
+                  >
+                    <div className="text-coral text-sm font-bold">
+                      {event.startAt}
                     </div>
-                    <div className="flex items-center gap-1">
-                      <MapPin size={10} />
-                      <span>{event.location}</span>
+                    <div className="text-gray-500 text-opacity-60 text-xs">
+                      {event.title}
                     </div>
-                    <div className="text-coral text-xs font-medium">
-                      {event.club}
+                    <div className="text-gray-400 text-xs flex items-center gap-1">
+                      <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
+                      <span>{event.club}</span>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          ))}
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Divider */}
@@ -280,17 +282,14 @@ const Navbar: React.FC = () => {
             {mockExecutiveClubs.map((club) => (
               <div
                 key={club.id}
-                className="mx-3 bg-white bg-opacity-10 rounded-lg p-2 border border-white border-opacity-20 hover:bg-opacity-20 transition-colors cursor-pointer"
+                className="mx-3 bg-white bg-opacity-10 rounded-lg p-2 border border-white border-opacity-20 hover:bg-opacity-20 transition-colors cursor-pointer h-20 flex flex-col justify-between"
               >
-                <div className="text-coral text-sm font-medium mb-1">
+                <div className="text-coral text-sm font-medium truncate">
                   {club.name}
                 </div>
                 <div className="text-gray-500 text-opacity-80 text-xs space-y-0.5">
-                  <div className="text-gray-500 text-xs font-medium">
+                  <div className="text-gray-500 text-xs font-medium truncate">
                     {club.role}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Users size={10} />
                   </div>
                 </div>
               </div>
