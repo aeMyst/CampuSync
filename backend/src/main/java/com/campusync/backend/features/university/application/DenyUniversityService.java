@@ -4,7 +4,7 @@ import com.campusync.backend.features.university.api.dto.DenyUniversityRequestDt
 import com.campusync.backend.features.university.api.dto.DenyUniversityResponseDto;
 import com.campusync.backend.features.university.exceptions.UniversityAlreadyDeniedException;
 import com.campusync.backend.features.university.exceptions.UniversityNotFoundException;
-import com.campusync.backend.features.university.persistence.ApprovalStatus;
+import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
 import com.campusync.backend.features.user.persistence.UserRepository;

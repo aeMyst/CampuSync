@@ -2,7 +2,7 @@ package com.campusync.backend.features.university.application;
 
 import com.campusync.backend.features.university.api.dto.CreateUniversityRequestDto;
 import com.campusync.backend.features.university.api.dto.CreateUniversityResponseDto;
-import com.campusync.backend.features.university.persistence.ApprovalStatus;
+import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
 import com.campusync.backend.features.user.persistence.User;

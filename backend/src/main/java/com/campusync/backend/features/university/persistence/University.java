@@ -1,5 +1,6 @@
 package com.campusync.backend.features.university.persistence;
 
+import com.campusync.backend.common.enums.ApprovalStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

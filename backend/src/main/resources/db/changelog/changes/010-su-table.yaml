@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-su-table
+      author: ryan
+      changes:
+        - createTable:
+            tableName: student_unions
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: university_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_su_university
+                    references: universities(id)

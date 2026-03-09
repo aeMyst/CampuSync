@@ -1,6 +1,6 @@
 package com.campusync.backend.features.university.api.dto;
 
-import com.campusync.backend.features.university.persistence.ApprovalStatus;
+import com.campusync.backend.common.enums.ApprovalStatus;
 import java.util.UUID;
 
 public record DenyUniversityResponseDto(
