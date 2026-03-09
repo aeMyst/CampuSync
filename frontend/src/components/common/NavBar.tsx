@@ -40,7 +40,7 @@ const Navbar: React.FC = () => {
   // styles based on if the item is selected or not
   const getLinkClass = (path: string) => {
     const baseClass =
-      "flex items-center gap-3 w-full text-left px-4 py-3 rounded-md transition-colors";
+      "flex items-center gap-2 w-full text-left px-3 py-2 rounded-md transition-colors";
     const activeClass = isActive(path)
       ? "bg-white text-coral"
       : "text-white hover:bg-white hover:bg-opacity-10";
@@ -162,7 +162,7 @@ const Navbar: React.FC = () => {
 
   return (
     <nav className="left-0 top-0 m-2 h-[calc(100vh-1rem)] w-80 bg-coral text-white font-medium border-r shadow-sm overflow-y-auto rounded-2xl">
-      <div className="p-4 space-y-6">
+      <div className="p-3 space-y-4">
         {/* Calendar Items */}
         <NavigationMenu className="w-full">
           <NavigationMenuList className="flex flex-col space-y-2 w-full">
@@ -172,9 +172,9 @@ const Navbar: React.FC = () => {
                   href={item.href}
                   className={getLinkClass(item.href)}
                 >
-                  <div className="flex items-center w-full gap-3 px-3 py-2">
-                    <span className="w-5 flex justify-center">{item.icon}</span>
-                    <span className="flex-1">{item.label}</span>
+                  <div className="flex items-center w-full gap-2 px-2 py-1">
+                    <span className="w-4 flex justify-center">{item.icon}</span>
+                    <span className="flex-1 text-sm">{item.label}</span>
                   </div>
                 </NavigationMenuLink>
               </NavigationMenuItem>
@@ -194,9 +194,9 @@ const Navbar: React.FC = () => {
                   href={item.href}
                   className={getLinkClass(item.href)}
                 >
-                  <div className="flex items-center w-full gap-3 px-3 py-2">
-                    <span className="w-5 flex justify-center">{item.icon}</span>
-                    <span className="flex-1">{item.label}</span>
+                  <div className="flex items-center w-full gap-2 px-2 py-1">
+                    <span className="w-4 flex justify-center">{item.icon}</span>
+                    <span className="flex-1 text-sm">{item.label}</span>
                   </div>
                 </NavigationMenuLink>
               </NavigationMenuItem>
@@ -208,32 +208,33 @@ const Navbar: React.FC = () => {
         <div className="border-t border-white border-opacity-20"></div>
 
         {/* Upcoming Events Section */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-semibold text-white text-opacity-80 px-4 py-2 uppercase tracking-wide">
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold text-white text-opacity-80 px-3 py-1 uppercase tracking-wide">
             Upcoming Events
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {Object.entries(groupedEvents).map(([dateLabel, events]) => (
-              <div key={dateLabel} className="space-y-2">
-                <h4 className="text-xs font-medium text-white text-opacity-60 px-4 uppercase tracking-wide">
+              <div key={dateLabel} className="space-y-1">
+                <h4 className="text-xs font-medium text-white text-opacity-60 px-3 uppercase tracking-wide">
                   {dateLabel}
                 </h4>
                 {events.map((event) => (
                   <div
                     key={event.id}
-                    className="mx-4 bg-white bg-opacity-10 rounded-lg p-3 border border-white border-opacity-20 hover:bg-opacity-20 transition-colors cursor-pointer"
+                    className="mx-3 bg-white bg-opacity-10 rounded-lg p-2 border border-white border-opacity-20 hover:bg-opacity-20 transition-colors cursor-pointer"
                   >
                     <div className="text-gray-500 text-sm font-medium mb-1">
                       {event.title}
                     </div>
-                    <div className="text-gray-500 text-opacity-80 text-xs space-y-1">
-                      <div className="flex items-center gap-2">
-                        <Calendar size={12} />
-                        <span>{event.startAt}</span>
-                        <span>{event.endAt}</span>
+                    <div className="text-gray-500 text-opacity-80 text-xs space-y-0.5">
+                      <div className="flex items-center gap-1">
+                        <Calendar size={10} />
+                        <span>
+                          {event.startAt} - {event.endAt}
+                        </span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <MapPin size={12} />
+                      <div className="flex items-center gap-1">
+                        <MapPin size={10} />
                         <span>{event.location}</span>
                       </div>
                       <div className="text-coral text-xs font-medium">
