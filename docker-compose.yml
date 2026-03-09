@@ -35,5 +35,43 @@ services:
     ports:
       - "5173:5173"
 
+  seaweedfs-master:
+    image: chrislusf/seaweedfs
+    container_name: campusync-seaweedfs-master
+    command: "master -ip=seaweedfs-master -ip.bind=0.0.0.0 -mdir=/data"
+    ports:
+      - "9333:9333"
+      - "19333:19333"
+    volumes:
+      - swfs_master:/data
+
+  seaweedfs-volume:
+    image: chrislusf/seaweedfs
+    container_name: campusync-seaweedfs-volume
+    command: "volume -mserver=seaweedfs-master:9333 -ip=seaweedfs-volume -ip.bind=0.0.0.0 -port=8080 -dir=/data"
+    ports:
+      - "8082:8080"
+      - "18082:18080"
+    volumes:
+      - swfs_volume:/data
+    depends_on:
+      - seaweedfs-master
+
+  seaweedfs-filer:
+    image: chrislusf/seaweedfs
+    container_name: campusync-seaweedfs-filer
+    command: "filer -master=seaweedfs-master:9333 -ip=seaweedfs-filer -ip.bind=0.0.0.0"
+    ports:
+      - "8888:8888"
+      - "18888:18888"
+    volumes:
+      - swfs_filer:/data
+    depends_on:
+      - seaweedfs-master
+      - seaweedfs-volume
+
 volumes:
   pgdata:
+  swfs_master:
+  swfs_volume:
+  swfs_filer:
