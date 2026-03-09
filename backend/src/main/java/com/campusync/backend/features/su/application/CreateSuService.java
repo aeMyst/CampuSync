@@ -32,10 +32,12 @@ public class CreateSuService {
         University university = universityRepository.findById(request.universityId())
                 .orElseThrow(() -> new SuUniversityNotFoundException(request.universityId()));
 
+        // A Student Union can only be created under an already-approved university
         if (university.getApprovalStatus() != ApprovalStatus.APPROVED) {
             throw new UniversityNotApprovedException(request.universityId());
         }
 
+        // New SUs start as PENDING until further approval logic is applied
         StudentUnion studentUnion = new StudentUnion(
                 UUID.randomUUID(),
                 request.name(),

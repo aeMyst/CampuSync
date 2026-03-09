@@ -28,6 +28,8 @@ public class CreateUniversityRequestService {
         User requester = userRepository.findByEmail(requesterEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + requesterEmail));
 
+        // Email domain is normalised to lowercase; name and domain are trimmed.
+        // Time-ordered UUID keeps database inserts efficient.
         University university = new University(
                 UuidCreator.getTimeOrderedEpoch(),
                 request.universityName().trim(),

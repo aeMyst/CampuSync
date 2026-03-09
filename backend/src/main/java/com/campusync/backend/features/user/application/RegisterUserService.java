@@ -37,6 +37,7 @@ public class RegisterUserService {
 
     @Transactional
     public RegisterUserResponse register(RegisterUserRequest request) {
+        // Normalise inputs: email to lowercase, lastName converted to null if blank
         String normalizedEmail = request.email().trim().toLowerCase();
         String normalizedLastName = request.lastName() == null || request.lastName().trim().isEmpty()
                 ? null
@@ -61,6 +62,7 @@ public class RegisterUserService {
         User savedUser = userRepository.save(user);
         String token = jwtService.generateToken(savedUser.getUserId(), savedUser.getEmail());
 
+        // Every user gets a personal calendar created automatically on registration
         Calendar calendar = new Calendar(
                 UuidCreator.getTimeOrderedEpoch(),
                 savedUser.getUserId()

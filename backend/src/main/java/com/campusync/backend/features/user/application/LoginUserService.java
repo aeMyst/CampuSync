@@ -25,6 +25,8 @@ public class LoginUserService {
     public LoginUserResponse login(LoginUserRequest request) {
         String normalizedEmail = request.email().trim().toLowerCase();
 
+        // Intentionally throw the same exception for unknown email and wrong password
+        // to avoid leaking which credential is incorrect.
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(InvalidCredentialsException::new);
 
