@@ -1,5 +1,10 @@
 import logoSrc from "@/assets/campusync-logo.svg";
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -7,7 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { LogOut, Search, User } from "lucide-react";
+import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
+import { useState } from "react";
 
 // TODO: replace these props with real user data from AuthContext once auth is set up
 interface TopNavProps {
@@ -21,6 +27,19 @@ export default function TopNav({
   userName = "Osha Wott",
   universityName = "University of Calgary",
 }: TopNavProps) {
+  // TODO: derive from AuthContext memberships object once auth is set up, soemthing like:
+  // const isExec = Object.values(memberships).some(roles => roles.includes("Club_Exec"))
+  const isExec = true;
+
+  // TODO: derive from AuthContext memberships object once auth is set up, something like:
+  // const isSU = Object.values(memberships).some(roles => roles.includes("SU_Member"))
+  const isSU = true;
+
+  // TODO: replace with role state from AuthContext once auth is set up
+  const [role, setRole] = useState<"Student" | "Executive" | "Student Union">("Student");
+
+  const [roleOpen, setRoleOpen] = useState(false);
+
   // TODO: replace initials with actual avatar image once auth is setup, use avatarUrl from AuthContext, fall back to initials if no photo is set
   const getInitials = (name: string) => {
     const words = name.trim().split(/\s+/);
@@ -52,12 +71,71 @@ export default function TopNav({
 
       {/* Right: Role Badge + Avatar */}
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          className="rounded-full border border-university-accent px-4 py-1 text-sm font-medium text-university-accent bg-transparent"
-        >
-          Student
-        </button>
+        <div className="relative">
+          <Collapsible open={roleOpen} onOpenChange={setRoleOpen}>
+            <CollapsibleTrigger asChild>
+              <button
+                type="button"
+                className={`relative w-36 px-2 py-2 text-sm font-medium cursor-pointer border border-university-accent ${
+                  role === "Student"
+                    ? "bg-white text-university-accent"
+                    : "bg-university-accent text-white"
+                } ${roleOpen ? "rounded-t-lg" : "rounded-lg"}`}
+              >
+                <span className="block w-full text-center pr-4">{role}</span>
+                {roleOpen ? (
+                  <ChevronUp className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" />
+                ) : (
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" />
+                )}
+              </button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="absolute top-full right-0 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 overflow-hidden">
+              <div className="w-36 bg-white border-l border-r border-b border-university-accent rounded-b-lg shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRole("Student");
+                    setRoleOpen(false);
+                  }}
+                  className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white ${
+                    role === "Student" ? "font-semibold" : ""
+                  } ${!isExec && !isSU ? "rounded-b-lg" : ""}`}
+                >
+                  Student
+                </button>
+                {isExec && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRole("Executive");
+                      setRoleOpen(false);
+                    }}
+                    className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white ${
+                      role === "Executive" ? "font-semibold" : ""
+                    } ${!isSU ? "rounded-b-lg" : ""}`}
+                  >
+                    Executive
+                  </button>
+                )}
+                {isSU && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRole("Student Union");
+                      setRoleOpen(false);
+                    }}
+                    className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white rounded-b-lg ${
+                      role === "Student Union" ? "font-semibold" : ""
+                    }`}
+                  >
+                    Student Union
+                  </button>
+                )}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+        </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
