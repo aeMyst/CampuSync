@@ -191,7 +191,7 @@ const Navbar: React.FC = () => {
   const groupedEvents = groupEventsByDate(mockUpcomingEvents);
 
   return (
-    <nav className="left-0 top-0 m-2 h-[calc(100vh-1rem)] w-60 bg-university-accent text-white font-medium border-r shadow-sm overflow-y-auto rounded-2xl">
+    <nav className="left-0 top-0 h-[calc(100%-1rem)] w-60 bg-university-accent text-white font-medium border-r shadow-sm overflow-y-auto rounded-2xl">
       <div className="p-3 space-y-4">
         {/* Calendar Items */}
         <NavigationMenu className="w-full">
@@ -217,7 +217,7 @@ const Navbar: React.FC = () => {
 
         {/* Upcoming Events Section */}
         <div className="space-y-3 px-3 bg-white rounded-2xl">
-          <h3 className="text-sm font-semibold text-coral py-1 uppercase tracking-wide">
+          <h3 className="text-sm font-semibold text-university-accent py-1 uppercase tracking-wide">
             Upcoming Events
           </h3>
           <div className="space-y-3">
@@ -231,7 +231,7 @@ const Navbar: React.FC = () => {
                     key={event.id}
                     className="hover:opacity-80 transition-opacity cursor-pointer"
                   >
-                    <div className="text-coral text-sm font-bold">
+                    <div className="text-university-accent text-sm font-bold">
                       {event.startAt}
                     </div>
                     <div className="text-gray-500 text-opacity-60 text-xs">
@@ -284,7 +284,7 @@ const Navbar: React.FC = () => {
                 key={club.id}
                 className="mx-3 bg-white bg-opacity-10 rounded-lg p-2 border border-white border-opacity-20 hover:bg-opacity-20 transition-colors cursor-pointer h-20 flex flex-col justify-between"
               >
-                <div className="text-coral text-sm font-medium truncate">
+                <div className="text-university-accent text-sm font-medium truncate">
                   {club.name}
                 </div>
                 <div className="text-gray-500 text-opacity-80 text-xs space-y-0.5">
