@@ -8,6 +8,7 @@ import campusyncLogo from "../../assets/campusync-logo.svg";
 import faqIcon from "../../assets/info.svg";
 import aboutIcon from "../../assets/book_open.svg";
 
+// TODO: add integrated endpoints to login
 export default function Login() {
     const navigate = useNavigate();
 
@@ -17,7 +18,7 @@ export default function Login() {
                     <Button
                         asChild
                         variant="outline"
-                        className="h-12 rounded-xl border-2 border-coral bg-white px-7 font-bold text-coral hover:bg-[#fff5f5]"
+                        className="h-12 rounded-xl border-2 border-university-accent bg-white px-7 font-bold text-university-accent hover:bg-[#fff5f5]"
                     >
                         <Link to="/about" className="flex items-center gap-2">
                             <img src={aboutIcon} alt="About icon" className="h-7 w-7" />
@@ -28,7 +29,7 @@ export default function Login() {
                     <Button
                         asChild
                         variant="outline"
-                        className="h-12 rounded-xl border-2 border-coral bg-white px-7 font-bold text-coral hover:bg-[#fff5f5]"
+                        className="h-12 rounded-xl border-2 border-university-accent bg-white px-7 font-bold text-university-accent hover:bg-[#fff5f5]"
                     >
                         <Link to="/faq" className="flex items-center gap-2">
                             <img src={faqIcon} alt="FAQ icon" className="h-7 w-7" />
@@ -38,7 +39,7 @@ export default function Login() {
                 </div>
 
             <div className="flex flex-1 items-center justify-center">
-                <div className="w-full max-w-[1250px] rounded-[30px] bg-coral px-6 py-10 sm:px-10 sm:py-14">
+                <div className="w-full max-w-[1250px] rounded-[30px] bg-university-accent px-6 py-10 sm:px-10 sm:py-14">
                     <div className="mx-auto grid max-w-[1000px] items-center gap-10 md:grid-cols-2">
                         <div className="flex flex-col items-center text-center">
                             <div className="mb-8 flex justify-center">
@@ -52,20 +53,20 @@ export default function Login() {
 
                         <Card className="w-full rounded-2xl border-0 bg-[#f8f8f8] shadow-md">
                             <CardContent className="px-6 py-7 sm:px-8">
-                                <h2 className="mb-6 text-center text-3xl font-extrabold text-coral sm:text-4xl">
+                                <h2 className="mb-6 text-center text-3xl font-extrabold text-university-accent sm:text-4xl">
                                     Login
                                 </h2>
 
                                 <form className="space-y-5">
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-bold text-coral">
+                                        <Label className="text-sm font-bold text-university-accent">
                                             Email
                                         </Label>
                                         <Input className="h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0" />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-bold text-coral">
+                                        <Label className="text-sm font-bold text-university-accent">
                                             Password
                                         </Label>
                                         <Input
@@ -74,16 +75,16 @@ export default function Login() {
                                         />
                                     </div>
 
-                                    <Button className="h-12 w-full bg-coral font-bold text-white hover:bg-[#e55f5a]">
+                                    <Button className="h-12 w-full bg-university-accent font-bold text-white hover:bg-[#e55f5a]">
                                         Sign In
                                     </Button>
                                     <Button
                                         onClick={() => navigate("/")}
-                                        className="h-12 w-full bg-coral font-bold text-white hover:bg-[#e55f5a]">
+                                        className="h-12 w-full bg-university-accent font-bold text-white hover:bg-[#e55f5a]">
                                         Back
                                     </Button>
 
-                                    <div className="flex justify-between gap-4 text-xs font-medium text-coral">
+                                    <div className="flex justify-between gap-4 text-xs font-medium text-university-accent">
                                         <Link to="/forgot-password" className="hover:underline">
                                             Forgot password?
                                         </Link>
