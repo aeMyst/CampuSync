@@ -66,8 +66,6 @@ public class RegisterUserService {
                 savedUser.getUserId()
         );
         calendarRepository.save(calendar);
-
-        String token = jwtService.generateToken(savedUser.getUserId(), savedUser.getEmail());
         return new RegisterUserResponse(token);
     }
 }
