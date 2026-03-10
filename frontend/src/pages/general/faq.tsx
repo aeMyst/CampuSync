@@ -48,9 +48,10 @@ const faqItems = [
     },
 ];
 
+// TODO: make this look better someone pls:)
 export default function FAQ() {
     return (
-        <div className="min-h-screen bg-[#eb6e6b] px-4 py-5">
+        <div className="min-h-screen bg-university-accent px-4 py-5">
             <div className="mx-auto w-full max-w-[1500px]">
                 <div className="mb-10 flex items-start justify-between gap-4">
                     <Link to="/" className="block transition hover:scale-[1.02]">
@@ -65,7 +66,7 @@ export default function FAQ() {
                         <Button
                             asChild
                             variant="secondary"
-                            className="h-11 rounded-xl bg-white px-8 text-[#ef6b67] hover:bg-[#fff5f5]"
+                            className="h-11 rounded-xl bg-white px-8 text-university-accent hover:bg-[#fff5f5]"
                         >
                             <Link to="/about">About Us</Link>
                         </Button>

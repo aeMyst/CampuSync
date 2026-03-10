@@ -8,6 +8,7 @@ import campusyncLogo from "../../assets/campusync-logo.svg";
 import faqIcon from "../../assets/info.svg";
 import aboutIcon from "../../assets/book_open.svg";
 
+// TODO: add integrated endpoints to login
 export default function Login() {
     const navigate = useNavigate();
 

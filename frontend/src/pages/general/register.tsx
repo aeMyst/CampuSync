@@ -16,12 +16,14 @@ import campusyncLogo from "../../assets/campusync-logo.svg";
 import faqIcon from "../../assets/info.svg";
 import aboutIcon from "../../assets/book_open.svg";
 
+// TODO: remove hard coded values
 const universities = [
     { value: "uofc", label: "University of Calgary", domain: "@ucalgary.ca" },
     { value: "ualberta", label: "University of Alberta", domain: "@ualberta.ca" },
     { value: "ubc", label: "University of British Columbia", domain: "@ubc.ca" },
 ];
 
+// TODO: remove hard coded values and adjust code to accommodate admin changes
 export default function Register() {
     const navigate = useNavigate();
 

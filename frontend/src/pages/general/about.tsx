@@ -3,6 +3,7 @@ import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
 import campusyncLogo from "../../assets/campusync-logo.svg";
 
+// TODO: make this look better someone pls:)
 const sections = [
     {
         title: "WHO WE ARE",
@@ -28,7 +29,7 @@ const sections = [
 
 export default function About() {
     return (
-        <div className="min-h-screen bg-[#eb6e6b] px-4 py-5">
+        <div className="min-h-screen bg-university-accent px-4 py-5">
             <div className="mx-auto w-full items-center max-w-[1500px]">
                 <div className="mb-10 flex items-start justify-between gap-4">
                     <Link to="/" className="block transition hover:scale-[1.02]">
@@ -43,7 +44,7 @@ export default function About() {
                         <Button
                             asChild
                             variant="secondary"
-                            className="h-11 rounded-xl bg-white px-8 text-[#ef6b67] hover:bg-[#fff5f5]"
+                            className="h-11 rounded-xl bg-white px-8 text-university-accent hover:bg-[#fff5f5]"
                         >
                             <Link to="/about">About Us</Link>
                         </Button>
@@ -51,7 +52,7 @@ export default function About() {
                         <Button
                             asChild
                             variant="secondary"
-                            className="h-11 rounded-xl bg-white px-8 text-[#ef6b67] hover:bg-[#fff5f5]"
+                            className="h-11 rounded-xl bg-white px-8 text-university-accent hover:bg-[#fff5f5]"
                         >
                             <Link to="/faq">FAQ</Link>
                         </Button>
