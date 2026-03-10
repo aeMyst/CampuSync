@@ -12,8 +12,8 @@ export default function Login() {
     const navigate = useNavigate();
 
     return (
-        <div className="mx-auto flex min-h-[92vh] w-full max-w-[1500px] flex-col rounded-[18px] p-4 sm:p-6">
-                <div className="flex justify-end gap-4">
+        <div className="mx-auto flex min-h-screen w-full max-w-[1500px] flex-col p-4 sm:p-6">
+                <div className="flex justify-end gap-4 mb-6 flex-shrink-0">
                     <Button
                         asChild
                         variant="outline"
