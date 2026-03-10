@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014-club-memberships
+      author: ryan
+      changes:
+        - createTable:
+            tableName: club_memberships
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: club_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_cm_club
+                    references: clubs(id)
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_cm_user
+                    references: users(user_id)
+              - column:
+                  name: role
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: join_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unjoin_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true

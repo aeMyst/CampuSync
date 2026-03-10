@@ -27,3 +27,7 @@ databaseChangeLog:
       file: db/changelog/changes/011-student-union-memberships.yaml
   - include:
       file: db/changelog/changes/012-su-status.yaml
+  - include:
+      file: db/changelog/changes/013-club-table.yaml
+  - include:
+      file: db/changelog/changes/014-club-memberships.yaml

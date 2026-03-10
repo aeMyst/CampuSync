@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-club-table
+      author: ryan
+      changes:
+        - createTable:
+            tableName: clubs
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: TEXT
+                  constraints:
+                    nullable: true
+              - column:
+                  name: student_union_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_club_student_union
+                    references: student_unions(id)
+              - column:
+                  name: status
+                  type: VARCHAR(50)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+              - column:
+                  name: requested_user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_club_requested_user
+                    references: users(user_id)
+              - column:
+                  name: deny_reason
+                  type: TEXT
+                  constraints:
+                    nullable: true
