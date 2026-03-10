@@ -1,11 +1,11 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import Home from "./pages/Home";
-import Navbar from "./components/NavBar";
-import GlobalCalendar from "./pages/GlobalCalendar";
-import PersonalCalendar from "./pages/PersonalCalendar";
-import Explore from "./pages/Explore";
-import MyClubs from "./pages/MyClubs";
+import Home from "./pages/student/Home";
+import Navbar from "./components/common/NavBar";
+import GlobalCalendar from "./pages/student/GlobalCalendar";
+import PersonalCalendar from "./pages/student/PersonalCalendar";
+import Explore from "./pages/student/Explore";
+import MyClubs from "./pages/student/MyClubs";
 
 function App() {
   return (

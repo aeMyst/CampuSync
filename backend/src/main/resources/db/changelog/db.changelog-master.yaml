@@ -5,8 +5,12 @@ databaseChangeLog:
       file: db/changelog/changes/002-user.yaml
   - include:
       file: db/changelog/changes/003-user-snake-case.yaml
-  - include: 
+  - include:
       file: db/changelog/changes/004-user-role.yaml
+  - include:
+      file: db/changelog/changes/005-universities.yaml
+  - include:
+      file: db/changelog/changes/006-university-email-domain.yaml
   - include:
       file: db/changelog/changes/005-calendar-table.yaml
   - include:
@@ -15,5 +19,11 @@ databaseChangeLog:
       file: db/changelog/changes/007-user-calendar-event-ics.yaml
   - include:
       file: db/changelog/changes/008-user-calendar-recurrence.yaml
-
-
+  - include:
+      file: db/changelog/changes/009-university-deny-reason.yaml
+  - include:
+      file: db/changelog/changes/010-su-table.yaml
+  - include:
+      file: db/changelog/changes/011-student-union-memberships.yaml
+  - include:
+      file: db/changelog/changes/012-su-status.yaml

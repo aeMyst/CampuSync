@@ -25,6 +25,8 @@ public class LoginUserService {
     public LoginUserResponse login(LoginUserRequest request) {
         String normalizedEmail = request.email().trim().toLowerCase();
 
+        // Intentionally throw the same exception for unknown email and wrong password
+        // to avoid leaking which credential is incorrect.
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(InvalidCredentialsException::new);
 
@@ -33,7 +35,7 @@ public class LoginUserService {
             throw new InvalidCredentialsException();
         }
 
-        String token = jwtService.generateToken(user.getUserId(), user.getEmail(), user.getRole().name());
+        String token = jwtService.generateToken(user.getUserId(), user.getEmail());
         return new LoginUserResponse(token);
     }
 }
