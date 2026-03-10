@@ -73,7 +73,7 @@ export default function Landing() {
                                     <Button
                                         asChild
                                         variant="outline"
-                                        className="h-12 w-full max-w-[250px] rounded-xl border-2 border-coral bg-white text-coral font-bold  hover:bg-[#fff5f5]"
+                                        className="h-12 w-full max-w-[250px] rounded-xl border-2 border-coral bg-white text-coral font-bold hover:bg-[#fff5f5]"
                                     >
                                         <Link to="/login" className="flex items-center gap-2">
                                             <img src={userIcon} alt="Login icon" className="h-7 w-7" />
@@ -84,7 +84,7 @@ export default function Landing() {
                                     {/* Register Button */}
                                     <Button
                                         asChild
-                                        className="h-12 w-full max-w-[250px] rounded-xl border-2 border-[#e5b06c] bg-[#e5b06c] text-white font-bold  hover:bg-[#d9a55f]"
+                                        className="h-12 w-full max-w-[250px] rounded-xl border-2 border-[#e5b06c] bg-[#e5b06c] text-white font-bold hover:bg-[#d9a55f]"
                                     >
                                         <Link to="/register" className="flex items-center gap-2">
                                             <img src={registerIcon} alt="Register icon" className="h-7 w-7" />

@@ -2,9 +2,18 @@ import { createBrowserRouter } from "react-router-dom";
 import SidebarLayout from "../components/layout/SidebarLayout";
 import AdminLayout from "../components/layout/AdminLayout";
 
+import Landing from "../pages/general/landing";
+import Login from "../pages/general/login";
+import Register from "../pages/general/register";
+import About from "../pages/general/about";
+import FAQ from "../pages/general/faq";
+
 export const router = createBrowserRouter([
-  { path: "/login", element: null },
-  { path: "/register", element: null },
+  { path: "/", element: <Landing /> },
+  { path: "/login", element: <Login /> },
+  { path: "/register", element: <Register /> },
+  { path: "/about", element: <About /> },
+  { path: "/faq", element: <FAQ /> },
   {
     element: <SidebarLayout />,
     children: [
