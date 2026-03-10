@@ -55,7 +55,7 @@ export default function TopNav({
     <header className="relative flex w-full items-center justify-between px-6">
       {/* Left: Logo */}
       <div className="flex items-center">
-        <Link to="/">
+        <Link to="/student/following">
           <img src={logoSrc} alt="CampuSync Logo" className="h-22 w-auto" />
         </Link>
       </div>
