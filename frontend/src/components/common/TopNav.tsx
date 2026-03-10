@@ -79,7 +79,7 @@ export default function TopNav({
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className={`relative w-36 px-2 py-2 text-sm font-medium cursor-pointer border border-university-accent ${
+                className={`relative w-36 p-2 text-sm font-medium cursor-pointer border border-university-accent ${
                   role === "Student"
                     ? "bg-white text-university-accent"
                     : "bg-university-accent text-white"
@@ -143,7 +143,7 @@ export default function TopNav({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="h-9 w-9 rounded-full bg-university-accent cursor-pointer flex items-center justify-center text-white text-xs font-semibold"
+              className="h-12 w-12 rounded-full bg-university-accent cursor-pointer flex items-center justify-center text-white text-sm font-semibold"
             >
               {initials}
             </button>
