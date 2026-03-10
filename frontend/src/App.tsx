@@ -10,14 +10,21 @@ import MyClubs from "./pages/student/MyClubs";
 function App() {
   return (
     <BrowserRouter>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/global-calendar" element={<GlobalCalendar />} />
-        <Route path="/my-calendar" element={<PersonalCalendar />} />
-        <Route path="/explore" element={<Explore />} />
-        <Route path="/my-clubs" element={<MyClubs />} />
-      </Routes>
+      <div className="flex">
+        <Navbar />
+        <div className="flex-1">
+          <Routes>
+            <Route path="/student/following" element={<Home />} />
+            <Route
+              path="/student/global-calendar"
+              element={<GlobalCalendar />}
+            />
+            <Route path="/student/my-calendar" element={<PersonalCalendar />} />
+            <Route path="/student/explore" element={<Explore />} />
+            <Route path="/student/my-clubs" element={<MyClubs />} />
+          </Routes>
+        </div>
+      </div>
     </BrowserRouter>
   );
 }

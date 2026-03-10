@@ -1,8 +1,8 @@
 function Home() {
   return (
     <>
-      <div className="ml-64 p-4">
-        <h1>Home Page!!</h1>
+      <div className="p-4">
+        <h1>Home/Following Page!!</h1>
       </div>
     </>
   );
