@@ -1,0 +1,15 @@
+package com.campusync.backend.features.club.api.dto;
+
+import com.campusync.backend.common.enums.ApprovalStatus;
+import java.util.UUID;
+
+public record ClubResponseDto(
+        UUID id,
+        String name,
+        String description,
+        UUID studentUnionId,
+        ApprovalStatus status,
+        UUID requestedUserId,
+        String denyReason
+) {
+}
