@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** REST endpoints for university registration and approval workflow. */
 @RestController
 @RequestMapping("/api/universities")
 public class UniversityController {

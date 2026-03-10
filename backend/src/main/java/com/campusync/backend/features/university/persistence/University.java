@@ -1,5 +1,6 @@
 package com.campusync.backend.features.university.persistence;
 
+import com.campusync.backend.common.enums.ApprovalStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -8,6 +9,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
 
+/**
+ * Represents a university registration request and its approval lifecycle.
+ * {@code requestedUserId} is the user who submitted the registration;
+ * they become SU_PRESIDENT of the auto-created Student Union upon approval.
+ */
 @Entity
 @Table(name = "universities")
 public class University {

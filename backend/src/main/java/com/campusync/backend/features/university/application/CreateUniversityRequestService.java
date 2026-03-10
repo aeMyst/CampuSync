@@ -2,7 +2,7 @@ package com.campusync.backend.features.university.application;
 
 import com.campusync.backend.features.university.api.dto.CreateUniversityRequestDto;
 import com.campusync.backend.features.university.api.dto.CreateUniversityResponseDto;
-import com.campusync.backend.features.university.persistence.ApprovalStatus;
+import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
 import com.campusync.backend.features.user.persistence.User;
@@ -28,6 +28,8 @@ public class CreateUniversityRequestService {
         User requester = userRepository.findByEmail(requesterEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + requesterEmail));
 
+        // Email domain is normalised to lowercase; name and domain are trimmed.
+        // Time-ordered UUID keeps database inserts efficient.
         University university = new University(
                 UuidCreator.getTimeOrderedEpoch(),
                 request.universityName().trim(),

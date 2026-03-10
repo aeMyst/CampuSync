@@ -18,15 +18,16 @@ function App() {
         {/* Sidebar + Main content */}
         <div className="flex flex-1 overflow-hidden">
           <Navbar />
-          <main className="flex-1 overflow-auto p-4">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/global-calendar" element={<GlobalCalendar />} />
-              <Route path="/my-calendar" element={<PersonalCalendar />} />
-              <Route path="/explore" element={<Explore />} />
-              <Route path="/my-clubs" element={<MyClubs />} />
-            </Routes>
-          </main>
+          <Routes>
+            <Route path="/student/following" element={<Home />} />
+            <Route
+              path="/student/global-calendar"
+              element={<GlobalCalendar />}
+            />
+            <Route path="/student/my-calendar" element={<PersonalCalendar />} />
+            <Route path="/student/explore" element={<Explore />} />
+            <Route path="/student/my-clubs" element={<MyClubs />} />
+          </Routes>
         </div>
       </div>
     </BrowserRouter>
