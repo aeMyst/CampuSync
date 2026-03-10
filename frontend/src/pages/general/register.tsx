@@ -41,7 +41,7 @@ export default function Register() {
                 <Button
                     asChild
                     variant="outline"
-                    className="h-12 rounded-xl border-2 border-coral bg-white px-7 font-bold text-coral hover:bg-[#fff5f5]"
+                    className="h-12 rounded-xl border-2 border-university-accent bg-white px-7 font-bold text-university-accent hover:bg-[#fff5f5]"
                 >
                     <Link to="/about" className="flex items-center gap-2">
                         <img src={aboutIcon} alt="About icon" className="h-7 w-7" />
@@ -52,7 +52,7 @@ export default function Register() {
                 <Button
                     asChild
                     variant="outline"
-                    className="h-12 rounded-xl border-2 border-coral bg-white px-7 font-bold text-coral hover:bg-[#fff5f5]"
+                    className="h-12 rounded-xl border-2 border-university-accent bg-white px-7 font-bold text-university-accent hover:bg-[#fff5f5]"
                 >
                     <Link to="/faq" className="flex items-center gap-2">
                         <img src={faqIcon} alt="FAQ icon" className="h-7 w-7" />
@@ -76,13 +76,13 @@ export default function Register() {
 
                         <Card className="w-full rounded-2xl border-0 bg-[#f8f8f8] shadow-md">
                             <CardContent className="px-6 py-7 sm:px-8">
-                                <h2 className="mb-6 text-center text-3xl font-extrabold text-coral sm:text-4xl">
+                                <h2 className="mb-6 text-center text-3xl font-extrabold text-university-accent sm:text-4xl">
                                     Register
                                 </h2>
 
                                 <form className="space-y-4">
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-bold text-coral">
+                                        <Label className="text-sm font-bold text-university-accent">
                                             University
                                         </Label>
 
@@ -102,7 +102,7 @@ export default function Register() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-bold text-coral">
+                                        <Label className="text-sm font-bold text-university-accent">
                                             Student Email
                                         </Label>
 
@@ -120,7 +120,7 @@ export default function Register() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-bold text-coral">
+                                        <Label className="text-sm font-bold text-university-accent">
                                             Student ID
                                         </Label>
                                         <Input
@@ -130,7 +130,7 @@ export default function Register() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-bold text-coral">
+                                        <Label className="text-sm font-bold text-university-accent">
                                             Password
                                         </Label>
                                         <Input
@@ -140,7 +140,7 @@ export default function Register() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-bold text-coral">
+                                        <Label className="text-sm font-bold text-university-accent">
                                             Confirm Password
                                         </Label>
                                         <Input
@@ -149,20 +149,20 @@ export default function Register() {
                                         />
                                     </div>
 
-                                    <div className="text-right text-xs font-medium text-coral">
+                                    <div className="text-right text-xs font-medium text-university-accent">
                                         <Link to="/university-request" className="hover:underline">
                                             Don&apos;t see your university? Submit a request here
                                         </Link>
                                     </div>
 
-                                    <Button className="h-12 w-full bg-coral font-bold text-white hover:bg-[#e55f5a]">
+                                    <Button className="h-12 w-full bg-university-accent font-bold text-white hover:bg-[#e55f5a]">
                                         Register
                                     </Button>
 
                                     <Button
                                         type="button"
                                         onClick={() => navigate("/")}
-                                        className="h-12 w-full bg-coral font-bold text-white hover:bg-[#e55f5a]"
+                                        className="h-12 w-full bg-university-accent font-bold text-white hover:bg-[#e55f5a]"
                                     >
                                         Back
                                     </Button>

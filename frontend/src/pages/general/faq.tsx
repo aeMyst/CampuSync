@@ -98,7 +98,7 @@ export default function FAQ() {
                                     value={item.value}
                                     className="rounded-lg border bg-[#efefef] px-4"
                                 >
-                                    <AccordionTrigger className="text-left font-semibold text-black hover:no-underline">
+                                    <AccordionTrigger className="text-left font-bold text-black hover:no-underline">
                                         {item.question}
                                     </AccordionTrigger>
                                     <AccordionContent className="text-base leading-relaxed text-[#333]">

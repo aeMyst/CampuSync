@@ -18,7 +18,7 @@ export default function Landing() {
                 <Button
                     asChild
                     variant="outline"
-                    className="h-12 rounded-xl border-2 border-coral bg-white px-7 text-coral font-bold hover:bg-[#fff5f5]"
+                    className="h-12 rounded-xl border-2 border-university-accent bg-white px-7 text-university-accent font-bold hover:bg-[#fff5f5]"
                 >
                     <Link to="/about" className="flex items-center gap-2">
                         <img src={aboutIcon} alt="About icon" className="h-7 w-7" />
@@ -29,7 +29,7 @@ export default function Landing() {
                 <Button
                     asChild
                     variant="outline"
-                    className="h-12 rounded-xl border-2 border-coral bg-white px-7 text-coral font-bold hover:bg-[#fff5f5]"
+                    className="h-12 rounded-xl border-2 border-university-accent bg-white px-7 text-university-accent font-bold hover:bg-[#fff5f5]"
                 >
                     <Link to="/faq" className="flex items-center gap-2">
                         <img src={faqIcon} alt="FAQ icon" className="h-7 w-7" />
@@ -40,7 +40,7 @@ export default function Landing() {
             </div>
 
             <div className="flex flex-1 items-center justify-center">
-                <div className="w-full max-w-[1250px] rounded-[30px] bg-coral px-6 py-10 sm:px-10 sm:py-14">
+                <div className="w-full max-w-[1250px] rounded-[30px] bg-university-accent px-6 py-10 sm:px-10 sm:py-14">
 
                     <div className="mx-auto flex max-w-[850px] flex-col items-center text-center">
 
@@ -63,7 +63,7 @@ export default function Landing() {
                         <Card className="w-full max-w-[750px] rounded-2xl border-0 bg-[#f8f8f8] shadow-md">
                             <CardContent className="px-6 py-7 sm:px-8">
 
-                                <h2 className="mb-6 text-center text-2xl font-extrabold text-coral sm:text-3xl">
+                                <h2 className="mb-6 text-center text-2xl font-extrabold text-university-accent sm:text-3xl">
                                     Begin your journey now!
                                 </h2>
 
@@ -73,7 +73,7 @@ export default function Landing() {
                                     <Button
                                         asChild
                                         variant="outline"
-                                        className="h-12 w-full max-w-[250px] rounded-xl border-2 border-coral bg-white text-coral font-bold hover:bg-[#fff5f5]"
+                                        className="h-12 w-full max-w-[250px] rounded-xl border-2 border-university-accent bg-white text-university-accent font-bold hover:bg-[#fff5f5]"
                                     >
                                         <Link to="/login" className="flex items-center gap-2">
                                             <img src={userIcon} alt="Login icon" className="h-7 w-7" />
