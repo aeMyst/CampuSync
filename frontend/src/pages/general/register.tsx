@@ -62,7 +62,7 @@ export default function Register() {
             </div>
 
             <div className="flex flex-1 items-center justify-center">
-                <div className="w-full max-w-[1250px] rounded-[30px] bg-coral px-6 py-10 sm:px-10 sm:py-14">
+                <div className="w-full max-w-[1250px] rounded-[30px] bg-[#F2C57C] px-6 py-10 sm:px-10 sm:py-14">
                     <div className="mx-auto grid max-w-[1050px] items-center gap-10 md:grid-cols-2">
                         <div className="flex flex-col items-center text-center">
                             <div className="mb-8 flex justify-center">
