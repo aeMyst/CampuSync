@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
-import { Globe, Calendar, Users, Search, MapPin, Settings } from "lucide-react";
+import { Globe, Calendar, Users, Search, MapPin } from "lucide-react";
 import {
   NavigationMenu,
   NavigationMenuList,
