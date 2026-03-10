@@ -9,11 +9,4 @@
       <option name="Make" enabled="true" />
     </method>
   </configuration>
-  <configuration default="false" name="Start Backend" type="Application" factoryName="Application">
-    <option name="MAIN_CLASS_NAME" value="com.campusync.backend.BackendApplication" />
-    <module name="backend" />
-    <method v="2">
-      <option name="Make" enabled="true" />
-    </method>
-  </configuration>
 </component>
