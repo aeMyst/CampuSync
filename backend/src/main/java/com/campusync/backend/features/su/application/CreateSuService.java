@@ -1,15 +1,22 @@
 package com.campusync.backend.features.su.application;
 
+import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.features.su.api.dto.CreateSuRequestDto;
 import com.campusync.backend.features.su.api.dto.CreateSuResponseDto;
 import com.campusync.backend.features.su.exceptions.SuUniversityNotFoundException;
 import com.campusync.backend.features.su.exceptions.UniversityNotApprovedException;
 import com.campusync.backend.features.su.persistence.StudentUnion;
 import com.campusync.backend.features.su.persistence.StudentUnionRepository;
-import com.campusync.backend.common.enums.ApprovalStatus;
+import com.campusync.backend.features.su.persistence.SuMembership;
+import com.campusync.backend.features.su.persistence.SuMembershipRepository;
+import com.campusync.backend.features.su.persistence.SuMembershipRole;
 import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
+import com.campusync.backend.features.user.persistence.User;
+import com.campusync.backend.features.user.persistence.UserRepository;
+import java.time.LocalDateTime;
 import java.util.UUID;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,17 +25,26 @@ public class CreateSuService {
 
     private final StudentUnionRepository studentUnionRepository;
     private final UniversityRepository universityRepository;
+    private final SuMembershipRepository suMembershipRepository;
+    private final UserRepository userRepository;
 
     public CreateSuService(
             StudentUnionRepository studentUnionRepository,
-            UniversityRepository universityRepository
+            UniversityRepository universityRepository,
+            SuMembershipRepository suMembershipRepository,
+            UserRepository userRepository
     ) {
         this.studentUnionRepository = studentUnionRepository;
         this.universityRepository = universityRepository;
+        this.suMembershipRepository = suMembershipRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
-    public CreateSuResponseDto create(CreateSuRequestDto request) {
+    public CreateSuResponseDto create(CreateSuRequestDto request, String callerEmail) {
+        User caller = userRepository.findByEmail(callerEmail)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + callerEmail));
+
         University university = universityRepository.findById(request.universityId())
                 .orElseThrow(() -> new SuUniversityNotFoundException(request.universityId()));
 
@@ -46,6 +62,16 @@ public class CreateSuService {
         );
 
         StudentUnion saved = studentUnionRepository.save(studentUnion);
+
+        // The requesting user is immediately granted the SU_PRESIDENT role
+        SuMembership presidentMembership = new SuMembership(
+                UUID.randomUUID(),
+                saved.getId(),
+                caller.getUserId(),
+                SuMembershipRole.SU_PRESIDENT,
+                LocalDateTime.now()
+        );
+        suMembershipRepository.save(presidentMembership);
 
         return new CreateSuResponseDto(
                 saved.getId(),
