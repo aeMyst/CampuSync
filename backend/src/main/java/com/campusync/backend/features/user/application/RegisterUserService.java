@@ -68,7 +68,6 @@ public class RegisterUserService {
                 savedUser.getUserId()
         );
         calendarRepository.save(calendar);
-
         return new RegisterUserResponse(token);
     }
 }
