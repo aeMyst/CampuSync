@@ -191,7 +191,7 @@ const Navbar: React.FC = () => {
   const groupedEvents = groupEventsByDate(mockUpcomingEvents);
 
   return (
-    <nav className="left-0 top-0 h-[calc(100%-1rem)] w-60 bg-university-accent text-white font-medium border-r shadow-sm overflow-y-auto rounded-2xl">
+    <nav className="left-0 top-0 mx-6 h-[calc(100%-1rem)] w-60 bg-university-accent text-white font-medium border-r shadow-sm overflow-y-auto rounded-2xl">
       <div className="p-3 space-y-4">
         {/* Calendar Items */}
         <NavigationMenu className="w-full justify-start">
