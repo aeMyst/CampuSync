@@ -1,0 +1,180 @@
+import { Link } from "react-router-dom";
+import logoSrc from "@/assets/campusync-logo.svg";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
+import { useState } from "react";
+
+// TODO: replace these props with real user data from AuthContext once auth is set up
+interface TopNavProps {
+  userName?: string;
+  universityName?: string;
+  avatarUrl?: string;
+}
+
+// TODO: remove hardcoded info, pull from auth context and university context
+export default function TopNav({
+  userName = "Osha Wott",
+  universityName = "University of Calgary",
+}: TopNavProps) {
+  // TODO: derive from AuthContext memberships object once auth is set up, soemthing like:
+  // const isExec = Object.values(memberships).some(roles => roles.includes("Club_Exec"))
+  const isExec = true;
+
+  // TODO: derive from AuthContext memberships object once auth is set up, something like:
+  // const isSU = Object.values(memberships).some(roles => roles.includes("SU_Member"))
+  const isSU = true;
+
+  // TODO: replace with role state from AuthContext once auth is set up
+  const [role, setRole] = useState<"Student" | "Executive" | "Student Union">("Student");
+
+  const [roleOpen, setRoleOpen] = useState(false);
+
+  // TODO: replace initials with actual avatar image once auth is setup, use avatarUrl from AuthContext, fall back to initials if no photo is set
+  const getInitials = (name: string) => {
+    const words = name.trim().split(/\s+/);
+    const first = words[0]?.[0] ?? "";
+    const last = words.length > 1 ? words[words.length - 1][0] : "";
+    return (first + last).toUpperCase();
+  };
+
+  const initials = getInitials(userName);
+
+  return (
+    <header className="relative flex w-full items-center justify-between px-6">
+      {/* Left: Logo */}
+      <div className="flex items-center">
+        <Link to="/student/following">
+          <img src={logoSrc} alt="CampuSync Logo" className="h-22 w-auto" />
+        </Link>
+      </div>
+
+      {/* Center: Search Bar */}
+      <div className="absolute left-1/2 -translate-x-1/2 w-full max-w-xl px-6">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Input
+            type="text"
+            placeholder="Search clubs and events..."
+            className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+          />
+        </div>
+      </div>
+
+      {/* Right: Role Badge + Avatar */}
+      <div className="flex items-center gap-3">
+        <div className="relative">
+          <Collapsible open={roleOpen} onOpenChange={setRoleOpen}>
+            <CollapsibleTrigger asChild>
+              <button
+                type="button"
+                className={`relative w-36 p-2 text-sm font-medium cursor-pointer border border-university-accent ${
+                  role === "Student"
+                    ? "bg-white text-university-accent"
+                    : "bg-university-accent text-white"
+                } ${roleOpen ? "rounded-t-lg" : "rounded-lg"}`}
+              >
+                <span className="block w-full text-center pr-4">{role}</span>
+                {roleOpen ? (
+                  <ChevronUp className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" />
+                ) : (
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" />
+                )}
+              </button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="absolute top-full right-0 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 overflow-hidden">
+              <div className="w-36 bg-white border-l border-r border-b border-university-accent rounded-b-lg shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRole("Student");
+                    setRoleOpen(false);
+                  }}
+                  className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white ${
+                    role === "Student" ? "font-semibold" : ""
+                  } ${!isExec && !isSU ? "rounded-b-lg" : ""}`}
+                >
+                  Student
+                </button>
+                {isExec && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRole("Executive");
+                      setRoleOpen(false);
+                    }}
+                    className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white ${
+                      role === "Executive" ? "font-semibold" : ""
+                    } ${!isSU ? "rounded-b-lg" : ""}`}
+                  >
+                    Executive
+                  </button>
+                )}
+                {isSU && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRole("Student Union");
+                      setRoleOpen(false);
+                    }}
+                    className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white rounded-b-lg ${
+                      role === "Student Union" ? "font-semibold" : ""
+                    }`}
+                  >
+                    Student Union
+                  </button>
+                )}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="h-12 w-12 rounded-full bg-university-accent cursor-pointer flex items-center justify-center text-white text-sm font-semibold"
+            >
+              {initials}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="bg-university-accent border-none p-3 rounded-2xl shadow-lg"
+          >
+            <div className="flex items-center gap-3 px-3 py-2">
+              <div className="h-10 w-10 rounded-full bg-university-accent border-2 border-white flex items-center justify-center text-white text-sm font-semibold shrink-0">
+                {initials}
+              </div>
+              <div className="text-white">
+                <p className="font-semibold">{userName}</p>
+                <p className="text-sm text-white/70">{universityName}</p>
+              </div>
+            </div>
+            <DropdownMenuSeparator className="bg-white/30 my-2" />
+            <div className="space-y-2">
+              <DropdownMenuItem className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent">
+                <User className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
+                <span>Profile</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent">
+                <LogOut className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
+                <span>Log Out</span>
+              </DropdownMenuItem>
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </header>
+  );
+}
