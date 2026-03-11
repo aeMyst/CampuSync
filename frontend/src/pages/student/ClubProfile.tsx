@@ -11,6 +11,7 @@ function ClubProfile() {
 
     // TODO: replace follow state with actual API call once backend is connected
     const [isFollowing, setIsFollowing] = useState(false);
+    const [activeTab, setActiveTab] = useState<"Events" | "Executives">("Events");
 
     const bannerImage = null;
     const profileImage = null;
@@ -56,69 +57,90 @@ function ClubProfile() {
                 style={bannerImage ? { backgroundImage: `url(${bannerImage})` } : undefined}
             />
 
-            {/* Profile Picture + Club Name + Follow Button Row */}
-            <div className="flex items-center -mt-12 sm:-mt-14 md:-mt-16 px-4 sm:pl-6 md:pl-8">
-                {/* TODO: replace with actual club profile picture from API response once connected */}
-                {profileImage ? (
-                    <img
-                        src={profileImage}
-                        alt={clubName}
-                        className="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded-full border-4 border-white object-cover shadow-md"
-                    />
-                ) : (
-                    <div className="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded-full border-4 border-white bg-university-accent flex items-center justify-center text-white text-2xl md:text-4xl font-semibold shadow-md">
-                        {getInitials(clubName)}
-                    </div>
-                )}
+            {/* Header Card */}
+            <div className="bg-white border border-gray-200 rounded-b-lg shadow-md">
+                {/* Profile Picture + Club Name + Follow Button Row */}
+                <div className="flex items-center -mt-12 sm:-mt-14 md:-mt-16 px-4 sm:px-6 md:px-8">
+                    {/* TODO: replace with actual club profile picture from API response once connected */}
+                    {profileImage ? (
+                        <img
+                            src={profileImage}
+                            alt={clubName}
+                            className="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded-full border-4 border-white object-cover shadow-md"
+                        />
+                    ) : (
+                        <div className="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded-full border-4 border-white bg-university-accent flex items-center justify-center text-white text-2xl md:text-4xl font-semibold shadow-md">
+                            {getInitials(clubName)}
+                        </div>
+                    )}
 
-                {/* Club Name + Follow Button */}
-                <div className="flex flex-1 items-center justify-between ml-4 md:ml-6 mt-14 md:mt-18">
-                    <h1 className="text-xl md:text-2xl font-bold text-gray-900">
-                        {clubName}
-                    </h1>
-                    <button
-                        onClick={() => setIsFollowing(!isFollowing)}
-                        className={`px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${
-                            isFollowing
-                                ? "bg-university-accent text-white hover:bg-university-accent/90"
-                                : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"
-                        }`}
-                    >
-                        {isFollowing ? "Following" : "Follow"}
-                    </button>
+                    {/* Club Name + Follow Button */}
+                    <div className="flex flex-1 items-center justify-between ml-4 md:ml-6 mt-14 md:mt-18">
+                        <h1 className="text-xl md:text-2xl font-bold text-gray-900">
+                            {clubName}
+                        </h1>
+                        <button
+                            onClick={() => setIsFollowing(!isFollowing)}
+                            className={`px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${
+                                isFollowing
+                                    ? "bg-university-accent text-white hover:bg-university-accent/90"
+                                    : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"
+                            }`}
+                        >
+                            {isFollowing ? "Following" : "Follow"}
+                        </button>
+                    </div>
                 </div>
-            </div>
 
-            {/* Club Info Section */}
-            <div className="px-4 sm:px-6 md:px-8 pt-4">
-                {/* Description */}
-                <p className="text-base text-gray-900 leading-relaxed">
-                    {description}
-                </p>
+                {/* Club Info Section */}
+                <div className="px-4 sm:px-6 md:px-8 pt-4">
+                    {/* Description */}
+                    <p className="text-base text-gray-900 leading-relaxed">
+                        {description}
+                    </p>
 
-                {/* Member Count + Social Links */}
-                <div className="mt-4 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
-                    <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4" />
-                        <span className="font-bold">{memberCount}</span>
-                        <span>Members</span>
+                    {/* Member Count + Social Links */}
+                    <div className="mt-4 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
+                        <div className="flex items-center gap-2">
+                            <Users className="w-4 h-4" />
+                            <span className="font-bold">{memberCount}</span>
+                            <span>Members</span>
+                        </div>
+                        <a
+                            href={externalLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
+                        >
+                            <LinkIcon className="w-4 h-4" />
+                            <span>{getDomain(externalLink)}</span>
+                        </a>
+                        <a
+                            href={`mailto:${email}`}
+                            className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
+                        >
+                            <Mail className="w-4 h-4" />
+                            <span>{email}</span>
+                        </a>
                     </div>
-                    <a
-                        href={externalLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
-                    >
-                        <LinkIcon className="w-4 h-4" />
-                        <span>{getDomain(externalLink)}</span>
-                    </a>
-                    <a
-                        href={`mailto:${email}`}
-                        className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
-                    >
-                        <Mail className="w-4 h-4" />
-                        <span>{email}</span>
-                    </a>
+                </div>
+
+                {/* TODO: render Events or Executives content below based on active tab */}
+                {/* Tab Switcher */}
+                <div className="flex gap-2 px-4 sm:px-6 md:px-8 pt-12">
+                    {(["Events", "Executives"] as const).map((tab) => (
+                        <button
+                            key={tab}
+                            onClick={() => setActiveTab(tab)}
+                            className={`px-3 py-2 text-md rounded-t-md transition-colors hover:bg-university-accent/10 ${
+                                activeTab === tab
+                                    ? "text-university-accent border-b-3 border-university-accent"
+                                    : "text-gray-500"
+                            }`}
+                        >
+                            {tab}
+                        </button>
+                    ))}
                 </div>
             </div>
         </div>
