@@ -38,13 +38,13 @@ function AppContent() {
 
             <div className="flex flex-1 overflow-hidden">
                 <Navbar />
-                <main className="flex-1 overflow-auto p-4">
+                <main className="flex-1 overflow-auto px-20">
                     <Routes>
-                        <Route path="/home" element={<Home />} />
-                        <Route path="/global-calendar" element={<GlobalCalendar />} />
-                        <Route path="/my-calendar" element={<PersonalCalendar />} />
-                        <Route path="/explore" element={<Explore />} />
-                        <Route path="/my-clubs" element={<MyClubs />} />
+                        <Route path="/student/following" element={<Home />} />
+                        <Route path="/student/global-calendar" element={<GlobalCalendar />} />
+                        <Route path="/student/my-calendar" element={<PersonalCalendar />} />
+                        <Route path="/student/explore" element={<Explore />} />
+                        <Route path="/student/my-clubs" element={<MyClubs />} />
                     </Routes>
                 </main>
             </div>
