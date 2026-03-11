@@ -1,14 +1,23 @@
 package com.campusync.backend.features.su.api.controller;
 
+import com.campusync.backend.features.su.api.dto.AddSuMemberRequestDto;
+import com.campusync.backend.features.su.api.dto.AddSuMemberResponseDto;
 import com.campusync.backend.features.su.api.dto.CreateSuRequestDto;
 import com.campusync.backend.features.su.api.dto.CreateSuResponseDto;
+import com.campusync.backend.features.su.api.dto.RemoveSuMemberResponseDto;
+import com.campusync.backend.features.su.application.AddSuMemberService;
 import com.campusync.backend.features.su.application.CreateSuService;
+import com.campusync.backend.features.su.application.RemoveSuMemberService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
+import java.security.Principal;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,16 +29,49 @@ import org.springframework.web.bind.annotation.RestController;
 public class SuController {
 
     private final CreateSuService createSuService;
+    private final AddSuMemberService addSuMemberService;
+    private final RemoveSuMemberService removeSuMemberService;
 
-    public SuController(CreateSuService createSuService) {
+    public SuController(
+            CreateSuService createSuService,
+            AddSuMemberService addSuMemberService,
+            RemoveSuMemberService removeSuMemberService
+    ) {
         this.createSuService = createSuService;
+        this.addSuMemberService = addSuMemberService;
+        this.removeSuMemberService = removeSuMemberService;
     }
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Create a Student Union (ADMIN only)", security = @SecurityRequirement(name = "bearerAuth"))
-    public ResponseEntity<CreateSuResponseDto> create(@Valid @RequestBody CreateSuRequestDto request) {
-        CreateSuResponseDto response = createSuService.create(request);
+    public ResponseEntity<CreateSuResponseDto> create(
+            @Valid @RequestBody CreateSuRequestDto request,
+            Principal principal
+    ) {
+        CreateSuResponseDto response = createSuService.create(request, principal.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/{id}/members")
+    @Operation(summary = "Add a member to an SU (SU Exec/President or ADMIN)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<AddSuMemberResponseDto> addMember(
+            @PathVariable UUID id,
+            @Valid @RequestBody AddSuMemberRequestDto request,
+            Principal principal
+    ) {
+        AddSuMemberResponseDto response = addSuMemberService.add(id, request, principal.getName());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @DeleteMapping("/{id}/members/{userId}")
+    @Operation(summary = "Remove a member from an SU (SU Exec/President or ADMIN)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<RemoveSuMemberResponseDto> removeMember(
+            @PathVariable UUID id,
+            @PathVariable UUID userId,
+            Principal principal
+    ) {
+        RemoveSuMemberResponseDto response = removeSuMemberService.remove(id, userId, principal.getName());
+        return ResponseEntity.ok(response);
     }
 }

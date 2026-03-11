@@ -9,6 +9,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class SuExceptionHandler {
 
+    @ExceptionHandler(StudentUnionNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleStudentUnionNotFound(StudentUnionNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
     @ExceptionHandler(SuUniversityNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleUniversityNotFound(SuUniversityNotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
