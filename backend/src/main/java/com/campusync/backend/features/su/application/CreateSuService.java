@@ -42,6 +42,7 @@ public class CreateSuService {
 
     @Transactional
     public CreateSuResponseDto create(CreateSuRequestDto request, String callerEmail) {
+        // callerEmail comes from the JWT principal — resolved by the controller from the security context
         User caller = userRepository.findByEmail(callerEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + callerEmail));
 
@@ -63,7 +64,9 @@ public class CreateSuService {
 
         StudentUnion saved = studentUnionRepository.save(studentUnion);
 
-        // The requesting user is immediately granted the SU_PRESIDENT role
+        // Seed the founding member as SU_PRESIDENT so the SU has an owner immediately.
+        // Without this, the SU would exist but no one could manage its members until
+        // a membership row was manually inserted.
         SuMembership presidentMembership = new SuMembership(
                 UUID.randomUUID(),
                 saved.getId(),

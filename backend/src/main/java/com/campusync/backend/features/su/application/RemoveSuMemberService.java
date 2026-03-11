@@ -52,6 +52,10 @@ public class RemoveSuMemberService {
                 .findByStudentUnionIdAndUserIdAndUnjoinAtIsNull(suId, targetUserId)
                 .orElseThrow(() -> new MemberNotFoundException("User is not an active member of the student union"));
 
+        // President guard comes before the permission check so that even ADMIN gets a 400
+        // rather than silently orphaning an SU with no president. The correct flow is to
+        // first pass the role via POST /{id}/members with role: SU_PRESIDENT, which demotes
+        // the outgoing president, then remove them if desired.
         if (targetMembership.getRole() == SuMembershipRole.SU_PRESIDENT) {
             throw new IllegalArgumentException("Pass the president role to another member before removing them");
         }
@@ -60,6 +64,8 @@ public class RemoveSuMemberService {
             throw new InsufficientPermissionsException();
         }
 
+        // Soft-delete: unjoin_at marks when the membership ended while preserving the
+        // historical record. Active memberships are always those where unjoin_at IS NULL.
         targetMembership.setUnjoinAt(LocalDateTime.now());
         suMembershipRepository.save(targetMembership);
 
@@ -67,6 +73,7 @@ public class RemoveSuMemberService {
     }
 
     private boolean isAllowed(User caller, UUID suId, SuMembershipRole targetRole) {
+        // ADMIN bypasses membership entirely — no DB lookup needed
         if (caller.getRole() == UserRole.ADMIN) {
             return true;
         }
@@ -80,6 +87,8 @@ public class RemoveSuMemberService {
 
         SuMembershipRole callerRole = callerMembership.get().getRole();
 
+        // SU_EXEC can only remove regular members — preventing lateral removal where one exec
+        // could kick out another exec of equal standing.
         return switch (callerRole) {
             case SU_PRESIDENT -> targetRole == SuMembershipRole.SU_EXEC || targetRole == SuMembershipRole.SU_MEMBER;
             case SU_EXEC -> targetRole == SuMembershipRole.SU_MEMBER;

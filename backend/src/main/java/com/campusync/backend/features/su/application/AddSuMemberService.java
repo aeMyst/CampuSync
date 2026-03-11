@@ -54,6 +54,8 @@ public class AddSuMemberService {
         User target = userRepository.findById(request.userId())
                 .orElseThrow(() -> new MemberNotFoundException("User not found: " + request.userId()));
 
+        // Permission is checked before the duplicate check intentionally — we don't want to
+        // leak whether a target user is already a member to callers who have no business knowing.
         if (!isAllowed(caller, suId, request.role())) {
             throw new InsufficientPermissionsException();
         }
@@ -62,7 +64,10 @@ public class AddSuMemberService {
             throw new MemberAlreadyExistsException("User is already a member of the student union");
         }
 
-        // Torch-passing: demote current president to SU_EXEC before granting new one
+        // Torch-passing: when the requested role is SU_PRESIDENT, the current president is
+        // demoted to SU_EXEC in-place rather than removed. Their unjoin_at is left null so
+        // they remain an active member — only their role changes. We iterate defensively in
+        // case of corrupt state where two president rows exist.
         if (request.role() == SuMembershipRole.SU_PRESIDENT) {
             List<SuMembership> currentPresidents = suMembershipRepository
                     .findByStudentUnionIdAndRoleAndUnjoinAtIsNull(suId, SuMembershipRole.SU_PRESIDENT);
@@ -85,6 +90,7 @@ public class AddSuMemberService {
     }
 
     private boolean isAllowed(User caller, UUID suId, SuMembershipRole requestedRole) {
+        // ADMIN bypasses membership entirely — no DB lookup needed
         if (caller.getRole() == UserRole.ADMIN) {
             return true;
         }
@@ -92,12 +98,15 @@ public class AddSuMemberService {
         Optional<SuMembership> callerMembership =
                 suMembershipRepository.findByStudentUnionIdAndUserIdAndUnjoinAtIsNull(suId, caller.getUserId());
 
+        // A caller with no active membership in this SU has no authority here
         if (callerMembership.isEmpty()) {
             return false;
         }
 
         SuMembershipRole callerRole = callerMembership.get().getRole();
 
+        // SU_EXEC can only invite regular members — they cannot escalate privileges to their
+        // own level or above, which would let execs promote themselves or each other to president.
         return switch (callerRole) {
             case SU_PRESIDENT -> true;
             case SU_EXEC -> requestedRole == SuMembershipRole.SU_MEMBER;
