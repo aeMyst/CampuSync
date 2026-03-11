@@ -7,6 +7,7 @@ import GlobalCalendar from "./pages/student/GlobalCalendar";
 import PersonalCalendar from "./pages/student/PersonalCalendar";
 import Explore from "./pages/student/Explore";
 import MyClubs from "./pages/student/MyClubs";
+import ClubProfile from "./pages/student/ClubProfile";
 
 import Landing from "./pages/general/landing";
 import Login from "./pages/general/login";
@@ -45,6 +46,7 @@ function AppContent() {
                         <Route path="/student/my-calendar" element={<PersonalCalendar />} />
                         <Route path="/student/explore" element={<Explore />} />
                         <Route path="/student/my-clubs" element={<MyClubs />} />
+                        <Route path="/student/club/:clubId" element={<ClubProfile />} />
                     </Routes>
                 </main>
             </div>
