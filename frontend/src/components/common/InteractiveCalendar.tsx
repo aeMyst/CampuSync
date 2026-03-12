@@ -1,36 +1,84 @@
-import Calendar from "react-calendar";
-import "react-calendar/dist/Calendar.css";
+import { useState } from "react";
+import { Calendar, dateFnsLocalizer } from "react-big-calendar";
+import { format, parse, startOfWeek, getDay } from "date-fns";
+import { enUS } from "date-fns/locale/en-US";
+import type { View } from "react-big-calendar";
+import "react-big-calendar/lib/css/react-big-calendar.css";
 import "./InteractiveCalendar.css";
+
+export interface CalendarEvent {
+  id: string | number;
+  title: string;
+  start: Date;
+  end: Date;
+  desc?: string;
+}
 
 interface InteractiveCalendarProps {
   value: Date;
   onChange: (date: Date) => void;
+  events?: CalendarEvent[];
+  onSelectEvent?: (event: CalendarEvent) => void;
   markedDates?: Date[];
 }
+
+const locales = {
+  "en-US": enUS,
+};
+
+const localizer = dateFnsLocalizer({
+  format,
+  parse,
+  startOfWeek,
+  getDay,
+  locales,
+});
 
 const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
   value,
   onChange,
-  markedDates = [],
+  events = [],
+  onSelectEvent,
 }) => {
-  const tileClassName = ({ date, view }: { date: Date; view: string }) => {
-    const sameDay = (d1: Date, d2: Date) =>
-      d1.toDateString() === d2.toDateString();
+  const [view, setView] = useState<View>("month");
 
-    if (view === "month" && markedDates.some((d) => sameDay(d, date))) {
-      return "marked-date bg-coral/30 font-semibold";
-    }
-    return null;
+  const handleSelectSlot = ({ start }: { start: Date }) => {
+    onChange(start);
+  };
+
+  const eventStyleGetter = () => {
+    return {
+      style: {
+        backgroundColor: "#f97316",
+        borderRadius: "4px",
+        opacity: 0.8,
+        color: "white",
+        border: "0px",
+        display: "block",
+      },
+    };
   };
 
   return (
-    <div className="w-full max-w-md mx-auto bg-gradient-to-b from-coral/5 to-coral/10 rounded-2xl p-5 shadow-lg border border-coral/20">
-      <div className="interactive-calendar">
+    <div className="w-full bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+      <div className="interactive-calendar h-full min-h-[600px]">
         <Calendar
-          onChange={(date) => onChange(date as Date)}
-          value={value}
-          className="react-calendar"
-          tileClassName={tileClassName}
+          localizer={localizer}
+          events={events}
+          startAccessor="start"
+          endAccessor="end"
+          view={view as View}
+          views={["month", "week", "day", "agenda"]}
+          onView={setView}
+          style={{ height: "100%" }}
+          date={value}
+          onNavigate={onChange}
+          onSelectSlot={handleSelectSlot}
+          onSelectEvent={onSelectEvent}
+          selectable
+          popup
+          eventPropGetter={eventStyleGetter}
+          defaultView="month"
         />
       </div>
     </div>

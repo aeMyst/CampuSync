@@ -32,6 +32,37 @@ const mockEvents: EventItem[] = [
   },
 ];
 
+const sampleEvents: CalendarEvent[] = [
+  {
+    id: "1",
+    title: "Club Meeting",
+    start: new Date(2026, 2, 15, 10, 0), // March 15, 2026 at 10:00 AM
+    end: new Date(2026, 2, 15, 11, 30), // 1.5 hours duration
+    desc: "Monthly club meeting",
+  },
+  {
+    id: "2",
+    title: "Assignment Deadline",
+    start: new Date(2026, 2, 20, 23, 59), // March 20, 2026 23:59
+    end: new Date(2026, 2, 20, 23, 59),
+    desc: "Submit final project",
+  },
+  {
+    id: "3",
+    title: "Study Session",
+    start: new Date(2026, 2, 20, 14, 0), // March 20, 2026 at 2:00 PM
+    end: new Date(2026, 2, 20, 16, 0), // 2 hours duration
+    desc: "Group study for finals",
+  },
+  {
+    id: "4",
+    title: "Career Fair",
+    start: new Date(2026, 2, 25, 9, 0), // March 25, 2026 at 9:00 AM
+    end: new Date(2026, 2, 25, 17, 0), // All day event
+    desc: "University career fair",
+  },
+];
+
 function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [view, setView] = useState<"month" | "week">("month");
@@ -67,6 +98,7 @@ function GlobalCalendar() {
             value={selectedDate}
             onChange={setSelectedDate}
             markedDates={mockEvents.map((e) => e.date)}
+            events={sampleEvents}
           />
 
           {/* day detail panel below calendar */}

@@ -1,114 +1,167 @@
-/* Interactive Calendar Styles */
+/* Interactive Calendar Styles - react-big-calendar */
 
-.interactive-calendar .react-calendar {
+.interactive-calendar {
   width: 100%;
-  border: none;
-  background: transparent;
+  height: 100%;
+}
+
+.interactive-calendar .rbc-calendar {
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
     "Cantarell", "sans-serif";
+  color: #333;
 }
 
-.interactive-calendar .react-calendar__navigation {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-  padding: 0.5rem 0;
+/* Header Navigation */
+.interactive-calendar .rbc-toolbar {
+  padding: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-.interactive-calendar .react-calendar__navigation button {
-  min-width: 2rem;
-  padding: 0.5rem;
-  background: transparent;
-  border: none;
-  color: #ff6b6b;
-  font-weight: 600;
-  cursor: pointer;
-  font-size: 0.875rem;
-  transition: all 0.2s;
-}
-
-.interactive-calendar .react-calendar__navigation button:hover {
-  background: rgba(255, 107, 107, 0.1);
-  border-radius: 0.5rem;
-}
-
-.interactive-calendar .react-calendar__navigation__label {
-  color: #ff6b6b;
-  font-weight: 700;
-  font-size: 1.125rem;
-  flex-grow: 1;
-  text-align: center;
-}
-
-.interactive-calendar .react-calendar__month-view {
-  padding: 0;
-}
-
-.interactive-calendar .react-calendar__month-view__weekdays {
-  display: flex;
-  text-align: center;
-  margin-bottom: 0.75rem;
-}
-
-.interactive-calendar .react-calendar__month-view__weekdays__weekday {
-  flex: 1;
-  padding: 0.5rem 0;
-  color: #ff6b6b;
-  font-weight: 700;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.interactive-calendar .react-calendar__month-view__days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.25rem;
-}
-
-.interactive-calendar .react-calendar__tile {
-  padding: 0.75rem 0;
-  background: transparent;
-  border: none;
+.interactive-calendar .rbc-toolbar button {
+  padding: 0.5rem 1rem;
+  background: white;
+  border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   color: #333;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
   font-size: 0.875rem;
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.interactive-calendar .react-calendar__tile:hover {
-  background: rgba(255, 107, 107, 0.15);
-}
-
-.interactive-calendar .react-calendar__tile--now {
-  background: rgba(255, 107, 107, 0.2);
-  color: #ff6b6b;
-  font-weight: 700;
-}
-
-.interactive-calendar .react-calendar__tile--active {
-  background: #ff6b6b;
+.interactive-calendar .rbc-toolbar button:hover {
+  background: #f97316;
   color: white;
+  border-color: #f97316;
+}
+
+.interactive-calendar .rbc-toolbar button.rbc-active {
+  background: #f97316;
+  color: white;
+  border-color: #f97316;
+}
+
+.interactive-calendar .rbc-toolbar-label {
   font-weight: 700;
+  font-size: 1.125rem;
+  color: #333;
+  flex-grow: 1;
+  text-align: center;
+  margin: 0 1rem;
 }
 
-.interactive-calendar .react-calendar__tile--active:hover {
-  background: #ff5252;
+/* Month View */
+.interactive-calendar .rbc-month-view {
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
 }
 
-.interactive-calendar .react-calendar__tile--inactive {
+.interactive-calendar .rbc-month-row {
+  min-height: 100px;
+}
+
+/* Day Header */
+.interactive-calendar .rbc-header {
+  padding: 1rem 0.5rem;
+  font-weight: 700;
+  color: #f97316;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #f97316;
+}
+
+/* Day Cell */
+.interactive-calendar .rbc-date-cell {
+  padding: 0.5rem;
+  text-align: right;
+}
+
+.interactive-calendar .rbc-off-range {
   color: #ccc;
 }
 
-.interactive-calendar .marked-date {
-  background: rgba(255, 107, 107, 0.3) !important;
-  border: 1px solid rgba(255, 107, 107, 0.5);
+.interactive-calendar .rbc-day-bg {
+  border-right: 1px solid #e5e7eb;
+}
+
+.interactive-calendar .rbc-day-bg:last-child {
+  border-right: none;
+}
+
+/* Today Indicator */
+.interactive-calendar .rbc-today {
+  background: rgba(249, 115, 22, 0.05);
+}
+
+/* Selected Date */
+.interactive-calendar .rbc-selected {
+  background: rgba(249, 115, 22, 0.15);
+}
+
+/* Event */
+.interactive-calendar .rbc-event {
+  padding: 0.25rem 0.5rem;
+  margin: 0.125rem;
+  border-radius: 4px;
+  background: #f97316 !important;
+  border: none !important;
+  color: white;
+  cursor: pointer;
+}
+
+.interactive-calendar .rbc-event:hover {
+  background: #ea580c !important;
+}
+
+.interactive-calendar .rbc-event-label {
+  font-size: 0.75rem;
+}
+
+.interactive-calendar .rbc-event-content {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Slot Selection */
+.interactive-calendar .rbc-slot-selecting {
+  background: rgba(249, 115, 22, 0.1);
+}
+
+/* Popup */
+.interactive-calendar .rbc-overlay {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  background: white;
+}
+
+.interactive-calendar .rbc-overlay-header {
+  padding: 0.75rem 1rem;
+  background: #f97316;
+  color: white;
+  font-weight: 700;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.interactive-calendar .rbc-show-more {
+  background: #f97316;
+  color: white;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  font-weight: 600;
+  border: none;
+  margin-top: 0.25rem;
+}
+
+.interactive-calendar .rbc-show-more:hover {
+  background: #ea580c;
 }
