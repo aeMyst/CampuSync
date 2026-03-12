@@ -38,9 +38,9 @@ function AppContent() {
 
       <div className="flex flex-1 overflow-hidden">
         <Navbar />
-        <main className="flex-1 overflow-auto p-4">
+        <main className="flex-1 overflow-auto px-20">
           <Routes>
-            <Route path="/student/home" element={<Home />} />
+            <Route path="/student/following" element={<Home />} />
             <Route
               path="/student/global-calendar"
               element={<GlobalCalendar />}

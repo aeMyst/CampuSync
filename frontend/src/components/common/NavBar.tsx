@@ -58,12 +58,12 @@ const Navbar: React.FC = () => {
       {
         label: "Global Calendar",
         href: "/student/global-calendar",
-        icon: <Globe size={20} color="white" />,
+        icon: <Globe size={20} className="text-current" />,
       },
       {
         label: "Calendar",
         href: "/student/my-calendar",
-        icon: <Calendar size={20} color="white" />,
+        icon: <Calendar size={20} className="text-current" />,
       },
     ],
   };
@@ -72,17 +72,17 @@ const Navbar: React.FC = () => {
       {
         label: "Following",
         href: "/student/following",
-        icon: <Users size={20} color="white" />,
+        icon: <Users size={20} className="text-current" />,
       },
       {
         label: "Explore",
         href: "/student/explore",
-        icon: <Search size={20} color="white" />,
+        icon: <Search size={20} className="text-current" />,
       },
       {
         label: "My Clubs",
         href: "/student/my-clubs",
-        icon: <MapPin size={20} color="white" />,
+        icon: <MapPin size={20} className="text-current" />,
       },
     ],
   };
@@ -191,21 +191,20 @@ const Navbar: React.FC = () => {
   const groupedEvents = groupEventsByDate(mockUpcomingEvents);
 
   return (
-    <nav className="left-0 top-0 h-[calc(100%-1rem)] w-60 bg-university-accent text-white font-medium border-r shadow-sm overflow-y-auto rounded-2xl">
+    <nav className="left-0 top-0 mx-6 h-[calc(100%-1rem)] w-60 bg-university-accent text-white font-medium border-r shadow-sm overflow-y-auto rounded-2xl">
       <div className="p-3 space-y-4">
         {/* Calendar Items */}
-        <NavigationMenu className="w-full">
-          <NavigationMenuList className="flex flex-col space-y-2 w-full">
+        <NavigationMenu className="w-full justify-start">
+          <NavigationMenuList className="flex flex-col space-y-2 !w-full ">
             {calendarNavigation.items.map((item) => (
               <NavigationMenuItem key={item.href} className="w-full">
-                <NavigationMenuLink
-                  href={item.href}
-                  className={getLinkClass(item.href)}
-                >
-                  <div className="flex items-center w-full gap-2 px-2 py-1">
-                    <span className="w-4 flex justify-center">{item.icon}</span>
+                <NavigationMenuLink asChild>
+                  <a href={item.href} className={getLinkClass(item.href)}>
+                    <span className="w-4 flex justify-center text-current">
+                      {item.icon}
+                    </span>
                     <span className="flex-1 text-sm">{item.label}</span>
-                  </div>
+                  </a>
                 </NavigationMenuLink>
               </NavigationMenuItem>
             ))}
@@ -252,18 +251,17 @@ const Navbar: React.FC = () => {
         <div className="border-t border-white border-opacity-20"></div>
 
         {/* Calendar Items */}
-        <NavigationMenu className="w-full">
-          <NavigationMenuList className="flex flex-col space-y-2 w-full">
+        <NavigationMenu className="w-full justify-start">
+          <NavigationMenuList className="flex flex-col space-y-2 !w-full">
             {mainNavigation.items.map((item) => (
               <NavigationMenuItem key={item.href} className="w-full">
-                <NavigationMenuLink
-                  href={item.href}
-                  className={getLinkClass(item.href)}
-                >
-                  <div className="flex items-center w-full gap-2 px-2 py-1">
-                    <span className="w-4 flex justify-center">{item.icon}</span>
+                <NavigationMenuLink asChild>
+                  <a href={item.href} className={getLinkClass(item.href)}>
+                    <span className="w-4 flex justify-center text-current">
+                      {item.icon}
+                    </span>
                     <span className="flex-1 text-sm">{item.label}</span>
-                  </div>
+                  </a>
                 </NavigationMenuLink>
               </NavigationMenuItem>
             ))}
