@@ -15,49 +15,52 @@ import About from "./pages/general/about";
 import FAQ from "./pages/general/faq";
 
 function AppContent() {
-    const location = useLocation();
+  const location = useLocation();
 
-    const publicRoutes = ["/", "/login", "/register", "/about", "/faq"];
-    const isPublicRoute = publicRoutes.includes(location.pathname);
+  const publicRoutes = ["/", "/login", "/register", "/about", "/faq"];
+  const isPublicRoute = publicRoutes.includes(location.pathname);
 
-    if (isPublicRoute) {
-        return (
-            <Routes>
-                <Route path="/" element={<Landing />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/faq" element={<FAQ />} />
-            </Routes>
-        );
-    }
-
+  if (isPublicRoute) {
     return (
-        <div className="flex flex-col h-screen">
-            <TopNav />
-
-            <div className="flex flex-1 overflow-hidden">
-                <Navbar />
-                <main className="flex-1 overflow-auto p-4">
-                    <Routes>
-                        <Route path="/home" element={<Home />} />
-                        <Route path="/global-calendar" element={<GlobalCalendar />} />
-                        <Route path="/my-calendar" element={<PersonalCalendar />} />
-                        <Route path="/explore" element={<Explore />} />
-                        <Route path="/my-clubs" element={<MyClubs />} />
-                    </Routes>
-                </main>
-            </div>
-        </div>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/faq" element={<FAQ />} />
+      </Routes>
     );
+  }
+
+  return (
+    <div className="flex flex-col h-screen">
+      <TopNav />
+
+      <div className="flex flex-1 overflow-hidden">
+        <Navbar />
+        <main className="flex-1 overflow-auto p-4">
+          <Routes>
+            <Route path="/student/home" element={<Home />} />
+            <Route
+              path="/student/global-calendar"
+              element={<GlobalCalendar />}
+            />
+            <Route path="/student/my-calendar" element={<PersonalCalendar />} />
+            <Route path="/student/explore" element={<Explore />} />
+            <Route path="/student/my-clubs" element={<MyClubs />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  );
 }
 
 function App() {
-    return (
-        <BrowserRouter>
-            <AppContent />
-        </BrowserRouter>
-    );
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
+  );
 }
 
 export default App;

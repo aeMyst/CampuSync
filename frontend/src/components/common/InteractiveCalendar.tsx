@@ -25,7 +25,6 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
 
   return (
     <div className="w-full max-w-md mx-auto bg-gradient-to-b from-coral/5 to-coral/10 rounded-2xl p-5 shadow-lg border border-coral/20">
-      <style>{}</style>
       <div className="interactive-calendar">
         <Calendar
           onChange={(date) => onChange(date as Date)}
