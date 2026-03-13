@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { RoleProvider } from "./context/RoleContext";
 
 import Home from "./pages/student/Home";
 import Navbar from "./components/common/NavBar";
@@ -57,7 +58,9 @@ function AppContent() {
 function App() {
     return (
         <BrowserRouter>
-            <AppContent />
+            <RoleProvider>
+                <AppContent />
+            </RoleProvider>
         </BrowserRouter>
     );
 }

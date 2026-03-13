@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
 import { useState } from "react";
+import { useRole } from "@/context/RoleContext";
 
 // TODO: replace these props with real user data from AuthContext once auth is set up
 interface TopNavProps {
@@ -36,8 +37,8 @@ export default function TopNav({
   // const isSU = Object.values(memberships).some(roles => roles.includes("SU_Member"))
   const isSU = true;
 
-  // TODO: replace with role state from AuthContext once auth is set up
-  const [role, setRole] = useState<"Student" | "Executive" | "Student Union">("Student");
+  // Role state from context (shared with other components like ClubProfile)
+  const { role, setRole } = useRole();
 
   const [roleOpen, setRoleOpen] = useState(false);
 

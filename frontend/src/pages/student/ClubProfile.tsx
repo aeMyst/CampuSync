@@ -1,6 +1,14 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
-import { Users, Mail, Link as LinkIcon } from "lucide-react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Users, Mail, Link as LinkIcon, Pencil } from "lucide-react";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogClose,
+} from "@/components/ui/dialog";
+import { useRole } from "@/context/RoleContext";
 
 // TODO: fetch club data using GET /api/clubs/${clubId} once API is connected
 // TODO: display club name, description, status from ClubResponseDto
@@ -8,10 +16,35 @@ import { Users, Mail, Link as LinkIcon } from "lucide-react";
 
 function ClubProfile() {
     const { clubId } = useParams<{ clubId: string }>();
+    const navigate = useNavigate();
 
     // TODO: replace follow state with actual API call once backend is connected
     const [isFollowing, setIsFollowing] = useState(false);
-    const [activeTab, setActiveTab] = useState<"Events" | "Executives">("Events");
+    const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives">("Events");
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+    // Get role from shared context (set via TopNav role badge)
+    const { isExecMode } = useRole();
+
+    // TODO: replace with actual club membership check from AuthContext
+    // check that user has "Club_Exec" role in memberships[clubId]
+    const isExecOfThisClub = true;
+
+    // TODO: revisit this logic if membership structure changes
+    const showExecView = isExecMode && isExecOfThisClub;
+
+    // TODO: pass filtered exec clubs to my-clubs page once auth is set up
+    // If user tries to switch to Executive mode but isn't an exec of this club,
+    // navigate them to /student/my-clubs
+    const handleExecModeSwitch = () => {
+        if (!isExecOfThisClub) {
+            navigate("/student/my-clubs");
+        }
+    };
+
+    const tabs = showExecView
+        ? (["Dashboard", "Events", "Executives"] as const)
+        : (["Events", "Executives"] as const);
 
     const bannerImage = null;
     const profileImage = null;
@@ -74,21 +107,32 @@ function ClubProfile() {
                         </div>
                     )}
 
-                    {/* Club Name + Follow Button */}
+                    {/* Club Name + Follow Button + Edit Button */}
                     <div className="flex flex-1 items-center justify-between ml-4 md:ml-6 mt-14 md:mt-18">
                         <h1 className="text-xl md:text-2xl font-bold text-gray-900">
                             {clubName}
                         </h1>
-                        <button
-                            onClick={() => setIsFollowing(!isFollowing)}
-                            className={`px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${
-                                isFollowing
-                                    ? "bg-university-accent text-white hover:bg-university-accent/90"
-                                    : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"
-                            }`}
-                        >
-                            {isFollowing ? "Following" : "Follow"}
-                        </button>
+                        <div className="flex items-center gap-2">
+                            {showExecView && (
+                                <button
+                                    onClick={() => setIsEditModalOpen(true)}
+                                    className="p-2 rounded-full border-2 border-university-accent text-university-accent hover:bg-university-accent/10 transition-colors"
+                                    aria-label="Edit club profile"
+                                >
+                                    <Pencil className="w-4 h-4" />
+                                </button>
+                            )}
+                            <button
+                                onClick={() => setIsFollowing(!isFollowing)}
+                                className={`px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${
+                                    isFollowing
+                                        ? "bg-university-accent text-white hover:bg-university-accent/90"
+                                        : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"
+                                }`}
+                            >
+                                {isFollowing ? "Following" : "Follow"}
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -128,7 +172,7 @@ function ClubProfile() {
                 {/* TODO: render Events or Executives content below based on active tab */}
                 {/* Tab Switcher */}
                 <div className="flex gap-2 px-4 sm:px-6 md:px-8 pt-12">
-                    {(["Events", "Executives"] as const).map((tab) => (
+                    {tabs.map((tab) => (
                         <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
@@ -143,6 +187,24 @@ function ClubProfile() {
                     ))}
                 </div>
             </div>
+
+            {/* Edit Club Profile Modal */}
+            <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Edit Club Profile</DialogTitle>
+                    </DialogHeader>
+                    {/* TODO: add edit form fields in next commit (profile picture, banner, 
+                        description, link, email) */}
+                    <div className="flex justify-end pt-4">
+                        <DialogClose asChild>
+                            <button className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors">
+                                Close
+                            </button>
+                        </DialogClose>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
