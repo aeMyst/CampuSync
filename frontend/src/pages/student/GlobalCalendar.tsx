@@ -1,5 +1,7 @@
 import { useState } from "react";
-import InteractiveCalendar from "@/components/common/InteractiveCalendar";
+import InteractiveCalendar, {
+  type CalendarEvent,
+} from "@/components/common/InteractiveCalendar";
 
 interface EventItem {
   id: string;
