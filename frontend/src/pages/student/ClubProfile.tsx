@@ -1,14 +1,15 @@
-import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { Users, Mail, Link as LinkIcon, Pencil } from "lucide-react";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
-    DialogClose,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
+import { Link as LinkIcon, Mail, Pencil, Upload, Users } from "lucide-react";
+import { useRef, useState } from "react";
+import { useParams } from "react-router-dom";
 
 // TODO: fetch club data using GET /api/clubs/${clubId} once API is connected
 // TODO: display club name, description, status from ClubResponseDto
@@ -16,7 +17,6 @@ import { useRole } from "@/context/RoleContext";
 
 function ClubProfile() {
     const { clubId } = useParams<{ clubId: string }>();
-    const navigate = useNavigate();
 
     // TODO: replace follow state with actual API call once backend is connected
     const [isFollowing, setIsFollowing] = useState(false);
@@ -32,15 +32,6 @@ function ClubProfile() {
 
     // TODO: revisit this logic if membership structure changes
     const showExecView = isExecMode && isExecOfThisClub;
-
-    // TODO: pass filtered exec clubs to my-clubs page once auth is set up
-    // If user tries to switch to Executive mode but isn't an exec of this club,
-    // navigate them to /student/my-clubs
-    const handleExecModeSwitch = () => {
-        if (!isExecOfThisClub) {
-            navigate("/student/my-clubs");
-        }
-    };
 
     const tabs = showExecView
         ? (["Dashboard", "Events", "Executives"] as const)
@@ -176,7 +167,7 @@ function ClubProfile() {
                         <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
-                            className={`px-3 py-2 text-md rounded-t-md transition-colors hover:bg-university-accent/10 ${
+                            className={`px-3 py-2 text-base rounded-t-md transition-colors hover:bg-university-accent/10 ${
                                 activeTab === tab
                                     ? "text-university-accent border-b-3 border-university-accent"
                                     : "text-gray-500"
@@ -189,23 +180,188 @@ function ClubProfile() {
             </div>
 
             {/* Edit Club Profile Modal */}
-            <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Edit Club Profile</DialogTitle>
-                    </DialogHeader>
-                    {/* TODO: add edit form fields in next commit (profile picture, banner, 
-                        description, link, email) */}
-                    <div className="flex justify-end pt-4">
-                        <DialogClose asChild>
-                            <button className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors">
-                                Close
-                            </button>
-                        </DialogClose>
-                    </div>
-                </DialogContent>
-            </Dialog>
+            <EditClubModal
+                isOpen={isEditModalOpen}
+                onClose={() => setIsEditModalOpen(false)}
+                clubName={clubName}
+                currentDescription={description}
+                currentEmail={email}
+                currentLink={externalLink}
+                getInitials={getInitials}
+            />
         </div>
+    );
+}
+
+interface EditClubModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    clubName: string;
+    currentDescription: string;
+    currentEmail: string;
+    currentLink: string;
+    getInitials: (name: string) => string;
+}
+
+function EditClubModal({
+    isOpen,
+    onClose,
+    clubName,
+    currentDescription,
+    currentEmail,
+    currentLink,
+    getInitials,
+}: EditClubModalProps) {
+    // TODO: replace placeholder with actual club description from API
+    const [editDescription, setEditDescription] = useState(currentDescription);
+    // TODO: replace placeholder with actual club link from API
+    const [editLink, setEditLink] = useState(currentLink);
+    // TODO: replace placeholder with actual club email from API
+    const [editEmail, setEditEmail] = useState(currentEmail);
+
+    // TODO: on save, call PUT /api/clubs/${clubId} with updated fields
+    // once endpoint is implemented in the backend
+    const profileInputRef = useRef<HTMLInputElement>(null);
+    const bannerInputRef = useRef<HTMLInputElement>(null);
+
+    const uploadBtnClass =
+        "flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md border-2 border-university-accent text-university-accent text-sm font-medium hover:bg-university-accent/10 transition-colors";
+
+    const handleSave = () => {
+        console.log({
+            description: editDescription,
+            link: editLink,
+            email: editEmail,
+            profileFile: profileInputRef.current?.files?.[0] ?? null,
+            bannerFile: bannerInputRef.current?.files?.[0] ?? null,
+        });
+        onClose();
+    };
+
+    const handleCancel = () => {
+        setEditDescription(currentDescription);
+        setEditLink(currentLink);
+        setEditEmail(currentEmail);
+        onClose();
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={(open) => { if (!open) handleCancel(); }}>
+            <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>Edit Club Profile</DialogTitle>
+                </DialogHeader>
+
+                <div className="space-y-6 pt-2">
+                    {/* Banner + Profile Picture */}
+                    <div className="space-y-3">
+                        <label className="text-sm font-bold text-gray-700">Banner & Profile Picture</label>
+                        <div className="relative mb-8">
+                            {/* Banner */}
+                            <div
+                                onClick={() => bannerInputRef.current?.click()}
+                                className="h-24 rounded-lg bg-university-accent bg-cover bg-center cursor-pointer group overflow-hidden"
+                            >
+                                <div className="h-full flex flex-col items-center justify-center gap-1 bg-black/0 group-hover:bg-black/30 transition-colors">
+                                    <Upload className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <span className="text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                                        Change Banner
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Profile Picture */}
+                            <div
+                                onClick={() => profileInputRef.current?.click()}
+                                className="absolute -bottom-8 left-10 w-20 h-20 rounded-full border-4 border-white cursor-pointer group overflow-hidden"
+                            >
+                                <div className="w-full h-full bg-university-accent flex items-center justify-center text-white text-lg font-semibold">
+                                    {getInitials(clubName)}
+                                </div>
+                                <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 group-hover:bg-black/30 transition-colors">
+                                    <Upload className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Upload Buttons */}
+                        <div className="flex justify-center gap-2 pt-2">
+                            <button
+                                type="button"
+                                onClick={() => bannerInputRef.current?.click()}
+                                className={uploadBtnClass}
+                            >
+                                <Upload className="w-4 h-4" />
+                                Upload Banner
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => profileInputRef.current?.click()}
+                                className={uploadBtnClass}
+                            >
+                                <Upload className="w-4 h-4" />
+                                Upload Profile Picture
+                            </button>
+                        </div>
+
+                        <input ref={bannerInputRef} type="file" accept="image/*" className="hidden" />
+                        <input ref={profileInputRef} type="file" accept="image/*" className="hidden" />
+                    </div>
+
+                    {/* Description */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">Description</label>
+                        <Textarea
+                            value={editDescription}
+                            onChange={(e) => setEditDescription(e.target.value)}
+                            placeholder="Describe your club..."
+                            rows={4}
+                            className="resize-none"
+                        />
+                    </div>
+
+                    {/* External Link */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">External Link</label>
+                        <Input
+                            value={editLink}
+                            onChange={(e) => setEditLink(e.target.value)}
+                            placeholder="https://example.com"
+                            type="url"
+                        />
+                    </div>
+
+                    {/* Email */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">Contact Email</label>
+                        <Input
+                            value={editEmail}
+                            onChange={(e) => setEditEmail(e.target.value)}
+                            placeholder="club@ucalgary.ca"
+                            type="email"
+                        />
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex justify-end gap-3 pt-2">
+                        <button
+                            type="button"
+                            onClick={handleCancel}
+                            className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleSave}
+                            className="px-4 py-2 rounded-md bg-university-accent text-white hover:bg-university-accent/90 transition-colors"
+                        >
+                            Save
+                        </button>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
     );
 }
 
