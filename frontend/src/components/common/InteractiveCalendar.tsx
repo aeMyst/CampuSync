@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
@@ -20,6 +19,9 @@ interface InteractiveCalendarProps {
   events?: CalendarEvent[];
   onSelectEvent?: (event: CalendarEvent) => void;
   markedDates?: Date[];
+
+  view: View;
+  onViewChange: (View: View) => void;
 }
 
 const locales = {
@@ -39,9 +41,9 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
   onChange,
   events = [],
   onSelectEvent,
+  view,
+  onViewChange,
 }) => {
-  const [view, setView] = useState<View>("month");
-
   const handleSelectSlot = ({ start }: { start: Date }) => {
     onChange(start);
   };
@@ -61,16 +63,16 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
 
   return (
     <div className="w-full bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
-      <div className="interactive-calendar h-full min-h-[600px]">
+      <div className="interactive-calendar h-[600px]">
         <Calendar
           localizer={localizer}
           events={events}
           startAccessor="start"
           endAccessor="end"
-          view={view as View}
+          view={view}
           views={["month", "week", "day", "agenda"]}
-          onView={setView}
-          style={{ height: "100%" }}
+          onView={onViewChange}
+          style={{ height: 650 }}
           date={value}
           onNavigate={onChange}
           onSelectSlot={handleSelectSlot}
@@ -78,7 +80,6 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
           selectable
           popup
           eventPropGetter={eventStyleGetter}
-          defaultView="month"
         />
       </div>
     </div>

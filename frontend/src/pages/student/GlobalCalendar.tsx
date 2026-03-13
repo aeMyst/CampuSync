@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
 } from "@/components/common/InteractiveCalendar";
@@ -67,11 +68,19 @@ const sampleEvents: CalendarEvent[] = [
 
 function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [view, setView] = useState<"month" | "week">("month");
+  // Used to switch calendar mode
+  const [view, setView] = useState<View>("month");
 
   const eventsForDay = mockEvents.filter(
     (e) => e.date.toDateString() === selectedDate.toDateString(),
   );
+
+  const [selectedCalendarEvent, setSelectedCalendarEvent] =
+    useState<CalendarEvent | null>(null);
+
+  const handleSelectEvent = (event: CalendarEvent) => {
+    setSelectedCalendarEvent(event);
+  };
 
   return (
     <div className="p-4 space-y-4">
@@ -101,7 +110,37 @@ function GlobalCalendar() {
             onChange={setSelectedDate}
             markedDates={mockEvents.map((e) => e.date)}
             events={sampleEvents}
+            onSelectEvent={handleSelectEvent}
+            view={view}
+            onViewChange={setView}
           />
+
+          {/* pop up appears when event is selected */}
+          {selectedCalendarEvent && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+              <div className="bg-white rounded-xl p-6 w-96 shadow-lg">
+                <h2 className="text-lg font-bold mb-2">
+                  {selectedCalendarEvent.title}
+                </h2>
+
+                <p className="text-sm text-gray-600">
+                  {selectedCalendarEvent.start.toLocaleString()} -{" "}
+                  {selectedCalendarEvent.end.toLocaleString()}
+                </p>
+
+                {selectedCalendarEvent.desc && (
+                  <p className="mt-2 text-sm">{selectedCalendarEvent.desc}</p>
+                )}
+
+                <button
+                  onClick={() => setSelectedCalendarEvent(null)}
+                  className="mt-4 px-3 py-1 bg-red-400 text-black rounded"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* day detail panel below calendar */}
           <div className="mt-4 bg-white rounded-lg p-4 shadow-md">
@@ -128,6 +167,7 @@ function GlobalCalendar() {
             )}
           </div>
         </div>
+        {/* Side list of events on the right */}
         <div className="w-64 space-y-4">
           <h2 className="font-semibold">Events</h2>
           {mockEvents.map((e) => (
@@ -143,7 +183,7 @@ function GlobalCalendar() {
                 })}{" "}
                 · {e.start} - {e.end}
               </div>
-              <button className="mt-2 px-2 py-1 bg-coral text-white text-xs rounded">
+              <button className="mt-2 px-2 py-1 bg-red-400 text-white text-xs rounded">
                 Add to calendar
               </button>
             </div>
