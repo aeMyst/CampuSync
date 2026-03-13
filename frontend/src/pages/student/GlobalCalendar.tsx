@@ -14,6 +14,7 @@ interface EventItem {
   type: string;
 }
 
+// mock events on the right side(probably change lol)
 const mockEvents: EventItem[] = [
   {
     id: "e1",
@@ -35,6 +36,7 @@ const mockEvents: EventItem[] = [
   },
 ];
 
+// mock data for tabs across the calendar
 const sampleEvents: CalendarEvent[] = [
   {
     id: "1",
@@ -105,6 +107,8 @@ function GlobalCalendar() {
               Week
             </button>
           </div>
+
+          {/* Calendar used from react-big-calendar: https://www.npmjs.com/package/@types/react-big-calendar  */}
           <InteractiveCalendar
             value={selectedDate}
             onChange={setSelectedDate}

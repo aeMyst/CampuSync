@@ -5,6 +5,9 @@ import type { View } from "react-big-calendar";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "./InteractiveCalendar.css";
 
+// from react-big-calendar: https://www.npmjs.com/package/@types/react-big-calendar
+// github repo: https://github.com/jquense/react-big-calendar/tree/master
+
 export interface CalendarEvent {
   id: string | number;
   title: string;
