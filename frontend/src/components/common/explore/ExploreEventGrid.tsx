@@ -1,4 +1,5 @@
 import React from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export type ExploreEvent = {
   id: string;
@@ -30,15 +31,18 @@ export function ExploreEventGrid({ events = defaultEvents, filter, onSelect }: E
       <h2 className="mb-4 text-lg font-semibold">Events</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filteredEvents.map((event) => (
-          <button
+          <Card
             key={event.id}
-            type="button"
             onClick={() => onSelect?.(event.id)}
-            className="flex flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-5 text-left shadow-sm transition hover:bg-white/20"
+            className="cursor-pointer transition hover:shadow-md"
           >
-            <div className="text-base font-semibold">{event.title}</div>
-            <p className="text-sm text-muted-foreground">{event.date}</p>
-          </button>
+            <CardHeader>
+              <CardTitle>{event.title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">{event.date}</p>
+            </CardContent>
+          </Card>
         ))}
       </div>
     </section>
