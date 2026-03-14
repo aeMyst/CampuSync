@@ -80,6 +80,13 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
+    --color-mint: #7FB685;
+    --color-forest: #426A5A;
+    --color-coral: #EF6F6C;
+    --color-sand: #F2C57C;
+    --color-amber: #FFA432;
+    --color-light-coral: #F9C6C5;
+    --color-light-gray: #F5F5F5;
 }
 
 .dark {
