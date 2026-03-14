@@ -21,7 +21,12 @@ export function ExploreFilter({ value = "", onChange, onFilterClick }: ExploreFi
           className="border-0 bg-transparent px-0 py-0"
         />
       </div>
-      <Button size="sm" onClick={onFilterClick}>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="bg-[#EF6F6C] text-white hover:bg-[#d25452] focus-visible:ring-[#EF6F6C]/50"
+        onClick={onFilterClick}
+      >
         Filter
       </Button>
     </div>
