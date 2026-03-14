@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -53,6 +53,18 @@ export default function ClubApprovalForm({
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
   const [socialLabel, setSocialLabel] = useState("");
   const [socialValue, setSocialValue] = useState("");
+
+  useEffect(() => {
+    if (!club) return;
+    setName(club.name);
+    setAcronym(club.acronym);
+    setDescription(club.description);
+    setCategories(club.categories);
+    setSocialLinks(club.socialLinks);
+    setCategoryInput("");
+    setSocialLabel("");
+    setSocialValue("");
+  }, [club]);
 
   if (!club) return null;
 
