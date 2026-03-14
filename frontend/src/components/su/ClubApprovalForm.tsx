@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { type ClubApprovalItem } from "@/types/su";
+import { type ClubApprovalItem, type SocialLink } from "@/types/su";
 
 export interface ClubApprovalFormPayload {
   id: string;
@@ -11,6 +11,7 @@ export interface ClubApprovalFormPayload {
   acronym: string;
   description: string;
   categories: string[];
+  socialLinks: SocialLink[];
 }
 
 interface ClubApprovalFormProps {
@@ -33,6 +34,9 @@ export default function ClubApprovalForm({
   const [description, setDescription] = useState("");
   const [categories, setCategories] = useState<string[]>([]);
   const [categoryInput, setCategoryInput] = useState("");
+  const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
+  const [socialLabel, setSocialLabel] = useState("");
+  const [socialValue, setSocialValue] = useState("");
 
   if (!club) return null;
 
@@ -47,7 +51,30 @@ export default function ClubApprovalForm({
     setCategories((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const payload: ClubApprovalFormPayload = { id: club.id, name, acronym, description, categories };
+  const addSocialLink = () => {
+    const nextLabel = socialLabel.trim();
+    const nextValue = socialValue.trim();
+    if (!nextLabel || !nextValue) return;
+    setSocialLinks((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), label: nextLabel, value: nextValue },
+    ]);
+    setSocialLabel("");
+    setSocialValue("");
+  };
+
+  const removeSocialLink = (id: string) => {
+    setSocialLinks((prev) => prev.filter((link) => link.id !== id));
+  };
+
+  const payload: ClubApprovalFormPayload = {
+    id: club.id,
+    name,
+    acronym,
+    description,
+    categories,
+    socialLinks,
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
@@ -107,6 +134,45 @@ export default function ClubApprovalForm({
                 Add
               </Button>
             </div>
+          </div>
+
+          <div className="space-y-3">
+            <Label className="text-university-accent">Social Links</Label>
+            <div className="grid gap-2 md:grid-cols-3">
+              {socialLinks.map((link) => (
+                <div
+                  key={link.id}
+                  className="rounded-md border border-university-accent/30 px-3 py-2"
+                >
+                  <p className="text-xs text-gray-500">{link.label}</p>
+                  <p className="text-sm text-university-accent truncate">{link.value}</p>
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="h-auto p-0 text-xs text-university-accent"
+                    onClick={() => removeSocialLink(link.id)}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              ))}
+            </div>
+            <div className="grid gap-2 md:grid-cols-3">
+              <Input
+                value={socialLabel}
+                onChange={(event) => setSocialLabel(event.target.value)}
+                placeholder="Label (e.g. Discord)"
+              />
+              <Input
+                value={socialValue}
+                onChange={(event) => setSocialValue(event.target.value)}
+                placeholder="Value"
+                className="md:col-span-2"
+              />
+            </div>
+            <Button type="button" onClick={addSocialLink}>
+              Add Social Link
+            </Button>
           </div>
 
           <div className="flex flex-wrap gap-2 justify-end">
