@@ -173,3 +173,26 @@ export const saveAnnouncementDraft = (input: AnnouncementDraftInput) => {
     ...announcementsStore,
   ];
 };
+
+export const postAnnouncement = (input: AnnouncementDraftInput) => {
+  if (input.id) {
+    announcementsStore = announcementsStore.map((announcement) =>
+      announcement.id === input.id
+        ? { ...announcement, ...input, status: "scheduled" as const }
+        : announcement
+    );
+    return;
+  }
+
+  announcementsStore = [
+    {
+      id: `announcement-${crypto.randomUUID()}`,
+      title: input.title,
+      description: input.description,
+      announceAt: input.announceAt,
+      links: input.links,
+      status: "scheduled",
+    },
+    ...announcementsStore,
+  ];
+};
