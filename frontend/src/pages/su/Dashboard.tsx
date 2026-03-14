@@ -1,16 +1,21 @@
 import { useState } from "react";
-import ClubApprovalForm, { type ClubApprovalFormPayload } from "@/components/su/ClubApprovalForm";
+import AnnouncementForm from "@/components/su/AnnouncementForm";
 import AnnouncementPreview from "@/components/su/AnnouncementPreview";
+import ClubApprovalForm, { type ClubApprovalFormPayload } from "@/components/su/ClubApprovalForm";
 import ClubApprovalCards from "@/components/su/ClubApprovalCards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   filterClubApprovals,
+  getAnnouncementBuckets,
   getClubApprovals,
   getClubSummary,
+  postAnnouncement,
+  saveAnnouncementDraft,
   updateClubApprovalStatus,
 } from "@/services/suService";
 import {
+  type AnnouncementItem,
   type ClubApprovalItem,
   type ClubApprovalSummary,
   type ClubFilter,
@@ -23,6 +28,11 @@ export default function Dashboard() {
   const [clubSummary, setClubSummary] = useState<ClubApprovalSummary>(() => getClubSummary());
   const [clubFilter, setClubFilter] = useState<ClubFilter>("all");
   const [selectedClub, setSelectedClub] = useState<ClubApprovalItem | null>(null);
+
+  const [announcements, setAnnouncements] = useState(() => getAnnouncementBuckets());
+  const [isAnnouncementFormOpen, setIsAnnouncementFormOpen] = useState(false);
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState<AnnouncementItem | null>(null);
+
   const [activeTab, setActiveTab] = useState<DashboardTab>("club-approvals");
 
   const filteredClubs = filterClubApprovals(clubs, clubFilter);
@@ -30,6 +40,10 @@ export default function Dashboard() {
   const refreshClubData = () => {
     setClubs(getClubApprovals());
     setClubSummary(getClubSummary());
+  };
+
+  const refreshAnnouncementData = () => {
+    setAnnouncements(getAnnouncementBuckets());
   };
 
   const handleApprovalAction = (
@@ -87,7 +101,17 @@ export default function Dashboard() {
               onOpenClub={setSelectedClub}
             />
           ) : (
-            <AnnouncementPreview />
+            <AnnouncementPreview
+              announcements={announcements}
+              onCreateAnnouncement={() => {
+                setSelectedAnnouncement(null);
+                setIsAnnouncementFormOpen(true);
+              }}
+              onEditAnnouncement={(announcement) => {
+                setSelectedAnnouncement(announcement);
+                setIsAnnouncementFormOpen(true);
+              }}
+            />
           )}
         </CardContent>
       </Card>
@@ -99,6 +123,24 @@ export default function Dashboard() {
           onApprove={(payload) => handleApprovalAction("approved", payload)}
           onDecline={(payload) => handleApprovalAction("rejected", payload)}
           onCancel={() => setSelectedClub(null)}
+        />
+      )}
+
+      {isAnnouncementFormOpen && (
+        <AnnouncementForm
+          announcement={selectedAnnouncement}
+          onClose={() => {
+            setIsAnnouncementFormOpen(false);
+            setSelectedAnnouncement(null);
+          }}
+          onPost={(payload) => {
+            postAnnouncement(payload);
+            refreshAnnouncementData();
+          }}
+          onSaveDraft={(payload) => {
+            saveAnnouncementDraft(payload);
+            refreshAnnouncementData();
+          }}
         />
       )}
     </div>
