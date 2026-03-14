@@ -24,3 +24,9 @@ export interface ClubApprovalItem {
   approvalStatus: ClubApprovalStatus;
   lifecycleStatus: ClubLifecycleStatus;
 }
+
+export interface ClubApprovalSummary {
+  totalClubs: number;
+  pendingRequests: number;
+}
+
