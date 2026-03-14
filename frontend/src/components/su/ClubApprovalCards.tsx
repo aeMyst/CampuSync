@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { type ClubApprovalItem } from "@/types/su";
+import { type ClubApprovalItem, type ClubFilter } from "@/types/su";
+
+const filters: ClubFilter[] = ["all", "approved", "pending", "rejected", "deactivated"];
 
 const getStatusLabel = (club: ClubApprovalItem) => {
   if (club.lifecycleStatus === "deactivated") return "Deactivated";
@@ -18,18 +20,40 @@ const getStatusClass = (club: ClubApprovalItem) => {
 
 interface ClubApprovalCardsProps {
   clubs: ClubApprovalItem[];
+  activeFilter: ClubFilter;
+  onFilterChange: (filter: ClubFilter) => void;
   onOpenClub: (club: ClubApprovalItem) => void;
 }
 
 export default function ClubApprovalCards({
   clubs,
+  activeFilter,
+  onFilterChange,
   onOpenClub,
 }: ClubApprovalCardsProps) {
   return (
     <div className="space-y-4">
       <Card className="border-university-accent/15">
-        <CardHeader>
+        <CardHeader className="space-y-4">
           <CardTitle className="text-lg text-university-accent">Club Requests</CardTitle>
+          <div className="flex flex-wrap gap-2">
+            {filters.map((filter) => (
+              <Button
+                key={filter}
+                type="button"
+                size="sm"
+                variant="outline"
+                className={`capitalize border-university-accent ${
+                  activeFilter === filter
+                    ? "bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
+                    : "text-university-accent hover:bg-university-accent/10"
+                }`}
+                onClick={() => onFilterChange(filter)}
+              >
+                {filter}
+              </Button>
+            ))}
+          </div>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
