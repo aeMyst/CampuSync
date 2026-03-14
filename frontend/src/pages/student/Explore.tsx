@@ -3,6 +3,7 @@ import { ExploreHeader } from "../../components/common/explore/ExploreHeader";
 import { ExploreFilter } from "../../components/common/explore/ExploreFilter";
 import { ExploreCategoryGrid } from "../../components/common/explore/ExploreCategoryGrid";
 import { ExploreClubGrid } from "../../components/common/explore/ExploreClubGrid";
+import { ExploreEventGrid } from "../../components/common/explore/ExploreEventGrid";
 
 function Explore() {
   const [search, setSearch] = useState("");
@@ -21,6 +22,11 @@ function Explore() {
           <ExploreClubGrid />
         </div>
       </ExploreHeader>
+
+      <div className="mt-10">
+        <h2 className="mb-4 text-2xl font-semibold">Explore Events</h2>
+        <ExploreEventGrid />
+      </div>
     </div>
   );
 }
