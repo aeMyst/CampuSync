@@ -48,3 +48,8 @@ export interface AnnouncementDraftInput {
   announceAt: string;
   links: string[];
 }
+
+export interface AnnouncementBuckets {
+  current: AnnouncementItem[];
+  past: AnnouncementItem[];
+}
