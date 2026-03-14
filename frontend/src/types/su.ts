@@ -40,3 +40,11 @@ export interface AnnouncementItem {
   links: string[];
   status: AnnouncementStatus;
 }
+
+export interface AnnouncementDraftInput {
+  id?: string;
+  title: string;
+  description: string;
+  announceAt: string;
+  links: string[];
+}
