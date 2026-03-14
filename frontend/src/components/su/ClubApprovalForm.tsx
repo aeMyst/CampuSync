@@ -22,6 +22,22 @@ interface ClubApprovalFormProps {
   onClose: () => void;
 }
 
+const buildPayload = (
+  club: ClubApprovalItem,
+  name: string,
+  acronym: string,
+  description: string,
+  categories: string[],
+  socialLinks: SocialLink[]
+): ClubApprovalFormPayload => ({
+  id: club.id,
+  name,
+  acronym,
+  description,
+  categories,
+  socialLinks,
+});
+
 export default function ClubApprovalForm({
   club,
   onApprove,
@@ -67,14 +83,7 @@ export default function ClubApprovalForm({
     setSocialLinks((prev) => prev.filter((link) => link.id !== id));
   };
 
-  const payload: ClubApprovalFormPayload = {
-    id: club.id,
-    name,
-    acronym,
-    description,
-    categories,
-    socialLinks,
-  };
+  const payload = buildPayload(club, name, acronym, description, categories, socialLinks);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
