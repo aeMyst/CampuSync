@@ -119,7 +119,11 @@ export default function ClubApprovalCards({
                     <p className="text-sm text-gray-500">{club.acronym}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`rounded px-3 py-1 text-xs font-semibold ${getStatusClass(club)}`}>
+                    <span
+                      className={`inline-flex h-9 items-center rounded px-3 text-sm font-semibold ${getStatusClass(
+                        club
+                      )}`}
+                    >
                       {getStatusLabel(club)}
                     </span>
                     <Button
