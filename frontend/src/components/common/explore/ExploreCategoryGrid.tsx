@@ -7,17 +7,6 @@ export type ExploreCategory = {
   colorClass?: string;
 };
 
-const defaultCategories: ExploreCategory[] = [
-  { id: "stem", title: "STEM", colorClass: "from-[var(--color-mint)] to-[var(--color-forest)]" },
-  { id: "arts", title: "Arts", colorClass: "from-[var(--color-light-coral)] to-[var(--color-coral)]" },
-  { id: "sports", title: "Sports", colorClass: "from-[var(--color-sand)] to-[var(--color-amber)]" },
-  { id: "tech", title: "Tech", colorClass: "from-[var(--color-coral)] to-[var(--color-sand)]" },
-  { id: "culture", title: "Culture", colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]" },
-  { id: "community", title: "Community", colorClass: "from-[var(--color-amber)] to-[var(--color-coral)]" },
-  { id: "hobby", title: "Social & Hobby", colorClass: "from-[var(--color-mint)] to-[var(--color-sand)]" },
-  { id: "all", title: "All Clubs", colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]" },
-];
-
 export type ExploreCategoryGridProps = {
   categories?: ExploreCategory[];
   onSelect?: (id: string) => void;
