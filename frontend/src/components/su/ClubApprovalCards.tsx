@@ -1,6 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { type ClubApprovalItem, type ClubFilter } from "@/types/su";
+import {
+  type ClubApprovalItem,
+  type ClubApprovalSummary,
+  type ClubFilter,
+} from "@/types/su";
 
 const filters: ClubFilter[] = ["all", "approved", "pending", "rejected", "deactivated"];
 
@@ -20,6 +24,7 @@ const getStatusClass = (club: ClubApprovalItem) => {
 
 interface ClubApprovalCardsProps {
   clubs: ClubApprovalItem[];
+  summary: ClubApprovalSummary;
   activeFilter: ClubFilter;
   onFilterChange: (filter: ClubFilter) => void;
   onOpenClub: (club: ClubApprovalItem) => void;
@@ -27,12 +32,28 @@ interface ClubApprovalCardsProps {
 
 export default function ClubApprovalCards({
   clubs,
+  summary,
   activeFilter,
   onFilterChange,
   onOpenClub,
 }: ClubApprovalCardsProps) {
   return (
     <div className="space-y-4">
+      <div className="grid gap-3 md:grid-cols-2">
+        <Card className="border-university-accent/20 bg-university-accent/5">
+          <CardContent className="pt-5">
+            <p className="text-sm font-medium text-university-accent">Total Clubs</p>
+            <p className="text-3xl font-bold text-university-accent">{summary.totalClubs}</p>
+          </CardContent>
+        </Card>
+        <Card className="border-university-accent/20 bg-university-accent/5">
+          <CardContent className="pt-5">
+            <p className="text-sm font-medium text-university-accent">Pending Requests</p>
+            <p className="text-3xl font-bold text-university-accent">{summary.pendingRequests}</p>
+          </CardContent>
+        </Card>
+      </div>
+
       <Card className="border-university-accent/15">
         <CardHeader className="space-y-4">
           <CardTitle className="text-lg text-university-accent">Club Requests</CardTitle>
