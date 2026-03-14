@@ -1,9 +1,15 @@
+import { useState } from "react";
+import AnnouncementPreview from "@/components/su/AnnouncementPreview";
+import ClubApprovalCards from "@/components/su/ClubApprovalCards";
+import { Button } from "@/components/ui/button";
 import {
 	Card,
 	CardContent,
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+
+type DashboardTab = "club-approvals" | "announcements";
 
 interface StatCardProps {
 	label: string;
@@ -25,6 +31,8 @@ function StatCard({ label, value }: StatCardProps) {
 }
 
 export default function Dashboard() {
+	const [activeTab, setActiveTab] = useState<DashboardTab>("club-approvals");
+
 	return (
 		<div className="p-4 space-y-6">
 			<div>
@@ -38,6 +46,35 @@ export default function Dashboard() {
 				<StatCard label="Scheduled Announcements" value={4} />
 				<StatCard label="Flagged Events" value={2} />
 			</div>
+
+			<Card className="border-university-accent/15">
+				<CardHeader className="space-y-4">
+					<CardTitle className="text-xl text-university-accent">Management</CardTitle>
+					<div className="flex gap-2">
+						<Button
+							type="button"
+							variant={activeTab === "club-approvals" ? "default" : "outline"}
+							onClick={() => setActiveTab("club-approvals")}
+						>
+							Club Approvals
+						</Button>
+						<Button
+							type="button"
+							variant={activeTab === "announcements" ? "default" : "outline"}
+							onClick={() => setActiveTab("announcements")}
+						>
+							Announcements
+						</Button>
+					</div>
+				</CardHeader>
+				<CardContent>
+					{activeTab === "club-approvals" ? (
+						<ClubApprovalCards />
+					) : (
+						<AnnouncementPreview />
+					)}
+				</CardContent>
+			</Card>
 		</div>
 	);
 }
