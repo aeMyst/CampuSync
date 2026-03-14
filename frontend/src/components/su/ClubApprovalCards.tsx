@@ -2,6 +2,20 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { type ClubApprovalItem } from "@/types/su";
 
+const getStatusLabel = (club: ClubApprovalItem) => {
+  if (club.lifecycleStatus === "deactivated") return "Deactivated";
+  if (club.approvalStatus === "approved") return "Approved";
+  if (club.approvalStatus === "rejected") return "Rejected";
+  return "Pending";
+};
+
+const getStatusClass = (club: ClubApprovalItem) => {
+  if (club.lifecycleStatus === "deactivated") return "bg-sky-100 text-sky-700";
+  if (club.approvalStatus === "approved") return "bg-green-100 text-green-700";
+  if (club.approvalStatus === "rejected") return "bg-red-100 text-red-700";
+  return "bg-amber-100 text-amber-700";
+};
+
 interface ClubApprovalCardsProps {
   clubs: ClubApprovalItem[];
   onOpenClub: (club: ClubApprovalItem) => void;
@@ -33,14 +47,19 @@ export default function ClubApprovalCards({
                     <p className="text-lg font-semibold text-gray-900">{club.name}</p>
                     <p className="text-sm text-gray-500">{club.acronym}</p>
                   </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="bg-university-accent text-white hover:bg-university-accent/90"
-                    onClick={() => onOpenClub(club)}
-                  >
-                    Review
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <span className={`rounded px-3 py-1 text-xs font-semibold ${getStatusClass(club)}`}>
+                      {getStatusLabel(club)}
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="bg-university-accent text-white hover:bg-university-accent/90"
+                      onClick={() => onOpenClub(club)}
+                    >
+                      Review
+                    </Button>
+                  </div>
                 </div>
               ))
             )}
