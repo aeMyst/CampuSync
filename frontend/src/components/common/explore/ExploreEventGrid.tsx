@@ -1,30 +1,28 @@
-import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export type ExploreEvent = {
   id: string;
   title: string;
   date: string;
+  categoryId?: string;
 };
 
 export type ExploreEventGridProps = {
   events?: ExploreEvent[];
   filter?: string;
+  emptyMessage?: string;
   onSelect?: (id: string) => void;
 };
 
-const defaultEvents: ExploreEvent[] = [
-  { id: "e1", title: "Event 1", date: "Sep 1" },
-  { id: "e2", title: "Event 2", date: "Oct 12" },
-  { id: "e3", title: "Event 3", date: "Nov 5" },
-];
-
-export function ExploreEventGrid({ events = defaultEvents, filter, onSelect }: ExploreEventGridProps) {
-  const filteredEvents = React.useMemo(() => {
-    if (!filter?.trim()) return events;
-    const term = filter.trim().toLowerCase();
-    return events.filter((event) => event.title.toLowerCase().includes(term));
-  }, [events, filter]);
+export function ExploreEventGrid({
+  events = [],
+  filter,
+  emptyMessage = "No events found.",
+  onSelect,
+}: ExploreEventGridProps) {
+  const filteredEvents = filter?.trim()
+    ? events.filter((event) => event.title.toLowerCase().includes(filter.trim().toLowerCase()))
+    : events;
 
   return (
     <section className="mb-8">
