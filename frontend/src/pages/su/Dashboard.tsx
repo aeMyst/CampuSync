@@ -1,10 +1,20 @@
 import { useState } from "react";
+import ClubApprovalForm, { type ClubApprovalFormPayload } from "@/components/su/ClubApprovalForm";
 import AnnouncementPreview from "@/components/su/AnnouncementPreview";
 import ClubApprovalCards from "@/components/su/ClubApprovalCards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { filterClubApprovals, getClubApprovals, getClubSummary } from "@/services/suService";
-import { type ClubApprovalItem, type ClubApprovalSummary, type ClubFilter } from "@/types/su";
+import {
+  filterClubApprovals,
+  getClubApprovals,
+  getClubSummary,
+  updateClubApprovalStatus,
+} from "@/services/suService";
+import {
+  type ClubApprovalItem,
+  type ClubApprovalSummary,
+  type ClubFilter,
+} from "@/types/su";
 
 type DashboardTab = "club-approvals" | "announcements";
 
@@ -12,9 +22,23 @@ export default function Dashboard() {
   const [clubs, setClubs] = useState<ClubApprovalItem[]>(() => getClubApprovals());
   const [clubSummary, setClubSummary] = useState<ClubApprovalSummary>(() => getClubSummary());
   const [clubFilter, setClubFilter] = useState<ClubFilter>("all");
+  const [selectedClub, setSelectedClub] = useState<ClubApprovalItem | null>(null);
   const [activeTab, setActiveTab] = useState<DashboardTab>("club-approvals");
 
   const filteredClubs = filterClubApprovals(clubs, clubFilter);
+
+  const refreshClubData = () => {
+    setClubs(getClubApprovals());
+    setClubSummary(getClubSummary());
+  };
+
+  const handleApprovalAction = (
+    nextStatus: "approved" | "pending" | "rejected",
+    payload: ClubApprovalFormPayload
+  ) => {
+    updateClubApprovalStatus(payload.id, nextStatus);
+    refreshClubData();
+  };
 
   return (
     <div className="p-4 space-y-6">
@@ -60,13 +84,23 @@ export default function Dashboard() {
               summary={clubSummary}
               activeFilter={clubFilter}
               onFilterChange={setClubFilter}
-              onOpenClub={() => {}}
+              onOpenClub={setSelectedClub}
             />
           ) : (
             <AnnouncementPreview />
           )}
         </CardContent>
       </Card>
+
+      {selectedClub && (
+        <ClubApprovalForm
+          club={selectedClub}
+          onClose={() => setSelectedClub(null)}
+          onApprove={(payload) => handleApprovalAction("approved", payload)}
+          onDecline={(payload) => handleApprovalAction("rejected", payload)}
+          onCancel={() => setSelectedClub(null)}
+        />
+      )}
     </div>
   );
 }
