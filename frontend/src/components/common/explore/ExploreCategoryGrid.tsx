@@ -37,8 +37,8 @@ export function ExploreCategoryGrid({ categories = defaultCategories, onSelect }
               category.colorClass ? `bg-gradient-to-br ${category.colorClass}` : "bg-slate-300"
             )}
           >
-            <CardContent className="px-4 py-6">
-              <CardTitle className="text-sm font-semibold">{category.title}</CardTitle>
+            <CardContent className="flex min-h-24 items-center justify-center px-4 py-6 text-center">
+              <CardTitle className="text-center text-sm font-semibold">{category.title}</CardTitle>
             </CardContent>
           </Card>
         ))}
