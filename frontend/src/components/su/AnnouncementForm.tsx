@@ -7,7 +7,12 @@ import { type AnnouncementItem } from "@/types/su";
 
 interface AnnouncementFormProps {
   announcement: AnnouncementItem | null;
-  onPost: (payload: { title: string; description: string; announceAt: string }) => void;
+  onPost: (payload: {
+    title: string;
+    description: string;
+    announceAt: string;
+    links: string[];
+  }) => void;
   onClose: () => void;
 }
 
@@ -19,6 +24,18 @@ export default function AnnouncementForm({
   const [title, setTitle] = useState(announcement?.title ?? "");
   const [description, setDescription] = useState(announcement?.description ?? "");
   const [announceAt, setAnnounceAt] = useState(announcement?.announceAt ?? "");
+  const [links, setLinks] = useState<string[]>(announcement?.links ?? []);
+  const [linkInput, setLinkInput] = useState("");
+
+  const addLink = () => {
+    if (!linkInput.trim()) return;
+    setLinks((prev) => [...prev, linkInput.trim()]);
+    setLinkInput("");
+  };
+
+  const removeLink = (index: number) => {
+    setLinks((prev) => prev.filter((_, i) => i !== index));
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
@@ -57,6 +74,34 @@ export default function AnnouncementForm({
             />
           </div>
 
+          <div className="space-y-3">
+            <Label className="text-university-accent">Links</Label>
+            <div className="flex flex-wrap gap-2">
+              {links.map((link, index) => (
+                <Button
+                  key={`${link}-${index}`}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="border-university-accent/40 text-university-accent"
+                  onClick={() => removeLink(index)}
+                >
+                  {link} ×
+                </Button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <Input
+                value={linkInput}
+                onChange={(event) => setLinkInput(event.target.value)}
+                placeholder="https://..."
+              />
+              <Button type="button" onClick={addLink}>
+                Add
+              </Button>
+            </div>
+          </div>
+
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
@@ -70,7 +115,7 @@ export default function AnnouncementForm({
               type="button"
               className="bg-university-accent text-white hover:bg-university-accent/90"
               onClick={() => {
-                onPost({ title, description, announceAt });
+                onPost({ title, description, announceAt, links });
                 onClose();
               }}
             >
