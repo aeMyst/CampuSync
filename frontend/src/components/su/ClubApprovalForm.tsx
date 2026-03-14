@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ export interface ClubApprovalFormPayload {
   id: string;
   name: string;
   acronym: string;
+  description: string;
 }
 
 interface ClubApprovalFormProps {
@@ -28,10 +29,11 @@ export default function ClubApprovalForm({
 }: ClubApprovalFormProps) {
   const [name, setName] = useState("");
   const [acronym, setAcronym] = useState("");
+  const [description, setDescription] = useState("");
 
   if (!club) return null;
 
-  const payload: ClubApprovalFormPayload = { id: club.id, name, acronym };
+  const payload: ClubApprovalFormPayload = { id: club.id, name, acronym, description };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
@@ -54,6 +56,16 @@ export default function ClubApprovalForm({
                 onChange={(event) => setAcronym(event.target.value.toUpperCase())}
               />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-university-accent">Club Description</Label>
+            <textarea
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              rows={4}
+            />
           </div>
 
           <div className="flex flex-wrap gap-2 justify-end">
