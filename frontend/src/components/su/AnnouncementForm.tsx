@@ -12,36 +12,16 @@ interface AnnouncementFormProps {
   onClose: () => void;
 }
 
-const mapToPayload = (
-  announcement: AnnouncementItem | null,
-  title: string,
-  description: string,
-  announceAt: string,
-  links: string[]
-): AnnouncementDraftInput => ({
-  id: announcement?.id,
-  title,
-  description,
-  announceAt,
-  links,
-});
-
-const isNonEmptyDraft = (payload: AnnouncementDraftInput) =>
-  payload.title.trim() ||
-  payload.description.trim() ||
-  payload.announceAt.trim() ||
-  payload.links.some((link) => link.trim());
-
 export default function AnnouncementForm({
   announcement,
   onPost,
   onSaveDraft,
   onClose,
 }: AnnouncementFormProps) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [announceAt, setAnnounceAt] = useState("");
-  const [links, setLinks] = useState<string[]>([]);
+  const [title, setTitle] = useState(announcement?.title ?? "");
+  const [description, setDescription] = useState(announcement?.description ?? "");
+  const [announceAt, setAnnounceAt] = useState(announcement?.announceAt ?? "");
+  const [links, setLinks] = useState<string[]>(announcement?.links ?? []);
   const [linkInput, setLinkInput] = useState("");
 
   useEffect(() => {
@@ -53,20 +33,22 @@ export default function AnnouncementForm({
   }, [announcement]);
 
   const addLink = () => {
-    const nextLink = linkInput.trim();
-    if (!nextLink) {
-      return;
-    }
-
-    setLinks((prev) => [...prev, nextLink]);
+    if (!linkInput.trim()) return;
+    setLinks((prev) => [...prev, linkInput.trim()]);
     setLinkInput("");
   };
 
   const removeLink = (index: number) => {
-    setLinks((prev) => prev.filter((_, linkIndex) => linkIndex !== index));
+    setLinks((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const payload = mapToPayload(announcement, title, description, announceAt, links);
+  const payload: AnnouncementDraftInput = {
+    id: announcement?.id,
+    title,
+    description,
+    announceAt,
+    links,
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
@@ -107,20 +89,18 @@ export default function AnnouncementForm({
 
           <div className="space-y-3">
             <Label className="text-university-accent">Links</Label>
-            <div className="space-y-1">
+            <div className="flex flex-wrap gap-2">
               {links.map((link, index) => (
-                <div key={index} className="flex items-center gap-2">
-                  <span className="flex-1 text-sm text-gray-700 truncate">{link}</span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="border-university-accent text-university-accent"
-                    onClick={() => removeLink(index)}
-                  >
-                    Remove
-                  </Button>
-                </div>
+                <Button
+                  key={`${link}-${index}`}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="border-university-accent/40 text-university-accent"
+                  onClick={() => removeLink(index)}
+                >
+                  {link} ×
+                </Button>
               ))}
             </div>
             <div className="flex gap-2">
@@ -141,9 +121,9 @@ export default function AnnouncementForm({
               variant="outline"
               className="border-university-accent text-university-accent"
               onClick={() => {
-                if (isNonEmptyDraft(payload)) {
-                  onSaveDraft(payload);
-                }
+                const hasContent =
+                  title.trim() || description.trim() || announceAt.trim() || links.length > 0;
+                if (hasContent) onSaveDraft(payload);
                 onClose();
               }}
             >
