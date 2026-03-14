@@ -66,15 +66,15 @@ export default function ClubApprovalCards({
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2">
         <Card className="border-university-accent/20 bg-university-accent/5">
-          <CardContent className="pt-5">
-            <p className="text-sm font-medium text-university-accent">Total Clubs</p>
-            <p className="text-3xl font-bold text-university-accent">{summary.totalClubs}</p>
+          <CardContent className="py-5 text-center flex flex-col items-center justify-center gap-1">
+            <p className="text-base font-semibold leading-tight text-university-accent">Total Clubs</p>
+            <p className="text-4xl font-bold leading-none text-university-accent">{summary.totalClubs}</p>
           </CardContent>
         </Card>
         <Card className="border-university-accent/20 bg-university-accent/5">
-          <CardContent className="pt-5">
-            <p className="text-sm font-medium text-university-accent">Pending Requests</p>
-            <p className="text-3xl font-bold text-university-accent">{summary.pendingRequests}</p>
+          <CardContent className="py-5 text-center flex flex-col items-center justify-center gap-1">
+            <p className="text-base font-semibold leading-tight text-university-accent">Pending Requests</p>
+            <p className="text-4xl font-bold leading-none text-university-accent">{summary.pendingRequests}</p>
           </CardContent>
         </Card>
       </div>
