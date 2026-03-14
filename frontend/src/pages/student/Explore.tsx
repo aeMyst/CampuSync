@@ -20,13 +20,10 @@ function Explore() {
         <div className="mt-8 space-y-8">
           <ExploreCategoryGrid />
           <ExploreClubGrid />
+          <ExploreEventGrid />
+
         </div>
       </ExploreHeader>
-
-      <div className="mt-10">
-        <h2 className="mb-4 text-2xl font-semibold">Explore Events</h2>
-        <ExploreEventGrid />
-      </div>
     </div>
   );
 }
