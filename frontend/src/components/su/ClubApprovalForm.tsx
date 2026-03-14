@@ -10,6 +10,7 @@ export interface ClubApprovalFormPayload {
   name: string;
   acronym: string;
   description: string;
+  categories: string[];
 }
 
 interface ClubApprovalFormProps {
@@ -30,10 +31,23 @@ export default function ClubApprovalForm({
   const [name, setName] = useState("");
   const [acronym, setAcronym] = useState("");
   const [description, setDescription] = useState("");
+  const [categories, setCategories] = useState<string[]>([]);
+  const [categoryInput, setCategoryInput] = useState("");
 
   if (!club) return null;
 
-  const payload: ClubApprovalFormPayload = { id: club.id, name, acronym, description };
+  const addCategory = () => {
+    const nextCategory = categoryInput.trim();
+    if (!nextCategory) return;
+    setCategories((prev) => [...prev, nextCategory]);
+    setCategoryInput("");
+  };
+
+  const removeCategory = (index: number) => {
+    setCategories((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const payload: ClubApprovalFormPayload = { id: club.id, name, acronym, description, categories };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
@@ -66,6 +80,33 @@ export default function ClubApprovalForm({
               className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
               rows={4}
             />
+          </div>
+
+          <div className="space-y-3">
+            <Label className="text-university-accent">Categories</Label>
+            <div className="flex flex-wrap gap-2">
+              {categories.map((category, index) => (
+                <Button
+                  key={`${category}-${index}`}
+                  variant="outline"
+                  size="sm"
+                  className="border-university-accent/40 text-university-accent"
+                  onClick={() => removeCategory(index)}
+                >
+                  {category} ×
+                </Button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <Input
+                value={categoryInput}
+                onChange={(event) => setCategoryInput(event.target.value)}
+                placeholder="Add category"
+              />
+              <Button type="button" onClick={addCategory}>
+                Add
+              </Button>
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-2 justify-end">
