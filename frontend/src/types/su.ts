@@ -30,3 +30,13 @@ export interface ClubApprovalSummary {
   pendingRequests: number;
 }
 
+export type AnnouncementStatus = "draft" | "scheduled" | "published" | "expired";
+
+export interface AnnouncementItem {
+  id: string;
+  title: string;
+  description: string;
+  announceAt: string;
+  links: string[];
+  status: AnnouncementStatus;
+}
