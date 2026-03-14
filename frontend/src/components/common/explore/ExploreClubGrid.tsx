@@ -12,15 +12,8 @@ export type ExploreClubGridProps = {
   onSelect?: (id: string) => void;
 };
 
-const defaultClubs: ExploreClub[] = [
-  { id: "c1", name: "Club 1", description: "Club description." },
-  { id: "c2", name: "Club 2", description: "Club description." },
-  { id: "c3", name: "Club 3", description: "Club description." },
-  { id: "c4", name: "Club 4", description: "Club description." },
-];
-
-export function ExploreClubGrid({ clubs, filter, onSelect }: ExploreClubGridProps) {
-  const base = clubs ?? defaultClubs;
+export function ExploreClubGrid({ clubs = [], filter, emptyMessage = "No clubs found.", onSelect }: ExploreClubGridProps) {
+  const base = clubs;
   const displayClubs = filter?.trim()
     ? base.filter((club) => club.name.toLowerCase().includes(filter.trim().toLowerCase()))
     : base;
