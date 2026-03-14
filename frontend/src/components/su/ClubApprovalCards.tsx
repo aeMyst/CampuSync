@@ -1,27 +1,46 @@
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { type ClubApprovalItem } from "@/types/su";
 
-export default function ClubApprovalCards() {
-	return (
-		<div className="space-y-4">
-			<Card className="border-university-accent/15">
-				<CardHeader>
-					<CardTitle className="text-lg text-university-accent">Club Approvals</CardTitle>
-					<CardDescription>
-						Review new club applications and approve or deny submissions.
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<p className="text-sm text-gray-600">
-						No pending club approvals to display yet.
-					</p>
-				</CardContent>
-			</Card>
-		</div>
-	);
+interface ClubApprovalCardsProps {
+  clubs: ClubApprovalItem[];
+  onOpenClub: (club: ClubApprovalItem) => void;
+}
+
+export default function ClubApprovalCards({
+  clubs,
+  onOpenClub,
+}: ClubApprovalCardsProps) {
+  return (
+    <div className="space-y-4">
+      <Card className="border-university-accent/15">
+        <CardHeader>
+          <CardTitle className="text-lg text-university-accent">Club Requests</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            {clubs.map((club) => (
+              <div
+                key={club.id}
+                className="rounded-lg border border-university-accent/25 p-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+              >
+                <div>
+                  <p className="text-lg font-semibold text-gray-900">{club.name}</p>
+                  <p className="text-sm text-gray-500">{club.acronym}</p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="bg-university-accent text-white hover:bg-university-accent/90"
+                  onClick={() => onOpenClub(club)}
+                >
+                  Review
+                </Button>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
