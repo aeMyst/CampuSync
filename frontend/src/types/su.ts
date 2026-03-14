@@ -13,3 +13,14 @@ export interface SocialLink {
   label: string;
   value: string;
 }
+
+export interface ClubApprovalItem {
+  id: string;
+  name: string;
+  acronym: string;
+  description: string;
+  categories: string[];
+  socialLinks: SocialLink[];
+  approvalStatus: ClubApprovalStatus;
+  lifecycleStatus: ClubLifecycleStatus;
+}
