@@ -114,9 +114,12 @@ export default function ClubApprovalCards({
                   key={club.id}
                   className="rounded-lg border border-university-accent/25 p-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
                 >
-                  <div>
-                    <p className="text-lg font-semibold text-gray-900">{club.name}</p>
-                    <p className="text-sm text-gray-500">{club.acronym}</p>
+                  <div className="flex items-center gap-3">
+                    <div className="h-12 w-12 shrink-0 rounded-md border border-university-accent/25 bg-university-accent/5" />
+                    <div>
+                      <p className="text-lg font-semibold text-gray-900">{club.name}</p>
+                      <p className="text-sm text-gray-500">{club.acronym}</p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <span
