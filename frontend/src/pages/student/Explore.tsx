@@ -10,7 +10,7 @@ function Explore() {
 
   return (
     <div className="p-8">
-      <ExploreHeader title="Explore Clubs">
+      <ExploreHeader title="Explore Clubs and Events">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <ExploreFilter value={search} onChange={setSearch} onFilterClick={() => undefined} />
         </div>
