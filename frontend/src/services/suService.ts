@@ -1,5 +1,6 @@
 import {
   type AnnouncementBuckets,
+  type AnnouncementDraftInput,
   type AnnouncementItem,
   type ClubApprovalItem,
   type ClubApprovalSummary,
@@ -148,4 +149,27 @@ export const getAnnouncementBuckets = (): AnnouncementBuckets => {
     .sort(byAnnounceAtDesc);
 
   return { current, past };
+};
+
+export const saveAnnouncementDraft = (input: AnnouncementDraftInput) => {
+  if (input.id) {
+    announcementsStore = announcementsStore.map((announcement) =>
+      announcement.id === input.id
+        ? { ...announcement, ...input, status: "draft" as const }
+        : announcement
+    );
+    return;
+  }
+
+  announcementsStore = [
+    {
+      id: `announcement-${crypto.randomUUID()}`,
+      title: input.title,
+      description: input.description,
+      announceAt: input.announceAt,
+      links: input.links,
+      status: "draft",
+    },
+    ...announcementsStore,
+  ];
 };
