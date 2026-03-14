@@ -1,4 +1,8 @@
-import { type ClubApprovalItem, type ClubApprovalSummary } from "@/types/su";
+import {
+  type ClubApprovalItem,
+  type ClubApprovalSummary,
+  type ClubFilter,
+} from "@/types/su";
 
 const initialClubApprovals: ClubApprovalItem[] = [
   {
@@ -67,3 +71,23 @@ export const getClubSummary = (): ClubApprovalSummary => ({
   totalClubs: clubApprovalsStore.length,
   pendingRequests: clubApprovalsStore.filter((club) => club.approvalStatus === "pending").length,
 });
+
+export const filterClubApprovals = (
+  clubs: ClubApprovalItem[],
+  filter: ClubFilter
+): ClubApprovalItem[] => {
+  switch (filter) {
+    case "approved":
+      return clubs.filter(
+        (club) => club.approvalStatus === "approved" && club.lifecycleStatus === "active"
+      );
+    case "pending":
+      return clubs.filter((club) => club.approvalStatus === "pending");
+    case "rejected":
+      return clubs.filter((club) => club.approvalStatus === "rejected");
+    case "deactivated":
+      return clubs.filter((club) => club.lifecycleStatus === "deactivated");
+    default:
+      return clubs;
+  }
+};
