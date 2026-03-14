@@ -3,15 +3,18 @@ import AnnouncementPreview from "@/components/su/AnnouncementPreview";
 import ClubApprovalCards from "@/components/su/ClubApprovalCards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getClubApprovals, getClubSummary } from "@/services/suService";
-import { type ClubApprovalItem, type ClubApprovalSummary } from "@/types/su";
+import { filterClubApprovals, getClubApprovals, getClubSummary } from "@/services/suService";
+import { type ClubApprovalItem, type ClubApprovalSummary, type ClubFilter } from "@/types/su";
 
 type DashboardTab = "club-approvals" | "announcements";
 
 export default function Dashboard() {
   const [clubs, setClubs] = useState<ClubApprovalItem[]>(() => getClubApprovals());
   const [clubSummary, setClubSummary] = useState<ClubApprovalSummary>(() => getClubSummary());
+  const [clubFilter, setClubFilter] = useState<ClubFilter>("all");
   const [activeTab, setActiveTab] = useState<DashboardTab>("club-approvals");
+
+  const filteredClubs = filterClubApprovals(clubs, clubFilter);
 
   return (
     <div className="p-4 space-y-6">
@@ -53,10 +56,10 @@ export default function Dashboard() {
         <CardContent>
           {activeTab === "club-approvals" ? (
             <ClubApprovalCards
-              clubs={clubs}
+              clubs={filteredClubs}
               summary={clubSummary}
-              activeFilter="all"
-              onFilterChange={() => {}}
+              activeFilter={clubFilter}
+              onFilterChange={setClubFilter}
               onOpenClub={() => {}}
             />
           ) : (
