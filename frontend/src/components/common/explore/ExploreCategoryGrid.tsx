@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 
 export type ExploreCategory = {
   id: string;
@@ -14,7 +15,7 @@ const defaultCategories: ExploreCategory[] = [
   { id: "culture", title: "Culture", colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]" },
   { id: "community", title: "Community", colorClass: "from-[var(--color-amber)] to-[var(--color-coral)]" },
   { id: "hobby", title: "Social & Hobby", colorClass: "from-[var(--color-mint)] to-[var(--color-sand)]" },
-  { id: "all", title: "All Clubs", colorClass: "from-[var(--color-light-gray)] to-[var(--color-white)]" },
+  { id: "all", title: "All Clubs", colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]" },
 ];
 
 export type ExploreCategoryGridProps = {
@@ -27,18 +28,19 @@ export function ExploreCategoryGrid({ categories = defaultCategories, onSelect }
     <section className="mb-8">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         {categories.map((category) => (
-          <button
+          <Card
             key={category.id}
-            type="button"
             onClick={() => onSelect?.(category.id)}
             className={cn(
-              "rounded-2xl px-4 py-6 text-sm font-semibold text-white shadow-sm transition",
+              "cursor-pointer overflow-hidden rounded-2xl text-white shadow-sm transition",
               "focus:outline-none focus:ring-2 focus:ring-white/50 hover:brightness-110",
               category.colorClass ? `bg-gradient-to-br ${category.colorClass}` : "bg-slate-300"
             )}
           >
-            {category.title}
-          </button>
+            <CardContent className="px-4 py-6">
+              <CardTitle className="text-sm font-semibold">{category.title}</CardTitle>
+            </CardContent>
+          </Card>
         ))}
       </div>
     </section>
