@@ -7,7 +7,7 @@ import { type AnnouncementItem } from "@/types/su";
 
 interface AnnouncementFormProps {
   announcement: AnnouncementItem | null;
-  onPost: (payload: { title: string }) => void;
+  onPost: (payload: { title: string; description: string }) => void;
   onClose: () => void;
 }
 
@@ -17,6 +17,7 @@ export default function AnnouncementForm({
   onClose,
 }: AnnouncementFormProps) {
   const [title, setTitle] = useState(announcement?.title ?? "");
+  const [description, setDescription] = useState(announcement?.description ?? "");
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
@@ -36,6 +37,16 @@ export default function AnnouncementForm({
             />
           </div>
 
+          <div className="space-y-2">
+            <Label className="text-university-accent">Description</Label>
+            <textarea
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              rows={5}
+              className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            />
+          </div>
+
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
@@ -49,7 +60,7 @@ export default function AnnouncementForm({
               type="button"
               className="bg-university-accent text-white hover:bg-university-accent/90"
               onClick={() => {
-                onPost({ title });
+                onPost({ title, description });
                 onClose();
               }}
             >
