@@ -9,19 +9,18 @@ function Explore() {
 
   return (
     <div className="p-8">
-      <div className="mb-8 flex flex-col gap-6 rounded-3xl bg-white/70 p-6 shadow-sm backdrop-blur">
+      <ExploreHeader title="Explore Clubs">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <ExploreHeader title="Explore Clubs" />
           <ExploreFilter value={search} onChange={setSearch} onFilterClick={() => undefined} />
         </div>
 
-        <p className="text-sm text-muted-foreground">Browse and discover clubs by category.</p>
-      </div>
+        <p className="mt-2 text-sm text-muted-foreground">Browse and discover clubs by category.</p>
 
-      <div className="space-y-8">
-        <ExploreCategoryGrid />
-        <ExploreClubGrid />
-      </div>
+        <div className="mt-8 space-y-8">
+          <ExploreCategoryGrid />
+          <ExploreClubGrid />
+        </div>
+      </ExploreHeader>
     </div>
   );
 }
