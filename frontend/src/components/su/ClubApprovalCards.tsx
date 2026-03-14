@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Check } from "lucide-react";
 import {
   type ClubApprovalItem,
   type ClubApprovalSummary,
@@ -7,6 +8,30 @@ import {
 } from "@/types/su";
 
 const filters: ClubFilter[] = ["all", "approved", "pending", "rejected", "deactivated"];
+
+const filterStyles: Record<ClubFilter, { active: string; inactive: string }> = {
+  all: {
+    active: "bg-university-accent text-white border-university-accent hover:bg-university-accent/90 hover:text-white",
+    inactive:
+      "bg-white text-university-accent border-university-accent hover:bg-university-accent/10 hover:text-university-accent",
+  },
+  approved: {
+    active: "bg-green-100 text-green-700 border-green-300 hover:bg-green-100 hover:text-green-700",
+    inactive: "bg-white text-green-700 border-green-300 hover:bg-green-50 hover:text-green-700",
+  },
+  pending: {
+    active: "bg-amber-100 text-amber-700 border-amber-300 hover:bg-amber-100 hover:text-amber-700",
+    inactive: "bg-white text-amber-700 border-amber-300 hover:bg-amber-50 hover:text-amber-700",
+  },
+  rejected: {
+    active: "bg-red-100 text-red-700 border-red-300 hover:bg-red-100 hover:text-red-700",
+    inactive: "bg-white text-red-700 border-red-300 hover:bg-red-50 hover:text-red-700",
+  },
+  deactivated: {
+    active: "bg-sky-100 text-sky-700 border-sky-300 hover:bg-sky-100 hover:text-sky-700",
+    inactive: "bg-white text-sky-700 border-sky-300 hover:bg-sky-50 hover:text-sky-700",
+  },
+};
 
 const getStatusLabel = (club: ClubApprovalItem) => {
   if (club.lifecycleStatus === "deactivated") return "Deactivated";
@@ -64,13 +89,14 @@ export default function ClubApprovalCards({
                 type="button"
                 size="sm"
                 variant="outline"
-                className={`capitalize border-university-accent ${
+                className={`capitalize ${
                   activeFilter === filter
-                    ? "bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
-                    : "text-university-accent hover:bg-university-accent/10"
+                    ? filterStyles[filter].active
+                    : filterStyles[filter].inactive
                 }`}
                 onClick={() => onFilterChange(filter)}
               >
+                {activeFilter === filter && <Check className="mr-1 h-3.5 w-3.5" />}
                 {filter}
               </Button>
             ))}
