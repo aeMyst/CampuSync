@@ -25,7 +25,7 @@ function Explore() {
         <div className="mt-8 space-y-8">
           <ExploreCategoryGrid />
           <ExploreClubGrid filter={appliedSearch} />
-          <ExploreEventGrid />
+          <ExploreEventGrid filter={appliedSearch} />
         </div>
       </ExploreHeader>
     </div>

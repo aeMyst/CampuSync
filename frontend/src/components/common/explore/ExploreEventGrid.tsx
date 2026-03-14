@@ -1,3 +1,5 @@
+import React from "react";
+
 export type ExploreEvent = {
   id: string;
   title: string;
@@ -6,6 +8,7 @@ export type ExploreEvent = {
 
 export type ExploreEventGridProps = {
   events?: ExploreEvent[];
+  filter?: string;
   onSelect?: (id: string) => void;
 };
 
@@ -15,12 +18,18 @@ const defaultEvents: ExploreEvent[] = [
   { id: "e3", title: "Event 3", date: "Nov 5" },
 ];
 
-export function ExploreEventGrid({ events = defaultEvents, onSelect }: ExploreEventGridProps) {
+export function ExploreEventGrid({ events = defaultEvents, filter, onSelect }: ExploreEventGridProps) {
+  const filteredEvents = React.useMemo(() => {
+    if (!filter?.trim()) return events;
+    const term = filter.trim().toLowerCase();
+    return events.filter((event) => event.title.toLowerCase().includes(term));
+  }, [events, filter]);
+
   return (
     <section className="mb-8">
       <h2 className="mb-4 text-lg font-semibold">Events</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {events.map((event) => (
+        {filteredEvents.map((event) => (
           <button
             key={event.id}
             type="button"
