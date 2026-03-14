@@ -91,3 +91,12 @@ export const filterClubApprovals = (
       return clubs;
   }
 };
+
+export const updateClubApprovalStatus = (
+  clubId: string,
+  nextStatus: "approved" | "pending" | "rejected"
+) => {
+  clubApprovalsStore = clubApprovalsStore.map((club) =>
+    club.id === clubId ? { ...club, approvalStatus: nextStatus } : club
+  );
+};
