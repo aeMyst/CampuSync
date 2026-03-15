@@ -99,6 +99,7 @@ export default function AnnouncementForm({
               type="datetime-local"
               value={announceAt}
               onChange={(event) => setAnnounceAt(event.target.value)}
+              className="border-university-accent/40 text-university-accent focus-visible:border-university-accent focus-visible:ring-university-accent/30"
             />
           </div>
 
