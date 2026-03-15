@@ -6,6 +6,13 @@ import {
   type ClubApprovalSummary,
   type ClubFilter,
 } from "@/types/su";
+import api from "@/services/api";
+
+const SU_ENDPOINTS = {
+  clubApprovals: "/su/clubs/approvals",
+  clubSummary: "/su/clubs/summary",
+  announcements: "/su/announcements",
+};
 
 const initialClubApprovals: ClubApprovalItem[] = [
   {
@@ -137,18 +144,28 @@ let announcementsStore = [...initialAnnouncements];
 const byAnnounceAtDesc = (a: AnnouncementItem, b: AnnouncementItem) =>
   new Date(b.announceAt).getTime() - new Date(a.announceAt).getTime();
 
-export const getAnnouncementBuckets = (): AnnouncementBuckets => {
-  const current = announcementsStore
+const bucketAnnouncements = (items: AnnouncementItem[]): AnnouncementBuckets => {
+  const current = items
     .filter((announcement) => announcement.status === "scheduled")
     .sort(byAnnounceAtDesc);
 
-  const past = announcementsStore
+  const past = items
     .filter((announcement) =>
       announcement.status === "published" || announcement.status === "expired"
     )
     .sort(byAnnounceAtDesc);
 
   return { current, past };
+};
+
+const mapNextStatusToBackendStatus = (status: "approved" | "pending" | "rejected") => {
+  if (status === "approved") return "APPROVED";
+  if (status === "rejected") return "REJECTED";
+  return "PENDING";
+};
+
+export const getAnnouncementBuckets = (): AnnouncementBuckets => {
+  return bucketAnnouncements(announcementsStore);
 };
 
 export const saveAnnouncementDraft = (input: AnnouncementDraftInput) => {
@@ -195,4 +212,98 @@ export const postAnnouncement = (input: AnnouncementDraftInput) => {
     },
     ...announcementsStore,
   ];
+};
+
+export const fetchClubApprovals = async (): Promise<ClubApprovalItem[]> => {
+  try {
+    const response = await api.get<ClubApprovalItem[]>(SU_ENDPOINTS.clubApprovals);
+    if (Array.isArray(response.data)) {
+      clubApprovalsStore = response.data;
+    }
+  } catch {
+    // backend not ready yet, continue with local mock store
+  }
+
+  return getClubApprovals();
+};
+
+export const fetchClubSummary = async (): Promise<ClubApprovalSummary> => {
+  try {
+    const response = await api.get<ClubApprovalSummary>(SU_ENDPOINTS.clubSummary);
+    if (response.data?.totalClubs !== undefined && response.data?.pendingRequests !== undefined) {
+      return response.data;
+    }
+  } catch {
+    // backend not ready yet, continue with local computed summary
+  }
+
+  return getClubSummary();
+};
+
+export const setClubApprovalStatus = async (
+  clubId: string,
+  nextStatus: "approved" | "pending" | "rejected"
+) => {
+  try {
+    await api.patch(`${SU_ENDPOINTS.clubApprovals}/${clubId}`, {
+      status: mapNextStatusToBackendStatus(nextStatus),
+    });
+  } catch {
+    // backend not ready yet, continue with local mock update
+  }
+
+  updateClubApprovalStatus(clubId, nextStatus);
+};
+
+export const fetchAnnouncementBuckets = async (): Promise<AnnouncementBuckets> => {
+  try {
+    const response = await api.get<AnnouncementItem[]>(SU_ENDPOINTS.announcements);
+    if (Array.isArray(response.data)) {
+      announcementsStore = response.data;
+    }
+  } catch {
+    // backend not ready yet, continue with local mock store
+  }
+
+  return getAnnouncementBuckets();
+};
+
+export const saveAnnouncementDraftAsync = async (input: AnnouncementDraftInput) => {
+  try {
+    if (input.id) {
+      await api.put(`${SU_ENDPOINTS.announcements}/${input.id}`, {
+        ...input,
+        status: "DRAFT",
+      });
+    } else {
+      await api.post(`${SU_ENDPOINTS.announcements}/draft`, {
+        ...input,
+        status: "DRAFT",
+      });
+    }
+  } catch {
+    // backend not ready yet, continue with local mock update
+  }
+
+  saveAnnouncementDraft(input);
+};
+
+export const postAnnouncementAsync = async (input: AnnouncementDraftInput) => {
+  try {
+    if (input.id) {
+      await api.put(`${SU_ENDPOINTS.announcements}/${input.id}`, {
+        ...input,
+        status: "SCHEDULED",
+      });
+    } else {
+      await api.post(SU_ENDPOINTS.announcements, {
+        ...input,
+        status: "SCHEDULED",
+      });
+    }
+  } catch {
+    // backend not ready yet, continue with local mock update
+  }
+
+  postAnnouncement(input);
 };
