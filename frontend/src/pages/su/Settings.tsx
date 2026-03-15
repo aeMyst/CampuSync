@@ -85,6 +85,29 @@ export default function Settings() {
                   </div>
                 </div>
               </div>
+
+              <div className="rounded-xl border border-university-accent/25 bg-white p-5 space-y-3">
+                <div>
+                  <h2 className="text-lg font-semibold text-university-accent">Public Contact Information</h2>
+                  <p className="text-sm text-gray-500">
+                    Information shown to students when they need support from the SU.
+                  </p>
+                </div>
+                <div className="grid gap-3 md:grid-cols-3 text-sm text-gray-700">
+                  <div className="rounded-lg bg-university-accent/5 px-4 py-3">
+                    <p className="font-medium text-gray-900">Office Location</p>
+                    <p className="mt-1 text-university-accent">MacHall 210</p>
+                  </div>
+                  <div className="rounded-lg bg-university-accent/5 px-4 py-3">
+                    <p className="font-medium text-gray-900">Office Hours</p>
+                    <p className="mt-1 text-university-accent">Mon-Fri, 9 AM - 4 PM</p>
+                  </div>
+                  <div className="rounded-lg bg-university-accent/5 px-4 py-3">
+                    <p className="font-medium text-gray-900">Response Expectation</p>
+                    <p className="mt-1 text-university-accent">Within 2 business days</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </CardContent>
