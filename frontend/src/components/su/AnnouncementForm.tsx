@@ -82,6 +82,10 @@ export default function AnnouncementForm({
   const [title, setTitle] = useState(announcement?.title ?? "");
   const [description, setDescription] = useState(announcement?.description ?? "");
   const [announceAt, setAnnounceAt] = useState(announcement?.announceAt ?? "");
+  const [dateTimeParts, setDateTimeParts] = useState<DateTimeParts>(() =>
+    toParts(announcement?.announceAt ?? "")
+  );
+  const [isDateTimeOpen, setIsDateTimeOpen] = useState(false);
   const [links, setLinks] = useState<string[]>(announcement?.links ?? []);
   const [linkInput, setLinkInput] = useState("");
 
@@ -89,9 +93,21 @@ export default function AnnouncementForm({
     setTitle(announcement?.title ?? "");
     setDescription(announcement?.description ?? "");
     setAnnounceAt(announcement?.announceAt ?? "");
+    setDateTimeParts(toParts(announcement?.announceAt ?? ""));
+    setIsDateTimeOpen(false);
     setLinks(announcement?.links ?? []);
     setLinkInput("");
   }, [announcement]);
+
+  const updateDateTime = (changes: Partial<DateTimeParts>) => {
+    setDateTimeParts((previous) => {
+      const merged = { ...previous, ...changes };
+      const maxDay = getDaysInMonth(merged.year, merged.month);
+      const next = { ...merged, day: Math.min(merged.day, maxDay) };
+      setAnnounceAt(toDateTimeString(next));
+      return next;
+    });
+  };
 
   const addLink = () => {
     if (!linkInput.trim()) return;
