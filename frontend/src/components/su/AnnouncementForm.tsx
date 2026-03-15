@@ -124,7 +124,11 @@ export default function AnnouncementForm({
                 onChange={(event) => setLinkInput(event.target.value)}
                 placeholder="https://..."
               />
-              <Button type="button" onClick={addLink}>
+              <Button
+                type="button"
+                className="bg-university-accent text-white hover:bg-university-accent/90"
+                onClick={addLink}
+              >
                 Add
               </Button>
             </div>
