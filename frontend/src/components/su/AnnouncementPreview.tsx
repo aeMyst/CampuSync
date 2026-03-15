@@ -40,7 +40,16 @@ const AnnouncementList = ({
 			items.map((announcement) => (
 				<div
 					key={announcement.id}
-					className="rounded-lg border border-university-accent/35 bg-white px-4 py-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
+					className="rounded-lg border border-university-accent/35 bg-white px-4 py-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between cursor-pointer hover:bg-university-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-university-accent/40"
+					onClick={() => onEdit(announcement)}
+					onKeyDown={(event) => {
+						if (event.key === "Enter" || event.key === " ") {
+							event.preventDefault();
+							onEdit(announcement);
+						}
+					}}
+					role="button"
+					tabIndex={0}
 				>
 					<div>
 						<p className="text-xl font-semibold text-gray-900">{announcement.title}</p>
@@ -53,7 +62,10 @@ const AnnouncementList = ({
 						variant="outline"
 						size="sm"
 						className="border-university-accent text-university-accent"
-						onClick={() => onEdit(announcement)}
+						onClick={(event) => {
+							event.stopPropagation();
+							onEdit(announcement);
+						}}
 					>
 						<Pencil className="h-4 w-4" />
 					</Button>
