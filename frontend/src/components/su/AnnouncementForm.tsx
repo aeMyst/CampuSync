@@ -8,14 +8,12 @@ import { type AnnouncementDraftInput, type AnnouncementItem } from "@/types/su";
 interface AnnouncementFormProps {
   announcement: AnnouncementItem | null;
   onPost: (payload: AnnouncementDraftInput) => void;
-  onSaveDraft: (payload: AnnouncementDraftInput) => void;
   onClose: () => void;
 }
 
 export default function AnnouncementForm({
   announcement,
   onPost,
-  onSaveDraft,
   onClose,
 }: AnnouncementFormProps) {
   const [title, setTitle] = useState(announcement?.title ?? "");
@@ -120,12 +118,7 @@ export default function AnnouncementForm({
               type="button"
               variant="outline"
               className="border-university-accent text-university-accent"
-              onClick={() => {
-                const hasContent =
-                  title.trim() || description.trim() || announceAt.trim() || links.length > 0;
-                if (hasContent) onSaveDraft(payload);
-                onClose();
-              }}
+              onClick={onClose}
             >
               Cancel
             </Button>

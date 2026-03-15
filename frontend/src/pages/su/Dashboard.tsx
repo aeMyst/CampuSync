@@ -11,7 +11,6 @@ import {
   getClubApprovals,
   getClubSummary,
   postAnnouncement,
-  saveAnnouncementDraft,
   updateClubApprovalStatus,
 } from "@/services/suService";
 import {
@@ -134,10 +133,6 @@ export default function Dashboard() {
           }}
           onPost={(payload) => {
             postAnnouncement(payload);
-            refreshAnnouncementData();
-          }}
-          onSaveDraft={(payload) => {
-            saveAnnouncementDraft(payload);
             refreshAnnouncementData();
           }}
         />
