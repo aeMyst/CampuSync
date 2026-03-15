@@ -167,7 +167,7 @@ export default function ClubApprovalCards({
                     <Button
                       type="button"
                       size="sm"
-                      className="bg-university-accent text-white hover:bg-university-accent/90"
+                      className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
                       onClick={(event) => {
                         event.stopPropagation();
                         onOpenClub(club);

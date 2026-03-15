@@ -184,7 +184,7 @@ export default function AnnouncementForm({
                 <Button
                   type="button"
                   variant="outline"
-                  className="border-university-accent text-university-accent hover:bg-university-accent/10"
+                  className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
                   onClick={() => setIsDateTimeOpen((open) => !open)}
                   aria-label="Select announcement date and time"
                 >
@@ -294,7 +294,7 @@ export default function AnnouncementForm({
                   <button
                     type="button"
                     aria-label={`Remove link ${index + 1}`}
-                    className="inline-flex h-5 w-5 items-center justify-center rounded text-university-accent hover:bg-university-accent/10"
+                    className="inline-flex h-5 w-5 items-center justify-center rounded text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
                     onClick={() => removeLink(index)}
                   >
                     <X className="h-3.5 w-3.5" />
@@ -310,7 +310,7 @@ export default function AnnouncementForm({
               />
               <Button
                 type="button"
-                className="bg-university-accent text-white hover:bg-university-accent/90"
+                className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
                 onClick={addLink}
               >
                 Add
@@ -322,14 +322,14 @@ export default function AnnouncementForm({
             <Button
               type="button"
               variant="outline"
-              className="border-university-accent text-university-accent"
+              className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
               onClick={onClose}
             >
               Cancel
             </Button>
             <Button
               type="button"
-              className="bg-university-accent text-white hover:bg-university-accent/90"
+              className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
               onClick={() => {
                 onPost(payload);
                 onClose();

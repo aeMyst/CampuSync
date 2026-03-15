@@ -61,7 +61,7 @@ const AnnouncementList = ({
 						type="button"
 						variant="outline"
 						size="sm"
-						className="border-university-accent text-university-accent"
+						className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
 						onClick={(event) => {
 							event.stopPropagation();
 							onEdit(announcement);
