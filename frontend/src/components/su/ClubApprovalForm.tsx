@@ -166,7 +166,11 @@ export default function ClubApprovalForm({
                 onChange={(event) => setCategoryInput(event.target.value)}
                 placeholder="Add category"
               />
-              <Button type="button" onClick={addCategory}>
+              <Button
+                type="button"
+                className="bg-university-accent text-white hover:bg-university-accent/90"
+                onClick={addCategory}
+              >
                 Add
               </Button>
             </div>
@@ -206,7 +210,11 @@ export default function ClubApprovalForm({
                 className="md:col-span-2"
               />
             </div>
-            <Button type="button" onClick={addSocialLink}>
+            <Button
+              type="button"
+              className="bg-university-accent text-white hover:bg-university-accent/90"
+              onClick={addSocialLink}
+            >
               Add Social Link
             </Button>
           </div>
