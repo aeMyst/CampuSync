@@ -37,6 +37,54 @@ export default function Settings() {
                   className="border-white/70 bg-white text-gray-800 read-only:cursor-default read-only:opacity-100"
                 />
               </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-university-accent/25 bg-white p-5 space-y-3">
+                  <div>
+                    <h2 className="text-lg font-semibold text-university-accent">Approval Workflow</h2>
+                    <p className="text-sm text-gray-500">
+                      Default review handling for club approvals.
+                    </p>
+                  </div>
+                  <div className="space-y-3 text-sm text-gray-700">
+                    <div className="flex items-center justify-between rounded-lg bg-university-accent/5 px-4 py-3">
+                      <span className="font-medium">Default reviewer group</span>
+                      <span className="text-university-accent">Student Union Executives</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg bg-university-accent/5 px-4 py-3">
+                      <span className="font-medium">Review target</span>
+                      <span className="text-university-accent">3 business days</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg bg-university-accent/5 px-4 py-3">
+                      <span className="font-medium">Escalation window</span>
+                      <span className="text-university-accent">48 hours</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-university-accent/25 bg-white p-5 space-y-3">
+                  <div>
+                    <h2 className="text-lg font-semibold text-university-accent">Announcement Defaults</h2>
+                    <p className="text-sm text-gray-500">
+                      Shared communication defaults for SU announcements.
+                    </p>
+                  </div>
+                  <div className="space-y-3 text-sm text-gray-700">
+                    <div className="flex items-center justify-between rounded-lg bg-university-accent/5 px-4 py-3">
+                      <span className="font-medium">Default audience</span>
+                      <span className="text-university-accent">All Students</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg bg-university-accent/5 px-4 py-3">
+                      <span className="font-medium">Minimum lead time</span>
+                      <span className="text-university-accent">24 hours</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg bg-university-accent/5 px-4 py-3">
+                      <span className="font-medium">Default visibility</span>
+                      <span className="text-university-accent">Campus-wide</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </CardContent>
