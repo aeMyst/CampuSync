@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { X } from "lucide-react";
 import { type ClubApprovalItem, type SocialLink } from "@/types/su";
 
 export interface ClubApprovalFormPayload {
@@ -18,7 +19,6 @@ interface ClubApprovalFormProps {
   club: ClubApprovalItem | null;
   onApprove: (payload: ClubApprovalFormPayload) => void;
   onDecline: (payload: ClubApprovalFormPayload) => void;
-  onCancel: (payload: ClubApprovalFormPayload) => void;
   onClose: () => void;
 }
 
@@ -42,7 +42,6 @@ export default function ClubApprovalForm({
   club,
   onApprove,
   onDecline,
-  onCancel,
   onClose,
 }: ClubApprovalFormProps) {
   const [name, setName] = useState("");
@@ -100,7 +99,17 @@ export default function ClubApprovalForm({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
       <Card className="w-full max-w-4xl border-university-accent">
-        <CardHeader>
+        <CardHeader className="relative">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="absolute right-4 top-4 h-10 w-10 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+            onClick={onClose}
+            aria-label="Close form"
+          >
+            <X className="h-6 w-6" />
+          </Button>
           <CardTitle className="text-3xl text-university-accent text-center">
             Club Approval Form
           </CardTitle>
@@ -197,14 +206,6 @@ export default function ClubApprovalForm({
           </div>
 
           <div className="flex flex-wrap gap-2 justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              className="border-university-accent text-university-accent"
-              onClick={() => { onCancel(payload); onClose(); }}
-            >
-              Cancel
-            </Button>
             <Button
               type="button"
               variant="outline"
