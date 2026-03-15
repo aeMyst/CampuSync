@@ -1,5 +1,5 @@
 import React from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Globe, Calendar, Users, Search, MapPin } from "lucide-react";
 import {
   NavigationMenu,
@@ -199,12 +199,12 @@ const Navbar: React.FC = () => {
             {calendarNavigation.items.map((item) => (
               <NavigationMenuItem key={item.href} className="w-full">
                 <NavigationMenuLink asChild>
-                  <a href={item.href} className={getLinkClass(item.href)}>
+                  <Link to={item.href} className={getLinkClass(item.href)}>
                     <span className="w-4 flex justify-center text-current">
                       {item.icon}
                     </span>
                     <span className="flex-1 text-sm">{item.label}</span>
-                  </a>
+                  </Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
             ))}
@@ -256,12 +256,12 @@ const Navbar: React.FC = () => {
             {mainNavigation.items.map((item) => (
               <NavigationMenuItem key={item.href} className="w-full">
                 <NavigationMenuLink asChild>
-                  <a href={item.href} className={getLinkClass(item.href)}>
+                  <Link to={item.href} className={getLinkClass(item.href)}>
                     <span className="w-4 flex justify-center text-current">
                       {item.icon}
                     </span>
                     <span className="flex-1 text-sm">{item.label}</span>
-                  </a>
+                  </Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
             ))}
