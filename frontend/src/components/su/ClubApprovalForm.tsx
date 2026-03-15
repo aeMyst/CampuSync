@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import ConfirmationModal from "@/components/ui/confirmation-modal";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { X } from "lucide-react";
@@ -52,6 +53,7 @@ export default function ClubApprovalForm({
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
   const [socialLabel, setSocialLabel] = useState("");
   const [socialValue, setSocialValue] = useState("");
+  const [isDeclineConfirmOpen, setIsDeclineConfirmOpen] = useState(false);
 
   useEffect(() => {
     if (!club) return;
@@ -224,7 +226,7 @@ export default function ClubApprovalForm({
               type="button"
               variant="outline"
               className="border-red-500 text-red-500 hover:bg-red-500/10"
-              onClick={() => { onDecline(payload); onClose(); }}
+              onClick={() => setIsDeclineConfirmOpen(true)}
             >
               Decline
             </Button>
@@ -238,6 +240,21 @@ export default function ClubApprovalForm({
           </div>
         </CardContent>
       </Card>
+
+      <ConfirmationModal
+        open={isDeclineConfirmOpen}
+        title="Confirm Decline"
+        message="Are you sure you want to decline this club?"
+        confirmLabel="Decline"
+        cancelLabel="Cancel"
+        variant="danger"
+        onCancel={() => setIsDeclineConfirmOpen(false)}
+        onConfirm={() => {
+          setIsDeclineConfirmOpen(false);
+          onDecline(payload);
+          onClose();
+        }}
+      />
     </div>
   );
 }
