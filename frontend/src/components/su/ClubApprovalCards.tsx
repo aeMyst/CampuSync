@@ -90,8 +90,8 @@ export default function ClubApprovalCards({
           </CardContent>
         </Card>
         <Card
-          className={`border-university-accent/20 bg-university-accent/5 cursor-pointer transition-colors ${
-            activeFilter === "pending" ? "ring-2 ring-amber-300" : "hover:bg-university-accent/10"
+          className={`border-amber-200 bg-amber-50 cursor-pointer transition-colors ${
+            activeFilter === "pending" ? "ring-2 ring-amber-300" : "hover:bg-amber-100"
           }`}
           role="button"
           tabIndex={0}
@@ -108,8 +108,8 @@ export default function ClubApprovalCards({
               <Clock3 className="h-7 w-7" />
             </div>
             <div className="space-y-1 text-left">
-              <p className="text-base font-semibold leading-tight text-university-accent">Pending Requests</p>
-              <p className="text-4xl font-bold leading-none text-university-accent">{summary.pendingRequests}</p>
+              <p className="text-base font-semibold leading-tight text-amber-700">Pending Requests</p>
+              <p className="text-4xl font-bold leading-none text-amber-700">{summary.pendingRequests}</p>
             </div>
           </CardContent>
         </Card>
