@@ -5,18 +5,30 @@ interface ConfirmationModalProps {
   open: boolean;
   title: string;
   message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
+  variant?: "default" | "danger";
 }
 
 export default function ConfirmationModal({
   open,
   title,
   message,
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   onConfirm,
   onCancel,
+  variant = "default",
 }: ConfirmationModalProps) {
   if (!open) return null;
+
+  const titleClass = variant === "danger" ? "text-red-600" : "text-university-accent";
+  const confirmClass =
+    variant === "danger"
+      ? "border-red-500 text-red-500 hover:bg-red-500/10"
+      : "border-university-accent text-university-accent hover:bg-university-accent/10";
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
@@ -25,7 +37,7 @@ export default function ConfirmationModal({
         onClick={(event) => event.stopPropagation()}
       >
         <CardHeader>
-          <CardTitle className="text-xl text-university-accent">{title}</CardTitle>
+          <CardTitle className={`text-xl ${titleClass}`}>{title}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-gray-700">{message}</p>
@@ -36,15 +48,15 @@ export default function ConfirmationModal({
               className="border-university-accent text-university-accent"
               onClick={onCancel}
             >
-              Cancel
+              {cancelLabel}
             </Button>
             <Button
               type="button"
               variant="outline"
-              className="border-university-accent text-university-accent hover:bg-university-accent/10"
+              className={confirmClass}
               onClick={onConfirm}
             >
-              Confirm
+              {confirmLabel}
             </Button>
           </div>
         </CardContent>
