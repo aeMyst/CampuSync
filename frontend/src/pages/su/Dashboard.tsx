@@ -122,7 +122,6 @@ export default function Dashboard() {
           onClose={() => setSelectedClub(null)}
           onApprove={(payload) => handleApprovalAction("approved", payload)}
           onDecline={(payload) => handleApprovalAction("rejected", payload)}
-          onCancel={() => setSelectedClub(null)}
         />
       )}
 
