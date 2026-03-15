@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Check } from "lucide-react";
+import { Check, Clock3, Users } from "lucide-react";
 import {
   type ClubApprovalItem,
   type ClubApprovalSummary,
@@ -79,9 +79,14 @@ export default function ClubApprovalCards({
             }
           }}
         >
-          <CardContent className="py-5 text-center flex flex-col items-center justify-center gap-1">
-            <p className="text-base font-semibold leading-tight text-university-accent">Total Clubs</p>
-            <p className="text-4xl font-bold leading-none text-university-accent">{summary.totalClubs}</p>
+          <CardContent className="flex items-center gap-4 py-5">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-university-accent/15 text-university-accent">
+              <Users className="h-7 w-7" />
+            </div>
+            <div className="space-y-1 text-left">
+              <p className="text-base font-semibold leading-tight text-university-accent">Total Clubs</p>
+              <p className="text-4xl font-bold leading-none text-university-accent">{summary.totalClubs}</p>
+            </div>
           </CardContent>
         </Card>
         <Card
@@ -98,9 +103,14 @@ export default function ClubApprovalCards({
             }
           }}
         >
-          <CardContent className="py-5 text-center flex flex-col items-center justify-center gap-1">
-            <p className="text-base font-semibold leading-tight text-university-accent">Pending Requests</p>
-            <p className="text-4xl font-bold leading-none text-university-accent">{summary.pendingRequests}</p>
+          <CardContent className="flex items-center gap-4 py-5">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+              <Clock3 className="h-7 w-7" />
+            </div>
+            <div className="space-y-1 text-left">
+              <p className="text-base font-semibold leading-tight text-university-accent">Pending Requests</p>
+              <p className="text-4xl font-bold leading-none text-university-accent">{summary.pendingRequests}</p>
+            </div>
           </CardContent>
         </Card>
       </div>
