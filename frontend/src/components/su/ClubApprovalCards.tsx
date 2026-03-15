@@ -65,13 +65,39 @@ export default function ClubApprovalCards({
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2">
-        <Card className="border-university-accent/20 bg-university-accent/5">
+        <Card
+          className={`border-university-accent/20 bg-university-accent/5 cursor-pointer transition-colors ${
+            activeFilter === "all" ? "ring-2 ring-university-accent/40" : "hover:bg-university-accent/10"
+          }`}
+          role="button"
+          tabIndex={0}
+          onClick={() => onFilterChange("all")}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              onFilterChange("all");
+            }
+          }}
+        >
           <CardContent className="py-5 text-center flex flex-col items-center justify-center gap-1">
             <p className="text-base font-semibold leading-tight text-university-accent">Total Clubs</p>
             <p className="text-4xl font-bold leading-none text-university-accent">{summary.totalClubs}</p>
           </CardContent>
         </Card>
-        <Card className="border-university-accent/20 bg-university-accent/5">
+        <Card
+          className={`border-university-accent/20 bg-university-accent/5 cursor-pointer transition-colors ${
+            activeFilter === "pending" ? "ring-2 ring-amber-300" : "hover:bg-university-accent/10"
+          }`}
+          role="button"
+          tabIndex={0}
+          onClick={() => onFilterChange("pending")}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              onFilterChange("pending");
+            }
+          }}
+        >
           <CardContent className="py-5 text-center flex flex-col items-center justify-center gap-1">
             <p className="text-base font-semibold leading-tight text-university-accent">Pending Requests</p>
             <p className="text-4xl font-bold leading-none text-university-accent">{summary.pendingRequests}</p>
