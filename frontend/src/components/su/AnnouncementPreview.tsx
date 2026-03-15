@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { type AnnouncementBuckets, type AnnouncementItem } from "@/types/su";
-import { Pencil } from "lucide-react";
+import { Megaphone, Pencil } from "lucide-react";
 
 interface AnnouncementPreviewProps {
 	announcements: AnnouncementBuckets;
@@ -88,9 +88,10 @@ export default function AnnouncementPreview({
 					<Button
 						type="button"
 						variant="outline"
-						className="border-university-accent text-university-accent hover:bg-university-accent/10"
+						className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
 						onClick={onCreateAnnouncement}
 					>
+						<Megaphone className="h-4 w-4" />
 						Create Announcement
 					</Button>
 				</CardHeader>
