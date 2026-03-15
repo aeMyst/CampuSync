@@ -286,16 +286,20 @@ export default function AnnouncementForm({
             <Label className="text-university-accent">Links</Label>
             <div className="flex flex-wrap gap-2">
               {links.map((link, index) => (
-                <Button
+                <div
                   key={`${link}-${index}`}
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="border-university-accent/40 text-university-accent"
-                  onClick={() => removeLink(index)}
+                  className="inline-flex items-center gap-2 rounded-md border border-university-accent/40 px-3 py-1.5 text-sm text-university-accent"
                 >
-                  {link} ×
-                </Button>
+                  <span className="max-w-56 truncate">{link}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remove link ${index + 1}`}
+                    className="inline-flex h-5 w-5 items-center justify-center rounded text-university-accent hover:bg-university-accent/10"
+                    onClick={() => removeLink(index)}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               ))}
             </div>
             <div className="flex gap-2">
