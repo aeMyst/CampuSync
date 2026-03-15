@@ -27,8 +27,12 @@ export default function ConfirmationModal({
   const titleClass = variant === "danger" ? "text-red-600" : "text-university-accent";
   const confirmClass =
     variant === "danger"
-      ? "border-red-500 text-red-500 hover:bg-red-500/10"
+      ? "bg-red-600 text-white border-red-600 hover:bg-red-600/90"
       : "border-university-accent text-university-accent hover:bg-university-accent/10";
+  const cancelClass =
+    variant === "danger"
+      ? "border-gray-300 text-gray-700 hover:bg-gray-100"
+      : "border-university-accent text-university-accent";
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
@@ -45,7 +49,7 @@ export default function ConfirmationModal({
             <Button
               type="button"
               variant="outline"
-              className="border-university-accent text-university-accent"
+              className={cancelClass}
               onClick={onCancel}
             >
               {cancelLabel}
