@@ -155,7 +155,7 @@ export default function ClubApprovalForm({
                   key={`${category}-${index}`}
                   variant="outline"
                   size="sm"
-                  className="border-university-accent/40 text-university-accent"
+                  className="border-university-accent/40 text-university-accent hover:text-university-accent hover:bg-university-accent/10"
                   onClick={() => removeCategory(index)}
                 >
                   {category} ×
@@ -170,7 +170,7 @@ export default function ClubApprovalForm({
               />
               <Button
                 type="button"
-                className="bg-university-accent text-white hover:bg-university-accent/90"
+                className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
                 onClick={addCategory}
               >
                 Add
@@ -191,7 +191,7 @@ export default function ClubApprovalForm({
                   <Button
                     type="button"
                     variant="link"
-                    className="h-auto p-0 text-xs text-university-accent"
+                    className="h-auto p-0 text-xs text-university-accent hover:text-university-accent/90"
                     onClick={() => removeSocialLink(link.id)}
                   >
                     Remove
@@ -214,7 +214,7 @@ export default function ClubApprovalForm({
             </div>
             <Button
               type="button"
-              className="bg-university-accent text-white hover:bg-university-accent/90"
+              className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
               onClick={addSocialLink}
             >
               Add Social Link
@@ -225,14 +225,14 @@ export default function ClubApprovalForm({
             <Button
               type="button"
               variant="outline"
-              className="border-red-500 text-red-500 hover:bg-red-500/10"
+              className="border-red-500 text-red-500 hover:bg-red-500/10 hover:text-red-500"
               onClick={() => setIsDeclineConfirmOpen(true)}
             >
               Reject
             </Button>
             <Button
               type="button"
-              className="bg-green-600 text-white hover:bg-green-600/90"
+              className="bg-green-600 text-white hover:bg-green-600/90 hover:text-white"
               onClick={() => { onApprove(payload); onClose(); }}
             >
               Approve
