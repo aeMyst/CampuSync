@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { X } from "lucide-react";
 import { type AnnouncementDraftInput, type AnnouncementItem } from "@/types/su";
 
 interface AnnouncementFormProps {
@@ -57,7 +58,17 @@ export default function AnnouncementForm({
         className="w-full max-w-3xl border-university-accent"
         onClick={(event) => event.stopPropagation()}
       >
-        <CardHeader>
+        <CardHeader className="relative">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="absolute right-4 top-4 h-10 w-10 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+            onClick={onClose}
+            aria-label="Close form"
+          >
+            <X className="h-6 w-6" />
+          </Button>
           <CardTitle className="text-3xl text-center text-university-accent">
             Student Union Announcement
           </CardTitle>
