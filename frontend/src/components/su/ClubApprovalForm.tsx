@@ -228,7 +228,7 @@ export default function ClubApprovalForm({
               className="border-red-500 text-red-500 hover:bg-red-500/10"
               onClick={() => setIsDeclineConfirmOpen(true)}
             >
-              Decline
+              Reject
             </Button>
             <Button
               type="button"
@@ -243,9 +243,9 @@ export default function ClubApprovalForm({
 
       <ConfirmationModal
         open={isDeclineConfirmOpen}
-        title="Confirm Decline"
-        message="Are you sure you want to decline this club?"
-        confirmLabel="Decline"
+        title="Confirm Rejection"
+        message="Are you sure you want to reject this club?"
+        confirmLabel="Reject"
         cancelLabel="Cancel"
         variant="danger"
         onCancel={() => setIsDeclineConfirmOpen(false)}
