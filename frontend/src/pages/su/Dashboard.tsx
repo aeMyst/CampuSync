@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AnnouncementForm from "@/components/su/AnnouncementForm";
 import AnnouncementPreview from "@/components/su/AnnouncementPreview";
 import ClubApprovalForm, { type ClubApprovalFormPayload } from "@/components/su/ClubApprovalForm";
@@ -6,14 +6,15 @@ import ClubApprovalCards from "@/components/su/ClubApprovalCards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  fetchAnnouncementBuckets,
+  fetchClubApprovals,
+  fetchClubSummary,
   filterClubApprovals,
-  getAnnouncementBuckets,
-  getClubApprovals,
-  getClubSummary,
-  postAnnouncement,
-  updateClubApprovalStatus,
+  postAnnouncementAsync,
+  setClubApprovalStatus,
 } from "@/services/suService";
 import {
+  type AnnouncementBuckets,
   type AnnouncementItem,
   type ClubApprovalItem,
   type ClubApprovalSummary,
@@ -23,34 +24,63 @@ import {
 type DashboardTab = "club-approvals" | "announcements";
 
 export default function Dashboard() {
-  const [clubs, setClubs] = useState<ClubApprovalItem[]>(() => getClubApprovals());
-  const [clubSummary, setClubSummary] = useState<ClubApprovalSummary>(() => getClubSummary());
+  const [clubs, setClubs] = useState<ClubApprovalItem[]>([]);
+  const [clubSummary, setClubSummary] = useState<ClubApprovalSummary>({
+    totalClubs: 0,
+    pendingRequests: 0,
+  });
   const [clubFilter, setClubFilter] = useState<ClubFilter>("all");
   const [selectedClub, setSelectedClub] = useState<ClubApprovalItem | null>(null);
 
-  const [announcements, setAnnouncements] = useState(() => getAnnouncementBuckets());
+  const [announcements, setAnnouncements] = useState<AnnouncementBuckets>({
+    current: [],
+    past: [],
+  });
   const [isAnnouncementFormOpen, setIsAnnouncementFormOpen] = useState(false);
   const [selectedAnnouncement, setSelectedAnnouncement] = useState<AnnouncementItem | null>(null);
 
   const [activeTab, setActiveTab] = useState<DashboardTab>("club-approvals");
 
+  useEffect(() => {
+    const load = async () => {
+      const [clubData, summaryData, announcementData] = await Promise.all([
+        fetchClubApprovals(),
+        fetchClubSummary(),
+        fetchAnnouncementBuckets(),
+      ]);
+
+      setClubs(clubData);
+      setClubSummary(summaryData);
+      setAnnouncements(announcementData);
+    };
+
+    void load();
+  }, []);
+
   const filteredClubs = filterClubApprovals(clubs, clubFilter);
 
-  const refreshClubData = () => {
-    setClubs(getClubApprovals());
-    setClubSummary(getClubSummary());
+  const refreshClubData = async () => {
+    const [clubData, summaryData] = await Promise.all([
+      fetchClubApprovals(),
+      fetchClubSummary(),
+    ]);
+    setClubs(clubData);
+    setClubSummary(summaryData);
   };
 
-  const refreshAnnouncementData = () => {
-    setAnnouncements(getAnnouncementBuckets());
+  const refreshAnnouncementData = async () => {
+    const announcementData = await fetchAnnouncementBuckets();
+    setAnnouncements(announcementData);
   };
 
   const handleApprovalAction = (
     nextStatus: "approved" | "pending" | "rejected",
     payload: ClubApprovalFormPayload
   ) => {
-    updateClubApprovalStatus(payload.id, nextStatus);
-    refreshClubData();
+    void (async () => {
+      await setClubApprovalStatus(payload.id, nextStatus);
+      await refreshClubData();
+    })();
   };
 
   return (
@@ -132,8 +162,10 @@ export default function Dashboard() {
             setSelectedAnnouncement(null);
           }}
           onPost={(payload) => {
-            postAnnouncement(payload);
-            refreshAnnouncementData();
+            void (async () => {
+              await postAnnouncementAsync(payload);
+              await refreshAnnouncementData();
+            })();
           }}
         />
       )}
