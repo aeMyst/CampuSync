@@ -79,7 +79,7 @@ export default function ClubApprovalCards({
             }
           }}
         >
-          <CardContent className="flex items-center gap-4 py-5">
+          <CardContent className="flex items-center justify-center gap-4 py-5">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-university-accent/15 text-university-accent">
               <Users className="h-7 w-7" />
             </div>
@@ -103,7 +103,7 @@ export default function ClubApprovalCards({
             }
           }}
         >
-          <CardContent className="flex items-center gap-4 py-5">
+          <CardContent className="flex items-center justify-center gap-4 py-5">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
               <Clock3 className="h-7 w-7" />
             </div>
