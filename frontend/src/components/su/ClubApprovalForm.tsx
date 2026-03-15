@@ -97,8 +97,14 @@ export default function ClubApprovalForm({
   const payload = buildPayload(club, name, acronym, description, categories, socialLinks);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
-      <Card className="w-full max-w-4xl border-university-accent">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
+      onClick={onClose}
+    >
+      <Card
+        className="w-full max-w-4xl border-university-accent"
+        onClick={(event) => event.stopPropagation()}
+      >
         <CardHeader className="relative">
           <Button
             type="button"

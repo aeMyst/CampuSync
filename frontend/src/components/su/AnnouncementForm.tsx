@@ -49,8 +49,14 @@ export default function AnnouncementForm({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
-      <Card className="w-full max-w-3xl border-university-accent">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
+      onClick={onClose}
+    >
+      <Card
+        className="w-full max-w-3xl border-university-accent"
+        onClick={(event) => event.stopPropagation()}
+      >
         <CardHeader>
           <CardTitle className="text-3xl text-center text-university-accent">
             Student Union Announcement
