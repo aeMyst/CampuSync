@@ -153,6 +153,18 @@ function ClubPost({
     : topLevelComments.slice(0, 2)
   const getReplyCountLabel = (count: number) =>
     `${count} ${count === 1 ? "reply" : "replies"}`
+  const renderCommentContent = (content: string) => {
+    const mentionMatch = content.match(/^(@\S+)\s+(.*)$/)
+    if (!mentionMatch) return content
+
+    const [, mention, remainder] = mentionMatch
+    return (
+      <>
+        <span className="font-medium text-university-accent">{mention}</span>{" "}
+        <span>{remainder}</span>
+      </>
+    )
+  }
 
   const handleSubmitComment = () => {
     const trimmedComment = commentInput.trim()
@@ -373,7 +385,9 @@ function ClubPost({
                 <div className="space-y-2 text-sm">
                   <div className="space-y-0.5">
                     <p className="font-semibold text-foreground">{comment.authorName}</p>
-                    <p className="text-foreground/80">{comment.content}</p>
+                    <p className="text-foreground/80">
+                      {renderCommentContent(comment.content)}
+                    </p>
                     {comments.filter((reply) => reply.parentCommentId === comment.id)
                       .length > 0 ? (
                       <p className="text-xs text-muted-foreground">
@@ -414,7 +428,9 @@ function ClubPost({
                         </Avatar>
                         <div className="space-y-0.5 text-sm">
                           <p className="font-semibold text-foreground">{reply.authorName}</p>
-                          <p className="text-foreground/80">{reply.content}</p>
+                          <p className="text-foreground/80">
+                            {renderCommentContent(reply.content)}
+                          </p>
                           <button
                             type="button"
                             onClick={() => handleReplyToComment(reply)}
