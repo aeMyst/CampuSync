@@ -28,3 +28,9 @@ export type ClubPostData = {
   currentUserAvatarUrl?: string
   currentUserAvatarFallback: string
 }
+
+type ClubPostProps = {
+  post: ClubPostData
+}
+
+
