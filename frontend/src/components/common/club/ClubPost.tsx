@@ -1,6 +1,7 @@
-import { CalendarDays, Clock3 } from "lucide-react"
+import { CalendarDays, Clock3, UserRoundPlus } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 export type ClubPostReaction = {
@@ -40,6 +41,8 @@ type ClubPostProps = {
 
 function ClubPost({ post }: ClubPostProps) {
   const statusLabel = post.statusLabel ?? "Past Event"
+  const rsvpLabel = post.rsvpLabel ?? "RSVP"
+  const calendarLabel = post.calendarLabel ?? "Added to Calendar"
 
   return (
     <Card className="w-full gap-4 border-university-accent/20 py-5">
@@ -84,6 +87,20 @@ function ClubPost({ post }: ClubPostProps) {
                 {reaction.emoji} {reaction.count}
               </Badge>
             ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button className="bg-university-accent text-white hover:bg-university-accent/90">
+              <UserRoundPlus className="size-4" />
+              {rsvpLabel}
+            </Button>
+            <Button
+              variant="outline"
+              className="border-university-accent/50 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+            >
+              <CalendarDays className="size-4" />
+              {calendarLabel}
+            </Button>
           </div>
         </div>
       </CardContent>
