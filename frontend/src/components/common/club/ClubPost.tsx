@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   CalendarDays,
   CalendarPlus,
@@ -75,6 +75,7 @@ function ClubPost({
   onCommentSubmit,
   onCommentDelete,
 }: ClubPostProps) {
+  const replyInputRef = useRef<HTMLInputElement>(null)
   const [comments, setComments] = useState(post.comments)
   const [commentInput, setCommentInput] = useState("")
   const [replyInput, setReplyInput] = useState("")
@@ -197,6 +198,11 @@ function ClubPost({
       return nextValue
     })
   }
+
+  useEffect(() => {
+    if (!replyingTo) return
+    replyInputRef.current?.focus()
+  }, [replyingTo])
 
   return (
     <Card className="w-full gap-4 border-university-accent/20 py-5">
@@ -409,6 +415,7 @@ function ClubPost({
               </div>
               <div className="flex items-center gap-3">
                 <Input
+                  ref={replyInputRef}
                   value={replyInput}
                   onChange={(event) => setReplyInput(event.target.value)}
                   onKeyDown={(event) => {
