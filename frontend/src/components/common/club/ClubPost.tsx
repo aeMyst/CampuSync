@@ -163,6 +163,4 @@ function ClubPost({ post }: ClubPostProps) {
 	)
 }
 
-  emoji: string
-  count: number
-}
+export default ClubPost
