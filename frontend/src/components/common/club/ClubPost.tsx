@@ -134,6 +134,7 @@ function ClubPost({
     post.selectedReactions ?? []
   )
   const [showAllComments, setShowAllComments] = useState(false)
+  const [collapsedReplyThreads, setCollapsedReplyThreads] = useState<string[]>([])
 
   const commentCount = comments.length
   const statusLabel = getEventStatusLabel(post.dateLabel, post.timeLabel)
@@ -161,6 +162,16 @@ function ClubPost({
     `${count} ${count === 1 ? "reply" : "replies"}`
   const getRepliesForComment = (commentId: string) =>
     comments.filter((reply) => reply.parentCommentId === commentId)
+  const isThreadCollapsed = (commentId: string) =>
+    collapsedReplyThreads.includes(commentId)
+
+  const toggleReplyThread = (commentId: string) => {
+    setCollapsedReplyThreads((currentThreads) =>
+      currentThreads.includes(commentId)
+        ? currentThreads.filter((id) => id !== commentId)
+        : [...currentThreads, commentId]
+    )
+  }
 
   const handleSubmitComment = () => {
     const trimmedComment = commentInput.trim()
@@ -295,9 +306,16 @@ function ClubPost({
             <p className="font-semibold text-foreground">{comment.authorName}</p>
             <p className="text-foreground/80">{comment.content}</p>
             {childReplies.length > 0 ? (
-              <p className="text-xs text-muted-foreground">
-                {getReplyCountLabel(childReplies.length)}
-              </p>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <p>{getReplyCountLabel(childReplies.length)}</p>
+                <button
+                  type="button"
+                  onClick={() => toggleReplyThread(comment.id)}
+                  className="font-medium transition-colors hover:text-university-accent"
+                >
+                  {isThreadCollapsed(comment.id) ? "Show replies" : "Hide replies"}
+                </button>
+              </div>
             ) : null}
             <button
               type="button"
@@ -368,7 +386,7 @@ function ClubPost({
             </div>
           ) : null}
 
-          {childReplies.length > 0 ? (
+          {childReplies.length > 0 && !isThreadCollapsed(comment.id) ? (
             <div className="space-y-2 pl-2">{childReplies.map((reply) => renderCommentNode(reply, depth + 1))}</div>
           ) : null}
         </div>
