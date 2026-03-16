@@ -3,7 +3,14 @@ import { CalendarDays, Clock3, MessageSquare, UserRoundPlus } from "lucide-react
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 
 export type ClubPostReaction = {
@@ -136,6 +143,19 @@ function ClubPost({ post }: ClubPostProps) {
               </div>
             ))
           )}
+
+          <div className="flex items-center gap-3 pt-1">
+            <Avatar className="size-10 border border-university-accent/30">
+              <AvatarImage
+                src={post.currentUserAvatarUrl}
+                alt="Current user profile picture"
+              />
+              <AvatarFallback className="bg-university-accent/10 text-xs font-semibold text-university-accent">
+                {post.currentUserAvatarFallback}
+              </AvatarFallback>
+            </Avatar>
+            <Input placeholder="Add a comment..." aria-label="Add a comment" />
+          </div>
         </div>
       </CardContent>
     </Card>
