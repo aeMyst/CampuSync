@@ -1,5 +1,11 @@
 import { useState } from "react"
-import { CalendarDays, Clock3, MessageSquare, UserRoundPlus } from "lucide-react"
+import {
+  CalendarDays,
+  CalendarPlus,
+  Clock3,
+  MessageSquare,
+  UserRoundPlus,
+} from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -153,7 +159,11 @@ function ClubPost({ post }: ClubPostProps) {
                   : "border border-university-accent/40 bg-university-accent/10 text-university-accent hover:bg-university-accent/20"
               }
             >
-              <CalendarDays className="size-4" />
+              {isAddedToCalendar ? (
+                <CalendarPlus className="size-4" />
+              ) : (
+                <CalendarDays className="size-4" />
+              )}
               {displayedCalendarLabel}
             </Button>
           </div>
