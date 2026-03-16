@@ -290,7 +290,7 @@ function ClubPost({
             {comment.authorFallback}
           </AvatarFallback>
         </Avatar>
-        <div className="space-y-2 text-sm">
+        <div className="min-w-0 flex-1 space-y-2 text-sm">
           <div className="space-y-0.5">
             <p className="font-semibold text-foreground">{comment.authorName}</p>
             <p className="text-foreground/80">{comment.content}</p>
@@ -318,7 +318,7 @@ function ClubPost({
           </div>
 
           {isReplyTarget(comment) ? (
-            <div className="space-y-2 rounded-md border border-university-accent/20 bg-university-accent/5 p-3">
+            <div className="w-full space-y-2 rounded-md border border-university-accent/20 bg-university-accent/5 p-3">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>
                   Replying to <span className="font-semibold text-university-accent">@{replyingTo?.authorName ?? ""}</span>
@@ -334,7 +334,7 @@ function ClubPost({
                   Cancel
                 </button>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex w-full items-center gap-3">
                 <Input
                   ref={replyInputRef}
                   value={replyInput}
