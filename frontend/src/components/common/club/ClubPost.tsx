@@ -48,6 +48,9 @@ export type ClubPostData = {
   statusLabel?: string
   rsvpLabel?: string
   calendarLabel?: string
+  isRsvped?: boolean
+  isAddedToCalendar?: boolean
+  selectedReactions?: string[]
   currentUserAvatarUrl?: string
   currentUserAvatarFallback: string
 }
@@ -69,9 +72,13 @@ function ClubPost({
 }: ClubPostProps) {
   const [comments, setComments] = useState(post.comments)
   const [commentInput, setCommentInput] = useState("")
-  const [isRsvped, setIsRsvped] = useState(false)
-  const [isAddedToCalendar, setIsAddedToCalendar] = useState(false)
-  const [selectedReactions, setSelectedReactions] = useState<string[]>([])
+  const [isRsvped, setIsRsvped] = useState(post.isRsvped ?? false)
+  const [isAddedToCalendar, setIsAddedToCalendar] = useState(
+    post.isAddedToCalendar ?? false
+  )
+  const [selectedReactions, setSelectedReactions] = useState<string[]>(
+    post.selectedReactions ?? []
+  )
   const [showAllComments, setShowAllComments] = useState(false)
 
   const baseCommentCount = post.commentCount ?? post.comments.length
