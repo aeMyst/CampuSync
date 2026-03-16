@@ -73,6 +73,7 @@ function ClubPost({ post }: ClubPostProps) {
   const displayedCalendarLabel = isAddedToCalendar
     ? calendarLabel
     : "Add to Calendar"
+  const isCommentEmpty = commentInput.trim().length === 0
 
   const handleSubmitComment = () => {
     const trimmedComment = commentInput.trim()
@@ -250,6 +251,7 @@ function ClubPost({ post }: ClubPostProps) {
             <Button
               type="button"
               size="sm"
+              disabled={isCommentEmpty}
               onClick={handleSubmitComment}
               className="bg-university-accent text-white hover:bg-university-accent/90"
             >
