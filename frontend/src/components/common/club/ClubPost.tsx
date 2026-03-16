@@ -221,6 +221,12 @@ function ClubPost({ post }: ClubPostProps) {
                 <div className="space-y-0.5 text-sm">
                   <p className="font-semibold text-foreground">{comment.authorName}</p>
                   <p className="text-foreground/80">{comment.content}</p>
+                  <button
+                    type="button"
+                    className="pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
+                  >
+                    Reply
+                  </button>
                 </div>
               </div>
             ))
