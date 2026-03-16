@@ -74,6 +74,7 @@ function ClubPost({
 }: ClubPostProps) {
   const [comments, setComments] = useState(post.comments)
   const [commentInput, setCommentInput] = useState("")
+  const [replyInput, setReplyInput] = useState("")
   const [replyingTo, setReplyingTo] = useState<{
     id: string
     authorName: string
@@ -100,6 +101,7 @@ function ClubPost({
     ? calendarLabel
     : "Add to Calendar"
   const isCommentEmpty = commentInput.trim().length === 0
+  const isReplyEmpty = replyInput.trim().length === 0
   const visibleComments = showAllComments ? comments : comments.slice(0, 2)
 
   const handleSubmitComment = () => {
@@ -111,14 +113,34 @@ function ClubPost({
       authorName: "You",
       authorAvatarUrl: post.currentUserAvatarUrl,
       authorFallback: post.currentUserAvatarFallback,
-      content: replyingTo ? `@${replyingTo.authorName} ${trimmedComment}` : trimmedComment,
+      content: trimmedComment,
     }
 
     setComments((previousComments) => [...previousComments, newComment])
     setShowAllComments(true)
     setCommentInput("")
-    setReplyingTo(null)
     onCommentSubmit?.(newComment)
+  }
+
+  const handleSubmitReply = () => {
+    if (!replyingTo) return
+
+    const trimmedReply = replyInput.trim()
+    if (!trimmedReply) return
+
+    const replyComment: ClubPostComment = {
+      id: `comment-${Date.now()}`,
+      authorName: "You",
+      authorAvatarUrl: post.currentUserAvatarUrl,
+      authorFallback: post.currentUserAvatarFallback,
+      content: `@${replyingTo.authorName} ${trimmedReply}`,
+    }
+
+    setComments((previousComments) => [...previousComments, replyComment])
+    setShowAllComments(true)
+    setReplyInput("")
+    setReplyingTo(null)
+    onCommentSubmit?.(replyComment)
   }
 
   const handleReactionToggle = (emoji: string) => {
@@ -145,6 +167,7 @@ function ClubPost({
       id: comment.id,
       authorName: comment.authorName,
     })
+    setReplyInput("")
   }
 
   const isOwnComment = (comment: ClubPostComment) =>
@@ -319,17 +342,45 @@ function ClubPost({
           ) : null}
 
           {replyingTo ? (
-            <div className="flex items-center justify-between rounded-md border border-university-accent/20 bg-university-accent/5 px-3 py-2 text-xs text-muted-foreground">
-              <span>
-                Replying to <span className="font-semibold text-university-accent">@{replyingTo.authorName}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setReplyingTo(null)}
-                className="font-medium transition-colors hover:text-university-accent"
-              >
-                Cancel
-              </button>
+            <div className="space-y-2 rounded-md border border-university-accent/20 bg-university-accent/5 p-3">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>
+                  Replying to <span className="font-semibold text-university-accent">@{replyingTo.authorName}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReplyingTo(null)
+                    setReplyInput("")
+                  }}
+                  className="font-medium transition-colors hover:text-university-accent"
+                >
+                  Cancel
+                </button>
+              </div>
+              <div className="flex items-center gap-3">
+                <Input
+                  value={replyInput}
+                  onChange={(event) => setReplyInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault()
+                      handleSubmitReply()
+                    }
+                  }}
+                  placeholder={`Reply to @${replyingTo.authorName}...`}
+                  aria-label={`Reply to ${replyingTo.authorName}`}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isReplyEmpty}
+                  onClick={handleSubmitReply}
+                  className="bg-university-accent text-white hover:bg-university-accent/90"
+                >
+                  Reply
+                </Button>
+              </div>
             </div>
           ) : null}
 
