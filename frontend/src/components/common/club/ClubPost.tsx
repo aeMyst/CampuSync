@@ -329,6 +329,17 @@ function ClubPost({
                   <div className="space-y-0.5">
                     <p className="font-semibold text-foreground">{comment.authorName}</p>
                     <p className="text-foreground/80">{comment.content}</p>
+                    {comments.filter((reply) => reply.parentCommentId === comment.id)
+                      .length > 0 ? (
+                      <p className="text-xs text-muted-foreground">
+                        {
+                          comments.filter(
+                            (reply) => reply.parentCommentId === comment.id
+                          ).length
+                        }{" "}
+                        replies
+                      </p>
+                    ) : null}
                     <button
                       type="button"
                       onClick={() => handleReplyToComment(comment)}
