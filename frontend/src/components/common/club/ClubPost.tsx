@@ -3,6 +3,7 @@ import {
   CalendarDays,
   CalendarPlus,
   Clock3,
+  MapPin,
   MessageSquare,
   UserRoundCheck,
   UserRoundPlus,
@@ -39,6 +40,7 @@ export type ClubPostData = {
   title: string
   dateLabel: string
   timeLabel: string
+  locationLabel?: string
   imageUrl: string
   imageAlt: string
   description: string
@@ -98,6 +100,7 @@ function ClubPost({
   const statusLabel = post.statusLabel ?? "Past Event"
   const rsvpLabel = post.rsvpLabel ?? "RSVP"
   const calendarLabel = post.calendarLabel ?? "Added to Calendar"
+  const locationLabel = post.locationLabel ?? "Location TBA"
   const displayedRsvpLabel = isRsvped ? "RSVP’d" : rsvpLabel
   const displayedCalendarLabel = isAddedToCalendar
     ? calendarLabel
@@ -218,6 +221,10 @@ function ClubPost({
             <span className="inline-flex items-center gap-1.5">
               <Clock3 className="size-4" />
               {post.timeLabel}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="size-4" />
+              {locationLabel}
             </span>
           </CardDescription>
         </div>
