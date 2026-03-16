@@ -52,6 +52,7 @@ type ClubPostProps = {
 function ClubPost({ post }: ClubPostProps) {
   const [comments, setComments] = useState(post.comments)
   const [commentInput, setCommentInput] = useState("")
+  const [isRsvped, setIsRsvped] = useState(false)
 
   const baseCommentCount = post.commentCount ?? post.comments.length
   const appendedCommentCount = Math.max(0, comments.length - post.comments.length)
@@ -59,6 +60,7 @@ function ClubPost({ post }: ClubPostProps) {
   const statusLabel = post.statusLabel ?? "Past Event"
   const rsvpLabel = post.rsvpLabel ?? "RSVP"
   const calendarLabel = post.calendarLabel ?? "Added to Calendar"
+  const displayedRsvpLabel = isRsvped ? "RSVP’d" : rsvpLabel
 
   const handleSubmitComment = () => {
     const trimmedComment = commentInput.trim()
@@ -122,9 +124,14 @@ function ClubPost({ post }: ClubPostProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button className="bg-university-accent text-white hover:bg-university-accent/90">
+            <Button
+              type="button"
+              aria-pressed={isRsvped}
+              onClick={() => setIsRsvped((currentValue) => !currentValue)}
+              className="bg-university-accent text-white hover:bg-university-accent/90"
+            >
               <UserRoundPlus className="size-4" />
-              {rsvpLabel}
+              {displayedRsvpLabel}
             </Button>
             <Button
               variant="outline"
