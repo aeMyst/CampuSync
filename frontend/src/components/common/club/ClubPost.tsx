@@ -92,11 +92,7 @@ function ClubPost({
   )
   const [showAllComments, setShowAllComments] = useState(false)
 
-  const baseCommentCount = post.commentCount ?? post.comments.length
-  const commentCount = Math.max(
-    0,
-    baseCommentCount + (comments.length - post.comments.length)
-  )
+  const commentCount = comments.length
   const statusLabel = post.statusLabel ?? "Past Event"
   const rsvpLabel = post.rsvpLabel ?? "RSVP"
   const calendarLabel = post.calendarLabel ?? "Added to Calendar"
