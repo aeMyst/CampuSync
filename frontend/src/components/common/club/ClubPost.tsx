@@ -1,5 +1,6 @@
 import { CalendarDays, Clock3, MessageSquare, UserRoundPlus } from "lucide-react"
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -115,6 +116,27 @@ function ClubPost({ post }: ClubPostProps) {
         </div>
 
         <Separator />
+
+        <div className="space-y-4">
+          {post.comments.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No comments yet.</p>
+          ) : (
+            post.comments.map((comment) => (
+              <div key={comment.id} className="flex items-start gap-3">
+                <Avatar className="size-9 border border-university-accent/30">
+                  <AvatarImage src={comment.authorAvatarUrl} alt={comment.authorName} />
+                  <AvatarFallback className="bg-university-accent/10 text-xs font-semibold text-university-accent">
+                    {comment.authorFallback}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="space-y-0.5 text-sm">
+                  <p className="font-semibold text-foreground">{comment.authorName}</p>
+                  <p className="text-foreground/80">{comment.content}</p>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </CardContent>
     </Card>
   )
