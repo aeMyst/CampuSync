@@ -53,6 +53,7 @@ function ClubPost({ post }: ClubPostProps) {
   const [comments, setComments] = useState(post.comments)
   const [commentInput, setCommentInput] = useState("")
   const [isRsvped, setIsRsvped] = useState(false)
+  const [isAddedToCalendar, setIsAddedToCalendar] = useState(false)
 
   const baseCommentCount = post.commentCount ?? post.comments.length
   const appendedCommentCount = Math.max(0, comments.length - post.comments.length)
@@ -61,6 +62,9 @@ function ClubPost({ post }: ClubPostProps) {
   const rsvpLabel = post.rsvpLabel ?? "RSVP"
   const calendarLabel = post.calendarLabel ?? "Added to Calendar"
   const displayedRsvpLabel = isRsvped ? "RSVP’d" : rsvpLabel
+  const displayedCalendarLabel = isAddedToCalendar
+    ? calendarLabel
+    : "Add to Calendar"
 
   const handleSubmitComment = () => {
     const trimmedComment = commentInput.trim()
@@ -138,11 +142,19 @@ function ClubPost({ post }: ClubPostProps) {
               {displayedRsvpLabel}
             </Button>
             <Button
-              variant="outline"
-              className="border-university-accent/50 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+              type="button"
+              aria-pressed={isAddedToCalendar}
+              onClick={() =>
+                setIsAddedToCalendar((currentValue) => !currentValue)
+              }
+              className={
+                isAddedToCalendar
+                  ? "bg-university-accent text-white hover:bg-university-accent/90"
+                  : "border border-university-accent/40 bg-university-accent/10 text-university-accent hover:bg-university-accent/20"
+              }
             >
               <CalendarDays className="size-4" />
-              {calendarLabel}
+              {displayedCalendarLabel}
             </Button>
           </div>
         </div>
