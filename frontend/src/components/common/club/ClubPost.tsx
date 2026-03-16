@@ -128,7 +128,11 @@ function ClubPost({ post }: ClubPostProps) {
               type="button"
               aria-pressed={isRsvped}
               onClick={() => setIsRsvped((currentValue) => !currentValue)}
-              className="bg-university-accent text-white hover:bg-university-accent/90"
+              className={
+                isRsvped
+                  ? "bg-university-accent text-white hover:bg-university-accent/90"
+                  : "border border-university-accent/40 bg-university-accent/10 text-university-accent hover:bg-university-accent/20"
+              }
             >
               <UserRoundPlus className="size-4" />
               {displayedRsvpLabel}
