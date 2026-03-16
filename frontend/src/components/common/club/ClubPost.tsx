@@ -125,7 +125,6 @@ function ClubPost({
   const [replyingTo, setReplyingTo] = useState<{
     id: string
     authorName: string
-    parentCommentId?: string
   } | null>(null)
   const [isRsvped, setIsRsvped] = useState(post.isRsvped ?? false)
   const [isAddedToCalendar, setIsAddedToCalendar] = useState(
@@ -160,6 +159,8 @@ function ClubPost({
     : topLevelComments.slice(0, 2)
   const getReplyCountLabel = (count: number) =>
     `${count} ${count === 1 ? "reply" : "replies"}`
+  const getRepliesForComment = (commentId: string) =>
+    comments.filter((reply) => reply.parentCommentId === commentId)
 
   const handleSubmitComment = () => {
     const trimmedComment = commentInput.trim()
@@ -191,7 +192,7 @@ function ClubPost({
       authorAvatarUrl: post.currentUserAvatarUrl,
       authorFallback: post.currentUserAvatarFallback,
       content: `@${replyingTo.authorName} ${trimmedReply}`,
-      parentCommentId: replyingTo.parentCommentId ?? replyingTo.id,
+      parentCommentId: replyingTo.id,
     }
 
     setComments((previousComments) => [...previousComments, replyComment])
@@ -214,11 +215,26 @@ function ClubPost({
   }
 
   const handleDeleteComment = (commentId: string) => {
-    setComments((previousComments) =>
-      previousComments.filter(
-        (comment) => comment.id !== commentId && comment.parentCommentId !== commentId
-      )
-    )
+    setComments((previousComments) => {
+      const idsToDelete = new Set([commentId])
+      let foundNewChild = true
+
+      while (foundNewChild) {
+        foundNewChild = false
+        previousComments.forEach((comment) => {
+          if (
+            comment.parentCommentId &&
+            idsToDelete.has(comment.parentCommentId) &&
+            !idsToDelete.has(comment.id)
+          ) {
+            idsToDelete.add(comment.id)
+            foundNewChild = true
+          }
+        })
+      }
+
+      return previousComments.filter((comment) => !idsToDelete.has(comment.id))
+    })
     onCommentDelete?.(commentId)
   }
 
@@ -226,7 +242,6 @@ function ClubPost({
     setReplyingTo({
       id: comment.id,
       authorName: comment.authorName,
-      parentCommentId: comment.parentCommentId,
     })
     setReplyInput("")
   }
@@ -255,6 +270,58 @@ function ClubPost({
     if (!replyingTo) return
     replyInputRef.current?.focus()
   }, [replyingTo])
+
+  const renderCommentNode = (comment: ClubPostComment, depth = 0) => {
+    const childReplies = getRepliesForComment(comment.id)
+
+    return (
+      <div key={comment.id} className="flex items-start gap-3">
+        <Avatar
+          className={
+            depth === 0
+              ? "size-9 border border-university-accent/30"
+              : "size-8 border border-university-accent/20"
+          }
+        >
+          <AvatarImage src={comment.authorAvatarUrl} alt={comment.authorName} />
+          <AvatarFallback className="bg-university-accent/10 text-xs font-semibold text-university-accent">
+            {comment.authorFallback}
+          </AvatarFallback>
+        </Avatar>
+        <div className="space-y-2 text-sm">
+          <div className="space-y-0.5">
+            <p className="font-semibold text-foreground">{comment.authorName}</p>
+            <p className="text-foreground/80">{comment.content}</p>
+            {childReplies.length > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                {getReplyCountLabel(childReplies.length)}
+              </p>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => handleReplyToComment(comment)}
+              className="pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
+            >
+              Reply
+            </button>
+            {isOwnComment(comment) ? (
+              <button
+                type="button"
+                onClick={() => handleDeleteComment(comment.id)}
+                className="ml-3 pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
+              >
+                Delete
+              </button>
+            ) : null}
+          </div>
+
+          {childReplies.length > 0 ? (
+            <div className="space-y-2 pl-2">{childReplies.map((reply) => renderCommentNode(reply, depth + 1))}</div>
+          ) : null}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <Card className="w-full gap-4 border-university-accent/20 py-5">
@@ -369,81 +436,7 @@ function ClubPost({
           {comments.length === 0 ? (
             <p className="text-sm text-muted-foreground">No comments yet.</p>
           ) : (
-            visibleTopLevelComments.map((comment) => (
-              <div key={comment.id} className="flex items-start gap-3">
-                <Avatar className="size-9 border border-university-accent/30">
-                  <AvatarImage src={comment.authorAvatarUrl} alt={comment.authorName} />
-                  <AvatarFallback className="bg-university-accent/10 text-xs font-semibold text-university-accent">
-                    {comment.authorFallback}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="space-y-2 text-sm">
-                  <div className="space-y-0.5">
-                    <p className="font-semibold text-foreground">{comment.authorName}</p>
-                    <p className="text-foreground/80">{comment.content}</p>
-                    {comments.filter((reply) => reply.parentCommentId === comment.id)
-                      .length > 0 ? (
-                      <p className="text-xs text-muted-foreground">
-                        {getReplyCountLabel(
-                          comments.filter(
-                            (reply) => reply.parentCommentId === comment.id
-                          ).length
-                        )}
-                      </p>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => handleReplyToComment(comment)}
-                      className="pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
-                    >
-                      Reply
-                    </button>
-                    {isOwnComment(comment) ? (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteComment(comment.id)}
-                        className="ml-3 pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
-                      >
-                        Delete
-                      </button>
-                    ) : null}
-                  </div>
-
-                  {comments
-                    .filter((reply) => reply.parentCommentId === comment.id)
-                    .map((reply) => (
-                      <div key={reply.id} className="flex items-start gap-3 pl-2">
-                        <Avatar className="size-8 border border-university-accent/20">
-                          <AvatarImage src={reply.authorAvatarUrl} alt={reply.authorName} />
-                          <AvatarFallback className="bg-university-accent/10 text-[10px] font-semibold text-university-accent">
-                            {reply.authorFallback}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="space-y-0.5 text-sm">
-                          <p className="font-semibold text-foreground">{reply.authorName}</p>
-                          <p className="text-foreground/80">{reply.content}</p>
-                          <button
-                            type="button"
-                            onClick={() => handleReplyToComment(reply)}
-                            className="pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
-                          >
-                            Reply
-                          </button>
-                          {isOwnComment(reply) ? (
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteComment(reply.id)}
-                              className="ml-3 pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
-                            >
-                              Delete
-                            </button>
-                          ) : null}
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            ))
+            visibleTopLevelComments.map((comment) => renderCommentNode(comment))
           )}
 
           {topLevelComments.length > 2 ? (
