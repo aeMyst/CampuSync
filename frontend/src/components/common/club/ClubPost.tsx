@@ -108,6 +108,8 @@ function ClubPost({
   const visibleTopLevelComments = showAllComments
     ? topLevelComments
     : topLevelComments.slice(0, 2)
+  const getReplyCountLabel = (count: number) =>
+    `${count} ${count === 1 ? "reply" : "replies"}`
 
   const handleSubmitComment = () => {
     const trimmedComment = commentInput.trim()
@@ -332,12 +334,11 @@ function ClubPost({
                     {comments.filter((reply) => reply.parentCommentId === comment.id)
                       .length > 0 ? (
                       <p className="text-xs text-muted-foreground">
-                        {
+                        {getReplyCountLabel(
                           comments.filter(
                             (reply) => reply.parentCommentId === comment.id
                           ).length
-                        }{" "}
-                        replies
+                        )}
                       </p>
                     ) : null}
                     <button
