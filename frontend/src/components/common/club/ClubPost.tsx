@@ -1,8 +1,9 @@
-import { CalendarDays, Clock3, UserRoundPlus } from "lucide-react"
+import { CalendarDays, Clock3, MessageSquare, UserRoundPlus } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
 
 export type ClubPostReaction = {
   emoji: string
@@ -40,6 +41,7 @@ type ClubPostProps = {
 }
 
 function ClubPost({ post }: ClubPostProps) {
+  const commentCount = post.commentCount ?? post.comments.length
   const statusLabel = post.statusLabel ?? "Past Event"
   const rsvpLabel = post.rsvpLabel ?? "RSVP"
   const calendarLabel = post.calendarLabel ?? "Added to Calendar"
@@ -103,6 +105,16 @@ function ClubPost({ post }: ClubPostProps) {
             </Button>
           </div>
         </div>
+
+        <div className="flex items-center justify-between text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 font-medium text-foreground/80">
+            <MessageSquare className="size-4" />
+            {commentCount} comments
+          </span>
+          <span>{post.postAgeLabel}</span>
+        </div>
+
+        <Separator />
       </CardContent>
     </Card>
   )
