@@ -3,38 +3,7 @@ import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
 } from "@/components/common/InteractiveCalendar";
-
-interface EventItem {
-  id: string;
-  title: string;
-  date: Date;
-  start: string;
-  end: string;
-  club: string;
-  type: string;
-}
-
-// mock events on the right side(probably change lol)
-const mockEvents: EventItem[] = [
-  {
-    id: "e1",
-    title: "Mudkip Networking Event",
-    date: new Date(2026, 3, 9),
-    start: "17:00",
-    end: "19:00",
-    club: "CPSC",
-    type: "Networking",
-  },
-  {
-    id: "e2",
-    title: "Oshawott Meet + Greet",
-    date: new Date(2026, 3, 9),
-    start: "12:00",
-    end: "13:00",
-    club: "CHEM",
-    type: "Workshop",
-  },
-];
+import EventCard from "@/components/common/EventCard";
 
 // mock data for tabs across the calendar
 const sampleEvents: CalendarEvent[] = [
@@ -66,6 +35,13 @@ const sampleEvents: CalendarEvent[] = [
     end: new Date(2026, 2, 25, 17, 0), // All day event
     desc: "University career fair",
   },
+  {
+    id: "e1",
+    title: "Oshawott Meet + Greet",
+    start: new Date(2026, 2, 27, 12, 0),
+    end: new Date(2026, 2, 27, 15, 0),
+    desc: "Meet and Greet",
+  },
 ];
 
 function GlobalCalendar() {
@@ -73,8 +49,8 @@ function GlobalCalendar() {
   // Used to switch calendar mode
   const [view, setView] = useState<View>("month");
 
-  const eventsForDay = mockEvents.filter(
-    (e) => e.date.toDateString() === selectedDate.toDateString(),
+  const eventsForDay = sampleEvents.filter(
+    (e) => e.start.toDateString() === selectedDate.toDateString(),
   );
 
   const [selectedCalendarEvent, setSelectedCalendarEvent] =
@@ -112,7 +88,7 @@ function GlobalCalendar() {
           <InteractiveCalendar
             value={selectedDate}
             onChange={setSelectedDate}
-            markedDates={mockEvents.map((e) => e.date)}
+            markedDates={sampleEvents.map((e) => e.start)}
             events={sampleEvents}
             onSelectEvent={handleSelectEvent}
             view={view}
@@ -138,7 +114,7 @@ function GlobalCalendar() {
 
                 <button
                   onClick={() => setSelectedCalendarEvent(null)}
-                  className="mt-4 px-3 py-1 bg-red-400 text-black rounded"
+                  className="mt-4 px-3 py-1 bg-coral text-black rounded"
                 >
                   Close
                 </button>
@@ -160,10 +136,12 @@ function GlobalCalendar() {
                   {eventsForDay.map((e) => (
                     <li key={e.id} className="flex justify-between">
                       <span className="text-sm font-medium text-coral">
-                        {e.start}
+                        {e.start.toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </span>
                       <span className="text-sm flex-1 ml-2">{e.title}</span>
-                      <span className="text-xs text-gray-400">{e.club}</span>
                     </li>
                   ))}
                 </ul>
@@ -174,24 +152,14 @@ function GlobalCalendar() {
         {/* Side list of events on the right */}
         <div className="w-64 space-y-4">
           <h2 className="font-semibold">Events</h2>
-          {mockEvents.map((e) => (
-            <div
+          {sampleEvents.map((e) => (
+            <EventCard
               key={e.id}
-              className="bg-white rounded-lg p-3 shadow-sm hover:shadow-md cursor-pointer"
-            >
-              <div className="text-sm font-bold text-coral">{e.title}</div>
-              <div className="text-xs text-gray-500">
-                {e.date.toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                })}{" "}
-                · {e.start} - {e.end}
-              </div>
-              <button className="mt-2 px-2 py-1 bg-red-400 text-white text-xs rounded">
-                Add to calendar
-              </button>
-            </div>
+              event={e}
+              onAddToCalendar={(event) => console.log("Add:", event)}
+            ></EventCard>
           ))}
+          {/* replace above with backend logic */}
         </div>
       </div>
     </div>
