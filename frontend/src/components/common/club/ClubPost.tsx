@@ -61,6 +61,7 @@ type ClubPostProps = {
   onCalendarChange?: (isAddedToCalendar: boolean) => void
   onReactionChange?: (emoji: string, isSelected: boolean) => void
   onCommentSubmit?: (comment: ClubPostComment) => void
+  onCommentDelete?: (commentId: string) => void
 }
 
 function ClubPost({
@@ -69,6 +70,7 @@ function ClubPost({
   onCalendarChange,
   onReactionChange,
   onCommentSubmit,
+  onCommentDelete,
 }: ClubPostProps) {
   const [comments, setComments] = useState(post.comments)
   const [commentInput, setCommentInput] = useState("")
@@ -82,8 +84,10 @@ function ClubPost({
   const [showAllComments, setShowAllComments] = useState(false)
 
   const baseCommentCount = post.commentCount ?? post.comments.length
-  const appendedCommentCount = Math.max(0, comments.length - post.comments.length)
-  const commentCount = baseCommentCount + appendedCommentCount
+  const commentCount = Math.max(
+    0,
+    baseCommentCount + (comments.length - post.comments.length)
+  )
   const statusLabel = post.statusLabel ?? "Past Event"
   const rsvpLabel = post.rsvpLabel ?? "RSVP"
   const calendarLabel = post.calendarLabel ?? "Added to Calendar"
@@ -123,6 +127,17 @@ function ClubPost({
       return nextReactions
     })
   }
+
+  const handleDeleteComment = (commentId: string) => {
+    setComments((previousComments) =>
+      previousComments.filter((comment) => comment.id !== commentId)
+    )
+    onCommentDelete?.(commentId)
+  }
+
+  const isOwnComment = (comment: ClubPostComment) =>
+    comment.authorName === "You" ||
+    comment.authorFallback === post.currentUserAvatarFallback
 
   const handleRsvpToggle = () => {
     setIsRsvped((currentValue) => {
@@ -266,6 +281,15 @@ function ClubPost({
                   >
                     Reply
                   </button>
+                  {isOwnComment(comment) ? (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteComment(comment.id)}
+                      className="ml-3 pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-destructive"
+                    >
+                      Delete
+                    </button>
+                  ) : null}
                 </div>
               </div>
             ))
