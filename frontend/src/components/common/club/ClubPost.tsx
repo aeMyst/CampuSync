@@ -138,6 +138,7 @@ function ClubPost({
 
   const commentCount = comments.length
   const statusLabel = getEventStatusLabel(post.dateLabel, post.timeLabel)
+  const isUpcomingEvent = statusLabel === "Upcoming Event"
   const rsvpLabel = post.rsvpLabel ?? "RSVP"
   const calendarLabel = post.calendarLabel ?? "Added to Calendar"
   const locationLabel = post.locationLabel ?? "Location TBA"
@@ -153,18 +154,6 @@ function ClubPost({
     : topLevelComments.slice(0, 2)
   const getReplyCountLabel = (count: number) =>
     `${count} ${count === 1 ? "reply" : "replies"}`
-  const renderCommentContent = (content: string) => {
-    const mentionMatch = content.match(/^(@\S+)\s+(.*)$/)
-    if (!mentionMatch) return content
-
-    const [, mention, remainder] = mentionMatch
-    return (
-      <>
-        <span className="font-medium text-university-accent">{mention}</span>{" "}
-        <span>{remainder}</span>
-      </>
-    )
-  }
 
   const handleSubmitComment = () => {
     const trimmedComment = commentInput.trim()
@@ -240,8 +229,6 @@ function ClubPost({
     comment.authorName === "You" ||
     comment.authorFallback === post.currentUserAvatarFallback
 
-  const isReplyTarget = (comment: ClubPostComment) => replyingTo?.id === comment.id
-
   const handleRsvpToggle = () => {
     setIsRsvped((currentValue) => {
       const nextValue = !currentValue
@@ -268,7 +255,11 @@ function ClubPost({
       <CardHeader className="gap-3 pb-0">
         <Badge
           variant="outline"
-          className="w-fit rounded-full border-university-accent/50 bg-university-accent/10 text-[11px] uppercase tracking-wide text-university-accent"
+          className={`w-fit rounded-full text-[11px] uppercase tracking-wide ${
+            isUpcomingEvent
+              ? "border-university-accent bg-university-accent text-white"
+              : "border-university-accent/50 bg-university-accent/10 text-university-accent"
+          }`}
         >
           {statusLabel}
         </Badge>
@@ -387,9 +378,7 @@ function ClubPost({
                 <div className="space-y-2 text-sm">
                   <div className="space-y-0.5">
                     <p className="font-semibold text-foreground">{comment.authorName}</p>
-                    <p className="text-foreground/80">
-                      {renderCommentContent(comment.content)}
-                    </p>
+                    <p className="text-foreground/80">{comment.content}</p>
                     {comments.filter((reply) => reply.parentCommentId === comment.id)
                       .length > 0 ? (
                       <p className="text-xs text-muted-foreground">
@@ -405,7 +394,7 @@ function ClubPost({
                       onClick={() => handleReplyToComment(comment)}
                       className="pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
                     >
-                      {isReplyTarget(comment) ? "Replying..." : "Reply"}
+                      Reply
                     </button>
                     {isOwnComment(comment) ? (
                       <button
@@ -430,15 +419,13 @@ function ClubPost({
                         </Avatar>
                         <div className="space-y-0.5 text-sm">
                           <p className="font-semibold text-foreground">{reply.authorName}</p>
-                          <p className="text-foreground/80">
-                            {renderCommentContent(reply.content)}
-                          </p>
+                          <p className="text-foreground/80">{reply.content}</p>
                           <button
                             type="button"
                             onClick={() => handleReplyToComment(reply)}
                             className="pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
                           >
-                            {isReplyTarget(reply) ? "Replying..." : "Reply"}
+                            Reply
                           </button>
                           {isOwnComment(reply) ? (
                             <button
