@@ -54,9 +54,19 @@ export type ClubPostData = {
 
 type ClubPostProps = {
   post: ClubPostData
+  onRsvpChange?: (isRsvped: boolean) => void
+  onCalendarChange?: (isAddedToCalendar: boolean) => void
+  onReactionChange?: (emoji: string, isSelected: boolean) => void
+  onCommentSubmit?: (comment: ClubPostComment) => void
 }
 
-function ClubPost({ post }: ClubPostProps) {
+function ClubPost({
+  post,
+  onRsvpChange,
+  onCalendarChange,
+  onReactionChange,
+  onCommentSubmit,
+}: ClubPostProps) {
   const [comments, setComments] = useState(post.comments)
   const [commentInput, setCommentInput] = useState("")
   const [isRsvped, setIsRsvped] = useState(false)
@@ -92,14 +102,35 @@ function ClubPost({ post }: ClubPostProps) {
     setComments((previousComments) => [...previousComments, newComment])
     setShowAllComments(true)
     setCommentInput("")
+    onCommentSubmit?.(newComment)
   }
 
   const handleReactionToggle = (emoji: string) => {
-    setSelectedReactions((currentReactions) =>
-      currentReactions.includes(emoji)
+    setSelectedReactions((currentReactions) => {
+      const isSelected = currentReactions.includes(emoji)
+      const nextReactions = isSelected
         ? currentReactions.filter((reaction) => reaction !== emoji)
         : [...currentReactions, emoji]
-    )
+
+      onReactionChange?.(emoji, !isSelected)
+      return nextReactions
+    })
+  }
+
+  const handleRsvpToggle = () => {
+    setIsRsvped((currentValue) => {
+      const nextValue = !currentValue
+      onRsvpChange?.(nextValue)
+      return nextValue
+    })
+  }
+
+  const handleCalendarToggle = () => {
+    setIsAddedToCalendar((currentValue) => {
+      const nextValue = !currentValue
+      onCalendarChange?.(nextValue)
+      return nextValue
+    })
   }
 
   return (
@@ -163,7 +194,7 @@ function ClubPost({ post }: ClubPostProps) {
             <Button
               type="button"
               aria-pressed={isRsvped}
-              onClick={() => setIsRsvped((currentValue) => !currentValue)}
+              onClick={handleRsvpToggle}
               className={
                 isRsvped
                   ? "bg-university-accent text-white hover:bg-university-accent/90"
@@ -180,9 +211,7 @@ function ClubPost({ post }: ClubPostProps) {
             <Button
               type="button"
               aria-pressed={isAddedToCalendar}
-              onClick={() =>
-                setIsAddedToCalendar((currentValue) => !currentValue)
-              }
+              onClick={handleCalendarToggle}
               className={
                 isAddedToCalendar
                   ? "bg-university-accent text-white hover:bg-university-accent/90"
