@@ -240,6 +240,8 @@ function ClubPost({
     comment.authorName === "You" ||
     comment.authorFallback === post.currentUserAvatarFallback
 
+  const isReplyTarget = (comment: ClubPostComment) => replyingTo?.id === comment.id
+
   const handleRsvpToggle = () => {
     setIsRsvped((currentValue) => {
       const nextValue = !currentValue
@@ -403,7 +405,7 @@ function ClubPost({
                       onClick={() => handleReplyToComment(comment)}
                       className="pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
                     >
-                      Reply
+                      {isReplyTarget(comment) ? "Replying..." : "Reply"}
                     </button>
                     {isOwnComment(comment) ? (
                       <button
@@ -436,7 +438,7 @@ function ClubPost({
                             onClick={() => handleReplyToComment(reply)}
                             className="pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
                           >
-                            Reply
+                            {isReplyTarget(reply) ? "Replying..." : "Reply"}
                           </button>
                           {isOwnComment(reply) ? (
                             <button
