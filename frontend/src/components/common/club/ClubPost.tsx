@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { CalendarDays, Clock3, MessageSquare, UserRoundPlus } from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -49,10 +50,31 @@ type ClubPostProps = {
 }
 
 function ClubPost({ post }: ClubPostProps) {
-  const commentCount = post.commentCount ?? post.comments.length
+  const [comments, setComments] = useState(post.comments)
+  const [commentInput, setCommentInput] = useState("")
+
+  const baseCommentCount = post.commentCount ?? post.comments.length
+  const appendedCommentCount = Math.max(0, comments.length - post.comments.length)
+  const commentCount = baseCommentCount + appendedCommentCount
   const statusLabel = post.statusLabel ?? "Past Event"
   const rsvpLabel = post.rsvpLabel ?? "RSVP"
   const calendarLabel = post.calendarLabel ?? "Added to Calendar"
+
+  const handleSubmitComment = () => {
+    const trimmedComment = commentInput.trim()
+    if (!trimmedComment) return
+
+    const newComment: ClubPostComment = {
+      id: `comment-${Date.now()}`,
+      authorName: "You",
+      authorAvatarUrl: post.currentUserAvatarUrl,
+      authorFallback: post.currentUserAvatarFallback,
+      content: trimmedComment,
+    }
+
+    setComments((previousComments) => [...previousComments, newComment])
+    setCommentInput("")
+  }
 
   return (
     <Card className="w-full gap-4 border-university-accent/20 py-5">
@@ -125,10 +147,10 @@ function ClubPost({ post }: ClubPostProps) {
         <Separator />
 
         <div className="space-y-4">
-          {post.comments.length === 0 ? (
+          {comments.length === 0 ? (
             <p className="text-sm text-muted-foreground">No comments yet.</p>
           ) : (
-            post.comments.map((comment) => (
+            comments.map((comment) => (
               <div key={comment.id} className="flex items-start gap-3">
                 <Avatar className="size-9 border border-university-accent/30">
                   <AvatarImage src={comment.authorAvatarUrl} alt={comment.authorName} />
@@ -154,7 +176,26 @@ function ClubPost({ post }: ClubPostProps) {
                 {post.currentUserAvatarFallback}
               </AvatarFallback>
             </Avatar>
-            <Input placeholder="Add a comment..." aria-label="Add a comment" />
+            <Input
+              value={commentInput}
+              onChange={(event) => setCommentInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault()
+                  handleSubmitComment()
+                }
+              }}
+              placeholder="Add a comment..."
+              aria-label="Add a comment"
+            />
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleSubmitComment}
+              className="bg-university-accent text-white hover:bg-university-accent/90"
+            >
+              Post
+            </Button>
           </div>
         </div>
       </CardContent>
