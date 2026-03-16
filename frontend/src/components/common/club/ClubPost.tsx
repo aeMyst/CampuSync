@@ -90,6 +90,7 @@ function ClubPost({ post }: ClubPostProps) {
     }
 
     setComments((previousComments) => [...previousComments, newComment])
+    setShowAllComments(true)
     setCommentInput("")
   }
 
