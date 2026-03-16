@@ -250,6 +250,8 @@ function ClubPost({
     comment.authorName === "You" ||
     comment.authorFallback === post.currentUserAvatarFallback
 
+  const isReplyTarget = (comment: ClubPostComment) => replyingTo?.id === comment.id
+
   const handleRsvpToggle = () => {
     setIsRsvped((currentValue) => {
       const nextValue = !currentValue
@@ -314,6 +316,57 @@ function ClubPost({
               </button>
             ) : null}
           </div>
+
+          {isReplyTarget(comment) ? (
+            <div className="space-y-2 rounded-md border border-university-accent/20 bg-university-accent/5 p-3">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>
+                  Replying to <span className="font-semibold text-university-accent">@{replyingTo?.authorName ?? ""}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReplyingTo(null)
+                    setReplyInput("")
+                  }}
+                  className="font-medium transition-colors hover:text-university-accent"
+                >
+                  Cancel
+                </button>
+              </div>
+              <div className="flex items-center gap-3">
+                <Input
+                  ref={replyInputRef}
+                  value={replyInput}
+                  onChange={(event) => setReplyInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      setReplyingTo(null)
+                      setReplyInput("")
+                      return
+                    }
+
+                    if (event.key === "Enter") {
+                      event.preventDefault()
+                      handleSubmitReply()
+                    }
+                  }}
+                  placeholder={`Reply to @${replyingTo?.authorName ?? ""}...`}
+                  aria-label={`Reply to ${replyingTo?.authorName ?? ""}`}
+                  className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isReplyEmpty}
+                  onClick={handleSubmitReply}
+                  className="bg-university-accent text-white hover:bg-university-accent/90"
+                >
+                  Reply
+                </Button>
+              </div>
+            </div>
+          ) : null}
 
           {childReplies.length > 0 ? (
             <div className="space-y-2 pl-2">{childReplies.map((reply) => renderCommentNode(reply, depth + 1))}</div>
@@ -449,57 +502,6 @@ function ClubPost({
                 ? "Show less"
                 : `View all ${topLevelComments.length} comments`}
             </button>
-          ) : null}
-
-          {replyingTo ? (
-            <div className="space-y-2 rounded-md border border-university-accent/20 bg-university-accent/5 p-3">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>
-                  Replying to <span className="font-semibold text-university-accent">@{replyingTo.authorName}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReplyingTo(null)
-                    setReplyInput("")
-                  }}
-                  className="font-medium transition-colors hover:text-university-accent"
-                >
-                  Cancel
-                </button>
-              </div>
-              <div className="flex items-center gap-3">
-                <Input
-                  ref={replyInputRef}
-                  value={replyInput}
-                  onChange={(event) => setReplyInput(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") {
-                      setReplyingTo(null)
-                      setReplyInput("")
-                      return
-                    }
-
-                    if (event.key === "Enter") {
-                      event.preventDefault()
-                      handleSubmitReply()
-                    }
-                  }}
-                  placeholder={`Reply to @${replyingTo.authorName}...`}
-                  aria-label={`Reply to ${replyingTo.authorName}`}
-                  className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
-                />
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={isReplyEmpty}
-                  onClick={handleSubmitReply}
-                  className="bg-university-accent text-white hover:bg-university-accent/90"
-                >
-                  Reply
-                </Button>
-              </div>
-            </div>
           ) : null}
 
           <div className="flex items-center gap-3 pt-1">
