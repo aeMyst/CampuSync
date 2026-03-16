@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
 import { useState } from "react";
+import { useRole } from "@/context/RoleContext";
 
 export type UserRole = "Student" | "Executive" | "Student Union";
 

@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { RoleProvider } from "./context/RoleContext";
 import { useEffect, useState } from "react";
 
 import Home from "./pages/student/Home";
@@ -9,6 +10,7 @@ import GlobalCalendar from "./pages/student/GlobalCalendar";
 import PersonalCalendar from "./pages/student/PersonalCalendar";
 import Explore from "./pages/student/Explore";
 import MyClubs from "./pages/student/MyClubs";
+import ClubProfile from "./pages/student/ClubProfile";
 import Dashboard from "./pages/su/Dashboard";
 import Settings from "./pages/su/Settings";
 
@@ -73,13 +75,14 @@ function AppContent() {
 
             <div className="flex flex-1 overflow-hidden">
                 <ActiveNav />
-                <main className="flex-1 overflow-auto px-20">
+                <main className="flex-1 overflow-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
                     <Routes>
                         <Route path="/student/following" element={<Home />} />
                         <Route path="/student/global-calendar" element={<GlobalCalendar />} />
                         <Route path="/student/my-calendar" element={<PersonalCalendar />} />
                         <Route path="/student/explore" element={<Explore />} />
                         <Route path="/student/my-clubs" element={<MyClubs />} />
+                        <Route path="/student/club/:clubId" element={<ClubProfile />} />
                         <Route path="/su/dashboard" element={<Dashboard />} />
                         <Route path="/su/settings" element={<Settings />} />
                         <Route path="*" element={<Navigate to="/student/following" replace />} />
@@ -93,7 +96,9 @@ function AppContent() {
 function App() {
     return (
         <BrowserRouter>
-            <AppContent />
+            <RoleProvider>
+                <AppContent />
+            </RoleProvider>
         </BrowserRouter>
     );
 }
