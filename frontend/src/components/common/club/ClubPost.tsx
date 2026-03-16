@@ -71,6 +71,7 @@ function ClubPost({ post }: ClubPostProps) {
           alt={post.imageAlt}
           className="h-72 w-full rounded-lg object-cover"
         />
+        <p className="text-sm leading-6 text-foreground/90">{post.description}</p>
       </CardContent>
     </Card>
   )
