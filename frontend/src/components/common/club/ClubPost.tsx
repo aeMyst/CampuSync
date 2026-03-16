@@ -419,6 +419,12 @@ function ClubPost({
                   value={replyInput}
                   onChange={(event) => setReplyInput(event.target.value)}
                   onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      setReplyingTo(null)
+                      setReplyInput("")
+                      return
+                    }
+
                     if (event.key === "Enter") {
                       event.preventDefault()
                       handleSubmitReply()
