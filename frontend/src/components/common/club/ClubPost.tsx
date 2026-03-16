@@ -74,6 +74,10 @@ function ClubPost({
 }: ClubPostProps) {
   const [comments, setComments] = useState(post.comments)
   const [commentInput, setCommentInput] = useState("")
+  const [replyingTo, setReplyingTo] = useState<{
+    id: string
+    authorName: string
+  } | null>(null)
   const [isRsvped, setIsRsvped] = useState(post.isRsvped ?? false)
   const [isAddedToCalendar, setIsAddedToCalendar] = useState(
     post.isAddedToCalendar ?? false
@@ -107,12 +111,13 @@ function ClubPost({
       authorName: "You",
       authorAvatarUrl: post.currentUserAvatarUrl,
       authorFallback: post.currentUserAvatarFallback,
-      content: trimmedComment,
+      content: replyingTo ? `@${replyingTo.authorName} ${trimmedComment}` : trimmedComment,
     }
 
     setComments((previousComments) => [...previousComments, newComment])
     setShowAllComments(true)
     setCommentInput("")
+    setReplyingTo(null)
     onCommentSubmit?.(newComment)
   }
 
@@ -133,6 +138,13 @@ function ClubPost({
       previousComments.filter((comment) => comment.id !== commentId)
     )
     onCommentDelete?.(commentId)
+  }
+
+  const handleReplyToComment = (comment: ClubPostComment) => {
+    setReplyingTo({
+      id: comment.id,
+      authorName: comment.authorName,
+    })
   }
 
   const isOwnComment = (comment: ClubPostComment) =>
@@ -277,6 +289,7 @@ function ClubPost({
                   <p className="text-foreground/80">{comment.content}</p>
                   <button
                     type="button"
+                    onClick={() => handleReplyToComment(comment)}
                     className="pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
                   >
                     Reply
@@ -303,6 +316,21 @@ function ClubPost({
             >
               {showAllComments ? "Show less" : `View all ${comments.length} comments`}
             </button>
+          ) : null}
+
+          {replyingTo ? (
+            <div className="flex items-center justify-between rounded-md border border-university-accent/20 bg-university-accent/5 px-3 py-2 text-xs text-muted-foreground">
+              <span>
+                Replying to <span className="font-semibold text-university-accent">@{replyingTo.authorName}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setReplyingTo(null)}
+                className="font-medium transition-colors hover:text-university-accent"
+              >
+                Cancel
+              </button>
+            </div>
           ) : null}
 
           <div className="flex items-center gap-3 pt-1">
