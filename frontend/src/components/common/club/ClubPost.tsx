@@ -67,6 +67,49 @@ type ClubPostProps = {
   onCommentDelete?: (commentId: string) => void
 }
 
+const parseTimeLabel = (timeLabel: string) => {
+  const match = timeLabel.trim().toUpperCase().match(/^(\d{1,2})(?::(\d{2}))?(AM|PM)$/)
+  if (!match) return null
+
+  const [, hoursRaw, minutesRaw, period] = match
+  const hours = Number.parseInt(hoursRaw, 10)
+  const minutes = Number.parseInt(minutesRaw ?? "0", 10)
+  if (hours < 1 || hours > 12 || minutes < 0 || minutes > 59) return null
+
+  const normalizedHours = period === "PM" && hours !== 12
+    ? hours + 12
+    : period === "AM" && hours === 12
+      ? 0
+      : hours
+
+  return { hours: normalizedHours, minutes }
+}
+
+const applyTimeToDate = (date: Date, timeLabel: string) => {
+  const parsedTime = parseTimeLabel(timeLabel)
+  if (!parsedTime) return null
+
+  const result = new Date(date)
+  result.setHours(parsedTime.hours, parsedTime.minutes, 0, 0)
+  return result
+}
+
+const getEventStatusLabel = (dateLabel: string, timeLabel: string) => {
+  const baseDate = new Date(dateLabel)
+  if (Number.isNaN(baseDate.getTime())) return "Upcoming Event"
+
+  const [startLabel, endLabel] = timeLabel.split("-").map((part) => part.trim())
+  const startDate = applyTimeToDate(baseDate, startLabel)
+  if (!startDate) return "Upcoming Event"
+
+  const endDate = endLabel ? applyTimeToDate(baseDate, endLabel) : null
+  const now = new Date()
+
+  if (endDate && now > endDate) return "Past Event"
+  if (now >= startDate) return "Ongoing Event"
+  return "Upcoming Event"
+}
+
 function ClubPost({
   post,
   onRsvpChange,
@@ -94,7 +137,7 @@ function ClubPost({
   const [showAllComments, setShowAllComments] = useState(false)
 
   const commentCount = comments.length
-  const statusLabel = post.statusLabel ?? "Past Event"
+  const statusLabel = getEventStatusLabel(post.dateLabel, post.timeLabel)
   const rsvpLabel = post.rsvpLabel ?? "RSVP"
   const calendarLabel = post.calendarLabel ?? "Added to Calendar"
   const locationLabel = post.locationLabel ?? "Location TBA"
