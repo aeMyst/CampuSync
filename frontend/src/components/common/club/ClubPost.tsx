@@ -61,6 +61,7 @@ function ClubPost({ post }: ClubPostProps) {
   const [commentInput, setCommentInput] = useState("")
   const [isRsvped, setIsRsvped] = useState(false)
   const [isAddedToCalendar, setIsAddedToCalendar] = useState(false)
+  const [selectedReactions, setSelectedReactions] = useState<string[]>([])
 
   const baseCommentCount = post.commentCount ?? post.comments.length
   const appendedCommentCount = Math.max(0, comments.length - post.comments.length)
@@ -87,6 +88,14 @@ function ClubPost({ post }: ClubPostProps) {
 
     setComments((previousComments) => [...previousComments, newComment])
     setCommentInput("")
+  }
+
+  const handleReactionToggle = (emoji: string) => {
+    setSelectedReactions((currentReactions) =>
+      currentReactions.includes(emoji)
+        ? currentReactions.filter((reaction) => reaction !== emoji)
+        : [...currentReactions, emoji]
+    )
   }
 
   return (
@@ -124,13 +133,25 @@ function ClubPost({ post }: ClubPostProps) {
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-wrap gap-2">
             {post.reactions.map((reaction) => (
-              <Badge
+              <Button
                 key={`${reaction.emoji}-${reaction.count}`}
+                type="button"
+                size="xs"
                 variant="outline"
-                className="rounded-full border-university-accent/40 bg-university-accent/10 px-2.5 py-1 text-sm text-university-accent"
+                aria-pressed={selectedReactions.includes(reaction.emoji)}
+                onClick={() => handleReactionToggle(reaction.emoji)}
+                className={
+                  selectedReactions.includes(reaction.emoji)
+                    ? "rounded-full border-university-accent bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
+                    : "rounded-full border-university-accent/40 bg-university-accent/10 text-university-accent hover:bg-university-accent/20 hover:text-university-accent"
+                }
               >
-                {reaction.emoji} {reaction.count}
-              </Badge>
+                <span>{reaction.emoji}</span>
+                <span>
+                  {reaction.count +
+                    (selectedReactions.includes(reaction.emoji) ? 1 : 0)}
+                </span>
+              </Button>
             ))}
           </div>
 
