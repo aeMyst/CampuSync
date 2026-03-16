@@ -136,14 +136,14 @@ function ClubPost({ post }: ClubPostProps) {
               <Button
                 key={`${reaction.emoji}-${reaction.count}`}
                 type="button"
-                size="xs"
+                size="sm"
                 variant="outline"
                 aria-pressed={selectedReactions.includes(reaction.emoji)}
                 onClick={() => handleReactionToggle(reaction.emoji)}
                 className={
                   selectedReactions.includes(reaction.emoji)
-                    ? "rounded-full border-university-accent bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
-                    : "rounded-full border-university-accent/40 bg-university-accent/10 text-university-accent hover:bg-university-accent/20 hover:text-university-accent"
+                    ? "rounded-full border-university-accent bg-university-accent px-3.5 py-2 text-sm text-white hover:bg-university-accent/90 hover:text-white"
+                    : "rounded-full border-university-accent/40 bg-university-accent/10 px-3.5 py-2 text-sm text-university-accent hover:bg-university-accent/20 hover:text-university-accent"
                 }
               >
                 <span>{reaction.emoji}</span>
