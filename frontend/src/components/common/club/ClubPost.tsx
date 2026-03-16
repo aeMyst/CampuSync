@@ -1,5 +1,7 @@
+import { CalendarDays, Clock3 } from "lucide-react"
+
 import { Badge } from "@/components/ui/badge"
-import { Card, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 export type ClubPostReaction = {
   emoji: string
@@ -50,6 +52,16 @@ function ClubPost({ post }: ClubPostProps) {
         </Badge>
         <div className="space-y-1">
           <CardTitle className="text-2xl font-bold">{post.title}</CardTitle>
+          <CardDescription className="flex flex-wrap items-center gap-4 text-sm">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="size-4" />
+              {post.dateLabel}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock3 className="size-4" />
+              {post.timeLabel}
+            </span>
+          </CardDescription>
         </div>
       </CardHeader>
     </Card>
