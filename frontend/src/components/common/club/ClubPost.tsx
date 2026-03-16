@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge"
-import { Card, CardHeader } from "@/components/ui/card"
+import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 
 export type ClubPostReaction = {
   emoji: string
@@ -48,6 +48,9 @@ function ClubPost({ post }: ClubPostProps) {
         >
           {statusLabel}
         </Badge>
+        <div className="space-y-1">
+          <CardTitle className="text-2xl font-bold">{post.title}</CardTitle>
+        </div>
       </CardHeader>
     </Card>
   )
