@@ -1,14 +1,18 @@
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { RoleProvider } from "./context/RoleContext";
+import { useEffect, useState } from "react";
 
 import Home from "./pages/student/Home";
 import Navbar from "./components/common/NavBar";
-import TopNav from "./components/common/TopNav";
+import SUNavBar from "./components/su/NavBar";
+import TopNav, { type UserRole } from "./components/common/TopNav";
 import GlobalCalendar from "./pages/student/GlobalCalendar";
 import PersonalCalendar from "./pages/student/PersonalCalendar";
 import Explore from "./pages/student/Explore";
 import MyClubs from "./pages/student/MyClubs";
 import ClubProfile from "./pages/student/ClubProfile";
+import Dashboard from "./pages/su/Dashboard";
+import Settings from "./pages/su/Settings";
 
 import Landing from "./pages/general/landing";
 import Login from "./pages/general/login";
@@ -18,9 +22,38 @@ import FAQ from "./pages/general/faq";
 
 function AppContent() {
     const location = useLocation();
+    const navigate = useNavigate();
+    const [role, setRole] = useState<UserRole>("Student");
 
     const publicRoutes = ["/", "/login", "/register", "/about", "/faq"];
     const isPublicRoute = publicRoutes.includes(location.pathname);
+
+    useEffect(() => {
+        if (location.pathname.startsWith("/su")) {
+            setRole("Student Union");
+            return;
+        }
+
+        if (location.pathname.startsWith("/exec")) {
+            setRole("Executive");
+            return;
+        }
+
+        if (location.pathname.startsWith("/student")) {
+            setRole("Student");
+        }
+    }, [location.pathname]);
+
+    const handleRoleChange = (nextRole: UserRole) => {
+        setRole(nextRole);
+
+        if (nextRole === "Student Union") {
+            navigate("/su/dashboard");
+            return;
+        }
+
+        navigate("/student/following");
+    };
 
     if (isPublicRoute) {
         return (
@@ -34,12 +67,14 @@ function AppContent() {
         );
     }
 
+    const ActiveNav = role === "Student Union" ? SUNavBar : Navbar;
+
     return (
         <div className="flex flex-col h-screen">
-            <TopNav />
+            <TopNav role={role} onRoleChange={handleRoleChange} />
 
             <div className="flex flex-1 overflow-hidden">
-                <Navbar />
+                <ActiveNav />
                 <main className="flex-1 overflow-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
                     <Routes>
                         <Route path="/student/following" element={<Home />} />
@@ -48,6 +83,9 @@ function AppContent() {
                         <Route path="/student/explore" element={<Explore />} />
                         <Route path="/student/my-clubs" element={<MyClubs />} />
                         <Route path="/student/club/:clubId" element={<ClubProfile />} />
+                        <Route path="/su/dashboard" element={<Dashboard />} />
+                        <Route path="/su/settings" element={<Settings />} />
+                        <Route path="*" element={<Navigate to="/student/following" replace />} />
                     </Routes>
                 </main>
             </div>
