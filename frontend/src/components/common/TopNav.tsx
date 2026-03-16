@@ -15,18 +15,27 @@ import {
 import { Input } from "@/components/ui/input";
 import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
 import { useState } from "react";
+import { useRole } from "@/context/RoleContext";
+
+export type UserRole = "Student" | "Executive" | "Student Union";
 
 // TODO: replace these props with real user data from AuthContext once auth is set up
 interface TopNavProps {
   userName?: string;
   universityName?: string;
   avatarUrl?: string;
+  // TODO: replace with role state from AuthContext once auth is set up
+  role?: UserRole;
+  // TODO: replace with role change handler from AuthContext once auth is set up
+  onRoleChange?: (role: UserRole) => void;
 }
 
 // TODO: remove hardcoded info, pull from auth context and university context
 export default function TopNav({
   userName = "Osha Wott",
   universityName = "University of Calgary",
+  role = "Student",
+  onRoleChange,
 }: TopNavProps) {
   // TODO: derive from AuthContext memberships object once auth is set up, soemthing like:
   // const isExec = Object.values(memberships).some(roles => roles.includes("Club_Exec"))
@@ -35,9 +44,6 @@ export default function TopNav({
   // TODO: derive from AuthContext memberships object once auth is set up, something like:
   // const isSU = Object.values(memberships).some(roles => roles.includes("SU_Member"))
   const isSU = true;
-
-  // TODO: replace with role state from AuthContext once auth is set up
-  const [role, setRole] = useState<"Student" | "Executive" | "Student Union">("Student");
 
   const [roleOpen, setRoleOpen] = useState(false);
 
@@ -50,6 +56,11 @@ export default function TopNav({
   };
 
   const initials = getInitials(userName);
+
+  const handleRoleSelect = (nextRole: UserRole) => {
+    onRoleChange?.(nextRole);
+    setRoleOpen(false);
+  };
 
   return (
     <header className="relative flex w-full items-center justify-between px-6">
@@ -98,8 +109,7 @@ export default function TopNav({
                 <button
                   type="button"
                   onClick={() => {
-                    setRole("Student");
-                    setRoleOpen(false);
+                    handleRoleSelect("Student");
                   }}
                   className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white ${
                     role === "Student" ? "font-semibold" : ""
@@ -111,8 +121,7 @@ export default function TopNav({
                   <button
                     type="button"
                     onClick={() => {
-                      setRole("Executive");
-                      setRoleOpen(false);
+                      handleRoleSelect("Executive");
                     }}
                     className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white ${
                       role === "Executive" ? "font-semibold" : ""
@@ -125,8 +134,7 @@ export default function TopNav({
                   <button
                     type="button"
                     onClick={() => {
-                      setRole("Student Union");
-                      setRoleOpen(false);
+                      handleRoleSelect("Student Union");
                     }}
                     className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white rounded-b-lg ${
                       role === "Student Union" ? "font-semibold" : ""

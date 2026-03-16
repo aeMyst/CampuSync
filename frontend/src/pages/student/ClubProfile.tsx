@@ -1,0 +1,368 @@
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useRole } from "@/context/RoleContext";
+import { Link as LinkIcon, Mail, Pencil, Upload, Users } from "lucide-react";
+import { useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+
+// TODO: fetch club data using GET /api/clubs/${clubId} once API is connected
+// TODO: display club name, description, status from ClubResponseDto
+// TODO: handle loading and error states
+
+function ClubProfile() {
+    const { clubId } = useParams<{ clubId: string }>();
+
+    // TODO: replace follow state with actual API call once backend is connected
+    const [isFollowing, setIsFollowing] = useState(false);
+    const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives">("Events");
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+    // Get role from shared context (set via TopNav role badge)
+    const { isExecMode } = useRole();
+
+    // TODO: replace with actual club membership check from AuthContext
+    // check that user has "Club_Exec" role in memberships[clubId]
+    const isExecOfThisClub = true;
+
+    // TODO: revisit this logic if membership structure changes
+    const showExecView = isExecMode && isExecOfThisClub;
+
+    const tabs = showExecView
+        ? (["Dashboard", "Events", "Executives"] as const)
+        : (["Events", "Executives"] as const);
+
+    const bannerImage = null;
+    const profileImage = null;
+    const clubName = "Oshawott Lovers";
+
+    // TODO: replace with description from API once connected
+    const description =
+        "the best pokemon ever. join us for more oshawott fun and meet other oshawott lovers. we love oshawott. we love oshawott. we love oshawott.";
+
+    // TODO: replace with actual data from API once connected
+    const memberCount = 999;
+    // TODO: replace with actual data from API once connected
+    const email = "oshawottclub@gmail.com";
+    // TODO: replace with actual data from API once connected
+    const externalLink = "https://linktr.ee/wicys.uofc?utm_source=ig&utm_medium=social&utm_content=link_in_bio";
+
+    const getInitials = (name: string) => {
+        return name
+            .split(" ")
+            .map((word) => word[0])
+            .join("")
+            .toUpperCase()
+            .slice(0, 2);
+    };
+
+    // helper function to get the domain of a URL so that URLs are not too long
+    const getDomain = (url: string) => {
+        try {
+            const parsed = new URL(url);
+            const hostname = parsed.hostname.replace("www.", "");
+            const firstSegment = parsed.pathname.split("/").filter(Boolean)[0];
+            return firstSegment ? `${hostname}/${firstSegment}` : hostname;
+        } catch {
+            return url;
+        }
+    };
+
+    return (
+        <div className="w-full">
+            {/* TODO: replace with actual club banner image from API response once connected */}
+            <div
+                className="h-32 md:h-40 bg-university-accent bg-cover bg-center rounded-t-lg"
+                style={bannerImage ? { backgroundImage: `url(${bannerImage})` } : undefined}
+            />
+
+            {/* Header Card */}
+            <div className="bg-white border border-gray-200 rounded-b-lg shadow-md">
+                {/* Profile Picture + Club Name + Follow Button Row */}
+                <div className="flex items-center -mt-12 sm:-mt-14 md:-mt-16 px-4 sm:px-6 md:px-8">
+                    {/* TODO: replace with actual club profile picture from API response once connected */}
+                    {profileImage ? (
+                        <img
+                            src={profileImage}
+                            alt={clubName}
+                            className="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded-full border-4 border-white object-cover shadow-md"
+                        />
+                    ) : (
+                        <div className="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded-full border-4 border-white bg-university-accent flex items-center justify-center text-white text-2xl md:text-4xl font-semibold shadow-md">
+                            {getInitials(clubName)}
+                        </div>
+                    )}
+
+                    {/* Club Name + Follow Button + Edit Button */}
+                    <div className="flex flex-1 items-center justify-between ml-4 md:ml-6 mt-14 md:mt-18">
+                        <h1 className="text-xl md:text-2xl font-bold text-gray-900">
+                            {clubName}
+                        </h1>
+                        <div className="flex items-center gap-2">
+                            {showExecView && (
+                                <button
+                                    onClick={() => setIsEditModalOpen(true)}
+                                    className="p-2 rounded-full border-2 border-university-accent text-university-accent hover:bg-university-accent/10 transition-colors"
+                                    aria-label="Edit club profile"
+                                >
+                                    <Pencil className="w-4 h-4" />
+                                </button>
+                            )}
+                            <button
+                                onClick={() => setIsFollowing(!isFollowing)}
+                                className={`px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${
+                                    isFollowing
+                                        ? "bg-university-accent text-white hover:bg-university-accent/90"
+                                        : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"
+                                }`}
+                            >
+                                {isFollowing ? "Following" : "Follow"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Club Info Section */}
+                <div className="px-4 sm:px-6 md:px-8 pt-4">
+                    {/* Description */}
+                    <p className="text-base text-gray-900 leading-relaxed">
+                        {description}
+                    </p>
+
+                    {/* Member Count + Social Links */}
+                    <div className="mt-4 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
+                        <div className="flex items-center gap-2">
+                            <Users className="w-4 h-4" />
+                            <span className="font-bold">{memberCount}</span>
+                            <span>Members</span>
+                        </div>
+                        <a
+                            href={externalLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
+                        >
+                            <LinkIcon className="w-4 h-4" />
+                            <span>{getDomain(externalLink)}</span>
+                        </a>
+                        <a
+                            href={`mailto:${email}`}
+                            className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
+                        >
+                            <Mail className="w-4 h-4" />
+                            <span>{email}</span>
+                        </a>
+                    </div>
+                </div>
+
+                {/* TODO: render Events or Executives content below based on active tab */}
+                {/* Tab Switcher */}
+                <div className="flex gap-2 px-4 sm:px-6 md:px-8 pt-12">
+                    {tabs.map((tab) => (
+                        <button
+                            key={tab}
+                            onClick={() => setActiveTab(tab)}
+                            className={`px-3 py-2 text-base rounded-t-md transition-colors hover:bg-university-accent/10 ${
+                                activeTab === tab
+                                    ? "text-university-accent border-b-3 border-university-accent"
+                                    : "text-gray-500"
+                            }`}
+                        >
+                            {tab}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {/* Edit Club Profile Modal */}
+            <EditClubModal
+                isOpen={isEditModalOpen}
+                onClose={() => setIsEditModalOpen(false)}
+                clubName={clubName}
+                currentDescription={description}
+                currentEmail={email}
+                currentLink={externalLink}
+                getInitials={getInitials}
+            />
+        </div>
+    );
+}
+
+interface EditClubModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    clubName: string;
+    currentDescription: string;
+    currentEmail: string;
+    currentLink: string;
+    getInitials: (name: string) => string;
+}
+
+function EditClubModal({
+    isOpen,
+    onClose,
+    clubName,
+    currentDescription,
+    currentEmail,
+    currentLink,
+    getInitials,
+}: EditClubModalProps) {
+    // TODO: replace placeholder with actual club description from API
+    const [editDescription, setEditDescription] = useState(currentDescription);
+    // TODO: replace placeholder with actual club link from API
+    const [editLink, setEditLink] = useState(currentLink);
+    // TODO: replace placeholder with actual club email from API
+    const [editEmail, setEditEmail] = useState(currentEmail);
+
+    // TODO: on save, call PUT /api/clubs/${clubId} with updated fields
+    // once endpoint is implemented in the backend
+    const profileInputRef = useRef<HTMLInputElement>(null);
+    const bannerInputRef = useRef<HTMLInputElement>(null);
+
+    const uploadBtnClass =
+        "flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md border-2 border-university-accent text-university-accent text-sm font-medium hover:bg-university-accent/10 transition-colors";
+
+    const handleSave = () => {
+        console.log({
+            description: editDescription,
+            link: editLink,
+            email: editEmail,
+            profileFile: profileInputRef.current?.files?.[0] ?? null,
+            bannerFile: bannerInputRef.current?.files?.[0] ?? null,
+        });
+        onClose();
+    };
+
+    const handleCancel = () => {
+        setEditDescription(currentDescription);
+        setEditLink(currentLink);
+        setEditEmail(currentEmail);
+        onClose();
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={(open) => { if (!open) handleCancel(); }}>
+            <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>Edit Club Profile</DialogTitle>
+                </DialogHeader>
+
+                <div className="space-y-6 pt-2">
+                    {/* Banner + Profile Picture */}
+                    <div className="space-y-3">
+                        <label className="text-sm font-bold text-gray-700">Banner & Profile Picture</label>
+                        <div className="relative mb-8">
+                            {/* Banner */}
+                            <div
+                                onClick={() => bannerInputRef.current?.click()}
+                                className="h-24 rounded-lg bg-university-accent bg-cover bg-center cursor-pointer group overflow-hidden"
+                            >
+                                <div className="h-full flex flex-col items-center justify-center gap-1 bg-black/0 group-hover:bg-black/30 transition-colors">
+                                    <Upload className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <span className="text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                                        Change Banner
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Profile Picture */}
+                            <div
+                                onClick={() => profileInputRef.current?.click()}
+                                className="absolute -bottom-8 left-10 w-20 h-20 rounded-full border-4 border-white cursor-pointer group overflow-hidden"
+                            >
+                                <div className="w-full h-full bg-university-accent flex items-center justify-center text-white text-lg font-semibold">
+                                    {getInitials(clubName)}
+                                </div>
+                                <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 group-hover:bg-black/30 transition-colors">
+                                    <Upload className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Upload Buttons */}
+                        <div className="flex justify-center gap-2 pt-2">
+                            <button
+                                type="button"
+                                onClick={() => bannerInputRef.current?.click()}
+                                className={uploadBtnClass}
+                            >
+                                <Upload className="w-4 h-4" />
+                                Upload Banner
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => profileInputRef.current?.click()}
+                                className={uploadBtnClass}
+                            >
+                                <Upload className="w-4 h-4" />
+                                Upload Profile Picture
+                            </button>
+                        </div>
+
+                        <input ref={bannerInputRef} type="file" accept="image/*" className="hidden" />
+                        <input ref={profileInputRef} type="file" accept="image/*" className="hidden" />
+                    </div>
+
+                    {/* Description */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">Description</label>
+                        <Textarea
+                            value={editDescription}
+                            onChange={(e) => setEditDescription(e.target.value)}
+                            placeholder="Describe your club..."
+                            rows={4}
+                            className="resize-none"
+                        />
+                    </div>
+
+                    {/* External Link */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">External Link</label>
+                        <Input
+                            value={editLink}
+                            onChange={(e) => setEditLink(e.target.value)}
+                            placeholder="https://example.com"
+                            type="url"
+                        />
+                    </div>
+
+                    {/* Email */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">Contact Email</label>
+                        <Input
+                            value={editEmail}
+                            onChange={(e) => setEditEmail(e.target.value)}
+                            placeholder="club@ucalgary.ca"
+                            type="email"
+                        />
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex justify-end gap-3 pt-2">
+                        <button
+                            type="button"
+                            onClick={handleCancel}
+                            className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleSave}
+                            className="px-4 py-2 rounded-md bg-university-accent text-white hover:bg-university-accent/90 transition-colors"
+                        >
+                            Save
+                        </button>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+export default ClubProfile;
