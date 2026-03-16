@@ -4,6 +4,7 @@ import {
   CalendarPlus,
   Clock3,
   MessageSquare,
+  UserRoundCheck,
   UserRoundPlus,
 } from "lucide-react"
 
@@ -144,7 +145,11 @@ function ClubPost({ post }: ClubPostProps) {
                   : "border border-university-accent/40 bg-university-accent/10 text-university-accent hover:bg-university-accent/20"
               }
             >
-              <UserRoundPlus className="size-4" />
+              {isRsvped ? (
+                <UserRoundCheck className="size-4" />
+              ) : (
+                <UserRoundPlus className="size-4" />
+              )}
               {displayedRsvpLabel}
             </Button>
             <Button
