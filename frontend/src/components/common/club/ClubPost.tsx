@@ -416,6 +416,7 @@ function ClubPost({
                   }}
                   placeholder={`Reply to @${replyingTo.authorName}...`}
                   aria-label={`Reply to ${replyingTo.authorName}`}
+                  className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
                 />
                 <Button
                   type="button"
@@ -451,6 +452,7 @@ function ClubPost({
               }}
               placeholder="Add a comment..."
               aria-label="Add a comment"
+              className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
             />
             <Button
               type="button"
