@@ -38,21 +38,21 @@ const baseClubPost: Omit<
 const mockClubPosts: ClubPostData[] = [
   {
     ...baseClubPost,
-    title: "Past Event - Oshawott Meet and Greet",
+    title: "Oshawott Meet and Greet",
     dateLabel: "Friday, March 1, 2024",
     timeLabel: "1:00PM - 3:00PM",
     postAgeLabel: "2 days ago",
   },
   {
     ...baseClubPost,
-    title: "Ongoing Event - Oshawott Drop-in",
+    title: "Oshawott Drop-in",
     dateLabel: todayLabel,
     timeLabel: "12:00AM - 11:59PM",
     postAgeLabel: "Happening now",
   },
   {
     ...baseClubPost,
-    title: "Upcoming Event - Oshawott Finals Party",
+    title: "Oshawott Finals Party",
     dateLabel: "Friday, December 19, 2027",
     timeLabel: "6:00PM - 9:00PM",
     postAgeLabel: "Starts next month",
