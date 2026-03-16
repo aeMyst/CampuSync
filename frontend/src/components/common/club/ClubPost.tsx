@@ -1,7 +1,7 @@
 import { CalendarDays, Clock3 } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 export type ClubPostReaction = {
   emoji: string
@@ -64,6 +64,14 @@ function ClubPost({ post }: ClubPostProps) {
           </CardDescription>
         </div>
       </CardHeader>
+
+      <CardContent className="space-y-4">
+        <img
+          src={post.imageUrl}
+          alt={post.imageAlt}
+          className="h-72 w-full rounded-lg object-cover"
+        />
+      </CardContent>
     </Card>
   )
 }
