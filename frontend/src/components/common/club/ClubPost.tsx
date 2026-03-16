@@ -138,7 +138,12 @@ function ClubPost({
 
   const commentCount = comments.length
   const statusLabel = getEventStatusLabel(post.dateLabel, post.timeLabel)
-  const isUpcomingEvent = statusLabel === "Upcoming Event"
+  const statusBadgeClass =
+    statusLabel === "Upcoming Event"
+      ? "border-university-accent bg-university-accent text-white"
+      : statusLabel === "Ongoing Event"
+        ? "border-[var(--color-mint)] bg-[var(--color-mint)] text-white"
+        : "border-muted-foreground/30 bg-muted text-muted-foreground"
   const rsvpLabel = post.rsvpLabel ?? "RSVP"
   const calendarLabel = post.calendarLabel ?? "Added to Calendar"
   const locationLabel = post.locationLabel ?? "Location TBA"
@@ -255,11 +260,7 @@ function ClubPost({
       <CardHeader className="gap-3 pb-0">
         <Badge
           variant="outline"
-          className={`w-fit rounded-full text-[11px] uppercase tracking-wide ${
-            isUpcomingEvent
-              ? "border-university-accent bg-university-accent text-white"
-              : "border-university-accent/50 bg-university-accent/10 text-university-accent"
-          }`}
+          className={`w-fit rounded-full text-[11px] uppercase tracking-wide ${statusBadgeClass}`}
         >
           {statusLabel}
         </Badge>
