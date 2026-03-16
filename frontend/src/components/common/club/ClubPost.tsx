@@ -285,7 +285,7 @@ function ClubPost({
                     <button
                       type="button"
                       onClick={() => handleDeleteComment(comment.id)}
-                      className="ml-3 pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-destructive"
+                      className="ml-3 pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
                     >
                       Delete
                     </button>
