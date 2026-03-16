@@ -62,6 +62,7 @@ function ClubPost({ post }: ClubPostProps) {
   const [isRsvped, setIsRsvped] = useState(false)
   const [isAddedToCalendar, setIsAddedToCalendar] = useState(false)
   const [selectedReactions, setSelectedReactions] = useState<string[]>([])
+  const [showAllComments, setShowAllComments] = useState(false)
 
   const baseCommentCount = post.commentCount ?? post.comments.length
   const appendedCommentCount = Math.max(0, comments.length - post.comments.length)
@@ -74,6 +75,7 @@ function ClubPost({ post }: ClubPostProps) {
     ? calendarLabel
     : "Add to Calendar"
   const isCommentEmpty = commentInput.trim().length === 0
+  const visibleComments = showAllComments ? comments : comments.slice(0, 2)
 
   const handleSubmitComment = () => {
     const trimmedComment = commentInput.trim()
@@ -210,7 +212,7 @@ function ClubPost({ post }: ClubPostProps) {
           {comments.length === 0 ? (
             <p className="text-sm text-muted-foreground">No comments yet.</p>
           ) : (
-            comments.map((comment) => (
+            visibleComments.map((comment) => (
               <div key={comment.id} className="flex items-start gap-3">
                 <Avatar className="size-9 border border-university-accent/30">
                   <AvatarImage src={comment.authorAvatarUrl} alt={comment.authorName} />
@@ -231,6 +233,16 @@ function ClubPost({ post }: ClubPostProps) {
               </div>
             ))
           )}
+
+          {comments.length > 2 ? (
+            <button
+              type="button"
+              onClick={() => setShowAllComments((currentValue) => !currentValue)}
+              className="text-sm font-medium text-university-accent transition-colors hover:text-university-accent/80"
+            >
+              {showAllComments ? "Show less" : `View all ${comments.length} comments`}
+            </button>
+          ) : null}
 
           <div className="flex items-center gap-3 pt-1">
             <Avatar className="size-10 border border-university-accent/30">
