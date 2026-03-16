@@ -72,6 +72,20 @@ function ClubPost({ post }: ClubPostProps) {
           className="h-72 w-full rounded-lg object-cover"
         />
         <p className="text-sm leading-6 text-foreground/90">{post.description}</p>
+
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-wrap gap-2">
+            {post.reactions.map((reaction) => (
+              <Badge
+                key={`${reaction.emoji}-${reaction.count}`}
+                variant="outline"
+                className="rounded-full border-university-accent/40 bg-university-accent/10 px-2.5 py-1 text-sm text-university-accent"
+              >
+                {reaction.emoji} {reaction.count}
+              </Badge>
+            ))}
+          </div>
+        </div>
       </CardContent>
     </Card>
   )
