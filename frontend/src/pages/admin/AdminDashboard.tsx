@@ -89,7 +89,7 @@ export default function AdminDashboard() {
               />
             </div>
           </div>
-          <div className="border-t border-gray-200 p-3">
+          <div className=" p-4">
             <Link
               to="/admin/activity"
               className="flex items-center justify-end gap-1 text-admin-accent hover:underline"
