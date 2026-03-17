@@ -6,9 +6,10 @@ import { Link } from "react-router-dom";
 
 export default function AdminDashboard() {
   return (
-    <div className="grid h-full grid-cols-1 grid-rows-[auto_1fr] gap-20 overflow-hidden p-6 lg:grid-cols-[1fr_1fr] lg:grid-rows-1">
-      {/* Left column: stat cards + pending requests table */}
-      <div className="flex min-h-0 flex-col gap-6 overflow-hidden">
+    <div className="h-full overflow-y-auto p-6 lg:overflow-hidden">
+      <div className="grid min-h-min grid-cols-1 gap-6 lg:h-full lg:grid-cols-[1fr_1fr] lg:grid-rows-1 lg:gap-20">
+        {/* Left column: stat cards + pending requests table */}
+        <div className="order-1 flex min-h-0 flex-col gap-6 overflow-hidden lg:order-1">
         {/* Stat cards row: Total Universities, Pending Requests */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
@@ -67,10 +68,10 @@ export default function AdminDashboard() {
             />
           </div>
         </div>
-      </div>
+        </div>
 
-      {/* Right column: Recent Platform Activity feed */}
-      <div className="flex min-h-0 flex-col gap-4">
+        {/* Right column: Recent Platform Activity feed */}
+        <div className="order-2 flex min-h-0 flex-col gap-4 lg:order-2">
         <h1 className="text-2xl font-bold text-gray-900">Recent Platform Activity</h1>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-200">
           <div className="flex-1 overflow-y-auto p-4">
@@ -135,6 +136,7 @@ export default function AdminDashboard() {
               <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
+        </div>
         </div>
       </div>
     </div>
