@@ -4,12 +4,23 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
+import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
+import { mockExecutives } from "@/components/exec/mockExecutives";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
-import { Link as LinkIcon, Mail, Pencil, Upload, Users } from "lucide-react";
+import { Check, Link as LinkIcon, Mail, Pencil, Upload, Users } from "lucide-react";
 import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
+
+type ClubProfileMock = {
+    clubName: string;
+    description: string;
+    memberCount: number;
+    email: string;
+    externalLink: string;
+};
 
 // TODO: fetch club data using GET /api/clubs/${clubId} once API is connected
 // TODO: display club name, description, status from ClubResponseDto
@@ -17,10 +28,11 @@ import { useParams } from "react-router-dom";
 
 function ClubProfile() {
     const { clubId } = useParams<{ clubId: string }>();
+    const clubSlug = clubId ?? "oshawott-lovers";
 
     // TODO: replace follow state with actual API call once backend is connected
     const [isFollowing, setIsFollowing] = useState(false);
-    const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives">("Events");
+    const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives">("Executives");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
     // Get role from shared context (set via TopNav role badge)
@@ -39,18 +51,71 @@ function ClubProfile() {
 
     const bannerImage = null;
     const profileImage = null;
-    const clubName = "Oshawott Lovers";
+    const clubProfilesById: Record<string, ClubProfileMock> = {
+        "oshawott-lovers": {
+            clubName: "Oshawott Lovers",
+            description:
+                "the best pokemon ever. join us for more oshawott fun and meet other oshawott lovers. we love oshawott. we love oshawott. we love oshawott.",
+            memberCount: 999,
+            email: "oshawottclub@gmail.com",
+            externalLink: "https://linktr.ee/wicys.uofc?utm_source=ig&utm_medium=social&utm_content=link_in_bio",
+        },
+    };
+    const clubProfile = clubProfilesById[clubSlug] ?? clubProfilesById["oshawott-lovers"];
+    const { clubName, description, memberCount, email, externalLink } = clubProfile;
 
-    // TODO: replace with description from API once connected
-    const description =
-        "the best pokemon ever. join us for more oshawott fun and meet other oshawott lovers. we love oshawott. we love oshawott. we love oshawott.";
+    const todayLabel = new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+    }).format(new Date());
 
-    // TODO: replace with actual data from API once connected
-    const memberCount = 999;
-    // TODO: replace with actual data from API once connected
-    const email = "oshawottclub@gmail.com";
-    // TODO: replace with actual data from API once connected
-    const externalLink = "https://linktr.ee/wicys.uofc?utm_source=ig&utm_medium=social&utm_content=link_in_bio";
+    const staticEventPosts: ClubPostData[] = [
+        {
+            title: "Oshawott Meet and Greet",
+            dateLabel: "Friday, March 1, 2024",
+            timeLabel: "1:00PM - 3:00PM",
+            locationLabel: "MacHall Ballroom",
+            imageUrl: "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image",
+            imageAlt: "Oshawott themed event poster",
+            description: "Come join us for our meet and greet. There will be food, games, and lots of Oshawott-themed fun.",
+            reactions: [{ emoji: "💛", count: 11 }, { emoji: "💙", count: 14 }, { emoji: "🔥", count: 7 }],
+            comments: [{ id: "comment-1", authorName: "Piplup", authorFallback: "PP", content: "So excited!!" }],
+            postAgeLabel: "2 days ago",
+            currentUserAvatarFallback: "ME",
+        },
+        {
+            title: "Oshawott Drop-in",
+            dateLabel: todayLabel,
+            timeLabel: "12:00AM - 11:59PM",
+            locationLabel: "MacHall Ballroom",
+            imageUrl: "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image",
+            imageAlt: "Oshawott themed event poster",
+            description: "Come join us for our meet and greet. There will be food, games, and lots of Oshawott-themed fun.",
+            reactions: [{ emoji: "💛", count: 11 }, { emoji: "💙", count: 14 }, { emoji: "🔥", count: 7 }],
+            comments: [],
+            postAgeLabel: "Happening now",
+            currentUserAvatarFallback: "ME",
+        },
+        {
+            title: "Oshawott Finals Party",
+            dateLabel: "Friday, December 19, 2027",
+            timeLabel: "6:00PM - 9:00PM",
+            locationLabel: "MacHall Ballroom",
+            imageUrl: "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image",
+            imageAlt: "Oshawott themed event poster",
+            description: "Come join us for our meet and greet. There will be food, games, and lots of Oshawott-themed fun.",
+            reactions: [{ emoji: "💛", count: 11 }, { emoji: "💙", count: 14 }, { emoji: "🔥", count: 7 }],
+            comments: [],
+            postAgeLabel: "Starts next month",
+            currentUserAvatarFallback: "ME",
+        },
+    ];
+    const clubEventPostsById: Record<string, ClubPostData[]> = {
+        "oshawott-lovers": staticEventPosts,
+    };
+    const clubEventPosts = clubEventPostsById[clubSlug] ?? clubEventPostsById["oshawott-lovers"];
 
     const getInitials = (name: string) => {
         return name
@@ -115,12 +180,13 @@ function ClubProfile() {
                             )}
                             <button
                                 onClick={() => setIsFollowing(!isFollowing)}
-                                className={`px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${
+                                className={`inline-flex items-center gap-1.5 px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${
                                     isFollowing
                                         ? "bg-university-accent text-white hover:bg-university-accent/90"
                                         : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"
                                 }`}
                             >
+                                {isFollowing ? <Check className="w-4 h-4" /> : null}
                                 {isFollowing ? "Following" : "Follow"}
                             </button>
                         </div>
@@ -135,12 +201,17 @@ function ClubProfile() {
                     </p>
 
                     {/* Member Count + Social Links */}
-                    <div className="mt-4 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
-                        <div className="flex items-center gap-2">
+                    <div className="mt-7 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab("Executives")}
+                            className="flex items-center gap-2 hover:text-university-accent transition-colors"
+                            aria-label="View executives"
+                        >
                             <Users className="w-4 h-4" />
                             <span className="font-bold">{memberCount}</span>
                             <span>Members</span>
-                        </div>
+                        </button>
                         <a
                             href={externalLink}
                             target="_blank"
@@ -162,7 +233,7 @@ function ClubProfile() {
 
                 {/* TODO: render Events or Executives content below based on active tab */}
                 {/* Tab Switcher */}
-                <div className="flex gap-2 px-4 sm:px-6 md:px-8 pt-12">
+                <div className="flex gap-2 px-4 sm:px-6 md:px-8 pt-6">
                     {tabs.map((tab) => (
                         <button
                             key={tab}
@@ -178,6 +249,20 @@ function ClubProfile() {
                     ))}
                 </div>
             </div>
+
+            {activeTab === "Events" ? (
+                <div className="mt-6 space-y-4">
+                    {clubEventPosts.map((post) => (
+                        <ClubPost key={post.title} post={post} />
+                    ))}
+                </div>
+            ) : null}
+
+            {activeTab === "Executives" ? (
+                <div className="mt-6">
+                    <ExecutiveCardList executives={mockExecutives} isEditMode={showExecView} />
+                </div>
+            ) : null}
 
             {/* Edit Club Profile Modal */}
             <EditClubModal
