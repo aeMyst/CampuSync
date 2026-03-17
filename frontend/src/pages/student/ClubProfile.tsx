@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
 import { useRole } from "@/context/RoleContext";
 import { Link as LinkIcon, Mail, Pencil, Upload, Users } from "lucide-react";
 import { useRef, useState } from "react";
@@ -17,6 +18,7 @@ import { useParams } from "react-router-dom";
 
 function ClubProfile() {
     const { clubId } = useParams<{ clubId: string }>();
+    const clubSlug = clubId ?? "oshawott-lovers";
 
     // TODO: replace follow state with actual API call once backend is connected
     const [isFollowing, setIsFollowing] = useState(false);
@@ -51,6 +53,23 @@ function ClubProfile() {
     const email = "oshawottclub@gmail.com";
     // TODO: replace with actual data from API once connected
     const externalLink = "https://linktr.ee/wicys.uofc?utm_source=ig&utm_medium=social&utm_content=link_in_bio";
+
+    const staticEventPosts: ClubPostData[] = [
+        {
+            title: "Oshawott Meet and Greet",
+            dateLabel: "Friday, April 9, 2026",
+            timeLabel: "3:00PM - 5:00PM",
+            locationLabel: "Tech Club",
+            imageUrl: "https://placehold.co/800x480/E5E7EB/6B7280?text=Event+Poster",
+            imageAlt: `${clubSlug} event poster`,
+            description:
+                "come join us for our meet and greet, itll be fun. lots of oshawott, free food, and more.",
+            reactions: [{ emoji: "🤍", count: 11 }, { emoji: "🩵", count: 14 }],
+            comments: [],
+            postAgeLabel: "12 hours ago",
+            currentUserAvatarFallback: "K",
+        },
+    ];
 
     const getInitials = (name: string) => {
         return name
@@ -178,6 +197,14 @@ function ClubProfile() {
                     ))}
                 </div>
             </div>
+
+            {activeTab === "Events" ? (
+                <div className="mt-6 space-y-4">
+                    {staticEventPosts.map((post) => (
+                        <ClubPost key={`${post.title}-${post.dateLabel}`} post={post} />
+                    ))}
+                </div>
+            ) : null}
 
             {/* Edit Club Profile Modal */}
             <EditClubModal
