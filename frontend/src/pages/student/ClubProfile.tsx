@@ -12,6 +12,14 @@ import { Link as LinkIcon, Mail, Pencil, Upload, Users } from "lucide-react";
 import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
+type ClubProfileMock = {
+    clubName: string;
+    description: string;
+    memberCount: number;
+    email: string;
+    externalLink: string;
+};
+
 // TODO: fetch club data using GET /api/clubs/${clubId} once API is connected
 // TODO: display club name, description, status from ClubResponseDto
 // TODO: handle loading and error states
@@ -41,18 +49,18 @@ function ClubProfile() {
 
     const bannerImage = null;
     const profileImage = null;
-    const clubName = "Oshawott Lovers";
-
-    // TODO: replace with description from API once connected
-    const description =
-        "the best pokemon ever. join us for more oshawott fun and meet other oshawott lovers. we love oshawott. we love oshawott. we love oshawott.";
-
-    // TODO: replace with actual data from API once connected
-    const memberCount = 999;
-    // TODO: replace with actual data from API once connected
-    const email = "oshawottclub@gmail.com";
-    // TODO: replace with actual data from API once connected
-    const externalLink = "https://linktr.ee/wicys.uofc?utm_source=ig&utm_medium=social&utm_content=link_in_bio";
+    const clubProfilesById: Record<string, ClubProfileMock> = {
+        "oshawott-lovers": {
+            clubName: "Oshawott Lovers",
+            description:
+                "the best pokemon ever. join us for more oshawott fun and meet other oshawott lovers. we love oshawott. we love oshawott. we love oshawott.",
+            memberCount: 999,
+            email: "oshawottclub@gmail.com",
+            externalLink: "https://linktr.ee/wicys.uofc?utm_source=ig&utm_medium=social&utm_content=link_in_bio",
+        },
+    };
+    const clubProfile = clubProfilesById[clubSlug] ?? clubProfilesById["oshawott-lovers"];
+    const { clubName, description, memberCount, email, externalLink } = clubProfile;
 
     const staticEventPosts: ClubPostData[] = [
         {
