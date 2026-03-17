@@ -26,7 +26,7 @@ export function ExecutiveCardList({
   const [managedExecutives, setManagedExecutives] = useState(executives)
   const [isAddOpen, setIsAddOpen] = useState(false)
   const [executivePendingDelete, setExecutivePendingDelete] = useState<Executive | null>(null)
-  const [newExecutiveName, setNewExecutiveName] = useState("")
+  const [newExecutiveEmail, setNewExecutiveEmail] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
 
   const filteredExecutives = useMemo(() => {
@@ -48,22 +48,34 @@ export function ExecutiveCardList({
     return position === "Executive Member" ? "Assign Role" : (position as ExecutivePosition)
   }
 
+  const deriveNameFromEmail = (email: string) => {
+    const localPart = email.split("@")[0] ?? ""
+    return localPart
+      .replace(/[._-]+/g, " ")
+      .split(" ")
+      .filter(Boolean)
+      .map((part) => part[0].toUpperCase() + part.slice(1))
+      .join(" ")
+  }
+
   const handleAddExecutive = () => {
-    const name = newExecutiveName.trim()
+    const email = newExecutiveEmail.trim().toLowerCase()
+    if (!email || !email.includes("@")) return
+    const name = deriveNameFromEmail(email)
     if (!name) return
     setManagedExecutives((current) => [
       {
         id: `exec-${Date.now()}`,
         name,
-        email: `${name.toLowerCase().replace(/\s+/g, ".")}@university.edu`,
+        email,
         position: "Executive Member",
         role: "CLUB_EXEC",
         permissions: { canCreatePosts: false, canEditPosts: false },
-        profileImageUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`,
+        profileImageUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(email)}`,
       },
       ...current,
     ])
-    setNewExecutiveName("")
+    setNewExecutiveEmail("")
     setIsAddOpen(false)
   }
 
@@ -108,16 +120,17 @@ export function ExecutiveCardList({
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Full name</label>
+              <label className="text-sm font-medium text-gray-700">Email</label>
               <p className="text-xs text-gray-500">
                 This member will be added with the default executive role and permissions.
               </p>
             </div>
             <Input
-              value={newExecutiveName}
-              placeholder="Enter executive name"
+              type="email"
+              value={newExecutiveEmail}
+              placeholder="Enter executive email"
               className="h-11 rounded-xl border-university-accent/20 bg-white px-4 text-sm shadow-sm placeholder:text-sm placeholder:text-gray-400 focus-visible:ring-university-accent/20"
-              onChange={(event) => setNewExecutiveName(event.target.value)}
+              onChange={(event) => setNewExecutiveEmail(event.target.value)}
             />
           </div>
           <DialogFooter className="mt-2 gap-2 border-t border-university-accent/10 pt-4">
