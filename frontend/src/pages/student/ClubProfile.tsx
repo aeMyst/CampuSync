@@ -30,7 +30,7 @@ function ClubProfile() {
 
     // TODO: replace follow state with actual API call once backend is connected
     const [isFollowing, setIsFollowing] = useState(false);
-    const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives">("Events");
+    const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives">("Executives");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
     // Get role from shared context (set via TopNav role badge)
@@ -199,11 +199,16 @@ function ClubProfile() {
 
                     {/* Member Count + Social Links */}
                     <div className="mt-4 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
-                        <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab("Executives")}
+                            className="flex items-center gap-2 hover:text-university-accent transition-colors"
+                            aria-label="View executives"
+                        >
                             <Users className="w-4 h-4" />
                             <span className="font-bold">{memberCount}</span>
                             <span>Members</span>
-                        </div>
+                        </button>
                         <a
                             href={externalLink}
                             target="_blank"
