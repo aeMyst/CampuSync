@@ -6,7 +6,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
 import { useRole } from "@/context/RoleContext";
 import { Link as LinkIcon, Mail, Pencil, Upload, Users } from "lucide-react";
 import { useRef, useState } from "react";
@@ -61,23 +60,6 @@ function ClubProfile() {
     };
     const clubProfile = clubProfilesById[clubSlug] ?? clubProfilesById["oshawott-lovers"];
     const { clubName, description, memberCount, email, externalLink } = clubProfile;
-
-    const staticEventPosts: ClubPostData[] = [
-        {
-            title: "Oshawott Meet and Greet",
-            dateLabel: "Friday, April 9, 2026",
-            timeLabel: "3:00PM - 5:00PM",
-            locationLabel: "Tech Club",
-            imageUrl: "https://placehold.co/800x480/E5E7EB/6B7280?text=Event+Poster",
-            imageAlt: `${clubSlug} event poster`,
-            description:
-                "come join us for our meet and greet, itll be fun. lots of oshawott, free food, and more.",
-            reactions: [{ emoji: "🤍", count: 11 }, { emoji: "🩵", count: 14 }],
-            comments: [],
-            postAgeLabel: "12 hours ago",
-            currentUserAvatarFallback: "K",
-        },
-    ];
 
     const getInitials = (name: string) => {
         return name
@@ -205,14 +187,6 @@ function ClubProfile() {
                     ))}
                 </div>
             </div>
-
-            {activeTab === "Events" ? (
-                <div className="mt-6 space-y-4">
-                    {staticEventPosts.map((post) => (
-                        <ClubPost key={`${post.title}-${post.dateLabel}`} post={post} />
-                    ))}
-                </div>
-            ) : null}
 
             {/* Edit Club Profile Modal */}
             <EditClubModal
