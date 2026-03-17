@@ -23,7 +23,7 @@ interface ExecutiveCardProps {
 const executivePositionMeta = {
   "Assign Role": {
     label: "Assign Role",
-    className: "bg-university-accent hover:bg-university-accent/90 text-white",
+    className: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
   },
   "VP Marketing": {
     label: "VP Marketing",
