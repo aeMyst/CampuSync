@@ -76,38 +76,38 @@ export function ExecutiveCard({
 
   if (!isEditMode) {
     return (
-      <Card className="rounded-lg border-university-accent/20 bg-white hover:shadow-md transition-shadow">
-        <CardContent className="p-6 flex flex-col items-center text-center">
-          <Avatar className="w-16 h-16 mb-4 border-2 border-university-accent/20">
+      <Card className="h-full rounded-2xl border-university-accent/15 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg">
+        <CardContent className="flex h-full flex-col items-center justify-center p-6 text-center">
+          <Avatar className="mb-4 h-18 w-18 border-2 border-university-accent/30 ring-4 ring-university-accent/10">
             <AvatarImage src={executive.profileImageUrl} alt={executive.name} />
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
-          <h3 className="font-semibold text-lg text-gray-900">{executive.name}</h3>
-          <p className="text-sm text-university-accent mt-1">{displayPosition}</p>
+          <h3 className="text-lg font-semibold text-gray-900">{executive.name}</h3>
+          <p className="mt-1 text-sm font-medium text-university-accent">{displayPosition}</p>
         </CardContent>
       </Card>
     )
   }
 
   return (
-    <Card className="rounded-lg border-university-accent/20 bg-white hover:shadow-md transition-shadow">
-      <CardContent className="p-4 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <Avatar className="w-12 h-12 border-2 border-university-accent/20">
+    <Card className="rounded-2xl border-university-accent/25 bg-white shadow-sm transition-all hover:shadow-md">
+      <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar className="h-12 w-12 border-2 border-university-accent/30 ring-2 ring-university-accent/10">
             <AvatarImage src={executive.profileImageUrl} alt={executive.name} />
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <h3 className="font-semibold text-base text-gray-900 truncate">{executive.name}</h3>
-            <p className="text-sm text-gray-500 truncate">{displayPosition}</p>
+            <h3 className="truncate text-base font-semibold text-gray-900">{executive.name}</h3>
+            <p className="truncate text-sm text-gray-500">{displayPosition}</p>
           </div>
         </div>
 
         {isEditMode ? (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="text-xs">
+                <Button variant="outline" size="sm" className="border-university-accent/20 bg-white text-xs text-gray-700 hover:bg-university-accent/5">
                   Permissions
                   <ChevronDown className="w-3.5 h-3.5" />
                 </Button>
@@ -130,7 +130,7 @@ export function ExecutiveCard({
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="sm" className={`text-xs ${activePosition.className}`}>
+                <Button size="sm" className={`min-w-32 text-xs shadow-none ${activePosition.className}`}>
                   {activePosition.label}
                   <ChevronDown className="w-3.5 h-3.5" />
                 </Button>
@@ -157,7 +157,7 @@ export function ExecutiveCard({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="ghost" size="icon-sm" className="text-gray-500">
+            <Button variant="ghost" size="icon-sm" className="text-gray-400 hover:bg-university-accent/5 hover:text-university-accent">
               <X className="w-4 h-4" />
             </Button>
           </div>
