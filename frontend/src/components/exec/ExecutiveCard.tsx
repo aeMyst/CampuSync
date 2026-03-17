@@ -131,9 +131,9 @@ export function ExecutiveCard({
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button className={`${actionButtonClassName} min-w-36 justify-between ${activePosition.className}`}>
-                  {activePosition.label}
-                  <ChevronDown className="w-3.5 h-3.5" />
+                <Button className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className}`}>
+                  <span className="truncate">{activePosition.label}</span>
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
