@@ -17,6 +17,7 @@ interface ExecutiveCardProps {
   assignedPosition?: ExecutivePosition
   onPositionChange?: (position: ExecutivePosition) => void
   onPermissionToggle?: (key: "canCreatePosts" | "canEditPosts") => void
+  onRemove?: () => void
 }
 
 const executivePositionMeta = {
@@ -60,6 +61,7 @@ export function ExecutiveCard({
   assignedPosition,
   onPositionChange,
   onPermissionToggle,
+  onRemove,
 }: ExecutiveCardProps) {
   const actionButtonClassName = "h-10 rounded-xl px-4 text-xs shadow-none"
   const initials = executive.name
@@ -158,7 +160,7 @@ export function ExecutiveCard({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="ghost" className="h-10 w-10 rounded-xl p-0 text-gray-400 hover:bg-university-accent/5 hover:text-university-accent">
+            <Button variant="ghost" className="h-10 w-10 rounded-xl p-0 text-gray-400 hover:bg-university-accent/5 hover:text-university-accent" onClick={onRemove}>
               <X className="w-4 h-4" />
             </Button>
           </div>
