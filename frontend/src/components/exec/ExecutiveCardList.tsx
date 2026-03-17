@@ -1,4 +1,5 @@
 import type { Executive } from "@/types/user"
+import { useMemo, useState } from "react"
 import { ExecutiveCard } from "./ExecutiveCard"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,6 +15,17 @@ export function ExecutiveCardList({
   executives,
   isEditMode = false,
 }: ExecutiveCardListProps) {
+  const [searchTerm, setSearchTerm] = useState("")
+
+  const filteredExecutives = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase()
+    if (!query) return executives
+    return executives.filter((executive) =>
+      executive.name.toLowerCase().includes(query) ||
+      executive.position.toLowerCase().includes(query)
+    )
+  }, [executives, searchTerm])
+
   return (
     <div className="space-y-4">
       {isEditMode && (
@@ -25,6 +37,8 @@ export function ExecutiveCardList({
               placeholder="Search club executives"
               className="pl-9"
               aria-label="Search club executives"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
             />
           </div>
           <Button size="sm" className="bg-university-accent hover:bg-university-accent/90">
@@ -35,7 +49,7 @@ export function ExecutiveCardList({
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {executives.map((executive) => (
+        {filteredExecutives.map((executive) => (
           <ExecutiveCard
             key={executive.id}
             executive={executive}
