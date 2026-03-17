@@ -1,6 +1,6 @@
 import type { Executive } from "@/types/user"
 import { useMemo, useState } from "react"
-import { ExecutiveCard } from "./ExecutiveCard"
+import { ExecutiveCard, type ExecutivePosition } from "./ExecutiveCard"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Plus, Search } from "lucide-react"
@@ -15,16 +15,27 @@ export function ExecutiveCardList({
   executives,
   isEditMode = false,
 }: ExecutiveCardListProps) {
+  const [managedExecutives, setManagedExecutives] = useState(executives)
   const [searchTerm, setSearchTerm] = useState("")
 
   const filteredExecutives = useMemo(() => {
     const query = searchTerm.trim().toLowerCase()
-    if (!query) return executives
-    return executives.filter((executive) =>
+    if (!query) return managedExecutives
+    return managedExecutives.filter((executive) =>
       executive.name.toLowerCase().includes(query) ||
       executive.position.toLowerCase().includes(query)
     )
-  }, [executives, searchTerm])
+  }, [managedExecutives, searchTerm])
+
+  const updateExecutive = (id: string, updater: (executive: Executive) => Executive) => {
+    setManagedExecutives((current) =>
+      current.map((executive) => (executive.id === id ? updater(executive) : executive))
+    )
+  }
+
+  const getAssignedPosition = (position: string): ExecutivePosition => {
+    return position === "Executive Member" ? "Assign Role" : (position as ExecutivePosition)
+  }
 
   return (
     <div className="space-y-4">
@@ -54,6 +65,23 @@ export function ExecutiveCardList({
             key={executive.id}
             executive={executive}
             isEditMode={isEditMode}
+            assignedPosition={getAssignedPosition(executive.position)}
+            onPositionChange={(position) =>
+              updateExecutive(executive.id, (current) => ({
+                ...current,
+                position: position === "Assign Role" ? "Executive Member" : position,
+              }))
+            }
+            onPermissionToggle={(key) =>
+              updateExecutive(executive.id, (current) => ({
+                ...current,
+                permissions: {
+                  canCreatePosts: current.permissions?.canCreatePosts ?? false,
+                  canEditPosts: current.permissions?.canEditPosts ?? false,
+                  [key]: !(current.permissions?.[key] ?? false),
+                },
+              }))
+            }
           />
         ))}
       </div>
