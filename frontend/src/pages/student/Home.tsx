@@ -1,4 +1,5 @@
 import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost"
+import ClubProfile from "@/pages/student/ClubProfile"
 
 const todayLabel = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -62,6 +63,7 @@ const mockClubPosts: ClubPostData[] = [
 function Home() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 p-4 sm:p-6">
+      <ClubProfile />
       {mockClubPosts.map((post) => (
         <ClubPost key={post.title} post={post} />
       ))}
