@@ -18,7 +18,7 @@ export default function AdminTopNav() {
           ))}
         </nav>
 
-        <span className="text-lg font-bold text-university-accent">ADMIN</span>
+        <span className="text-lg font-bold text-admin-accent">ADMIN</span>
       </div>
     </header>
   );
