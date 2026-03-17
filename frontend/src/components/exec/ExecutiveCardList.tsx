@@ -2,6 +2,13 @@ import type { Executive } from "@/types/user"
 import { useMemo, useState } from "react"
 import { ExecutiveCard, type ExecutivePosition } from "./ExecutiveCard"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Plus, Search } from "lucide-react"
 
@@ -16,6 +23,8 @@ export function ExecutiveCardList({
   isEditMode = false,
 }: ExecutiveCardListProps) {
   const [managedExecutives, setManagedExecutives] = useState(executives)
+  const [isAddOpen, setIsAddOpen] = useState(false)
+  const [newExecutiveName, setNewExecutiveName] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
 
   const filteredExecutives = useMemo(() => {
@@ -37,6 +46,25 @@ export function ExecutiveCardList({
     return position === "Executive Member" ? "Assign Role" : (position as ExecutivePosition)
   }
 
+  const handleAddExecutive = () => {
+    const name = newExecutiveName.trim()
+    if (!name) return
+    setManagedExecutives((current) => [
+      {
+        id: `exec-${Date.now()}`,
+        name,
+        email: `${name.toLowerCase().replace(/\s+/g, ".")}@university.edu`,
+        position: "Executive Member",
+        role: "CLUB_EXEC",
+        permissions: { canCreatePosts: false, canEditPosts: false },
+        profileImageUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`,
+      },
+      ...current,
+    ])
+    setNewExecutiveName("")
+    setIsAddOpen(false)
+  }
+
   const panelClassName = isEditMode
     ? "space-y-4 rounded-2xl border border-university-accent/35 bg-university-accent/10 p-4 shadow-sm sm:p-6"
     : "space-y-4 rounded-2xl border border-university-accent/20 bg-university-accent/5 p-4 shadow-sm sm:p-6"
@@ -56,12 +84,34 @@ export function ExecutiveCardList({
               onChange={(event) => setSearchTerm(event.target.value)}
             />
           </div>
-          <Button size="sm" className="h-10 rounded-xl bg-university-accent px-4 shadow-sm hover:bg-university-accent/90">
+          <Button size="sm" className="h-10 rounded-xl bg-university-accent px-4 shadow-sm hover:bg-university-accent/90" onClick={() => setIsAddOpen(true)}>
             <Plus className="w-4 h-4 mr-2" />
             Add Executive
           </Button>
         </div>
       )}
+
+      <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+        <DialogContent className="rounded-2xl border-university-accent/20 sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add executive member</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">Full name</label>
+            <Input
+              value={newExecutiveName}
+              placeholder="Enter executive name"
+              onChange={(event) => setNewExecutiveName(event.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddOpen(false)}>Cancel</Button>
+            <Button className="bg-university-accent hover:bg-university-accent/90" onClick={handleAddExecutive}>
+              Add Member
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <div className={isEditMode ? "grid grid-cols-1 gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
         {filteredExecutives.map((executive) => (
