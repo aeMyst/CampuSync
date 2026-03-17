@@ -110,6 +110,10 @@ function ClubProfile() {
             currentUserAvatarFallback: "ME",
         },
     ];
+    const clubEventPostsById: Record<string, ClubPostData[]> = {
+        "oshawott-lovers": staticEventPosts,
+    };
+    const clubEventPosts = clubEventPostsById[clubSlug] ?? clubEventPostsById["oshawott-lovers"];
 
     const getInitials = (name: string) => {
         return name
@@ -240,7 +244,7 @@ function ClubProfile() {
 
             {activeTab === "Events" ? (
                 <div className="mt-6 space-y-4">
-                    {staticEventPosts.map((post) => (
+                    {clubEventPosts.map((post) => (
                         <ClubPost key={post.title} post={post} />
                     ))}
                 </div>
