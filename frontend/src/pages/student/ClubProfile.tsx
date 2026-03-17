@@ -5,6 +5,8 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
+import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
+import { mockExecutives } from "@/components/exec/mockExecutives";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
@@ -253,6 +255,12 @@ function ClubProfile() {
                     {clubEventPosts.map((post) => (
                         <ClubPost key={post.title} post={post} />
                     ))}
+                </div>
+            ) : null}
+
+            {activeTab === "Executives" ? (
+                <div className="mt-6">
+                    <ExecutiveCardList executives={mockExecutives} isEditMode={showExecView} />
                 </div>
             ) : null}
 
