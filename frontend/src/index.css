@@ -44,9 +44,11 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-university-accent: var(--university-accent);
+    --color-admin-accent: var(--admin-accent);
 }
 
 :root {
+    --admin-accent: #EF6F6C;
     --university-accent: #EF6F6C;
     --radius: 0.625rem;
     --background: oklch(1 0 0);

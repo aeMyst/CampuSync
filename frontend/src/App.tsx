@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { RoleProvider } from "./context/RoleContext";
-import { useEffect, useState } from "react";
+import { RoleProvider, useRole } from "./context/RoleContext";
+import { useEffect } from "react";
 
 import Home from "./pages/student/Home";
 import Navbar from "./components/common/NavBar";
@@ -20,15 +20,25 @@ import Register from "./pages/general/register";
 import About from "./pages/general/about";
 import FAQ from "./pages/general/faq";
 
+import AdminLayout from "./components/layout/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import Activity from "./pages/admin/Activity";
+import Universities from "./pages/admin/Universities";
+import Domains from "./pages/admin/Domains";
+import Requests from "./pages/admin/Requests";
+
 function AppContent() {
     const location = useLocation();
     const navigate = useNavigate();
-    const [role, setRole] = useState<UserRole>("Student");
+    const { role, setRole } = useRole();
 
     const publicRoutes = ["/", "/login", "/register", "/about", "/faq"];
     const isPublicRoute = publicRoutes.includes(location.pathname);
+    const isAdminRoute = location.pathname.startsWith("/admin");
 
     useEffect(() => {
+        if (isAdminRoute) return;
+
         if (location.pathname.startsWith("/su")) {
             setRole("Student Union");
             return;
@@ -55,6 +65,21 @@ function AppContent() {
         navigate("/student/following");
     };
 
+    if (isAdminRoute) {
+        return (
+            <Routes>
+                <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                    <Route path="dashboard" element={<AdminDashboard />} />
+                    <Route path="activity" element={<Activity />} />
+                    <Route path="universities" element={<Universities />} />
+                    <Route path="domains" element={<Domains />} />
+                    <Route path="requests" element={<Requests />} />
+                </Route>
+            </Routes>
+        );
+    }
+
     if (isPublicRoute) {
         return (
             <Routes>
@@ -75,7 +100,7 @@ function AppContent() {
 
             <div className="flex flex-1 overflow-hidden">
                 <ActiveNav />
-                <main className="flex-1 overflow-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+                <main className="flex-1 overflow-y-scroll overflow-x-hidden px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
                     <Routes>
                         <Route path="/student/following" element={<Home />} />
                         <Route path="/student/global-calendar" element={<GlobalCalendar />} />
