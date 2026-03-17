@@ -61,6 +61,7 @@ export function ExecutiveCard({
   onPositionChange,
   onPermissionToggle,
 }: ExecutiveCardProps) {
+  const actionButtonClassName = "h-10 rounded-xl px-4 text-xs shadow-none"
   const initials = executive.name
     .split(" ")
     .map((n) => n[0])
@@ -107,7 +108,7 @@ export function ExecutiveCard({
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="border-university-accent/20 bg-white text-xs text-gray-700 hover:bg-university-accent/5">
+                <Button variant="outline" className={`${actionButtonClassName} border-university-accent/20 bg-white text-gray-700 hover:bg-university-accent/5`}>
                   Permissions
                   <ChevronDown className="w-3.5 h-3.5" />
                 </Button>
@@ -130,7 +131,7 @@ export function ExecutiveCard({
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="sm" className={`min-w-32 text-xs shadow-none ${activePosition.className}`}>
+                <Button className={`${actionButtonClassName} min-w-36 justify-between ${activePosition.className}`}>
                   {activePosition.label}
                   <ChevronDown className="w-3.5 h-3.5" />
                 </Button>
@@ -157,7 +158,7 @@ export function ExecutiveCard({
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="ghost" size="icon-sm" className="text-gray-400 hover:bg-university-accent/5 hover:text-university-accent">
+            <Button variant="ghost" className="h-10 w-10 rounded-xl p-0 text-gray-400 hover:bg-university-accent/5 hover:text-university-accent">
               <X className="w-4 h-4" />
             </Button>
           </div>
