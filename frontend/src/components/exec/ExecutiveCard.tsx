@@ -122,7 +122,7 @@ export function ExecutiveCard({
                     onPermissionToggle?.("canCreatePosts")
                   }}
                 >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-gray-400 bg-white">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-university-accent/40 bg-university-accent/5">
                     {permissions.canCreatePosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
                   </span>
                   Create Posts
@@ -134,7 +134,7 @@ export function ExecutiveCard({
                     onPermissionToggle?.("canEditPosts")
                   }}
                 >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-gray-400 bg-white">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-university-accent/40 bg-university-accent/5">
                     {permissions.canEditPosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
                   </span>
                   Edit Posts
