@@ -34,9 +34,12 @@ interface TopNavProps {
 export default function TopNav({
   userName = "Osha Wott",
   universityName = "University of Calgary",
-  role = "Student",
+  role: roleProp,
   onRoleChange,
 }: TopNavProps) {
+  const { role: contextRole, setRole } = useRole();
+  const role = roleProp ?? contextRole;
+
   // TODO: derive from AuthContext memberships object once auth is set up, soemthing like:
   // const isExec = Object.values(memberships).some(roles => roles.includes("Club_Exec"))
   const isExec = true;
@@ -58,6 +61,7 @@ export default function TopNav({
   const initials = getInitials(userName);
 
   const handleRoleSelect = (nextRole: UserRole) => {
+    setRole(nextRole);
     onRoleChange?.(nextRole);
     setRoleOpen(false);
   };
