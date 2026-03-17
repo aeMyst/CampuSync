@@ -92,22 +92,29 @@ export function ExecutiveCardList({
       )}
 
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-        <DialogContent className="rounded-2xl border-university-accent/20 sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Add executive member</DialogTitle>
+        <DialogContent className="rounded-2xl border-university-accent/20 bg-white p-6 shadow-lg sm:max-w-md">
+          <DialogHeader className="space-y-1 text-left">
+            <DialogTitle className="text-lg text-gray-900">Add executive member</DialogTitle>
           </DialogHeader>
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">Full name</label>
+          <div className="space-y-4 pt-2">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">Full name</label>
+              <p className="text-xs text-gray-500">
+                This member will be added with the default executive role and permissions.
+              </p>
+            </div>
             <Input
               value={newExecutiveName}
               placeholder="Enter executive name"
-              className="h-10 rounded-xl border-university-accent/20 bg-white shadow-sm focus-visible:ring-university-accent/20"
+              className="h-11 rounded-xl border-university-accent/20 bg-white px-4 shadow-sm placeholder:text-gray-400 focus-visible:ring-university-accent/20"
               onChange={(event) => setNewExecutiveName(event.target.value)}
             />
           </div>
-          <DialogFooter>
-            <Button variant="outline" className="h-10 rounded-xl px-4 text-xs" onClick={() => setIsAddOpen(false)}>Cancel</Button>
-            <Button className="h-10 rounded-xl bg-university-accent px-4 text-xs hover:bg-university-accent/90" onClick={handleAddExecutive}>
+          <DialogFooter className="mt-2 gap-2 border-t border-university-accent/10 pt-4">
+            <Button variant="outline" className="h-10 rounded-xl border-university-accent/20 px-4 text-xs" onClick={() => setIsAddOpen(false)}>
+              Cancel
+            </Button>
+            <Button className="h-10 rounded-xl bg-university-accent px-4 text-xs shadow-sm hover:bg-university-accent/90" onClick={handleAddExecutive}>
               Add Member
             </Button>
           </DialogFooter>
