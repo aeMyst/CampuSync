@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { RoleProvider } from "./context/RoleContext";
-import { useEffect, useState } from "react";
+import { RoleProvider, useRole } from "./context/RoleContext";
+import { useEffect } from "react";
 
 import Home from "./pages/student/Home";
 import Navbar from "./components/common/NavBar";
@@ -23,7 +23,7 @@ import FAQ from "./pages/general/faq";
 function AppContent() {
     const location = useLocation();
     const navigate = useNavigate();
-    const [role, setRole] = useState<UserRole>("Student");
+    const { role, setRole } = useRole();
 
     const publicRoutes = ["/", "/login", "/register", "/about", "/faq"];
     const isPublicRoute = publicRoutes.includes(location.pathname);
