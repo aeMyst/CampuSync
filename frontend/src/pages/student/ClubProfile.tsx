@@ -199,7 +199,7 @@ function ClubProfile() {
                     </p>
 
                     {/* Member Count + Social Links */}
-                    <div className="mt-4 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
+                    <div className="mt-7 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
                         <button
                             type="button"
                             onClick={() => setActiveTab("Executives")}
@@ -231,7 +231,7 @@ function ClubProfile() {
 
                 {/* TODO: render Events or Executives content below based on active tab */}
                 {/* Tab Switcher */}
-                <div className="flex gap-2 px-4 sm:px-6 md:px-8 pt-12">
+                <div className="flex gap-2 px-4 sm:px-6 md:px-8 pt-6">
                     {tabs.map((tab) => (
                         <button
                             key={tab}
