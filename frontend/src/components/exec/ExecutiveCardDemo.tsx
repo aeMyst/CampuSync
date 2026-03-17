@@ -11,6 +11,17 @@ export function ExecutiveCardDemo() {
           </h1>
           <ExecutiveCardList executives={mockExecutives} isEditMode={false} />
         </section>
+
+        <section>
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">
+            Executive View (Edit Mode)
+          </h1>
+          <ExecutiveCardList
+            executives={mockExecutives}
+            isEditMode={true}
+            currentUserRole="CLUB_PRESIDENT"
+          />
+        </section>
       </div>
     </div>
   )
