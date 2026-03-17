@@ -69,7 +69,9 @@ function GlobalCalendar() {
             <button
               onClick={() => setView("month")}
               className={`px-3 py-1 rounded ${
-                view === "month" ? "bg-coral text-white" : "bg-white"
+                view === "month"
+                  ? "bg-university-accent text-white"
+                  : "bg-white"
               }`}
             >
               Month
@@ -77,7 +79,7 @@ function GlobalCalendar() {
             <button
               onClick={() => setView("week")}
               className={`px-3 py-1 rounded ${
-                view === "week" ? "bg-coral text-white" : "bg-white"
+                view === "week" ? "bg-university-accent text-white" : "bg-white"
               }`}
             >
               Week
@@ -114,7 +116,7 @@ function GlobalCalendar() {
 
                 <button
                   onClick={() => setSelectedCalendarEvent(null)}
-                  className="mt-4 px-3 py-1 bg-coral text-black rounded"
+                  className="mt-4 px-3 py-1 bg-university-accent text-black rounded"
                 >
                   Close
                 </button>
@@ -135,7 +137,7 @@ function GlobalCalendar() {
                 <ul className="space-y-2">
                   {eventsForDay.map((e) => (
                     <li key={e.id} className="flex justify-between">
-                      <span className="text-sm font-medium text-coral">
+                      <span className="text-sm font-medium text-university-accent">
                         {e.start.toLocaleTimeString([], {
                           hour: "2-digit",
                           minute: "2-digit",
