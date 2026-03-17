@@ -1,4 +1,5 @@
 import ActivityFeedItem from "@/components/admin/ActivityFeedItem";
+import PendingRequestsTable from "@/components/admin/PendingRequestsTable";
 import StatCard from "@/components/admin/StatCard";
 import { BadgeMinus, Bell, Check, ChevronRight, GraduationCap, Hourglass, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -29,7 +30,43 @@ export default function AdminDashboard() {
         </div>
 
         {/* Pending University Requests table with view all button */}
-        <div>{/* TODO: Pending University Requests table */}</div>
+        <div className="flex min-h-0 flex-1 flex-col gap-4">
+          <div className="flex shrink-0 items-center justify-between">
+            <h1 className="text-2xl font-bold text-gray-900">Pending University Requests</h1>
+            <Link
+              to="/admin/requests"
+              className="flex items-center gap-1 text-admin-accent hover:underline"
+            >
+              View All
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="min-h-0 flex-1 overflow-hidden">
+            {/* TODO: replace with actual pending requests from API once connected */}
+            <PendingRequestsTable
+              requests={[
+                { universityName: "University of Calgary", emailDomain: "@ucalgary.ca", requestedDate: "2/25/2026" },
+                { universityName: "University of British Columbia", emailDomain: "@student.ubc.ca", requestedDate: "2/25/2026" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
+              ]}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Right column: Recent Platform Activity feed */}
@@ -89,7 +126,7 @@ export default function AdminDashboard() {
               />
             </div>
           </div>
-          <div className=" p-4">
+          <div className="p-4">
             <Link
               to="/admin/activity"
               className="flex items-center justify-end gap-1 text-admin-accent hover:underline"
