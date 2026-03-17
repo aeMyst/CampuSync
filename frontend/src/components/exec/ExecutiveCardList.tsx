@@ -1,6 +1,7 @@
 import type { Executive } from "@/types/user"
 import { useMemo, useState } from "react"
 import { ExecutiveCard, type ExecutivePosition } from "./ExecutiveCard"
+import ConfirmationModal from "@/components/ui/confirmation-modal"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -24,6 +25,7 @@ export function ExecutiveCardList({
 }: ExecutiveCardListProps) {
   const [managedExecutives, setManagedExecutives] = useState(executives)
   const [isAddOpen, setIsAddOpen] = useState(false)
+  const [executivePendingDelete, setExecutivePendingDelete] = useState<Executive | null>(null)
   const [newExecutiveName, setNewExecutiveName] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
 
@@ -63,6 +65,14 @@ export function ExecutiveCardList({
     ])
     setNewExecutiveName("")
     setIsAddOpen(false)
+  }
+
+  const handleConfirmDelete = () => {
+    if (!executivePendingDelete) return
+    setManagedExecutives((current) =>
+      current.filter((executive) => executive.id !== executivePendingDelete.id)
+    )
+    setExecutivePendingDelete(null)
   }
 
   const panelClassName = isEditMode
@@ -121,12 +131,26 @@ export function ExecutiveCardList({
         </DialogContent>
       </Dialog>
 
+      <ConfirmationModal
+        open={Boolean(executivePendingDelete)}
+        title="Remove executive member?"
+        message={executivePendingDelete
+          ? `This will remove ${executivePendingDelete.name} from the executive list.`
+          : ""}
+        confirmLabel="Remove"
+        cancelLabel="Cancel"
+        variant="danger"
+        onCancel={() => setExecutivePendingDelete(null)}
+        onConfirm={handleConfirmDelete}
+      />
+
       <div className={isEditMode ? "grid grid-cols-1 gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
         {filteredExecutives.map((executive) => (
           <ExecutiveCard
             key={executive.id}
             executive={executive}
             isEditMode={isEditMode}
+            onRemove={() => setExecutivePendingDelete(executive)}
             assignedPosition={getAssignedPosition(executive.position)}
             onPositionChange={(position) =>
               updateExecutive(executive.id, (current) => ({
