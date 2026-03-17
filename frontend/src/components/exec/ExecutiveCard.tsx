@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { Executive } from "@/types/user"
-import { Check, ChevronDown, X } from "lucide-react"
+import { AlertTriangle, Check, ChevronDown, X } from "lucide-react"
 
 interface ExecutiveCardProps {
   executive: Executive
@@ -115,30 +115,39 @@ export function ExecutiveCard({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  className="gap-3 pl-2"
-                  onSelect={(event) => {
-                    event.preventDefault()
-                    onPermissionToggle?.("canCreatePosts")
-                  }}
-                >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-university-accent/40 bg-university-accent/5">
-                    {permissions.canCreatePosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
-                  </span>
-                  Create Posts
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="gap-3 pl-2"
-                  onSelect={(event) => {
-                    event.preventDefault()
-                    onPermissionToggle?.("canEditPosts")
-                  }}
-                >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-university-accent/40 bg-university-accent/5">
-                    {permissions.canEditPosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
-                  </span>
-                  Edit Posts
-                </DropdownMenuItem>
+                {currentPosition === "Assign Role" ? (
+                  <div className="flex max-w-56 items-start gap-2 px-3 py-2 text-xs text-amber-700">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                    <p>Assign a role before giving permissions.</p>
+                  </div>
+                ) : (
+                  <>
+                    <DropdownMenuItem
+                      className="gap-3 pl-2"
+                      onSelect={(event) => {
+                        event.preventDefault()
+                        onPermissionToggle?.("canCreatePosts")
+                      }}
+                    >
+                      <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-university-accent/40 bg-university-accent/5">
+                        {permissions.canCreatePosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
+                      </span>
+                      Create Posts
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="gap-3 pl-2"
+                      onSelect={(event) => {
+                        event.preventDefault()
+                        onPermissionToggle?.("canEditPosts")
+                      }}
+                    >
+                      <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-university-accent/40 bg-university-accent/5">
+                        {permissions.canEditPosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
+                      </span>
+                      Edit Posts
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
 
