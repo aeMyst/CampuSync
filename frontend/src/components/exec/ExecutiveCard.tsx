@@ -4,12 +4,11 @@ import { Button } from "@/components/ui/button"
 import {
   DropdownMenuItem,
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { Executive } from "@/types/user"
-import { ChevronDown, X } from "lucide-react"
+import { Check, ChevronDown, X } from "lucide-react"
 
 interface ExecutiveCardProps {
   executive: Executive
@@ -116,18 +115,30 @@ export function ExecutiveCard({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuCheckboxItem
-                  checked={permissions.canCreatePosts}
-                  onCheckedChange={() => onPermissionToggle?.("canCreatePosts")}
+                <DropdownMenuItem
+                  className="gap-3 pl-2"
+                  onSelect={(event) => {
+                    event.preventDefault()
+                    onPermissionToggle?.("canCreatePosts")
+                  }}
                 >
+                  <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-gray-400 bg-white">
+                    {permissions.canCreatePosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
+                  </span>
                   Create Posts
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={permissions.canEditPosts}
-                  onCheckedChange={() => onPermissionToggle?.("canEditPosts")}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="gap-3 pl-2"
+                  onSelect={(event) => {
+                    event.preventDefault()
+                    onPermissionToggle?.("canEditPosts")
+                  }}
                 >
+                  <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-gray-400 bg-white">
+                    {permissions.canEditPosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
+                  </span>
                   Edit Posts
-                </DropdownMenuCheckboxItem>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
