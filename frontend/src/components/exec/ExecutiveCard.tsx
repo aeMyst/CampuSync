@@ -1,7 +1,14 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import type { Executive } from "@/types/user"
-import { ExecutiveCardActions } from "./ExecutiveCardActions"
+import { ChevronDown, X } from "lucide-react"
 
 interface ExecutiveCardProps {
   executive: Executive
@@ -44,7 +51,31 @@ export function ExecutiveCard({ executive, isEditMode = false }: ExecutiveCardPr
           </div>
         </div>
 
-        {isEditMode ? <ExecutiveCardActions /> : null}
+        {isEditMode ? (
+          <div className="flex items-center gap-2 shrink-0">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="text-xs">
+                  Permissions
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuCheckboxItem checked>Create Posts</DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem>Edit Posts</DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Button size="sm" className="bg-university-accent hover:bg-university-accent/90 text-xs">
+              Assign Role
+              <ChevronDown className="w-3.5 h-3.5" />
+            </Button>
+
+            <Button variant="ghost" size="icon-sm" className="text-gray-500">
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   )
