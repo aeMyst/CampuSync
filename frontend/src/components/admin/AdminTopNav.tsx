@@ -1,5 +1,7 @@
 import logoSrc from "@/assets/campusync-logo.svg";
 import { Link, useLocation } from "react-router-dom";
+import { LogOut } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 const navLinks = [
   { label: "Dashboard", path: "/admin/dashboard" },
@@ -11,6 +13,29 @@ const navLinks = [
 
 export default function AdminTopNav() {
   const { pathname } = useLocation();
+  const [isHovered, setIsHovered] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
+  const adminButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isConfirming) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (adminButtonRef.current && !adminButtonRef.current.contains(e.target as Node)) {
+        setIsConfirming(false);
+      }
+    };
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, [isConfirming]);
+
+  const handleAdminClick = () => {
+    if (isConfirming) {
+      // TODO: call logout from AuthContext and redirect to /login once auth is set up
+      setIsConfirming(false);
+    } else {
+      setIsConfirming(true);
+    }
+  };
 
   return (
     <header className="flex w-full items-center bg-white px-6">
@@ -40,7 +65,31 @@ export default function AdminTopNav() {
           })}
         </nav>
 
-        <span className="text-xl font-bold text-admin-accent">ADMIN</span>
+        <div className="flex w-[7rem] shrink-0 justify-end">
+          <button
+            ref={adminButtonRef}
+            type="button"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onClick={handleAdminClick}
+            className={`flex flex-nowrap items-center gap-2 transition-all duration-300 ${
+              isConfirming
+                ? "rounded-full bg-admin-accent px-4 py-1 text-lg font-bold text-white"
+                : "text-xl font-bold text-admin-accent"
+            }`}
+          >
+            <span className="whitespace-nowrap">{isConfirming ? "Log out?" : "ADMIN"}</span>
+            {!isConfirming && (
+              <span className="flex h-5 w-5 shrink-0 items-center overflow-hidden">
+                <LogOut
+                  className={`h-5 w-5 text-admin-accent transition-all duration-300 ${
+                    isHovered ? "translate-x-0 opacity-100" : "translate-x-4 opacity-0"
+                  }`}
+                />
+              </span>
+            )}
+          </button>
+        </div>
       </div>
     </header>
   );
