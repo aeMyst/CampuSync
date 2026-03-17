@@ -1,9 +1,9 @@
 import type { Executive } from "@/types/user"
 import { useMemo, useState } from "react"
 import { ExecutiveCard } from "./ExecutiveCard"
-import { ExecutiveSearchBar } from "./ExecutiveSearchBar"
 import { Button } from "@/components/ui/button"
-import { Plus } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Plus, Search } from "lucide-react"
 
 interface ExecutiveCardListProps {
   executives: Executive[]
@@ -30,7 +30,17 @@ export function ExecutiveCardList({
     <div className="space-y-4">
       {isEditMode && (
         <div className="flex flex-col sm:flex-row gap-2 sm:justify-between sm:items-center">
-          <ExecutiveSearchBar value={searchTerm} onChange={setSearchTerm} />
+          <div className="relative max-w-sm w-full">
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Input
+              type="text"
+              value={searchTerm}
+              placeholder="Search club executives"
+              className="pl-9"
+              aria-label="Search club executives"
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
+          </div>
           <Button size="sm" className="bg-university-accent hover:bg-university-accent/90">
             <Plus className="w-4 h-4 mr-2" />
             Add Executive
