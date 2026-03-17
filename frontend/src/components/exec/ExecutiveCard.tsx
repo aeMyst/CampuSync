@@ -116,7 +116,7 @@ export function ExecutiveCard({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 {currentPosition === "Assign Role" ? (
-                  <div className="flex max-w-56 items-start gap-2 px-3 py-2 text-xs text-amber-700">
+                  <div className="flex max-w-56 items-start gap-2 px-3 py-2 text-sm text-amber-700">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
                     <p>Assign a role before giving permissions.</p>
                   </div>
