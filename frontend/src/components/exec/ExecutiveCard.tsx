@@ -9,12 +9,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { Executive } from "@/types/user"
-import { useState } from "react"
 import { ChevronDown, X } from "lucide-react"
 
 interface ExecutiveCardProps {
   executive: Executive
   isEditMode?: boolean
+  assignedPosition?: ExecutivePosition
+  onPositionChange?: (position: ExecutivePosition) => void
+  onPermissionToggle?: (key: "canCreatePosts" | "canEditPosts") => void
 }
 
 const executivePositionMeta = {
@@ -44,7 +46,7 @@ const executivePositionMeta = {
   },
 } as const
 
-type ExecutivePosition = keyof typeof executivePositionMeta
+export type ExecutivePosition = keyof typeof executivePositionMeta
 
 const getInitialPosition = (position: string): ExecutivePosition => {
   return position in executivePositionMeta
@@ -52,7 +54,13 @@ const getInitialPosition = (position: string): ExecutivePosition => {
     : "Assign Role"
 }
 
-export function ExecutiveCard({ executive, isEditMode = false }: ExecutiveCardProps) {
+export function ExecutiveCard({
+  executive,
+  isEditMode = false,
+  assignedPosition,
+  onPositionChange,
+  onPermissionToggle,
+}: ExecutiveCardProps) {
   const initials = executive.name
     .split(" ")
     .map((n) => n[0])
@@ -61,16 +69,10 @@ export function ExecutiveCard({ executive, isEditMode = false }: ExecutiveCardPr
   const initialPosition = executive.role === "CLUB_EXEC"
     ? getInitialPosition(executive.position)
     : "Assign Role"
-  const [assignedPosition, setAssignedPosition] = useState<ExecutivePosition>(initialPosition)
-  const [permissions, setPermissions] = useState(
-    executive.permissions ?? { canCreatePosts: false, canEditPosts: false }
-  )
-  const activePosition = executivePositionMeta[assignedPosition]
-  const displayPosition = assignedPosition === "Assign Role" ? "Executive Member" : assignedPosition
-
-  const togglePermission = (key: "canCreatePosts" | "canEditPosts") => {
-    setPermissions((current) => ({ ...current, [key]: !current[key] }))
-  }
+  const currentPosition = assignedPosition ?? initialPosition
+  const permissions = executive.permissions ?? { canCreatePosts: false, canEditPosts: false }
+  const activePosition = executivePositionMeta[currentPosition]
+  const displayPosition = currentPosition === "Assign Role" ? "Executive Member" : currentPosition
 
   if (!isEditMode) {
     return (
@@ -113,13 +115,13 @@ export function ExecutiveCard({ executive, isEditMode = false }: ExecutiveCardPr
               <DropdownMenuContent align="end">
                 <DropdownMenuCheckboxItem
                   checked={permissions.canCreatePosts}
-                  onCheckedChange={() => togglePermission("canCreatePosts")}
+                  onCheckedChange={() => onPermissionToggle?.("canCreatePosts")}
                 >
                   Create Posts
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={permissions.canEditPosts}
-                  onCheckedChange={() => togglePermission("canEditPosts")}
+                  onCheckedChange={() => onPermissionToggle?.("canEditPosts")}
                 >
                   Edit Posts
                 </DropdownMenuCheckboxItem>
@@ -134,22 +136,22 @@ export function ExecutiveCard({ executive, isEditMode = false }: ExecutiveCardPr
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setAssignedPosition("Assign Role")}>
+                <DropdownMenuItem onClick={() => onPositionChange?.("Assign Role")}>
                   Assign Role
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setAssignedPosition("VP Marketing")}>
+                <DropdownMenuItem onClick={() => onPositionChange?.("VP Marketing")}>
                   VP Marketing
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setAssignedPosition("Tech Lead")}>
+                <DropdownMenuItem onClick={() => onPositionChange?.("Tech Lead")}>
                   Tech Lead
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setAssignedPosition("Events Lead")}>
+                <DropdownMenuItem onClick={() => onPositionChange?.("Events Lead")}>
                   Events Lead
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setAssignedPosition("Finance Lead")}>
+                <DropdownMenuItem onClick={() => onPositionChange?.("Finance Lead")}>
                   Finance Lead
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setAssignedPosition("Outreach Lead")}>
+                <DropdownMenuItem onClick={() => onPositionChange?.("Outreach Lead")}>
                   Outreach Lead
                 </DropdownMenuItem>
               </DropdownMenuContent>
