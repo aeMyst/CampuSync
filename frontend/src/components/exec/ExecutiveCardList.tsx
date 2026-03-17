@@ -84,7 +84,7 @@ export function ExecutiveCardList({
               onChange={(event) => setSearchTerm(event.target.value)}
             />
           </div>
-          <Button size="sm" className="h-10 rounded-xl bg-university-accent px-4 shadow-sm hover:bg-university-accent/90" onClick={() => setIsAddOpen(true)}>
+          <Button className="h-10 rounded-xl bg-university-accent px-4 text-xs shadow-sm hover:bg-university-accent/90" onClick={() => setIsAddOpen(true)}>
             <Plus className="w-4 h-4 mr-2" />
             Add Executive
           </Button>
@@ -101,12 +101,13 @@ export function ExecutiveCardList({
             <Input
               value={newExecutiveName}
               placeholder="Enter executive name"
+              className="h-10 rounded-xl border-university-accent/20 bg-white shadow-sm focus-visible:ring-university-accent/20"
               onChange={(event) => setNewExecutiveName(event.target.value)}
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsAddOpen(false)}>Cancel</Button>
-            <Button className="bg-university-accent hover:bg-university-accent/90" onClick={handleAddExecutive}>
+            <Button variant="outline" className="h-10 rounded-xl px-4 text-xs" onClick={() => setIsAddOpen(false)}>Cancel</Button>
+            <Button className="h-10 rounded-xl bg-university-accent px-4 text-xs hover:bg-university-accent/90" onClick={handleAddExecutive}>
               Add Member
             </Button>
           </DialogFooter>
