@@ -75,7 +75,7 @@ function AppContent() {
 
             <div className="flex flex-1 overflow-hidden">
                 <ActiveNav />
-                <main className="flex-1 overflow-auto px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+                <main className="flex-1 overflow-y-scroll overflow-x-hidden px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
                     <Routes>
                         <Route path="/student/following" element={<Home />} />
                         <Route path="/student/global-calendar" element={<GlobalCalendar />} />
