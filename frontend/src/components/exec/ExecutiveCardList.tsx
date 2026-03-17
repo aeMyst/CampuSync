@@ -38,28 +38,28 @@ export function ExecutiveCardList({
   }
 
   return (
-    <div className="space-y-4">
+    <div className={isEditMode ? "space-y-4 rounded-2xl border border-university-accent/35 bg-university-accent/10 p-4 shadow-sm sm:p-6" : "space-y-4"}>
       {isEditMode && (
-        <div className="flex flex-col sm:flex-row gap-2 sm:justify-between sm:items-center">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative max-w-sm w-full">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-university-accent/60" />
             <Input
               type="text"
               value={searchTerm}
               placeholder="Search club executives"
-              className="pl-9"
+              className="h-10 rounded-xl border-university-accent/20 bg-white pl-9 shadow-sm placeholder:text-gray-400 focus-visible:ring-university-accent/20"
               aria-label="Search club executives"
               onChange={(event) => setSearchTerm(event.target.value)}
             />
           </div>
-          <Button size="sm" className="bg-university-accent hover:bg-university-accent/90">
+          <Button size="sm" className="h-10 rounded-xl bg-university-accent px-4 shadow-sm hover:bg-university-accent/90">
             <Plus className="w-4 h-4 mr-2" />
             Add Executive
           </Button>
         </div>
       )}
 
-      <div className={isEditMode ? "grid grid-cols-1 gap-3" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"}>
+      <div className={isEditMode ? "grid grid-cols-1 gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
         {filteredExecutives.map((executive) => (
           <ExecutiveCard
             key={executive.id}
