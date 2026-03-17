@@ -1,11 +1,13 @@
+import ActivityFeedItem from "@/components/admin/ActivityFeedItem";
 import StatCard from "@/components/admin/StatCard";
-import { GraduationCap, Hourglass } from "lucide-react";
+import { BadgeMinus, Bell, Check, ChevronRight, GraduationCap, Hourglass, X } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function AdminDashboard() {
   return (
-    <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_1fr]">
+    <div className="grid h-full grid-cols-1 grid-rows-[auto_1fr] gap-20 overflow-hidden p-6 lg:grid-cols-[1fr_1fr] lg:grid-rows-1">
       {/* Left column: stat cards + pending requests table */}
-      <div className="flex flex-col gap-6">
+      <div className="flex min-h-0 flex-col gap-6 overflow-hidden">
         {/* Stat cards row: Total Universities, Pending Requests */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
@@ -31,7 +33,73 @@ export default function AdminDashboard() {
       </div>
 
       {/* Right column: Recent Platform Activity feed */}
-      <div>{/* TODO: Recent Platform Activity feed */}</div>
+      <div className="flex min-h-0 flex-col gap-4">
+        <h1 className="text-2xl font-bold text-gray-900">Recent Platform Activity</h1>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-200">
+          <div className="flex-1 overflow-y-auto p-4">
+            {/* TODO: replace with actual activity feed data from API once connected */}
+            <div className="flex flex-col gap-3">
+              <ActivityFeedItem
+                icon={<Check />}
+                title="University Approved"
+                universityName="University of Waterloo"
+                timestamp="2 hours ago"
+              />
+              <ActivityFeedItem
+                icon={<Bell />}
+                title="New Request Submitted"
+                universityName="University of Waterloo"
+                timestamp="3 hours ago"
+              />
+              <ActivityFeedItem
+                icon={<Check />}
+                title="University Approved"
+                universityName="University of Toronto"
+                timestamp="4 hours ago"
+              />
+              <ActivityFeedItem
+                icon={<X />}
+                title="University Declined"
+                universityName="University of Pokemon"
+                timestamp="1 day ago"
+              />
+              <ActivityFeedItem
+                icon={<Bell />}
+                title="New Request Submitted"
+                universityName="University of Toronto"
+                timestamp="1 day ago"
+              />
+              <ActivityFeedItem
+                icon={<BadgeMinus />}
+                title="Domain Deactivated"
+                universityName="Mount Royal University"
+                timestamp="1 day ago"
+              />
+              <ActivityFeedItem
+                icon={<Check />}
+                title="University Approved"
+                universityName="McGill University"
+                timestamp="2 days ago"
+              />
+              <ActivityFeedItem
+                icon={<Bell />}
+                title="New Request Submitted"
+                universityName="University of Pokemon"
+                timestamp="2 days ago"
+              />
+            </div>
+          </div>
+          <div className="border-t border-gray-200 p-3">
+            <Link
+              to="/admin/activity"
+              className="flex items-center justify-end gap-1 text-admin-accent hover:underline"
+            >
+              View All
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

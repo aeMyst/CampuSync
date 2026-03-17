@@ -3,9 +3,11 @@ import { Outlet } from "react-router-dom";
 
 export default function AdminLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex h-screen flex-col overflow-hidden">
       <AdminTopNav />
-      <Outlet />
+      <main className="min-h-0 flex-1 overflow-hidden">
+        <Outlet />
+      </main>
     </div>
   );
 }
