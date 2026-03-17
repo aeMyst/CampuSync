@@ -8,7 +8,7 @@ import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
-import { Link as LinkIcon, Mail, Pencil, Upload, Users } from "lucide-react";
+import { Check, Link as LinkIcon, Mail, Pencil, Upload, Users } from "lucide-react";
 import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
@@ -178,12 +178,13 @@ function ClubProfile() {
                             )}
                             <button
                                 onClick={() => setIsFollowing(!isFollowing)}
-                                className={`px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${
+                                className={`inline-flex items-center gap-1.5 px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${
                                     isFollowing
                                         ? "bg-university-accent text-white hover:bg-university-accent/90"
                                         : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"
                                 }`}
                             >
+                                {isFollowing ? <Check className="w-4 h-4" /> : null}
                                 {isFollowing ? "Following" : "Follow"}
                             </button>
                         </div>
