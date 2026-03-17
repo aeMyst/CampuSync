@@ -62,7 +62,7 @@ export function ExecutiveCard({
   onPermissionToggle,
   onRemove,
 }: ExecutiveCardProps) {
-  const actionButtonClassName = "h-10 rounded-xl px-4 text-xs shadow-none"
+  const actionButtonClassName = "h-10 rounded-xl px-4 text-sm shadow-none"
   const initials = executive.name
     .split(" ")
     .map((n) => n[0])
