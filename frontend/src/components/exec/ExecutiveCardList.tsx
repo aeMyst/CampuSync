@@ -37,8 +37,12 @@ export function ExecutiveCardList({
     return position === "Executive Member" ? "Assign Role" : (position as ExecutivePosition)
   }
 
+  const panelClassName = isEditMode
+    ? "space-y-4 rounded-2xl border border-university-accent/35 bg-university-accent/10 p-4 shadow-sm sm:p-6"
+    : "space-y-4 rounded-2xl border border-university-accent/20 bg-university-accent/5 p-4 shadow-sm sm:p-6"
+
   return (
-    <div className={isEditMode ? "space-y-4 rounded-2xl border border-university-accent/35 bg-university-accent/10 p-4 shadow-sm sm:p-6" : "space-y-4"}>
+    <div className={panelClassName}>
       {isEditMode && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative max-w-sm w-full">
