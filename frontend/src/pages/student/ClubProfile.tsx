@@ -256,7 +256,7 @@ function ClubProfile() {
 
             {activeTab === "Dashboard" ? (
                 <div className="mt-6">
-                    <ClubDashboard clubId={clubSlug} clubName={clubName} />
+                    <ClubDashboard clubId={clubSlug} clubName={clubName} clubImageUrl={profileImage ?? undefined} />
                 </div>
             ) : null}
 
