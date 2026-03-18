@@ -11,7 +11,7 @@ import type { CalendarEvent } from "./InteractiveCalendar";
 interface EventCardProps {
   event: CalendarEvent;
   onAddToCalendar?: (event: CalendarEvent) => void; // optional handler
-  onClick?: () => void; // click handler for the card
+  onClick?: () => void; 
 }
 
 export default function EventCard({ event, onAddToCalendar, onClick }: EventCardProps) {
@@ -47,7 +47,7 @@ export default function EventCard({ event, onAddToCalendar, onClick }: EventCard
         <CardFooter>
           <button
             onClick={() => onAddToCalendar?.(event)}
-            className="px-2 py-1 bg-red-400 text-white text-xs rounded"
+            className="px-3 py-1.5 bg-coral text-white text-xs font-medium rounded-md hover:bg-coral/90 transition-colors"
           >
             Add to calendar
           </button>
