@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { ThemedDatePicker } from "@/components/ui/themed-date-picker"
+import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker"
 import { Textarea } from "@/components/ui/textarea"
 import { Pencil, Plus, Upload, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
@@ -171,7 +171,10 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                     clearError("startDate")
                   }}
                 />
-                <Input type="time" value={startTime} onChange={(event) => { setStartTime(event.target.value); clearError("startTime") }} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+                <ThemedTimePicker
+                  value={startTime}
+                  onChange={(nextValue) => { setStartTime(nextValue); clearError("startTime") }}
+                />
               </div>
               {errors.startDate || errors.startTime ? <p className="text-xs text-red-500">{errors.startDate || errors.startTime}</p> : null}
             </div>
@@ -185,7 +188,10 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                     clearError("endDate")
                   }}
                 />
-                <Input type="time" value={endTime} onChange={(event) => { setEndTime(event.target.value); clearError("endTime") }} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+                <ThemedTimePicker
+                  value={endTime}
+                  onChange={(nextValue) => { setEndTime(nextValue); clearError("endTime") }}
+                />
               </div>
               {errors.endDate || errors.endTime ? <p className="text-xs text-red-500">{errors.endDate || errors.endTime}</p> : null}
             </div>
