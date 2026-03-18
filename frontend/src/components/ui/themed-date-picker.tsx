@@ -176,6 +176,17 @@ export function ThemedTimePicker({
     return () => document.removeEventListener("mousedown", handleOutsideClick)
   }, [])
 
+  const updateParts = (changes: Partial<TimeParts>) => {
+    setParts((previous) => {
+      const next = { ...previous, ...changes }
+      onChange(toTimeString(next))
+      return next
+    })
+  }
+
+  const period = parts.hour >= 12 ? "PM" : "AM"
+  const hour12 = parts.hour % 12 === 0 ? 12 : parts.hour % 12
+
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       <button
