@@ -82,6 +82,40 @@ export function ThemedDatePicker({
         <span>{value ? toDisplayString(parts) : placeholder}</span>
         <CalendarDays className="h-3.5 w-3.5 text-university-accent" />
       </button>
+
+      {isOpen && (
+        <div className="absolute z-30 mt-1 w-full min-w-[220px] rounded-lg border border-university-accent/30 bg-white p-2 shadow-md">
+          <div className="grid grid-cols-3 gap-1.5">
+            <select
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
+              value={parts.month}
+              onChange={(event) => updateParts({ month: Number(event.target.value) })}
+            >
+              {MONTH_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+            <select
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
+              value={parts.day}
+              onChange={(event) => updateParts({ day: Number(event.target.value) })}
+            >
+              {Array.from({ length: getDaysInMonth(parts.year, parts.month) }, (_, i) => i + 1).map((day) => (
+                <option key={day} value={day}>{day}</option>
+              ))}
+            </select>
+            <select
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
+              value={parts.year}
+              onChange={(event) => updateParts({ year: Number(event.target.value) })}
+            >
+              {yearOptions.map((year) => (
+                <option key={year} value={year}>{year}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
