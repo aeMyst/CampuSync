@@ -24,14 +24,21 @@ export default function EventsSidebar({
     <div className="rounded-lg border-2 border-coral bg-white p-4 space-y-4 flex flex-col">
       <h3 className="text-sm font-bold text-gray-900">Upcoming</h3>
       <div className="space-y-3 max-h-96 overflow-y-auto flex-1">
-        {events.map((event) => (
-          <EventCard
-            key={event.id}
-            event={event}
-            onAddToCalendar={onAddToCalendar}
-            onClick={() => handleEventClick(event)}
-          />
-        ))}
+        {events.length > 0 ? (
+          events.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              onAddToCalendar={onAddToCalendar}
+              onClick={() => handleEventClick(event)}
+            />
+          ))
+        ) : (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <p className="text-sm text-gray-500">No upcoming events</p>
+            <p className="text-xs text-gray-400 mt-1">Events will appear here soon</p>
+          </div>
+        )}
       </div>
       <button
         onClick={onViewAll}
