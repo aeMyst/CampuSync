@@ -1,3 +1,5 @@
+import { Check } from "lucide-react"
+
 interface UpcomingEventHighlightProps {
   title: string
   datetime: string
@@ -18,6 +20,15 @@ export default function UpcomingEventHighlight({
       <div>
         <h3 className="text-lg font-bold text-gray-900">{title}</h3>
         <p className="text-sm text-gray-500 mt-1">{datetime}</p>
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        <div className="rounded-lg bg-red-500/20 p-4 text-center">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <Check className="h-5 w-5 text-red-600" />
+            <span className="text-xl font-bold text-red-600">{rsvpCount}</span>
+          </div>
+          <p className="text-xs font-medium text-gray-600">RSVPs</p>
+        </div>
       </div>
     </div>
   )
