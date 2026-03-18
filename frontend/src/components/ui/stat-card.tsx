@@ -5,3 +5,13 @@ interface StatCardProps {
   label: string
   value: number | string
 }
+
+export default function StatCard({ icon: Icon, label, value }: StatCardProps) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-coral bg-coral/15 p-6 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-coral text-white [&>svg]:h-7 [&>svg]:w-7">
+        <Icon />
+      </div>
+    </div>
+  )
+}
