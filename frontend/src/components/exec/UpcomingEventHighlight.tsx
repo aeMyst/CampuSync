@@ -45,13 +45,14 @@ export default function UpcomingEventHighlight({
               <span className="text-2xl font-bold leading-none">{rsvpCount}</span>
             </div>
           </div>
-          <p className="text-xs font-medium text-gray-600">RSVPs</p>
-        </div>
-        <div className={`relative rounded-lg p-4 text-center transition-all ${isHighest(reactionsCount) ? "bg-red-400/30 ring-2 ring-coral scale-105" : "bg-red-400/20"}`}>
-          {isHighest(reactionsCount) && <div className="absolute top-2 right-2 bg-coral text-white text-xs font-bold px-2 py-0.5 rounded-full">Top</div>}
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Heart className="h-5 w-5 text-coral" />
-            <span className="text-xl font-bold text-coral">{reactionsCount}</span>
+          <div className="flex-1 rounded-lg bg-coral flex items-center gap-3 px-3 py-2 text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20">
+              <Heart className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-xs font-medium">Reactions</p>
+              <span className="text-2xl font-bold leading-none">{reactionsCount}</span>
+            </div>
           </div>
           <p className="text-xs font-medium text-gray-600">Reactions</p>
         </div>
