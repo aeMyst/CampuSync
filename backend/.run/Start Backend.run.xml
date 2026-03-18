@@ -2,6 +2,7 @@
   <configuration default="false" name="Start Backend" type="Application" factoryName="Application">
     <envs>
       <env name="SPRING_DATASOURCE_URL" value="jdbc:postgresql://localhost:5432/campusync" />
+      <env name="SEAWEEDFS_FILER_URL" value="http://localhost:8888" />
     </envs>
     <option name="MAIN_CLASS_NAME" value="com.campusync.backend.BackendApplication" />
     <module name="backend" />
