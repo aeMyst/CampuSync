@@ -1,12 +1,6 @@
+import { Calendar, Globe, MapPin, Search, Users } from "lucide-react";
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Globe, Calendar, Users, Search, MapPin } from "lucide-react";
-import {
-  NavigationMenu,
-  NavigationMenuList,
-  NavigationMenuItem,
-  NavigationMenuLink,
-} from "@/components/ui/navigation-menu";
 
 interface NavItem {
   label: string;
@@ -46,10 +40,10 @@ const Navbar: React.FC = () => {
   // styles based on if the item is selected or not
   const getLinkClass = (path: string) => {
     const baseClass =
-      "flex items-center gap-2 w-full text-left px-3 py-2 rounded-md transition-colors";
+      "flex items-center gap-3 text-left px-4 py-2.5 rounded-xl whitespace-nowrap w-full relative overflow-hidden transition-all duration-300 ease-out hover:translate-x-1 hover:scale-[1.02] active:scale-[0.98]";
     const activeClass = isActive(path)
-      ? "bg-white text-university-accent"
-      : "hover:bg-white hover:text-university-accent";
+      ? "bg-white text-university-accent shadow-md"
+      : "hover:bg-white hover:text-university-accent hover:shadow-md";
     return `${baseClass} ${activeClass}`;
   };
 
@@ -58,12 +52,12 @@ const Navbar: React.FC = () => {
       {
         label: "Global Calendar",
         href: "/student/global-calendar",
-        icon: <Globe size={20} className="text-current" />,
+        icon: <Globe size={20} className="text-current transition-transform duration-300 group-hover:scale-110" />,
       },
       {
         label: "Calendar",
         href: "/student/my-calendar",
-        icon: <Calendar size={20} className="text-current" />,
+        icon: <Calendar size={20} className="text-current transition-transform duration-300 group-hover:scale-110" />,
       },
     ],
   };
@@ -72,17 +66,17 @@ const Navbar: React.FC = () => {
       {
         label: "Following",
         href: "/student/following",
-        icon: <Users size={20} className="text-current" />,
+        icon: <Users size={20} className="text-current transition-transform duration-300 group-hover:scale-110" />,
       },
       {
         label: "Explore",
         href: "/student/explore",
-        icon: <Search size={20} className="text-current" />,
+        icon: <Search size={20} className="text-current transition-transform duration-300 group-hover:scale-110" />,
       },
       {
         label: "My Clubs",
         href: "/student/my-clubs",
-        icon: <MapPin size={20} className="text-current" />,
+        icon: <MapPin size={20} className="text-current transition-transform duration-300 group-hover:scale-110" />,
       },
     ],
   };
@@ -191,32 +185,26 @@ const Navbar: React.FC = () => {
   const groupedEvents = groupEventsByDate(mockUpcomingEvents);
 
   return (
-    <nav className="left-0 top-0 mx-6 h-[calc(100%-1rem)] w-60 bg-university-accent text-white font-medium border-r shadow-sm overflow-y-auto rounded-2xl">
-      <div className="p-3 space-y-4">
+    <nav className="left-0 top-0 mx-6 h-[calc(100%-1rem)] w-64 bg-university-accent text-white font-medium border-r overflow-y-auto rounded-2xl shadow-lg transition-shadow duration-300 hover:shadow-xl">
+      <div className="py-3 space-y-4">
         {/* Calendar Items */}
-        <NavigationMenu className="w-full justify-start">
-          <NavigationMenuList className="flex flex-col space-y-2 !w-full ">
-            {calendarNavigation.items.map((item) => (
-              <NavigationMenuItem key={item.href} className="w-full">
-                <NavigationMenuLink asChild>
-                  <Link to={item.href} className={getLinkClass(item.href)}>
-                    <span className="w-4 flex justify-center text-current">
-                      {item.icon}
-                    </span>
-                    <span className="flex-1 text-sm">{item.label}</span>
-                  </Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            ))}
-          </NavigationMenuList>
-        </NavigationMenu>
+        <div className="px-3 space-y-2">
+          {calendarNavigation.items.map((item) => (
+            <Link key={item.href} to={item.href} className={`group ${getLinkClass(item.href)}`}>
+              <span className="w-5 flex justify-center text-current">
+                {item.icon}
+              </span>
+              <span className="text-sm">{item.label}</span>
+            </Link>
+          ))}
+        </div>
 
         {/* Divider */}
-        <div className="border-t border-white border-opacity-20"></div>
+        <div className="mx-4 border-t border-white border-opacity-20 transition-opacity duration-300"></div>
 
         {/* Upcoming Events Section */}
-        <div className="space-y-3 px-3 bg-white rounded-2xl">
-          <h3 className="text-sm font-semibold text-university-accent py-1 uppercase tracking-wide">
+        <div className="mx-3 space-y-3 px-4 py-3 bg-white rounded-2xl transition-shadow duration-300 hover:shadow-lg">
+          <h3 className="text-sm font-semibold text-university-accent uppercase tracking-wide">
             Upcoming Events
           </h3>
           <div className="space-y-3">
@@ -228,7 +216,7 @@ const Navbar: React.FC = () => {
                 {events.map((event) => (
                   <div
                     key={event.id}
-                    className="hover:opacity-80 transition-opacity cursor-pointer"
+                    className="cursor-pointer transition-all duration-200 ease-out hover:opacity-90 hover:translate-x-1 hover:bg-gray-50 -mx-2 px-2 py-1 rounded-lg"
                   >
                     <div className="text-university-accent text-sm font-bold">
                       {event.startAt}
@@ -248,39 +236,33 @@ const Navbar: React.FC = () => {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-white border-opacity-20"></div>
+        <div className="mx-4 border-t border-white border-opacity-20 transition-opacity duration-300"></div>
 
-        {/* Calendar Items */}
-        <NavigationMenu className="w-full justify-start">
-          <NavigationMenuList className="flex flex-col space-y-2 !w-full">
-            {mainNavigation.items.map((item) => (
-              <NavigationMenuItem key={item.href} className="w-full">
-                <NavigationMenuLink asChild>
-                  <Link to={item.href} className={getLinkClass(item.href)}>
-                    <span className="w-4 flex justify-center text-current">
-                      {item.icon}
-                    </span>
-                    <span className="flex-1 text-sm">{item.label}</span>
-                  </Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            ))}
-          </NavigationMenuList>
-        </NavigationMenu>
+        {/* Main Navigation Items */}
+        <div className="px-3 space-y-2">
+          {mainNavigation.items.map((item) => (
+            <Link key={item.href} to={item.href} className={`group ${getLinkClass(item.href)}`}>
+              <span className="w-5 flex justify-center text-current">
+                {item.icon}
+              </span>
+              <span className="text-sm">{item.label}</span>
+            </Link>
+          ))}
+        </div>
 
         {/* Divider */}
-        <div className="border-t border-white border-opacity-20"></div>
+        <div className="mx-4 border-t border-white border-opacity-20 transition-opacity duration-300"></div>
 
         {/* Executive Member Section */}
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-white text-opacity-80 px-3 py-1 uppercase tracking-wide">
+          <h3 className="text-sm font-semibold text-white text-opacity-80 px-4 uppercase tracking-wide">
             Executive Member
           </h3>
-          <div className="space-y-2">
+          <div className="mx-3 space-y-2">
             {mockExecutiveClubs.map((club) => (
               <div
                 key={club.id}
-                className="mx-3 bg-white bg-opacity-10 rounded-lg p-2 border border-white border-opacity-20 hover:bg-opacity-20 transition-colors cursor-pointer h-20 flex flex-col justify-between"
+                className="bg-white rounded-xl px-4 py-3 cursor-pointer h-20 flex flex-col justify-between transition-all duration-300 ease-out hover:bg-gray-50 hover:shadow-md hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <div className="text-university-accent text-sm font-medium truncate">
                   {club.name}
@@ -294,9 +276,6 @@ const Navbar: React.FC = () => {
             ))}
           </div>
         </div>
-
-        {/* Divider */}
-        <div className="border-t border-white border-opacity-20"></div>
 
         {/* Role-Based Sections */}
         {/* {roleBasedSections.map((section, idx) => (
