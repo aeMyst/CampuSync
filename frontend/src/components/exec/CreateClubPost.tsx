@@ -93,15 +93,15 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Starts</p>
               <div className="grid grid-cols-2 gap-1.5">
-                <Input value={startDate} onChange={(event) => setStartDate(event.target.value)} placeholder="2/25/2026" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400" />
-                <Input value={startTime} onChange={(event) => setStartTime(event.target.value)} placeholder="2:00PM" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400" />
+                <Input value={startDate} onChange={(event) => setStartDate(event.target.value)} placeholder="2/25/2026" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+                <Input value={startTime} onChange={(event) => setStartTime(event.target.value)} placeholder="2:00PM" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
               </div>
             </div>
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Ends</p>
               <div className="grid grid-cols-2 gap-1.5">
-                <Input value={endDate} onChange={(event) => setEndDate(event.target.value)} placeholder="2/25/2026" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400" />
-                <Input value={endTime} onChange={(event) => setEndTime(event.target.value)} placeholder="3:30PM" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400" />
+                <Input value={endDate} onChange={(event) => setEndDate(event.target.value)} placeholder="2/25/2026" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+                <Input value={endTime} onChange={(event) => setEndTime(event.target.value)} placeholder="3:30PM" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
               </div>
             </div>
             <div className="space-y-1">
@@ -131,7 +131,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             </div>
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Location</p>
-              <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="ENG 228" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400" />
+              <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="ENG 228" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
             </div>
           </div>
           <div
@@ -162,7 +162,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Description..."
-            className="min-h-48 resize-none text-sm"
+            className="min-h-48 resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
           />
           {isTagPickerOpen && (
             <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/20 bg-university-accent/5 p-3">
