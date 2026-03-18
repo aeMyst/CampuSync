@@ -37,11 +37,16 @@ const toDisplayString = ({ year, month, day }: DateParts) => {
   return `${monthLabel} ${day}, ${year}`
 }
 
-// ─── Time utilities (prefixed to avoid collision with date utilities) ─────────
-
 interface TimeParts {
   hour: number
   minute: number
+}
+
+interface ThemedTimePickerProps {
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  className?: string
 }
 
 const toTimeParts = (value: string): TimeParts => {
