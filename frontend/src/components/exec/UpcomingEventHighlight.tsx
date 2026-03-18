@@ -17,32 +17,11 @@ export default function UpcomingEventHighlight({
   commentsCount,
 }: UpcomingEventHighlightProps) {
   return (
-    <Card className="rounded-lg bg-coral/70 p-3 overflow-hidden border-0 shadow-none">
-      {/* Image + Stats row */}
-      <div className="flex gap-3">
-        <div className="flex-1 rounded-lg bg-white/20 p-1">
-          <EventCard event={event} showAddToCalendar={false} />
-        </div>
-
-        {/* Stacked stats */}
-        <div className="flex flex-col gap-2 w-36 shrink-0 rounded-lg bg-coral/40 p-1">
-          <div className="flex-1 rounded-lg bg-red-700/80 flex items-center gap-3 px-3 py-2 text-white">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20">
-              <Check className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-xs font-medium">RSVPs</p>
-              <span className="text-2xl font-bold leading-none">{rsvpCount}</span>
-            </div>
-          </div>
-          <div className="flex-1 rounded-lg bg-red-800/80 flex items-center gap-3 px-3 py-2 text-white">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/25">
-              <Heart className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-xs font-medium">Reactions</p>
-              <span className="text-2xl font-bold leading-none">{reactionsCount}</span>
-            </div>
+    <Card className="rounded-lg bg-coral/70 overflow-hidden border-0 shadow-none">
+      <CardContent className="p-3">
+        <div className="flex gap-3">
+          <div className="flex-1">
+            <EventCard event={event} showAddToCalendar={false} embedded />
           </div>
 
           <div className="flex flex-col gap-2 w-36 shrink-0">
