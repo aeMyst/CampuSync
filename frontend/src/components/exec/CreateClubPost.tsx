@@ -13,8 +13,10 @@ interface CreateClubPostProps {
 
 export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: CreateClubPostProps) {
   const [eventName, setEventName] = useState("")
-  const [startValue, setStartValue] = useState("")
-  const [endValue, setEndValue] = useState("")
+  const [startDate, setStartDate] = useState("")
+  const [startTime, setStartTime] = useState("")
+  const [endDate, setEndDate] = useState("")
+  const [endTime, setEndTime] = useState("")
   const [location, setLocation] = useState("")
   const [description, setDescription] = useState("")
   const [isRecurring, setIsRecurring] = useState(true)
@@ -37,8 +39,20 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             className="h-12 text-3xl font-bold"
           />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-            <Input value={startValue} onChange={(event) => setStartValue(event.target.value)} placeholder="Start" />
-            <Input value={endValue} onChange={(event) => setEndValue(event.target.value)} placeholder="End" />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-gray-900">Starts</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Input value={startDate} onChange={(event) => setStartDate(event.target.value)} placeholder="2/25/2026" />
+                <Input value={startTime} onChange={(event) => setStartTime(event.target.value)} placeholder="2:00PM" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-gray-900">Ends</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Input value={endDate} onChange={(event) => setEndDate(event.target.value)} placeholder="2/25/2026" />
+                <Input value={endTime} onChange={(event) => setEndTime(event.target.value)} placeholder="3:30PM" />
+              </div>
+            </div>
             <div className="space-y-2 md:col-span-1">
               <div className="flex items-center gap-2">
                 <p className="text-sm font-semibold text-gray-900">Recurring</p>
