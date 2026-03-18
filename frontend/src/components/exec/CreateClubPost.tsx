@@ -129,6 +129,10 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               </div>
             </div>
             <div className="space-y-1">
+              <p className="text-sm font-semibold text-gray-900">Location</p>
+              <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="ENG 228" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+            </div>
+            <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Recurring</p>
               <div className="flex items-center gap-2 pt-1">
                 <button
@@ -152,10 +156,6 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                   </button>
                 ))}
               </div>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-gray-900">Location</p>
-              <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="ENG 228" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
             </div>
           </div>
           <div
