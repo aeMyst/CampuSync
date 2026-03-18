@@ -12,6 +12,11 @@ export default function EventsSidebar({
   onAddToCalendar,
   onEventClick,
 }: EventsSidebarProps) {
+  const handleEventClick = (event: CalendarEvent) => {
+    console.log("Event card clicked:", event)
+    onEventClick?.(event)
+  }
+
   return (
     <div className="rounded-lg border-2 border-coral bg-white p-4 space-y-4">
       <h3 className="text-sm font-bold text-gray-900">Upcoming</h3>
@@ -21,6 +26,7 @@ export default function EventsSidebar({
             key={event.id}
             event={event}
             onAddToCalendar={onAddToCalendar}
+            onClick={() => handleEventClick(event)}
           />
         ))}
       </div>
