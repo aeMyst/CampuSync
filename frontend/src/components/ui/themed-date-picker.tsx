@@ -17,3 +17,19 @@ const MONTH_OPTIONS = [
   { value: 7, label: "Jul" }, { value: 8, label: "Aug" }, { value: 9, label: "Sep" },
   { value: 10, label: "Oct" }, { value: 11, label: "Nov" }, { value: 12, label: "Dec" },
 ]
+
+const getDaysInMonth = (year: number, month: number) => new Date(year, month, 0).getDate()
+
+const toParts = (value: string): DateParts => {
+  const parsed = value ? new Date(`${value}T00:00:00`) : new Date()
+  const date = Number.isNaN(parsed.getTime()) ? new Date() : parsed
+  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() }
+}
+
+const toDateString = ({ year, month, day }: DateParts) =>
+  `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+
+const toDisplayString = ({ year, month, day }: DateParts) => {
+  const monthLabel = MONTH_OPTIONS.find((option) => option.value === month)?.label ?? ""
+  return `${monthLabel} ${day}, ${year}`
+}
