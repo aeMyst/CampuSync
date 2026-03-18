@@ -1,4 +1,5 @@
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
 
 interface CreateClubPostProps {
   open: boolean
@@ -15,6 +16,10 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
         <div className="mb-6 flex items-center gap-3">
           <img src={clubImageUrl || "https://placehold.co/64x64/png"} alt={clubName} className="h-12 w-12 rounded-full border" />
           <p className="text-2xl font-semibold text-gray-900">{clubName}</p>
+        </div>
+
+        <div className="space-y-4">
+          <Input placeholder="Event Name" className="h-12 text-3xl font-bold" />
         </div>
       </DialogContent>
     </Dialog>
