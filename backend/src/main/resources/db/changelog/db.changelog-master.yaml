@@ -31,3 +31,5 @@ databaseChangeLog:
       file: db/changelog/changes/013-club-table.yaml
   - include:
       file: db/changelog/changes/014-club-memberships.yaml
+  - include:
+      file: db/changelog/changes/015-user-profile-picture.yaml
