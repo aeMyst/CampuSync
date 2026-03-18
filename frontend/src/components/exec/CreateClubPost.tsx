@@ -31,6 +31,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             Event image upload area
           </div>
           <Textarea placeholder="Description..." className="min-h-56" />
+          <Input placeholder="Tags" />
         </div>
       </DialogContent>
     </Dialog>
