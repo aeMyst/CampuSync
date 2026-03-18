@@ -165,7 +165,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             className="min-h-48 resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
           />
           {isTagPickerOpen && (
-            <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/20 bg-university-accent/5 p-3">
+            <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/30 bg-university-accent/5 p-3">
               {AVAILABLE_TAGS.map((tag) => (
                 <button
                   key={tag}
@@ -187,7 +187,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               <button
                 type="button"
                 onClick={() => setIsTagPickerOpen((v) => !v)}
-                className="flex items-center gap-1 rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:border-university-accent hover:text-university-accent"
+                className="flex items-center gap-1 rounded-full border border-university-accent/40 bg-university-accent/5 px-3 py-1 text-sm text-university-accent hover:bg-university-accent/10"
               >
                 Tags <Plus className="h-3 w-3" />
               </button>
