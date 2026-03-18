@@ -14,6 +14,16 @@ interface CreateClubPostProps {
   clubImageUrl?: string
 }
 
+interface CreateClubPostErrors {
+  eventName?: string
+  startDate?: string
+  startTime?: string
+  endDate?: string
+  endTime?: string
+  location?: string
+  description?: string
+}
+
 export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: CreateClubPostProps) {
   const [eventName, setEventName] = useState("")
   const [startDate, setStartDate] = useState("")
@@ -29,6 +39,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [isDragActive, setIsDragActive] = useState(false)
+  const [errors, setErrors] = useState<CreateClubPostErrors>({})
   const imageInputRef = useRef<HTMLInputElement>(null)
 
   const setImageFromFile = (file: File | null) => {
@@ -51,6 +62,32 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
 
   const toggleTag = (tag: string) =>
     setSelectedTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag])
+
+  const clearError = (field: keyof CreateClubPostErrors) => {
+    setErrors((previous) => ({ ...previous, [field]: undefined }))
+  }
+
+  const validateForm = () => {
+    const nextErrors: CreateClubPostErrors = {}
+    if (!eventName.trim()) nextErrors.eventName = "Event name is required"
+    if (!startDate) nextErrors.startDate = "Start date is required"
+    if (!startTime) nextErrors.startTime = "Start time is required"
+    if (!endDate) nextErrors.endDate = "End date is required"
+    if (!endTime) nextErrors.endTime = "End time is required"
+    if (!location.trim()) nextErrors.location = "Location is required"
+    if (!description.trim()) nextErrors.description = "Description is required"
+
+    if (startDate && startTime && endDate && endTime) {
+      const start = new Date(`${startDate}T${startTime}`)
+      const end = new Date(`${endDate}T${endTime}`)
+      if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && end <= start) {
+        nextErrors.endTime = "End must be after start"
+      }
+    }
+
+    setErrors(nextErrors)
+    return Object.keys(nextErrors).length === 0
+  }
 
   const handleImageDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault()
@@ -79,6 +116,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
     setSelectedTags([])
     setIsTagPickerOpen(false)
     setImageFromFile(null)
+    setErrors({})
   }
 
   const handleDialogOpenChange = (nextOpen: boolean) => {
@@ -87,6 +125,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
   }
 
   const handlePost = () => {
+    if (!validateForm()) return
     onOpenChange(false)
     resetForm()
   }
@@ -108,29 +147,36 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             <Pencil className="h-5 w-5 shrink-0 text-gray-300 group-focus-within:text-university-accent transition-colors" />
             <Input
               value={eventName}
-              onChange={(event) => setEventName(event.target.value)}
+              onChange={(event) => {
+                setEventName(event.target.value)
+                clearError("eventName")
+              }}
               placeholder="Event Name"
               className="h-12 border-none px-0 text-4xl font-bold leading-none text-gray-900 shadow-none placeholder:text-gray-300 focus-visible:ring-0 sm:text-5xl"
             />
           </div>
+          {errors.eventName ? <p className="text-xs text-red-500">{errors.eventName}</p> : null}
           <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_1fr_auto_1fr]">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Starts</p>
               <div className="grid grid-cols-2 gap-1.5">
-                <Input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
-                <Input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+                <Input type="date" value={startDate} onChange={(event) => { setStartDate(event.target.value); clearError("startDate") }} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+                <Input type="time" value={startTime} onChange={(event) => { setStartTime(event.target.value); clearError("startTime") }} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
               </div>
+              {errors.startDate || errors.startTime ? <p className="text-xs text-red-500">{errors.startDate || errors.startTime}</p> : null}
             </div>
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Ends</p>
               <div className="grid grid-cols-2 gap-1.5">
-                <Input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
-                <Input type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+                <Input type="date" value={endDate} onChange={(event) => { setEndDate(event.target.value); clearError("endDate") }} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+                <Input type="time" value={endTime} onChange={(event) => { setEndTime(event.target.value); clearError("endTime") }} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
               </div>
+              {errors.endDate || errors.endTime ? <p className="text-xs text-red-500">{errors.endDate || errors.endTime}</p> : null}
             </div>
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Location</p>
-              <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="ENG 228" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+              <Input value={location} onChange={(event) => { setLocation(event.target.value); clearError("location") }} placeholder="ENG 228" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+              {errors.location ? <p className="text-xs text-red-500">{errors.location}</p> : null}
             </div>
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Recurring</p>
@@ -199,10 +245,14 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
           />
           <Textarea
             value={description}
-            onChange={(event) => setDescription(event.target.value)}
+            onChange={(event) => {
+              setDescription(event.target.value)
+              clearError("description")
+            }}
             placeholder="Description..."
             className="min-h-48 resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
           />
+          {errors.description ? <p className="-mt-2 text-xs text-red-500">{errors.description}</p> : null}
           {isTagPickerOpen && (
             <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/30 bg-university-accent/5 p-3">
               {AVAILABLE_TAGS.map((tag) => (
