@@ -33,18 +33,17 @@ export default function UpcomingEventHighlight({
             </div>
           )}
         </div>
-        <div className={`${engagementColor} rounded-full px-3 py-1 text-xs font-semibold text-white whitespace-nowrap ml-2`}>
-          {engagementLevel}
-        </div>
-      </div>
 
-      <div className="w-full h-px bg-coral/20" />
-      <div className="grid grid-cols-3 gap-3">
-        <div className={`relative rounded-lg p-4 text-center transition-all ${isHighest(rsvpCount) ? "bg-red-500/30 ring-2 ring-coral scale-105" : "bg-red-500/20"}`}>
-          {isHighest(rsvpCount) && <div className="absolute top-2 right-2 bg-coral text-white text-xs font-bold px-2 py-0.5 rounded-full">Top</div>}
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Check className="h-5 w-5 text-red-600" />
-            <span className="text-xl font-bold text-red-600">{rsvpCount}</span>
+        {/* Stacked stats */}
+        <div className="flex flex-col gap-2 p-2 w-36 shrink-0">
+          <div className="flex-1 rounded-lg bg-red-500/80 flex items-center gap-3 px-3 py-2 text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20">
+              <Check className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-xs font-medium">RSVPs</p>
+              <span className="text-2xl font-bold leading-none">{rsvpCount}</span>
+            </div>
           </div>
           <p className="text-xs font-medium text-gray-600">RSVPs</p>
         </div>
