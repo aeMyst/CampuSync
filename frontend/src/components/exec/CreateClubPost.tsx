@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Pencil, Plus, Upload, X } from "lucide-react"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 const AVAILABLE_TAGS = ["STEM", "Arts", "Sports", "Social", "Academic", "Gaming", "Volunteering", "Cultural"]
 
@@ -28,18 +28,37 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false)
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [isDragActive, setIsDragActive] = useState(false)
   const imageInputRef = useRef<HTMLInputElement>(null)
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] ?? null
+  const setImageFromFile = (file: File | null) => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview)
     setImageFile(file)
     setImagePreview(file ? URL.createObjectURL(file) : null)
   }
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setImageFromFile(e.target.files?.[0] ?? null)
+  }
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview) URL.revokeObjectURL(imagePreview)
+    }
+  }, [imagePreview])
 
   const clubInitials = clubName.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2)
 
   const toggleTag = (tag: string) =>
     setSelectedTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag])
+
+  const handleImageDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault()
+    setIsDragActive(false)
+    const file = event.dataTransfer.files?.[0] ?? null
+    if (!file || !file.type.startsWith("image/")) return
+    setImageFromFile(file)
+  }
 
   const resetForm = () => {
     setEventName("")
@@ -53,8 +72,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
     setRecurringUnit("Weekly")
     setSelectedTags([])
     setIsTagPickerOpen(false)
-    setImageFile(null)
-    setImagePreview(null)
+    setImageFromFile(null)
   }
 
   const handleDialogOpenChange = (nextOpen: boolean) => {
@@ -122,7 +140,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                     key={option}
                     type="button"
                     onClick={() => setRecurringUnit(option)}
-                    className={`flex-1 rounded-sm px-2 py-1 text-xs ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent"}`}
+                    className={`flex-1 rounded-sm px-2 py-1 text-xs transition-colors ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}
                   >
                     {option}
                   </button>
@@ -136,7 +154,13 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
           </div>
           <div
             onClick={() => imageInputRef.current?.click()}
-            className="relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed border-university-accent/60 bg-university-accent/5 p-8 text-center hover:bg-university-accent/10 transition-colors"
+            onDragOver={(event) => {
+              event.preventDefault()
+              setIsDragActive(true)
+            }}
+            onDragLeave={() => setIsDragActive(false)}
+            onDrop={handleImageDrop}
+            className={`relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed p-8 text-center transition-colors ${isDragActive ? "border-university-accent bg-university-accent/10" : "border-university-accent/60 bg-university-accent/5 hover:bg-university-accent/10"}`}
           >
             {imagePreview ? (
               <>
