@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
+import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
 import { mockExecutives } from "@/components/exec/mockExecutives";
 import { Input } from "@/components/ui/input";
@@ -35,6 +36,7 @@ function ClubProfile() {
     const [isFollowing, setIsFollowing] = useState(false);
     const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives">("Executives");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
 
     // Get role from shared context (set via TopNav role badge)
     const { isExecMode } = useRole();
@@ -257,6 +259,7 @@ function ClubProfile() {
                         <div className="flex justify-end">
                             <Button
                                 type="button"
+                                onClick={() => setIsCreatePostOpen(true)}
                                 className="h-10 rounded-md border border-university-accent/50 bg-university-accent/10 px-4 text-sm text-university-accent hover:bg-university-accent/20"
                             >
                                 Create Post
@@ -277,6 +280,13 @@ function ClubProfile() {
             ) : null}
 
             {/* Edit Club Profile Modal */}
+            <CreateClubPost
+                open={isCreatePostOpen}
+                onOpenChange={setIsCreatePostOpen}
+                clubName={clubName}
+                clubImageUrl={profileImage ?? undefined}
+            />
+
             <EditClubModal
                 isOpen={isEditModalOpen}
                 onClose={() => setIsEditModalOpen(false)}
