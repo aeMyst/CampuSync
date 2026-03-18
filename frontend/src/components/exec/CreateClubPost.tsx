@@ -41,8 +41,34 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
   const toggleTag = (tag: string) =>
     setSelectedTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag])
 
+  const resetForm = () => {
+    setEventName("")
+    setStartDate("")
+    setStartTime("")
+    setEndDate("")
+    setEndTime("")
+    setLocation("")
+    setDescription("")
+    setIsRecurring(true)
+    setRecurringUnit("Weekly")
+    setSelectedTags([])
+    setIsTagPickerOpen(false)
+    setImageFile(null)
+    setImagePreview(null)
+  }
+
+  const handleDialogOpenChange = (nextOpen: boolean) => {
+    onOpenChange(nextOpen)
+    if (!nextOpen) resetForm()
+  }
+
+  const handlePost = () => {
+    onOpenChange(false)
+    resetForm()
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogContent className="w-[min(92vw,_900px)] sm:max-w-[900px] max-h-[90vh] overflow-y-auto rounded-2xl border-university-accent/20 bg-white p-6 sm:p-8">
         <DialogTitle className="sr-only">Create club post</DialogTitle>
         <div className="mb-4 flex items-center gap-3 pr-8">
@@ -172,7 +198,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                 </span>
               ))}
             </div>
-            <Button className="bg-university-accent hover:bg-university-accent/90">Post</Button>
+            <Button onClick={handlePost} className="bg-university-accent hover:bg-university-accent/90">Post</Button>
           </div>
         </div>
       </DialogContent>
