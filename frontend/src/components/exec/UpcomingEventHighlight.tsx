@@ -63,8 +63,19 @@ export default function UpcomingEventHighlight({
               <span className="text-2xl font-bold leading-none">{commentsCount}</span>
             </div>
           </div>
-          <p className="text-xs font-medium text-gray-600">Comments</p>
         </div>
+      </div>
+
+      {/* Event info below */}
+      <div className="px-1 py-2 text-white">
+        <h3 className="text-sm font-bold">{title}</h3>
+        <p className="text-xs text-white/70 mt-0.5">{datetime}</p>
+        {location && (
+          <div className="flex items-center gap-1 text-xs text-white/70 mt-0.5">
+            <MapPin className="h-3 w-3" />
+            {location}
+          </div>
+        )}
       </div>
     </div>
   )
