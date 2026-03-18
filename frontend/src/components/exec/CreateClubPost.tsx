@@ -26,6 +26,9 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             <Input placeholder="Recurring" />
             <Input placeholder="Location" />
           </div>
+          <div className="rounded-xl border border-dashed border-university-accent/40 bg-university-accent/5 p-8 text-center text-sm text-gray-500">
+            Event image upload area
+          </div>
         </div>
       </DialogContent>
     </Dialog>
