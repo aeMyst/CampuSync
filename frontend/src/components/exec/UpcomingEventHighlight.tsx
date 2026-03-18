@@ -1,4 +1,4 @@
-import { Heart, Check } from "lucide-react"
+import { Heart, MessageCircle, Check } from "lucide-react"
 
 interface UpcomingEventHighlightProps {
   title: string
@@ -35,6 +35,13 @@ export default function UpcomingEventHighlight({
             <span className="text-xl font-bold text-coral">{reactionsCount}</span>
           </div>
           <p className="text-xs font-medium text-gray-600">Reactions</p>
+        </div>
+        <div className="rounded-lg bg-red-300/20 p-4 text-center">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <MessageCircle className="h-5 w-5 text-orange-600" />
+            <span className="text-xl font-bold text-orange-600">{commentsCount}</span>
+          </div>
+          <p className="text-xs font-medium text-gray-600">Comments</p>
         </div>
       </div>
     </div>
