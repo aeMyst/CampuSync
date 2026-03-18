@@ -15,7 +15,12 @@ interface ClubDashboardProps {
 
 export default function ClubDashboard({ clubId, clubName }: ClubDashboardProps) {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900">{clubName}'s Dashboard</h2>
+        <p className="text-sm text-gray-500 mt-1">Overview of your club's activity and upcoming events</p>
+      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="lg:col-span-2 space-y-6">
         <div className="grid grid-cols-2 gap-6">
           <StatCard
@@ -42,5 +47,6 @@ export default function ClubDashboard({ clubId, clubName }: ClubDashboardProps) 
 
       <EventsSidebar events={mockUpcomingEvents} />
     </div>
+  </div>
   )
 }
