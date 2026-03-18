@@ -1,6 +1,7 @@
 import { Users, UserCheck } from "lucide-react"
 import StatCard from "../ui/stat-card"
-import { mockClubStats } from "./mockClubData"
+import UpcomingEventHighlight from "./UpcomingEventHighlight"
+import { mockClubStats, mockUpcomingEvent } from "./mockClubData"
 
 interface ClubDashboardProps {
   clubId: string
@@ -23,6 +24,14 @@ export default function ClubDashboard({ clubId, clubName }: ClubDashboardProps) 
             value={mockClubStats.members}
           />
         </div>
+
+        <UpcomingEventHighlight
+          title={mockUpcomingEvent.title}
+          datetime={mockUpcomingEvent.datetime}
+          rsvpCount={mockUpcomingEvent.rsvpCount}
+          reactionsCount={mockUpcomingEvent.reactionsCount}
+          commentsCount={mockUpcomingEvent.commentsCount}
+        />
       </div>
     </div>
   )
