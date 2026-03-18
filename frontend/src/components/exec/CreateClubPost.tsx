@@ -72,10 +72,10 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                 <button
                   type="button"
                   onClick={() => setIsRecurring((value) => !value)}
-                  className={`relative h-5 w-10 rounded-full transition-colors ${isRecurring ? "bg-university-accent" : "bg-gray-300"}`}
+                  className={`relative h-6 w-11 overflow-hidden rounded-full transition-colors ${isRecurring ? "bg-university-accent" : "bg-gray-300"}`}
                   aria-pressed={isRecurring}
                 >
-                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${isRecurring ? "translate-x-5" : "translate-x-0.5"}`} />
+                  <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all ${isRecurring ? "left-6" : "left-1"}`} />
                 </button>
               </div>
               <div className="flex rounded-md border border-university-accent/40 bg-white p-0.5">
