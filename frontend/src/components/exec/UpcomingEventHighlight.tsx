@@ -1,4 +1,4 @@
-import { Check } from "lucide-react"
+import { Heart, Check } from "lucide-react"
 
 interface UpcomingEventHighlightProps {
   title: string
@@ -28,6 +28,13 @@ export default function UpcomingEventHighlight({
             <span className="text-xl font-bold text-red-600">{rsvpCount}</span>
           </div>
           <p className="text-xs font-medium text-gray-600">RSVPs</p>
+        </div>
+        <div className="rounded-lg bg-red-400/20 p-4 text-center">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <Heart className="h-5 w-5 text-coral" />
+            <span className="text-xl font-bold text-coral">{reactionsCount}</span>
+          </div>
+          <p className="text-xs font-medium text-gray-600">Reactions</p>
         </div>
       </div>
     </div>
