@@ -1,3 +1,6 @@
+import { CalendarDays } from "lucide-react"
+import { useState } from "react"
+
 interface DateParts {
   year: number
   month: number
@@ -32,4 +35,27 @@ const toDateString = ({ year, month, day }: DateParts) =>
 const toDisplayString = ({ year, month, day }: DateParts) => {
   const monthLabel = MONTH_OPTIONS.find((option) => option.value === month)?.label ?? ""
   return `${monthLabel} ${day}, ${year}`
+}
+
+export function ThemedDatePicker({
+  value,
+  onChange,
+  placeholder = "Select date",
+  className = "",
+}: ThemedDatePickerProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [parts, setParts] = useState<DateParts>(() => toParts(value))
+
+  return (
+    <div className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex h-8 w-full items-center justify-between rounded-md border border-gray-200 px-2 text-xs text-gray-700 hover:border-university-accent/50"
+      >
+        <span>{value ? toDisplayString(parts) : placeholder}</span>
+        <CalendarDays className="h-3.5 w-3.5 text-university-accent" />
+      </button>
+    </div>
+  )
 }
