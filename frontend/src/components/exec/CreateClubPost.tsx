@@ -34,7 +34,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl rounded-2xl border-university-accent/20 bg-white p-6 sm:p-8">
+      <DialogContent className="w-[min(92vw,_900px)] sm:max-w-[900px] max-h-[90vh] overflow-y-auto rounded-2xl border-university-accent/20 bg-white p-6 sm:p-8">
         <DialogTitle className="sr-only">Create club post</DialogTitle>
         <div className="mb-6 flex items-center gap-3">
           <img src={clubImageUrl || "https://placehold.co/64x64/png"} alt={clubName} className="h-12 w-12 rounded-full border" />
