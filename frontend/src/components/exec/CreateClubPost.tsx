@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -32,6 +33,10 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
           </div>
           <Textarea placeholder="Description..." className="min-h-56" />
           <Input placeholder="Tags" />
+        </div>
+
+        <div className="mt-6 flex justify-end">
+          <Button className="bg-university-accent hover:bg-university-accent/90">Post</Button>
         </div>
       </DialogContent>
     </Dialog>
