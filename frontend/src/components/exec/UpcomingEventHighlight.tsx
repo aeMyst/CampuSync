@@ -4,6 +4,7 @@ interface UpcomingEventHighlightProps {
   title: string
   datetime: string
   location?: string
+  imageUrl?: string
   rsvpCount: number
   reactionsCount: number
   commentsCount: number
@@ -13,6 +14,7 @@ export default function UpcomingEventHighlight({
   title,
   datetime,
   location,
+  imageUrl,
   rsvpCount,
   reactionsCount,
   commentsCount,
