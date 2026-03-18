@@ -42,13 +42,13 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
         </div>
 
         <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Pencil className="h-6 w-6 shrink-0 text-gray-400" />
+          <div className="group flex items-center gap-2 border-b-2 border-transparent hover:border-gray-200 focus-within:border-university-accent/50 transition-colors pb-1">
+            <Pencil className="h-5 w-5 shrink-0 text-gray-300 group-focus-within:text-university-accent transition-colors" />
             <Input
               value={eventName}
               onChange={(event) => setEventName(event.target.value)}
               placeholder="Event Name"
-              className="h-12 border-none px-0 text-3xl font-bold shadow-none focus-visible:ring-0"
+              className="h-12 border-none px-0 text-3xl font-bold text-gray-900 shadow-none placeholder:text-gray-300 focus-visible:ring-0"
             />
           </div>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
