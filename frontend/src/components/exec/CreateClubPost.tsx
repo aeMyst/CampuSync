@@ -2,7 +2,10 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { Plus, X } from "lucide-react"
 import { useState } from "react"
+
+const AVAILABLE_TAGS = ["STEM", "Arts", "Sports", "Social", "Academic", "Gaming", "Volunteering", "Cultural"]
 
 interface CreateClubPostProps {
   open: boolean
@@ -21,6 +24,11 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
   const [description, setDescription] = useState("")
   const [isRecurring, setIsRecurring] = useState(true)
   const [recurringUnit, setRecurringUnit] = useState<"Daily" | "Weekly" | "Monthly">("Weekly")
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [isTagPickerOpen, setIsTagPickerOpen] = useState(false)
+
+  const toggleTag = (tag: string) =>
+    setSelectedTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -89,7 +97,39 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             placeholder="Description..."
             className="min-h-56"
           />
-          <Input placeholder="Tags" />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsTagPickerOpen((v) => !v)}
+              className="flex items-center gap-1 rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:border-university-accent hover:text-university-accent"
+            >
+              Tags <Plus className="h-3 w-3" />
+            </button>
+            {selectedTags.map((tag) => (
+              <span key={tag} className="flex items-center gap-1 rounded-full bg-university-accent px-3 py-1 text-sm text-white">
+                {tag}
+                <button type="button" onClick={() => toggleTag(tag)} aria-label={`Remove ${tag}`}><X className="h-3 w-3" /></button>
+              </span>
+            ))}
+          </div>
+          {isTagPickerOpen && (
+            <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/20 bg-university-accent/5 p-3">
+              {AVAILABLE_TAGS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => toggleTag(tag)}
+                  className={`rounded-full border px-3 py-1 text-sm transition-colors ${
+                    selectedTags.includes(tag)
+                      ? "border-university-accent bg-university-accent text-white"
+                      : "border-university-accent/40 text-university-accent hover:bg-university-accent/10"
+                  }`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="mt-6 flex justify-end">
