@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react"
+import { ChevronRight, ListFilter } from "lucide-react"
 import EventCard from "@/components/common/EventCard"
 import type { CalendarEvent } from "@/components/common/InteractiveCalendar"
 
@@ -22,7 +22,12 @@ export default function EventsSidebar({
 
   return (
     <div className="rounded-lg border-2 border-coral bg-white p-4 space-y-4 flex flex-col">
-      <h3 className="text-sm font-bold text-gray-900">Upcoming</h3>
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-bold text-gray-900">Upcoming</h3>
+        <button className="text-gray-400 hover:text-coral transition-colors">
+          <ListFilter className="h-4 w-4" />
+        </button>
+      </div>
       <div className="space-y-3 max-h-96 overflow-y-auto flex-1">
         {events.length > 0 ? (
           events.map((event) => (
