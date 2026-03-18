@@ -20,15 +20,15 @@ export default function UpcomingEventHighlight({
   commentsCount,
 }: UpcomingEventHighlightProps) {
   return (
-    <div className="rounded-lg border-2 border-coral bg-coral/10 overflow-hidden">
+    <div className="rounded-lg bg-coral/70 p-3 overflow-hidden">
       {/* Image + Stats row */}
-      <div className="flex">
+      <div className="flex gap-3">
         {/* Event image */}
-        <div className="flex-1 min-h-32 bg-coral/20">
+        <div className="flex-1 min-h-32 rounded-lg overflow-hidden bg-coral/20 shadow-md">
           {imageUrl ? (
             <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full min-h-32 bg-coral/20 flex items-center justify-center">
+            <div className="w-full h-full min-h-32 bg-white/10 flex items-center justify-center">
               <span className="text-coral/40 text-sm">No image</span>
             </div>
           )}
