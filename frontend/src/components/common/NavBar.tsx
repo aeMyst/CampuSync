@@ -1,5 +1,5 @@
-import { Calendar, Globe, MapPin, Search, Users } from "lucide-react";
-import React from "react";
+import { Calendar, ChevronRight, Globe, MapPin, Search, X, Users } from "lucide-react";
+import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 interface NavItem {
@@ -31,8 +31,10 @@ interface Club {
 }
 
 const Navbar: React.FC = () => {
-  // dynamic styling for selected nav menu item
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+
+  const closeMenu = () => setIsMenuOpen(false);
 
   // detects if a menu item is active or not
   const isActive = (path: string) => location.pathname === path;
@@ -184,25 +186,39 @@ const Navbar: React.FC = () => {
 
   const groupedEvents = groupEventsByDate(mockUpcomingEvents);
 
-  return (
-    <nav className="left-0 top-0 mx-6 h-[calc(100%-1rem)] w-64 bg-university-accent text-white font-medium border-r overflow-y-auto rounded-2xl shadow-lg transition-shadow duration-300 hover:shadow-xl">
-      <div className="py-3 space-y-4">
-        {/* Calendar Items */}
-        <div className="px-3 space-y-2">
-          {calendarNavigation.items.map((item) => (
-            <Link key={item.href} to={item.href} className={`group ${getLinkClass(item.href)}`}>
+  const navContent = (
+    <div className="relative py-3 space-y-4 pt-12 lg:pt-3">
+      {/* Mobile close button */}
+      <button
+        type="button"
+        onClick={closeMenu}
+        className="lg:hidden absolute top-4 right-4 p-2 rounded-lg text-white/90 hover:bg-white/20 transition-colors"
+        aria-label="Close menu"
+      >
+        <X size={24} />
+      </button>
+
+      {/* Calendar Items */}
+      <div className="px-3 space-y-2">
+        {calendarNavigation.items.map((item) => (
+          <Link
+            key={item.href}
+            to={item.href}
+            onClick={closeMenu}
+            className={`group ${getLinkClass(item.href)}`}
+          >
               <span className="w-5 flex justify-center text-current">
                 {item.icon}
               </span>
               <span className="text-sm">{item.label}</span>
             </Link>
           ))}
-        </div>
+      </div>
 
-        {/* Divider */}
-        <div className="mx-4 border-t border-white border-opacity-20 transition-opacity duration-300"></div>
+      {/* Divider */}
+      <div className="mx-4 border-t border-white border-opacity-20 transition-opacity duration-300"></div>
 
-        {/* Upcoming Events Section */}
+      {/* Upcoming Events Section */}
         <div className="mx-3 space-y-3 px-4 py-3 bg-white rounded-2xl transition-shadow duration-300 hover:shadow-lg">
           <h3 className="text-sm font-semibold text-university-accent uppercase tracking-wide">
             Upcoming Events
@@ -238,10 +254,15 @@ const Navbar: React.FC = () => {
         {/* Divider */}
         <div className="mx-4 border-t border-white border-opacity-20 transition-opacity duration-300"></div>
 
-        {/* Main Navigation Items */}
-        <div className="px-3 space-y-2">
-          {mainNavigation.items.map((item) => (
-            <Link key={item.href} to={item.href} className={`group ${getLinkClass(item.href)}`}>
+      {/* Main Navigation Items */}
+      <div className="px-3 space-y-2">
+        {mainNavigation.items.map((item) => (
+          <Link
+            key={item.href}
+            to={item.href}
+            onClick={closeMenu}
+            className={`group ${getLinkClass(item.href)}`}
+          >
               <span className="w-5 flex justify-center text-current">
                 {item.icon}
               </span>
@@ -302,8 +323,47 @@ const Navbar: React.FC = () => {
             </NavigationMenu>
           </div>
         ))} */}
-      </div>
-    </nav>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Mobile: arrow tab on edge, hover or click to open, hidden when nav is open */}
+      <button
+        type="button"
+        onClick={() => setIsMenuOpen(true)}
+        onMouseEnter={() => setIsMenuOpen(true)}
+        className={`lg:hidden fixed left-0 top-1/2 -translate-y-1/2 z-50 flex items-center justify-center w-8 h-16 rounded-r-xl bg-university-accent text-white shadow-lg transition-all duration-300 hover:w-10 hover:bg-university-accent/95 ${
+          isMenuOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+        aria-label="Open menu"
+      >
+        <ChevronRight size={20} />
+      </button>
+
+      {/* Mobile overlay - click to close */}
+      <div
+        role="presentation"
+        onClick={closeMenu}
+        className={`lg:hidden fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 ${
+          isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+        aria-hidden={!isMenuOpen}
+      />
+
+      {/* Nav - sidebar on desktop, slide in tab on mobile */}
+      <nav
+        onMouseLeave={closeMenu}
+        className={`
+          bg-university-accent text-white font-medium overflow-y-auto rounded-2xl shadow-lg transition-all duration-300
+          fixed left-0 top-0 h-full w-72 z-40 transform ease-out
+          lg:static lg:translate-x-0 lg:mx-6 lg:h-[calc(100%-1rem)] lg:w-64 lg:shrink-0 lg:border-r lg:hover:shadow-xl
+          ${isMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
+        `}
+      >
+        {navContent}
+      </nav>
+    </>
   );
 };
 
