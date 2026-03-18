@@ -35,8 +35,8 @@ export default function UpcomingEventHighlight({
         </div>
 
         {/* Stacked stats */}
-        <div className="flex flex-col gap-2 p-2 w-36 shrink-0">
-          <div className="flex-1 rounded-lg bg-red-500/80 flex items-center gap-3 px-3 py-2 text-white">
+        <div className="flex flex-col gap-2 w-36 shrink-0">
+          <div className="flex-1 rounded-lg bg-red-700/80 flex items-center gap-3 px-3 py-2 text-white">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20">
               <Check className="h-4 w-4" />
             </div>
@@ -45,7 +45,7 @@ export default function UpcomingEventHighlight({
               <span className="text-2xl font-bold leading-none">{rsvpCount}</span>
             </div>
           </div>
-          <div className="flex-1 rounded-lg bg-coral flex items-center gap-3 px-3 py-2 text-white">
+          <div className="flex-1 rounded-lg bg-coral/90 flex items-center gap-3 px-3 py-2 text-white">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20">
               <Heart className="h-4 w-4" />
             </div>
