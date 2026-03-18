@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { useState } from "react"
 
 interface CreateClubPostProps {
   open: boolean
@@ -11,6 +12,12 @@ interface CreateClubPostProps {
 }
 
 export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: CreateClubPostProps) {
+  const [eventName, setEventName] = useState("")
+  const [startValue, setStartValue] = useState("")
+  const [endValue, setEndValue] = useState("")
+  const [location, setLocation] = useState("")
+  const [description, setDescription] = useState("")
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl rounded-2xl border-university-accent/20 bg-white p-6 sm:p-8">
@@ -21,17 +28,27 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
         </div>
 
         <div className="space-y-4">
-          <Input placeholder="Event Name" className="h-12 text-3xl font-bold" />
+          <Input
+            value={eventName}
+            onChange={(event) => setEventName(event.target.value)}
+            placeholder="Event Name"
+            className="h-12 text-3xl font-bold"
+          />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-            <Input placeholder="Start" />
-            <Input placeholder="End" />
+            <Input value={startValue} onChange={(event) => setStartValue(event.target.value)} placeholder="Start" />
+            <Input value={endValue} onChange={(event) => setEndValue(event.target.value)} placeholder="End" />
             <Input placeholder="Recurring" />
-            <Input placeholder="Location" />
+            <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Location" />
           </div>
           <div className="rounded-xl border border-dashed border-university-accent/40 bg-university-accent/5 p-8 text-center text-sm text-gray-500">
             Event image upload area
           </div>
-          <Textarea placeholder="Description..." className="min-h-56" />
+          <Textarea
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="Description..."
+            className="min-h-56"
+          />
           <Input placeholder="Tags" />
         </div>
 
