@@ -33,9 +33,9 @@ export default function AnnouncementForm({
   useEffect(() => {
     setTitle(announcement?.title ?? "");
     setDescription(announcement?.description ?? "");
-    setAnnounceAt(announcement?.announceAt ?? "");
-    setDateTimeParts(toParts(announcement?.announceAt ?? ""));
-    setIsDateTimeOpen(false);
+    const parts = splitAnnounceAt(announcement?.announceAt ?? "");
+    setDate(parts.date);
+    setTime(parts.time);
     setLinks(announcement?.links ?? []);
     setLinkInput("");
   }, [announcement]);
