@@ -12,9 +12,10 @@ interface EventCardProps {
   event: CalendarEvent;
   onAddToCalendar?: (event: CalendarEvent) => void; // optional handler
   onClick?: () => void; 
+  showAddToCalendar?: boolean;
 }
 
-export default function EventCard({ event, onAddToCalendar, onClick }: EventCardProps) {
+export default function EventCard({ event, onAddToCalendar, onClick, showAddToCalendar = true }: EventCardProps) {
   const dateLabel = event.start.toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
@@ -44,14 +45,16 @@ export default function EventCard({ event, onAddToCalendar, onClick }: EventCard
             <p className="text-xs text-gray-400 mt-1">{event.desc}</p>
           )}
         </CardContent>
-        <CardFooter>
-          <button
-            onClick={() => onAddToCalendar?.(event)}
-            className="px-3 py-1.5 rounded-md text-xs font-medium text-white bg-red-500 hover:bg-red-600 border border-red-600 transition-colors"
-          >
-            Add to calendar
-          </button>
-        </CardFooter>
+        {showAddToCalendar ? (
+          <CardFooter>
+            <button
+              onClick={() => onAddToCalendar?.(event)}
+              className="px-3 py-1.5 rounded-md text-xs font-medium text-white bg-red-500 hover:bg-red-600 border border-red-600 transition-colors"
+            >
+              Add to calendar
+            </button>
+          </CardFooter>
+        ) : null}
       </Card>
     </>
   );
