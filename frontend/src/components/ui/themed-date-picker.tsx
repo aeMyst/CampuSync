@@ -1,5 +1,5 @@
 import { CalendarDays } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 interface DateParts {
   year: number
@@ -45,11 +45,20 @@ export function ThemedDatePicker({
 }: ThemedDatePickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [parts, setParts] = useState<DateParts>(() => toParts(value))
+  const rootRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => setParts(toParts(value)), [value])
 
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false)
+    }
+    document.addEventListener("mousedown", handleOutsideClick)
+    return () => document.removeEventListener("mousedown", handleOutsideClick)
+  }, [])
+
   return (
-    <div className={`relative ${className}`}>
+    <div ref={rootRef} className={`relative ${className}`}>
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
