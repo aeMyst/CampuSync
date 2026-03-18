@@ -40,16 +40,6 @@ export default function AnnouncementForm({
     setLinkInput("");
   }, [announcement]);
 
-  const updateDateTime = (changes: Partial<DateTimeParts>) => {
-    setDateTimeParts((previous) => {
-      const merged = { ...previous, ...changes };
-      const maxDay = getDaysInMonth(merged.year, merged.month);
-      const next = { ...merged, day: Math.min(merged.day, maxDay) };
-      setAnnounceAt(toDateTimeString(next));
-      return next;
-    });
-  };
-
   const addLink = () => {
     if (!linkInput.trim()) return;
     setLinks((prev) => [...prev, linkInput.trim()]);
