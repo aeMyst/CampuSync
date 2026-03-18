@@ -19,27 +19,17 @@ export default function UpcomingEventHighlight({
   reactionsCount,
   commentsCount,
 }: UpcomingEventHighlightProps) {
-  const counts = [rsvpCount, reactionsCount, commentsCount]
-  const maxCount = Math.max(...counts)
-
-  const isHighest = (count: number) => count === maxCount
-
-  const totalEngagement = rsvpCount + reactionsCount + commentsCount
-  const engagementLevel = 
-    totalEngagement > 100 ? "High" : totalEngagement > 50 ? "Medium" : "Low"
-  const engagementColor = 
-    totalEngagement > 100 ? "bg-coral" : totalEngagement > 50 ? "bg-amber-500" : "bg-gray-400"
-
   return (
-    <div className="space-y-4 rounded-lg border-2 border-coral bg-coral/10 p-6">
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <h3 className="text-lg font-bold text-gray-900">{title}</h3>
-          <p className="text-sm text-gray-500 mt-1">{datetime}</p>
-          {location && (
-            <div className="flex items-center gap-1.5 text-sm text-gray-600 mt-2">
-              <MapPin className="h-4 w-4 text-coral" />
-              {location}
+    <div className="rounded-lg border-2 border-coral bg-coral/10 overflow-hidden">
+      {/* Image + Stats row */}
+      <div className="flex">
+        {/* Event image */}
+        <div className="flex-1 min-h-32 bg-coral/20">
+          {imageUrl ? (
+            <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full min-h-32 bg-coral/20 flex items-center justify-center">
+              <span className="text-coral/40 text-sm">No image</span>
             </div>
           )}
         </div>
