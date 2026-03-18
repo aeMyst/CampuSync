@@ -1,0 +1,121 @@
+import { CalendarDays } from "lucide-react"
+import { useEffect, useMemo, useRef, useState } from "react"
+
+interface DateParts {
+  year: number
+  month: number
+  day: number
+}
+
+interface ThemedDatePickerProps {
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  className?: string
+}
+
+const MONTH_OPTIONS = [
+  { value: 1, label: "Jan" }, { value: 2, label: "Feb" }, { value: 3, label: "Mar" },
+  { value: 4, label: "Apr" }, { value: 5, label: "May" }, { value: 6, label: "Jun" },
+  { value: 7, label: "Jul" }, { value: 8, label: "Aug" }, { value: 9, label: "Sep" },
+  { value: 10, label: "Oct" }, { value: 11, label: "Nov" }, { value: 12, label: "Dec" },
+]
+
+const getDaysInMonth = (year: number, month: number) => new Date(year, month, 0).getDate()
+
+const toParts = (value: string): DateParts => {
+  const parsed = value ? new Date(`${value}T00:00:00`) : new Date()
+  const date = Number.isNaN(parsed.getTime()) ? new Date() : parsed
+  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() }
+}
+
+const toDateString = ({ year, month, day }: DateParts) =>
+  `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+
+const toDisplayString = ({ year, month, day }: DateParts) => {
+  const monthLabel = MONTH_OPTIONS.find((option) => option.value === month)?.label ?? ""
+  return `${monthLabel} ${day}, ${year}`
+}
+
+export function ThemedDatePicker({
+  value,
+  onChange,
+  placeholder = "Select date",
+  className = "",
+}: ThemedDatePickerProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [parts, setParts] = useState<DateParts>(() => toParts(value))
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => setParts(toParts(value)), [value])
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false)
+    }
+    document.addEventListener("mousedown", handleOutsideClick)
+    return () => document.removeEventListener("mousedown", handleOutsideClick)
+  }, [])
+
+  const yearOptions = useMemo(() => {
+    const year = new Date().getFullYear()
+    return [year - 1, year, year + 1, year + 2, year + 3, year + 4]
+  }, [])
+
+  const updateParts = (changes: Partial<DateParts>) => {
+    setParts((previous) => {
+      const merged = { ...previous, ...changes }
+      const clampedDay = Math.min(merged.day, getDaysInMonth(merged.year, merged.month))
+      const next = { ...merged, day: clampedDay }
+      onChange(toDateString(next))
+      return next
+    })
+  }
+
+  return (
+    <div ref={rootRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex h-8 w-full items-center justify-between rounded-md border border-gray-200 px-2 text-xs text-gray-700 hover:border-university-accent/50"
+      >
+        <span>{value ? toDisplayString(parts) : placeholder}</span>
+        <CalendarDays className="h-3.5 w-3.5 text-university-accent" />
+      </button>
+
+      {isOpen && (
+        <div className="absolute z-30 mt-1 w-full min-w-[220px] rounded-lg border border-university-accent/30 bg-white p-2 shadow-md">
+          <div className="grid grid-cols-3 gap-1.5">
+            <select
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
+              value={parts.month}
+              onChange={(event) => updateParts({ month: Number(event.target.value) })}
+            >
+              {MONTH_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+            <select
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
+              value={parts.day}
+              onChange={(event) => updateParts({ day: Number(event.target.value) })}
+            >
+              {Array.from({ length: getDaysInMonth(parts.year, parts.month) }, (_, i) => i + 1).map((day) => (
+                <option key={day} value={day}>{day}</option>
+              ))}
+            </select>
+            <select
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
+              value={parts.year}
+              onChange={(event) => updateParts({ year: Number(event.target.value) })}
+            >
+              {yearOptions.map((year) => (
+                <option key={year} value={year}>{year}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
