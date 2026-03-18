@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker"
 import { Textarea } from "@/components/ui/textarea"
 import { Pencil, Plus, Upload, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
@@ -163,16 +164,34 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Starts</p>
               <div className="grid grid-cols-2 gap-1.5">
-                <Input type="date" value={startDate} onChange={(event) => { setStartDate(event.target.value); clearError("startDate") }} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
-                <Input type="time" value={startTime} onChange={(event) => { setStartTime(event.target.value); clearError("startTime") }} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+                <ThemedDatePicker
+                  value={startDate}
+                  onChange={(nextValue) => {
+                    setStartDate(nextValue)
+                    clearError("startDate")
+                  }}
+                />
+                <ThemedTimePicker
+                  value={startTime}
+                  onChange={(nextValue) => { setStartTime(nextValue); clearError("startTime") }}
+                />
               </div>
               {errors.startDate || errors.startTime ? <p className="text-xs text-red-500">{errors.startDate || errors.startTime}</p> : null}
             </div>
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Ends</p>
               <div className="grid grid-cols-2 gap-1.5">
-                <Input type="date" value={endDate} onChange={(event) => { setEndDate(event.target.value); clearError("endDate") }} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
-                <Input type="time" value={endTime} onChange={(event) => { setEndTime(event.target.value); clearError("endTime") }} className="h-8 rounded-md border-gray-200 text-xs focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+                <ThemedDatePicker
+                  value={endDate}
+                  onChange={(nextValue) => {
+                    setEndDate(nextValue)
+                    clearError("endDate")
+                  }}
+                />
+                <ThemedTimePicker
+                  value={endTime}
+                  onChange={(nextValue) => { setEndTime(nextValue); clearError("endTime") }}
+                />
               </div>
               {errors.endDate || errors.endTime ? <p className="text-xs text-red-500">{errors.endDate || errors.endTime}</p> : null}
             </div>
