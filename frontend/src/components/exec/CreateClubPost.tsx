@@ -100,7 +100,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             ? <img src={clubImageUrl} alt={clubName} className="h-12 w-12 rounded-full border object-cover" />
             : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-university-accent text-sm font-semibold text-white">{clubInitials}</div>
           }
-          <p className="text-xl font-semibold text-gray-900">{clubName}</p>
+          <p className="max-w-[70%] truncate text-xl font-semibold text-gray-900">{clubName}</p>
         </div>
 
         <div className="space-y-4">
@@ -110,7 +110,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               value={eventName}
               onChange={(event) => setEventName(event.target.value)}
               placeholder="Event Name"
-              className="h-12 border-none px-0 text-5xl font-bold text-gray-900 shadow-none placeholder:text-gray-300 focus-visible:ring-0"
+              className="h-12 border-none px-0 text-4xl font-bold leading-none text-gray-900 shadow-none placeholder:text-gray-300 focus-visible:ring-0 sm:text-5xl"
             />
           </div>
           <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_1fr_auto_1fr]">
@@ -186,6 +186,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                 <Upload className="h-8 w-8 text-gray-400" />
                 <p className="text-sm font-semibold text-gray-700">Drag and Drop Image Here</p>
                 <p className="text-sm text-gray-500">or <span className="font-bold text-gray-700">browse files</span></p>
+                <p className="text-xs text-gray-400">PNG, JPG, JPEG accepted</p>
               </>
             )}
           </div>
@@ -236,11 +237,18 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               {selectedTags.map((tag) => (
                 <span key={tag} className="flex items-center gap-1 rounded-full bg-university-accent px-3 py-1 text-sm text-white">
                   {tag}
-                  <button type="button" onClick={() => toggleTag(tag)} aria-label={`Remove ${tag}`}><X className="h-3 w-3" /></button>
+                  <button
+                    type="button"
+                    onClick={() => toggleTag(tag)}
+                    aria-label={`Remove ${tag}`}
+                    className="rounded-full p-0.5 hover:bg-white/20"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
                 </span>
               ))}
             </div>
-            <Button onClick={handlePost} className="bg-university-accent hover:bg-university-accent/90">Post</Button>
+            <Button onClick={handlePost} className="h-9 rounded-md bg-university-accent px-6 text-sm hover:bg-university-accent/90">Post</Button>
           </div>
         </div>
       </DialogContent>
