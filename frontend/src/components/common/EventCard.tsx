@@ -11,9 +11,11 @@ import type { CalendarEvent } from "./InteractiveCalendar";
 interface EventCardProps {
   event: CalendarEvent;
   onAddToCalendar?: (event: CalendarEvent) => void; // optional handler
+  onClick?: () => void; 
+  showAddToCalendar?: boolean;
 }
 
-export default function EventCard({ event, onAddToCalendar }: EventCardProps) {
+export default function EventCard({ event, onAddToCalendar, onClick, showAddToCalendar = true }: EventCardProps) {
   const dateLabel = event.start.toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
@@ -29,7 +31,7 @@ export default function EventCard({ event, onAddToCalendar }: EventCardProps) {
 
   return (
     <>
-      <Card className="shadow-sm hover:shadow-md cursor-pointer">
+      <Card className="shadow-sm hover:shadow-md hover:border-coral transition-all cursor-pointer" onClick={onClick}>
         <CardHeader>
           <CardTitle className="text-sm font-bold text-coral">
             {event.title}
@@ -43,14 +45,16 @@ export default function EventCard({ event, onAddToCalendar }: EventCardProps) {
             <p className="text-xs text-gray-400 mt-1">{event.desc}</p>
           )}
         </CardContent>
-        <CardFooter>
-          <button
-            onClick={() => onAddToCalendar?.(event)}
-            className="px-2 py-1 bg-red-400 text-white text-xs rounded"
-          >
-            Add to calendar
-          </button>
-        </CardFooter>
+        {showAddToCalendar ? (
+          <CardFooter>
+            <button
+              onClick={() => onAddToCalendar?.(event)}
+              className="px-3 py-1.5 rounded-md text-xs font-medium text-white bg-red-500 hover:bg-red-600 border border-red-600 transition-colors"
+            >
+              Add to calendar
+            </button>
+          </CardFooter>
+        ) : null}
       </Card>
     </>
   );

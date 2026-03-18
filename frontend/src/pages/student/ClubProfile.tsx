@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
 import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
+import ClubDashboard from "@/components/exec/ClubDashboard";
 import { mockExecutives } from "@/components/exec/mockExecutives";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -252,6 +253,12 @@ function ClubProfile() {
                     ))}
                 </div>
             </div>
+
+            {activeTab === "Dashboard" ? (
+                <div className="mt-6">
+                    <ClubDashboard clubId={clubSlug} />
+                </div>
+            ) : null}
 
             {activeTab === "Events" ? (
                 <div className="mt-6 space-y-4">
