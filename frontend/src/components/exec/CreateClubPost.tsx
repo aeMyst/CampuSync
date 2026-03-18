@@ -45,7 +45,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[min(92vw,_900px)] sm:max-w-[900px] max-h-[90vh] overflow-y-auto rounded-2xl border-university-accent/20 bg-white p-6 sm:p-8">
         <DialogTitle className="sr-only">Create club post</DialogTitle>
-        <div className="mb-4 flex items-center gap-3">
+        <div className="mb-4 flex items-center gap-3 pr-8">
           {clubImageUrl
             ? <img src={clubImageUrl} alt={clubName} className="h-12 w-12 rounded-full border object-cover" />
             : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-university-accent text-sm font-semibold text-white">{clubInitials}</div>
@@ -110,7 +110,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
           </div>
           <div
             onClick={() => imageInputRef.current?.click()}
-            className="relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed border-university-accent/40 bg-university-accent/5 p-8 text-center hover:bg-university-accent/10 transition-colors"
+            className="relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed border-university-accent/60 bg-university-accent/5 p-8 text-center hover:bg-university-accent/10 transition-colors"
           >
             {imagePreview ? (
               <>
