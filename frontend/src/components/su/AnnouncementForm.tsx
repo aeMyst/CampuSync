@@ -50,6 +50,8 @@ export default function AnnouncementForm({
     setLinks((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const announceAt = date && time ? `${date}T${time}` : "";
+
   const payload: AnnouncementDraftInput = {
     id: announcement?.id,
     title,
