@@ -22,6 +22,7 @@ interface CreateClubPostErrors {
   endTime?: string
   location?: string
   description?: string
+  image?: string
 }
 
 export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: CreateClubPostProps) {
@@ -46,6 +47,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
     if (imagePreview) URL.revokeObjectURL(imagePreview)
     setImageFile(file)
     setImagePreview(file ? URL.createObjectURL(file) : null)
+    if (file) clearError("image")
   }
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,6 +78,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
     if (!endTime) nextErrors.endTime = "End time is required"
     if (!location.trim()) nextErrors.location = "Location is required"
     if (!description.trim()) nextErrors.description = "Description is required"
+    if (!imageFile) nextErrors.image = "Event image is required"
 
     if (startDate && startTime && endDate && endTime) {
       const start = new Date(`${startDate}T${startTime}`)
@@ -243,6 +246,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             className="hidden"
             onChange={handleImageChange}
           />
+          {errors.image ? <p className="text-xs text-red-500">{errors.image}</p> : null}
           <Textarea
             value={description}
             onChange={(event) => {
