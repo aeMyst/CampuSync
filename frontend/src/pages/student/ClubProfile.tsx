@@ -262,8 +262,8 @@ function ClubProfile() {
                                 onClick={() => setIsCreatePostOpen(true)}
                                 className="h-10 rounded-md border border-university-accent/50 bg-university-accent/10 px-4 text-sm text-university-accent hover:bg-university-accent/20"
                             >
+                                <Plus className="mr-1 h-4 w-4" />
                                 Create Post
-                                <Plus className="ml-1 h-4 w-4" />
                             </Button>
                         </div>
                     ) : null}
