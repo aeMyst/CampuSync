@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 
 interface CreateClubPostProps {
   open: boolean
@@ -29,6 +30,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
           <div className="rounded-xl border border-dashed border-university-accent/40 bg-university-accent/5 p-8 text-center text-sm text-gray-500">
             Event image upload area
           </div>
+          <Textarea placeholder="Description..." className="min-h-56" />
         </div>
       </DialogContent>
     </Dialog>
