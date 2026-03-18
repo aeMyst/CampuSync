@@ -20,6 +20,12 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
 
         <div className="space-y-4">
           <Input placeholder="Event Name" className="h-12 text-3xl font-bold" />
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+            <Input placeholder="Start" />
+            <Input placeholder="End" />
+            <Input placeholder="Recurring" />
+            <Input placeholder="Location" />
+          </div>
         </div>
       </DialogContent>
     </Dialog>
