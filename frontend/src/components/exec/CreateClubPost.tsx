@@ -60,7 +60,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               value={eventName}
               onChange={(event) => setEventName(event.target.value)}
               placeholder="Event Name"
-              className="h-12 border-none px-0 text-3xl font-bold text-gray-900 shadow-none placeholder:text-gray-300 focus-visible:ring-0"
+              className="h-12 border-none px-0 text-5xl font-bold text-gray-900 shadow-none placeholder:text-gray-300 focus-visible:ring-0"
             />
           </div>
           <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_1fr_auto_1fr]">
