@@ -11,9 +11,10 @@ import type { CalendarEvent } from "./InteractiveCalendar";
 interface EventCardProps {
   event: CalendarEvent;
   onAddToCalendar?: (event: CalendarEvent) => void; // optional handler
+  onClick?: () => void; // click handler for the card
 }
 
-export default function EventCard({ event, onAddToCalendar }: EventCardProps) {
+export default function EventCard({ event, onAddToCalendar, onClick }: EventCardProps) {
   const dateLabel = event.start.toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
@@ -29,7 +30,7 @@ export default function EventCard({ event, onAddToCalendar }: EventCardProps) {
 
   return (
     <>
-      <Card className="shadow-sm hover:shadow-md cursor-pointer">
+      <Card className="shadow-sm hover:shadow-md cursor-pointer" onClick={onClick}>
         <CardHeader>
           <CardTitle className="text-sm font-bold text-coral">
             {event.title}
