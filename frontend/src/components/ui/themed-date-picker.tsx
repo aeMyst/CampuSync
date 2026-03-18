@@ -1,5 +1,5 @@
 import { CalendarDays } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 interface DateParts {
   year: number
@@ -45,6 +45,8 @@ export function ThemedDatePicker({
 }: ThemedDatePickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [parts, setParts] = useState<DateParts>(() => toParts(value))
+
+  useEffect(() => setParts(toParts(value)), [value])
 
   return (
     <div className={`relative ${className}`}>
