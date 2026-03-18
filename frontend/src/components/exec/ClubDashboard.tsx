@@ -33,6 +33,7 @@ export default function ClubDashboard({ clubId, clubName }: ClubDashboardProps) 
         <UpcomingEventHighlight
           title={mockUpcomingEvent.title}
           datetime={mockUpcomingEvent.datetime}
+          location={mockUpcomingEvent.location}
           rsvpCount={mockUpcomingEvent.rsvpCount}
           reactionsCount={mockUpcomingEvent.reactionsCount}
           commentsCount={mockUpcomingEvent.commentsCount}
