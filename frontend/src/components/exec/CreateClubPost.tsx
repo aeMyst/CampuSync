@@ -93,7 +93,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
 
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
-      <DialogContent className="w-[min(92vw,_900px)] sm:max-w-[900px] max-h-[90vh] overflow-y-auto rounded-2xl border-university-accent/20 bg-white p-6 sm:p-8">
+      <DialogContent className="w-[min(92vw,_900px)] sm:max-w-[900px] max-h-[90vh] overflow-y-auto rounded-xl border-university-accent bg-card p-6 shadow-sm sm:p-8">
         <DialogTitle className="sr-only">Create club post</DialogTitle>
         <div className="mb-4 flex items-center gap-3 pr-8">
           {clubImageUrl
