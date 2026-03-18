@@ -78,13 +78,13 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                   <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all ${isRecurring ? "left-6" : "left-1"}`} />
                 </button>
               </div>
-              <div className="flex rounded-md border border-university-accent/40 bg-white p-0.5">
+              <div className={`flex rounded-md border bg-white p-0.5 transition-opacity ${isRecurring ? "border-university-accent/40" : "border-gray-200 opacity-40 pointer-events-none"}`}>
                 {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
                   <button
                     key={option}
                     type="button"
                     onClick={() => setRecurringUnit(option)}
-                    className={`flex-1 rounded-sm px-2 py-1 text-xs ${recurringUnit === option ? "bg-university-accent text-white" : "text-university-accent"}`}
+                    className={`flex-1 rounded-sm px-2 py-1 text-xs ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent"}`}
                   >
                     {option}
                   </button>
