@@ -11,20 +11,8 @@ export default function Activity() {
 
       <div className="flex min-h-0 flex-1 flex-col gap-6">
         {/* Action row: search bar, sort, and filter controls */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
-          <div className="min-w-0 flex-1">
-            <SearchFilterBar />
-          </div>
-
-          <div className="flex gap-3">
-            <div className="flex h-10 min-w-[5rem] items-center justify-center rounded-lg border-2 border-dashed border-admin-accent/40 py-2 text-sm text-muted-foreground">
-              TODO: Sort button
-            </div>
-
-            <div className="flex h-10 min-w-[5rem] items-center justify-center rounded-lg border-2 border-dashed border-admin-accent/40 py-2 text-sm text-muted-foreground">
-              TODO: Filter button
-            </div>
-          </div>
+        <div className="shrink-0">
+          <SearchFilterBar />
         </div>
 
         {/* Activity feed - fills remaining space */}
