@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react"
 import EventCard from "@/components/common/EventCard"
 import type { CalendarEvent } from "@/components/common/InteractiveCalendar"
 
@@ -5,12 +6,14 @@ interface EventsSidebarProps {
   events: CalendarEvent[]
   onAddToCalendar?: (event: CalendarEvent) => void
   onEventClick?: (event: CalendarEvent) => void
+  onViewAll?: () => void
 }
 
 export default function EventsSidebar({
   events,
   onAddToCalendar,
   onEventClick,
+  onViewAll,
 }: EventsSidebarProps) {
   const handleEventClick = (event: CalendarEvent) => {
     console.log("Event card clicked:", event)
@@ -18,9 +21,9 @@ export default function EventsSidebar({
   }
 
   return (
-    <div className="rounded-lg border-2 border-coral bg-white p-4 space-y-4">
+    <div className="rounded-lg border-2 border-coral bg-white p-4 space-y-4 flex flex-col">
       <h3 className="text-sm font-bold text-gray-900">Upcoming</h3>
-      <div className="space-y-3 max-h-96 overflow-y-auto">
+      <div className="space-y-3 max-h-96 overflow-y-auto flex-1">
         {events.map((event) => (
           <EventCard
             key={event.id}
@@ -30,6 +33,13 @@ export default function EventsSidebar({
           />
         ))}
       </div>
+      <button
+        onClick={onViewAll}
+        className="mt-2 flex items-center justify-center gap-1 rounded-md border border-coral/30 bg-coral/5 px-3 py-2 text-sm font-medium text-coral hover:bg-coral/10 transition-colors"
+      >
+        View All Events
+        <ChevronRight className="h-4 w-4" />
+      </button>
     </div>
   )
 }
