@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Plus, Upload, X } from "lucide-react"
+import { Pencil, Plus, Upload, X } from "lucide-react"
 import { useRef, useState } from "react"
 
 const AVAILABLE_TAGS = ["STEM", "Arts", "Sports", "Social", "Academic", "Gaming", "Volunteering", "Cultural"]
@@ -42,12 +42,15 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
         </div>
 
         <div className="space-y-4">
-          <Input
-            value={eventName}
-            onChange={(event) => setEventName(event.target.value)}
-            placeholder="Event Name"
-            className="h-12 text-3xl font-bold"
-          />
+          <div className="flex items-center gap-2">
+            <Pencil className="h-6 w-6 shrink-0 text-gray-400" />
+            <Input
+              value={eventName}
+              onChange={(event) => setEventName(event.target.value)}
+              placeholder="Event Name"
+              className="h-12 border-none px-0 text-3xl font-bold shadow-none focus-visible:ring-0"
+            />
+          </div>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Starts</p>
@@ -88,7 +91,10 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                 ))}
               </div>
             </div>
-            <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Location" />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-gray-900">Location</p>
+              <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="ENG 228" />
+            </div>
           </div>
           <div
             onClick={() => imageInputRef.current?.click()}
@@ -117,20 +123,23 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             placeholder="Description..."
             className="min-h-56"
           />
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsTagPickerOpen((v) => !v)}
-              className="flex items-center gap-1 rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:border-university-accent hover:text-university-accent"
-            >
-              Tags <Plus className="h-3 w-3" />
-            </button>
-            {selectedTags.map((tag) => (
-              <span key={tag} className="flex items-center gap-1 rounded-full bg-university-accent px-3 py-1 text-sm text-white">
-                {tag}
-                <button type="button" onClick={() => toggleTag(tag)} aria-label={`Remove ${tag}`}><X className="h-3 w-3" /></button>
-              </span>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsTagPickerOpen((v) => !v)}
+                className="flex items-center gap-1 rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:border-university-accent hover:text-university-accent"
+              >
+                Tags <Plus className="h-3 w-3" />
+              </button>
+              {selectedTags.map((tag) => (
+                <span key={tag} className="flex items-center gap-1 rounded-full bg-university-accent px-3 py-1 text-sm text-white">
+                  {tag}
+                  <button type="button" onClick={() => toggleTag(tag)} aria-label={`Remove ${tag}`}><X className="h-3 w-3" /></button>
+                </span>
+              ))}
+            </div>
+            <Button className="bg-university-accent hover:bg-university-accent/90">Post</Button>
           </div>
           {isTagPickerOpen && (
             <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/20 bg-university-accent/5 p-3">
@@ -150,10 +159,6 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               ))}
             </div>
           )}
-        </div>
-
-        <div className="mt-6 flex justify-end">
-          <Button className="bg-university-accent hover:bg-university-accent/90">Post</Button>
         </div>
       </DialogContent>
     </Dialog>
