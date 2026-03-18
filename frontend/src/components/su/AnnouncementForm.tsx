@@ -25,11 +25,8 @@ export default function AnnouncementForm({
 }: AnnouncementFormProps) {
   const [title, setTitle] = useState(announcement?.title ?? "");
   const [description, setDescription] = useState(announcement?.description ?? "");
-  const [announceAt, setAnnounceAt] = useState(announcement?.announceAt ?? "");
-  const [dateTimeParts, setDateTimeParts] = useState<DateTimeParts>(() =>
-    toParts(announcement?.announceAt ?? "")
-  );
-  const [isDateTimeOpen, setIsDateTimeOpen] = useState(false);
+  const [date, setDate] = useState(() => splitAnnounceAt(announcement?.announceAt ?? "").date);
+  const [time, setTime] = useState(() => splitAnnounceAt(announcement?.announceAt ?? "").time);
   const [links, setLinks] = useState<string[]>(announcement?.links ?? []);
   const [linkInput, setLinkInput] = useState("");
 
