@@ -225,7 +225,11 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               <button
                 type="button"
                 onClick={() => setIsTagPickerOpen((v) => !v)}
-                className="flex items-center gap-1 rounded-full border border-university-accent/40 bg-university-accent/5 px-3 py-1 text-sm text-university-accent hover:bg-university-accent/10"
+                className={`flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors ${
+                  isTagPickerOpen
+                    ? "border-university-accent bg-university-accent text-white"
+                    : "border-university-accent/40 bg-university-accent/5 text-university-accent hover:bg-university-accent/10"
+                }`}
               >
                 Tags <Plus className="h-3 w-3" />
               </button>
