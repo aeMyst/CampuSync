@@ -4,13 +4,14 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
 import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
 import { mockExecutives } from "@/components/exec/mockExecutives";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
-import { Check, Link as LinkIcon, Mail, Pencil, Upload, Users } from "lucide-react";
+import { Check, Link as LinkIcon, Mail, Pencil, Plus, Upload, Users } from "lucide-react";
 import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
@@ -252,6 +253,17 @@ function ClubProfile() {
 
             {activeTab === "Events" ? (
                 <div className="mt-6 space-y-4">
+                    {showExecView ? (
+                        <div className="flex justify-end">
+                            <Button
+                                type="button"
+                                className="h-10 rounded-md border border-university-accent/50 bg-university-accent/10 px-4 text-sm text-university-accent hover:bg-university-accent/20"
+                            >
+                                Create Post
+                                <Plus className="ml-1 h-4 w-4" />
+                            </Button>
+                        </div>
+                    ) : null}
                     {clubEventPosts.map((post) => (
                         <ClubPost key={post.title} post={post} />
                     ))}
