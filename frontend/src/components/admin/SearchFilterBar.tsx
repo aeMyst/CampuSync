@@ -9,7 +9,13 @@ import { Input } from "@/components/ui/input";
 import { ArrowUpDown, ChevronDown, Filter, Search } from "lucide-react";
 
 const triggerClass =
-  "h-12 min-w-[7rem] rounded-full border-2 border-admin-accent bg-background px-6 text-admin-accent transition-colors hover:bg-admin-accent hover:text-white focus-visible:ring-admin-accent/30 data-[state=open]:bg-admin-accent data-[state=open]:text-white";
+  "h-12 min-w-[8.5rem] rounded-full border-2 border-admin-accent bg-background px-6 text-admin-accent outline-none transition-all duration-200 hover:bg-admin-accent hover:text-white focus-visible:border-admin-accent focus-visible:ring-2 focus-visible:ring-admin-accent/30 focus-visible:ring-offset-0 data-[state=open]:bg-admin-accent data-[state=open]:text-white";
+
+const dropdownContentClass =
+  "min-w-[10rem] rounded-xl border-2 border-admin-accent/30 bg-popover p-1.5 shadow-lg";
+
+const dropdownItemClass =
+  "cursor-pointer rounded-lg px-3 py-2.5 text-sm transition-colors focus:bg-admin-accent/10 focus:text-admin-accent data-[highlighted]:bg-admin-accent/10 data-[highlighted]:text-admin-accent";
 
 export default function SearchFilterBar() {
   return (
@@ -31,11 +37,19 @@ export default function SearchFilterBar() {
             <ChevronDown className="ml-1 h-4 w-4 opacity-70" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-[10rem]">
-          <DropdownMenuItem>Most recent</DropdownMenuItem>
-          <DropdownMenuItem>Oldest first</DropdownMenuItem>
-          <DropdownMenuItem>University A–Z</DropdownMenuItem>
-          <DropdownMenuItem>University Z–A</DropdownMenuItem>
+        <DropdownMenuContent align="end" className={dropdownContentClass}>
+          <DropdownMenuItem className={dropdownItemClass}>
+            Most recent
+          </DropdownMenuItem>
+          <DropdownMenuItem className={dropdownItemClass}>
+            Oldest first
+          </DropdownMenuItem>
+          <DropdownMenuItem className={dropdownItemClass}>
+            University A–Z
+          </DropdownMenuItem>
+          <DropdownMenuItem className={dropdownItemClass}>
+            University Z–A
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -47,12 +61,22 @@ export default function SearchFilterBar() {
             <ChevronDown className="ml-1 h-4 w-4 opacity-70" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-[10rem]">
-          <DropdownMenuItem>All activity</DropdownMenuItem>
-          <DropdownMenuItem>Approved</DropdownMenuItem>
-          <DropdownMenuItem>Declined</DropdownMenuItem>
-          <DropdownMenuItem>Pending</DropdownMenuItem>
-          <DropdownMenuItem>New requests</DropdownMenuItem>
+        <DropdownMenuContent align="end" className={dropdownContentClass}>
+          <DropdownMenuItem className={dropdownItemClass}>
+            All activity
+          </DropdownMenuItem>
+          <DropdownMenuItem className={dropdownItemClass}>
+            Approved
+          </DropdownMenuItem>
+          <DropdownMenuItem className={dropdownItemClass}>
+            Declined
+          </DropdownMenuItem>
+          <DropdownMenuItem className={dropdownItemClass}>
+            Pending
+          </DropdownMenuItem>
+          <DropdownMenuItem className={dropdownItemClass}>
+            New requests
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
