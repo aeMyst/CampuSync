@@ -62,6 +62,16 @@ export function ThemedDatePicker({
     return [year - 1, year, year + 1, year + 2, year + 3, year + 4]
   }, [])
 
+  const updateParts = (changes: Partial<DateParts>) => {
+    setParts((previous) => {
+      const merged = { ...previous, ...changes }
+      const clampedDay = Math.min(merged.day, getDaysInMonth(merged.year, merged.month))
+      const next = { ...merged, day: clampedDay }
+      onChange(toDateString(next))
+      return next
+    })
+  }
+
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       <button
