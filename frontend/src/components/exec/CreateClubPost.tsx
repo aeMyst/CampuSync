@@ -51,24 +51,24 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               className="h-12 border-none px-0 text-3xl font-bold text-gray-900 shadow-none placeholder:text-gray-300 focus-visible:ring-0"
             />
           </div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_1fr_auto_1fr]">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-gray-900">Starts</p>
-              <div className="grid grid-cols-2 gap-2">
-                <Input value={startDate} onChange={(event) => setStartDate(event.target.value)} placeholder="2/25/2026" />
-                <Input value={startTime} onChange={(event) => setStartTime(event.target.value)} placeholder="2:00PM" />
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Starts</p>
+              <div className="grid grid-cols-2 gap-1.5">
+                <Input value={startDate} onChange={(event) => setStartDate(event.target.value)} placeholder="2/25/2026" className="h-8 text-sm" />
+                <Input value={startTime} onChange={(event) => setStartTime(event.target.value)} placeholder="2:00PM" className="h-8 text-sm" />
               </div>
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-gray-900">Ends</p>
-              <div className="grid grid-cols-2 gap-2">
-                <Input value={endDate} onChange={(event) => setEndDate(event.target.value)} placeholder="2/25/2026" />
-                <Input value={endTime} onChange={(event) => setEndTime(event.target.value)} placeholder="3:30PM" />
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Ends</p>
+              <div className="grid grid-cols-2 gap-1.5">
+                <Input value={endDate} onChange={(event) => setEndDate(event.target.value)} placeholder="2/25/2026" className="h-8 text-sm" />
+                <Input value={endTime} onChange={(event) => setEndTime(event.target.value)} placeholder="3:30PM" className="h-8 text-sm" />
               </div>
             </div>
-            <div className="space-y-2 md:col-span-1">
-              <div className="flex items-center gap-2">
-                <p className="text-sm font-semibold text-gray-900">Recurring</p>
+            <div className="space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Recurring</p>
+              <div className="flex items-center gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setIsRecurring((value) => !value)}
@@ -92,8 +92,8 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               </div>
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-gray-900">Location</p>
-              <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="ENG 228" />
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Location</p>
+              <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="ENG 228" className="h-8 text-sm" />
             </div>
           </div>
           <div
