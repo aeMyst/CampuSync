@@ -12,6 +12,10 @@ export default function StatCard({ icon: Icon, label, value }: StatCardProps) {
       <div className="flex h-14 w-14 items-center justify-center rounded-full bg-coral text-white [&>svg]:h-7 [&>svg]:w-7">
         <Icon />
       </div>
+      <div>
+        <p className="text-sm font-medium text-gray-600">{label}</p>
+        <p className="text-3xl font-bold text-coral">{value}</p>
+      </div>
     </div>
   )
 }
