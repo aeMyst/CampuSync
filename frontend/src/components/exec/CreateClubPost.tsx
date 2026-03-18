@@ -60,6 +60,12 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
     setImageFromFile(file)
   }
 
+  const handleRemoveImage = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation()
+    setImageFromFile(null)
+    if (imageInputRef.current) imageInputRef.current.value = ""
+  }
+
   const resetForm = () => {
     setEventName("")
     setStartDate("")
@@ -164,6 +170,14 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
           >
             {imagePreview ? (
               <>
+                <button
+                  type="button"
+                  onClick={handleRemoveImage}
+                  className="absolute right-3 top-3 rounded-full bg-white/90 p-1.5 text-gray-500 shadow-sm hover:text-university-accent"
+                  aria-label="Remove selected image"
+                >
+                  <X className="h-4 w-4" />
+                </button>
                 <img src={imagePreview} alt="Preview" className="max-h-40 rounded-lg object-contain" />
                 <p className="text-xs text-gray-500">{imageFile?.name}</p>
               </>
