@@ -19,8 +19,8 @@ export default function UpcomingEventHighlight({
     <div className="rounded-lg bg-coral/70 p-3 overflow-hidden">
       {/* Image + Stats row */}
       <div className="flex gap-3">
-        <div className="flex-1">
-          <EventCard event={event} />
+        <div className="flex-1 rounded-lg bg-white/20 p-1">
+          <EventCard event={event} showAddToCalendar={false} />
         </div>
 
         {/* Stacked stats */}
