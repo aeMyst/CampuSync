@@ -27,7 +27,16 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false)
   const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string | null>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null
+    setImageFile(file)
+    setImagePreview(file ? URL.createObjectURL(file) : null)
+  }
+
+  const clubInitials = clubName.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2)
 
   const toggleTag = (tag: string) =>
     setSelectedTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag])
@@ -36,9 +45,12 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[min(92vw,_900px)] sm:max-w-[900px] max-h-[90vh] overflow-y-auto rounded-2xl border-university-accent/20 bg-white p-6 sm:p-8">
         <DialogTitle className="sr-only">Create club post</DialogTitle>
-        <div className="mb-6 flex items-center gap-3">
-          <img src={clubImageUrl || "https://placehold.co/64x64/png"} alt={clubName} className="h-12 w-12 rounded-full border" />
-          <p className="text-2xl font-semibold text-gray-900">{clubName}</p>
+        <div className="mb-4 flex items-center gap-3">
+          {clubImageUrl
+            ? <img src={clubImageUrl} alt={clubName} className="h-12 w-12 rounded-full border object-cover" />
+            : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-university-accent text-sm font-semibold text-white">{clubInitials}</div>
+          }
+          <p className="text-xl font-semibold text-gray-900">{clubName}</p>
         </div>
 
         <div className="space-y-4">
@@ -98,10 +110,13 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
           </div>
           <div
             onClick={() => imageInputRef.current?.click()}
-            className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-university-accent/40 bg-university-accent/5 p-8 text-center hover:bg-university-accent/10 transition-colors"
+            className="relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed border-university-accent/40 bg-university-accent/5 p-8 text-center hover:bg-university-accent/10 transition-colors"
           >
-            {imageFile ? (
-              <p className="text-sm font-medium text-university-accent">{imageFile.name}</p>
+            {imagePreview ? (
+              <>
+                <img src={imagePreview} alt="Preview" className="max-h-40 rounded-lg object-contain" />
+                <p className="text-xs text-gray-500">{imageFile?.name}</p>
+              </>
             ) : (
               <>
                 <Upload className="h-8 w-8 text-gray-400" />
@@ -115,7 +130,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             type="file"
             accept="image/*"
             className="hidden"
-            onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+            onChange={handleImageChange}
           />
           <Textarea
             value={description}
