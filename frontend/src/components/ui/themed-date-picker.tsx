@@ -166,6 +166,8 @@ export function ThemedTimePicker({
   const [parts, setParts] = useState<TimeParts>(() => toTimeParts(value))
   const rootRef = useRef<HTMLDivElement>(null)
 
+  useEffect(() => setParts(toTimeParts(value)), [value])
+
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       <button
