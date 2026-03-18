@@ -17,6 +17,8 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
   const [endValue, setEndValue] = useState("")
   const [location, setLocation] = useState("")
   const [description, setDescription] = useState("")
+  const [isRecurring, setIsRecurring] = useState(true)
+  const [recurringUnit, setRecurringUnit] = useState<"Daily" | "Weekly" | "Monthly">("Weekly")
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -37,7 +39,31 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
           <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
             <Input value={startValue} onChange={(event) => setStartValue(event.target.value)} placeholder="Start" />
             <Input value={endValue} onChange={(event) => setEndValue(event.target.value)} placeholder="End" />
-            <Input placeholder="Recurring" />
+            <div className="space-y-2 md:col-span-1">
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-semibold text-gray-900">Recurring</p>
+                <button
+                  type="button"
+                  onClick={() => setIsRecurring((value) => !value)}
+                  className={`relative h-5 w-10 rounded-full transition-colors ${isRecurring ? "bg-university-accent" : "bg-gray-300"}`}
+                  aria-pressed={isRecurring}
+                >
+                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${isRecurring ? "translate-x-5" : "translate-x-0.5"}`} />
+                </button>
+              </div>
+              <div className="flex rounded-md border border-university-accent/40 bg-white p-0.5">
+                {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setRecurringUnit(option)}
+                    className={`flex-1 rounded-sm px-2 py-1 text-xs ${recurringUnit === option ? "bg-university-accent text-white" : "text-university-accent"}`}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </div>
             <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Location" />
           </div>
           <div className="rounded-xl border border-dashed border-university-accent/40 bg-university-accent/5 p-8 text-center text-sm text-gray-500">
