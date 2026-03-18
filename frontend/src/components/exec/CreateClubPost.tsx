@@ -121,26 +121,8 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Description..."
-            className="min-h-56"
+            className="min-h-48 resize-none text-sm"
           />
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsTagPickerOpen((v) => !v)}
-                className="flex items-center gap-1 rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:border-university-accent hover:text-university-accent"
-              >
-                Tags <Plus className="h-3 w-3" />
-              </button>
-              {selectedTags.map((tag) => (
-                <span key={tag} className="flex items-center gap-1 rounded-full bg-university-accent px-3 py-1 text-sm text-white">
-                  {tag}
-                  <button type="button" onClick={() => toggleTag(tag)} aria-label={`Remove ${tag}`}><X className="h-3 w-3" /></button>
-                </span>
-              ))}
-            </div>
-            <Button className="bg-university-accent hover:bg-university-accent/90">Post</Button>
-          </div>
           {isTagPickerOpen && (
             <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/20 bg-university-accent/5 p-3">
               {AVAILABLE_TAGS.map((tag) => (
@@ -159,6 +141,24 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               ))}
             </div>
           )}
+          <div className="border-t border-gray-100 pt-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsTagPickerOpen((v) => !v)}
+                className="flex items-center gap-1 rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-600 hover:border-university-accent hover:text-university-accent"
+              >
+                Tags <Plus className="h-3 w-3" />
+              </button>
+              {selectedTags.map((tag) => (
+                <span key={tag} className="flex items-center gap-1 rounded-full bg-university-accent px-3 py-1 text-sm text-white">
+                  {tag}
+                  <button type="button" onClick={() => toggleTag(tag)} aria-label={`Remove ${tag}`}><X className="h-3 w-3" /></button>
+                </span>
+              ))}
+            </div>
+            <Button className="bg-university-accent hover:bg-university-accent/90">Post</Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
