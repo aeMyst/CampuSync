@@ -1,20 +1,16 @@
-import { Heart, MessageCircle, Check, MapPin } from "lucide-react"
+import { Heart, MessageCircle, Check } from "lucide-react"
+import EventCard from "@/components/common/EventCard"
+import type { CalendarEvent } from "@/components/common/InteractiveCalendar"
 
 interface UpcomingEventHighlightProps {
-  title: string
-  datetime: string
-  location?: string
-  imageUrl?: string
+  event: CalendarEvent
   rsvpCount: number
   reactionsCount: number
   commentsCount: number
 }
 
 export default function UpcomingEventHighlight({
-  title,
-  datetime,
-  location,
-  imageUrl,
+  event,
   rsvpCount,
   reactionsCount,
   commentsCount,
@@ -23,15 +19,8 @@ export default function UpcomingEventHighlight({
     <div className="rounded-lg bg-coral/70 p-3 overflow-hidden">
       {/* Image + Stats row */}
       <div className="flex gap-3">
-        {/* Event image */}
-        <div className="flex-1 min-h-32 rounded-lg overflow-hidden bg-coral/20 shadow-md">
-          {imageUrl ? (
-            <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full min-h-32 bg-white/10 flex items-center justify-center">
-              <span className="text-coral/40 text-sm">No image</span>
-            </div>
-          )}
+        <div className="flex-1">
+          <EventCard event={event} showAddButton={false} />
         </div>
 
         {/* Stacked stats */}
@@ -66,17 +55,6 @@ export default function UpcomingEventHighlight({
         </div>
       </div>
 
-      {/* Event info below */}
-      <div className="px-1 py-2 text-white">
-        <h3 className="text-sm font-bold">{title}</h3>
-        <p className="text-xs text-white/70 mt-0.5">{datetime}</p>
-        {location && (
-          <div className="flex items-center gap-1 text-xs text-white/70 mt-0.5">
-            <MapPin className="h-3 w-3" />
-            {location}
-          </div>
-        )}
-      </div>
     </div>
   )
 }
