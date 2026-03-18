@@ -34,8 +34,8 @@ export default function UpcomingEventHighlight({
               <span className="text-2xl font-bold leading-none">{rsvpCount}</span>
             </div>
           </div>
-          <div className="flex-1 rounded-lg bg-coral/90 flex items-center gap-3 px-3 py-2 text-white">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20">
+          <div className="flex-1 rounded-lg bg-red-800/80 flex items-center gap-3 px-3 py-2 text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/25">
               <Heart className="h-4 w-4" />
             </div>
             <div>
