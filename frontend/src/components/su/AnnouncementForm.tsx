@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CalendarDays, X } from "lucide-react";
+import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker";
+import { X } from "lucide-react";
 import { type AnnouncementDraftInput, type AnnouncementItem } from "@/types/su";
 
 type TimePeriod = "AM" | "PM";
