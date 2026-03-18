@@ -11,6 +11,9 @@ export default function Activity() {
 
       <div className="flex min-h-0 flex-1 flex-col gap-6">
         {/* Action row: search bar, sort, and filter controls */}
+        {/* TODO: wire up search input to filter activity feed once API is connected */}
+        {/* TODO: implement sort options once API is connected */}
+        {/* TODO: implement filter options once API is connected */}
         <div className="shrink-0">
           <SearchFilterBar />
         </div>
