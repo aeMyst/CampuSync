@@ -47,7 +47,7 @@ export default function EventCard({ event, onAddToCalendar, onClick }: EventCard
         <CardFooter>
           <button
             onClick={() => onAddToCalendar?.(event)}
-            className="px-3 py-1.5 bg-coral text-white text-xs font-medium rounded-md hover:bg-coral/90 transition-colors"
+            className="px-3 py-1.5 rounded-md text-xs font-medium text-white bg-red-500 hover:bg-red-600 border border-red-600 transition-colors"
           >
             Add to calendar
           </button>
