@@ -2,8 +2,8 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Plus, X } from "lucide-react"
-import { useState } from "react"
+import { Plus, Upload, X } from "lucide-react"
+import { useRef, useState } from "react"
 
 const AVAILABLE_TAGS = ["STEM", "Arts", "Sports", "Social", "Academic", "Gaming", "Volunteering", "Cultural"]
 
@@ -26,6 +26,8 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
   const [recurringUnit, setRecurringUnit] = useState<"Daily" | "Weekly" | "Monthly">("Weekly")
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false)
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const imageInputRef = useRef<HTMLInputElement>(null)
 
   const toggleTag = (tag: string) =>
     setSelectedTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag])
@@ -88,9 +90,27 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
             </div>
             <Input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Location" />
           </div>
-          <div className="rounded-xl border border-dashed border-university-accent/40 bg-university-accent/5 p-8 text-center text-sm text-gray-500">
-            Event image upload area
+          <div
+            onClick={() => imageInputRef.current?.click()}
+            className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-university-accent/40 bg-university-accent/5 p-8 text-center hover:bg-university-accent/10 transition-colors"
+          >
+            {imageFile ? (
+              <p className="text-sm font-medium text-university-accent">{imageFile.name}</p>
+            ) : (
+              <>
+                <Upload className="h-8 w-8 text-gray-400" />
+                <p className="text-sm font-semibold text-gray-700">Drag and Drop Image Here</p>
+                <p className="text-sm text-gray-500">or <span className="font-bold text-gray-700">browse files</span></p>
+              </>
+            )}
           </div>
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+          />
           <Textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
