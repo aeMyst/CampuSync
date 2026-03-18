@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react"
+import { CalendarDays, Clock3 } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 
 interface DateParts {
@@ -35,6 +35,37 @@ const toDateString = ({ year, month, day }: DateParts) =>
 const toDisplayString = ({ year, month, day }: DateParts) => {
   const monthLabel = MONTH_OPTIONS.find((option) => option.value === month)?.label ?? ""
   return `${monthLabel} ${day}, ${year}`
+}
+
+// ─── Time utilities (prefixed to avoid collision with date utilities) ─────────
+
+interface TimeParts {
+  hour: number
+  minute: number
+}
+
+const toTimeParts = (value: string): TimeParts => {
+  if (!value) {
+    const now = new Date()
+    return { hour: now.getHours(), minute: now.getMinutes() }
+  }
+  const [hourText = "", minuteText = ""] = value.split(":")
+  const hour = Number(hourText)
+  const minute = Number(minuteText)
+  if (Number.isNaN(hour) || Number.isNaN(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+    const now = new Date()
+    return { hour: now.getHours(), minute: now.getMinutes() }
+  }
+  return { hour, minute }
+}
+
+const toTimeString = ({ hour, minute }: TimeParts) =>
+  `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`
+
+const toTimeDisplayString = ({ hour, minute }: TimeParts) => {
+  const period = hour >= 12 ? "PM" : "AM"
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12
+  return `${hour12}:${String(minute).padStart(2, "0")} ${period}`
 }
 
 export function ThemedDatePicker({
