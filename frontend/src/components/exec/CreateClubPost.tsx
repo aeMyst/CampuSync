@@ -134,19 +134,19 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                 <button
                   type="button"
                   onClick={() => setIsRecurring((value) => !value)}
-                  className={`relative h-6 w-11 overflow-hidden rounded-full transition-colors ${isRecurring ? "bg-university-accent" : "bg-gray-300"}`}
+                  className={`relative h-7 w-12 overflow-hidden rounded-full transition-colors ${isRecurring ? "bg-university-accent" : "bg-gray-300"}`}
                   aria-pressed={isRecurring}
                 >
-                  <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all ${isRecurring ? "left-6" : "left-1"}`} />
+                  <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${isRecurring ? "left-6" : "left-1"}`} />
                 </button>
               </div>
-              <div className={`flex rounded-md border bg-white p-0.5 transition-opacity ${isRecurring ? "border-university-accent/40" : "border-gray-200 opacity-40 pointer-events-none"}`}>
+              <div className={`flex min-h-10 rounded-md border bg-white p-0.5 transition-opacity ${isRecurring ? "border-university-accent/40" : "border-gray-200 opacity-40 pointer-events-none"}`}>
                 {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
                   <button
                     key={option}
                     type="button"
                     onClick={() => setRecurringUnit(option)}
-                    className={`flex-1 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}
+                    className={`flex-1 rounded-sm px-3 py-2 text-sm font-medium transition-colors ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}
                   >
                     {option}
                   </button>
