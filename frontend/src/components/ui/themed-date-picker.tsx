@@ -155,3 +155,27 @@ export function ThemedDatePicker({
     </div>
   )
 }
+
+export function ThemedTimePicker({
+  value,
+  onChange,
+  placeholder = "Select time",
+  className = "",
+}: ThemedTimePickerProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [parts, setParts] = useState<TimeParts>(() => toTimeParts(value))
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  return (
+    <div ref={rootRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex h-8 w-full items-center justify-between rounded-md border border-gray-200 px-2 text-xs text-gray-700 hover:border-university-accent/50"
+      >
+        <span>{value ? toTimeDisplayString(parts) : placeholder}</span>
+        <Clock3 className="h-3.5 w-3.5 text-university-accent" />
+      </button>
+    </div>
+  )
+}
