@@ -1,11 +1,22 @@
-import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 
 interface CreateClubPostProps {
-	open: boolean
-	onOpenChange: (open: boolean) => void
-	clubName: string
-	clubImageUrl?: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  clubName: string
+  clubImageUrl?: string
+}
+
+export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: CreateClubPostProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-5xl rounded-2xl border-university-accent/20 bg-white p-6 sm:p-8">
+        <DialogTitle className="sr-only">Create club post</DialogTitle>
+        <div className="mb-6 flex items-center gap-3">
+          <img src={clubImageUrl || "https://placehold.co/64x64/png"} alt={clubName} className="h-12 w-12 rounded-full border" />
+          <p className="text-2xl font-semibold text-gray-900">{clubName}</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
 }
