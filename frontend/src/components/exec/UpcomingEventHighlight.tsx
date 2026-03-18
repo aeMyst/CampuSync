@@ -1,5 +1,6 @@
 import { Heart, MessageCircle, Check } from "lucide-react"
 import EventCard from "@/components/common/EventCard"
+import { Card } from "@/components/ui/card"
 import type { CalendarEvent } from "@/components/common/InteractiveCalendar"
 
 interface UpcomingEventHighlightProps {
@@ -16,7 +17,7 @@ export default function UpcomingEventHighlight({
   commentsCount,
 }: UpcomingEventHighlightProps) {
   return (
-    <div className="rounded-lg bg-coral/70 p-3 overflow-hidden">
+    <Card className="rounded-lg bg-coral/70 p-3 overflow-hidden border-0 shadow-none">
       {/* Image + Stats row */}
       <div className="flex gap-3">
         <div className="flex-1 rounded-lg bg-white/20 p-1">
@@ -24,7 +25,7 @@ export default function UpcomingEventHighlight({
         </div>
 
         {/* Stacked stats */}
-        <div className="flex flex-col gap-2 w-36 shrink-0">
+        <div className="flex flex-col gap-2 w-36 shrink-0 rounded-lg bg-coral/40 p-1">
           <div className="flex-1 rounded-lg bg-red-700/80 flex items-center gap-3 px-3 py-2 text-white">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20">
               <Check className="h-4 w-4" />
@@ -55,6 +56,6 @@ export default function UpcomingEventHighlight({
         </div>
       </div>
 
-    </div>
+    </Card>
   )
 }
