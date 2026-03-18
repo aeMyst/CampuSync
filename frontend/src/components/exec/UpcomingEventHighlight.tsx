@@ -20,7 +20,7 @@ export default function UpcomingEventHighlight({
       {/* Image + Stats row */}
       <div className="flex gap-3">
         <div className="flex-1">
-          <EventCard event={event} showAddButton={false} />
+          <EventCard event={event} />
         </div>
 
         {/* Stacked stats */}
