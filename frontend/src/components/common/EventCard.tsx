@@ -30,8 +30,7 @@ export default function EventCard({ event, onAddToCalendar, onClick }: EventCard
 
   return (
     <>
-      <Card className="shadow-sm hover:shadow-md cursor-pointer" onClick={onClick}>
-          <Card className="shadow-sm hover:shadow-md hover:border-coral transition-all cursor-pointer" onClick={onClick}>
+      <Card className="shadow-sm hover:shadow-md hover:border-coral transition-all cursor-pointer" onClick={onClick}>
         <CardHeader>
           <CardTitle className="text-sm font-bold text-coral">
             {event.title}
