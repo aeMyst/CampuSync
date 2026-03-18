@@ -1,5 +1,5 @@
 import { CalendarDays } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 interface DateParts {
   year: number
@@ -55,6 +55,11 @@ export function ThemedDatePicker({
     }
     document.addEventListener("mousedown", handleOutsideClick)
     return () => document.removeEventListener("mousedown", handleOutsideClick)
+  }, [])
+
+  const yearOptions = useMemo(() => {
+    const year = new Date().getFullYear()
+    return [year - 1, year, year + 1, year + 2, year + 3, year + 4]
   }, [])
 
   return (
