@@ -168,6 +168,14 @@ export function ThemedTimePicker({
 
   useEffect(() => setParts(toTimeParts(value)), [value])
 
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false)
+    }
+    document.addEventListener("mousedown", handleOutsideClick)
+    return () => document.removeEventListener("mousedown", handleOutsideClick)
+  }, [])
+
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       <button
