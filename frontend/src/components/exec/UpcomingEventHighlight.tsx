@@ -17,7 +17,7 @@ export default function UpcomingEventHighlight({
   commentsCount,
 }: UpcomingEventHighlightProps) {
   return (
-    <Card className="rounded-lg bg-coral/70 overflow-hidden border-0 shadow-none">
+    <Card className="rounded-lg !bg-coral/70 !py-3 gap-0 overflow-hidden border-coral/30 shadow-none">
       <CardContent className="p-3">
         <div className="flex gap-3">
           <div className="flex-1">
