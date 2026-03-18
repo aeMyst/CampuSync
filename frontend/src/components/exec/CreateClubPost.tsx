@@ -146,7 +146,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
                     key={option}
                     type="button"
                     onClick={() => setRecurringUnit(option)}
-                    className={`flex-1 rounded-sm px-2 py-1 text-xs transition-colors ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}
+                    className={`flex-1 rounded-sm px-3 py-1.5 text-sm font-medium transition-colors ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}
                   >
                     {option}
                   </button>
