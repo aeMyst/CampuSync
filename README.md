@@ -38,6 +38,7 @@ docker compose up --build
 ```
 
 Docker Compose will:
+
 - Build the Spring Boot backend and React frontend images
 - Start a PostgreSQL database and wait for it to be healthy before launching the backend
 - Start SeaweedFS (master, volume, and filer nodes) for file storage
@@ -45,11 +46,11 @@ Docker Compose will:
 
 ### 4. Access the services
 
-| Service       | URL                       |
-|---------------|---------------------------|
-| Frontend      | http://localhost:5173     |
-| Backend API   | http://localhost:8080     |
-| SeaweedFS UI  | http://localhost:9333     |
+| Service      | URL                   |
+| ------------ | --------------------- |
+| Frontend     | http://localhost:5173 |
+| Backend API  | http://localhost:8080 |
+| SeaweedFS UI | http://localhost:9333 |
 
 ### 5. Stop the application
 
@@ -70,14 +71,14 @@ docker compose down -v
 All variables are loaded from a `.env` file in the project root. Docker Compose and Spring Boot both read from this file automatically.
 
 | Variable                     | Description                                                     | Example value                         |
-|------------------------------|-----------------------------------------------------------------|---------------------------------------|
+| ---------------------------- | --------------------------------------------------------------- | ------------------------------------- |
 | `POSTGRES_DB`                | Name of the PostgreSQL database                                 | `campusync`                           |
 | `POSTGRES_USER`              | PostgreSQL superuser username                                   | `admin`                               |
-| `POSTGRES_PASSWORD`          | PostgreSQL superuser password                                   | *(see Password Strategy below)*       |
+| `POSTGRES_PASSWORD`          | PostgreSQL superuser password                                   | _(see Password Strategy below)_       |
 | `SPRING_DATASOURCE_URL`      | JDBC connection URL — must match `POSTGRES_DB` and service name | `jdbc:postgresql://db:5432/campusync` |
 | `SPRING_DATASOURCE_USERNAME` | Must match `POSTGRES_USER`                                      | `admin`                               |
-| `SPRING_DATASOURCE_PASSWORD` | Must match `POSTGRES_PASSWORD`                                  | *(see Password Strategy below)*       |
-| `JWT_SECRET`                 | Secret key used to sign JWT tokens (min. 32 bytes, base64)      | *(see Password Strategy below)*       |
+| `SPRING_DATASOURCE_PASSWORD` | Must match `POSTGRES_PASSWORD`                                  | _(see Password Strategy below)_       |
+| `JWT_SECRET`                 | Secret key used to sign JWT tokens (min. 32 bytes, base64)      | _(see Password Strategy below)_       |
 | `JWT_EXPIRATION_MS`          | JWT token lifetime in milliseconds                              | `86400000` (24 hours)                 |
 | `CORS_ALLOWED_ORIGINS`       | Comma-separated list of allowed frontend origins                | `http://localhost:5173`               |
 
@@ -89,7 +90,7 @@ All variables are loaded from a `.env` file in the project root. Docker Compose 
 
 **Never commit real credentials.** The `.env` file is listed in `.gitignore`. The `.env.example` file uses `changeme` as a placeholder — replace all of these before running the application.
 
-### POSTGRES\_PASSWORD / SPRING\_DATASOURCE\_PASSWORD
+### POSTGRES_PASSWORD / SPRING_DATASOURCE_PASSWORD
 
 Use a strong, randomly generated password. A simple way to generate one:
 
@@ -99,7 +100,7 @@ openssl rand -base64 24
 
 Both `POSTGRES_PASSWORD` and `SPRING_DATASOURCE_PASSWORD` must be set to the **same value**.
 
-### JWT\_SECRET
+### JWT_SECRET
 
 The JWT secret must be a long random string (at minimum 32 characters; 48+ bytes recommended). Generate one with:
 
@@ -132,12 +133,72 @@ CORS_ALLOWED_ORIGINS=http://localhost:5173
 
 ---
 
+## Database Seeding
+
+The `seed/` directory contains a Python script that truncates all application tables and inserts a realistic development dataset: 8 users, 1 university, 1 student union, 5 clubs, club and SU memberships, and 20 calendar events.
+
+> ⚠️ **This wipes all existing data.**
+
+### Prerequisites
+
+- Python 3.8+, pip
+- A running PostgreSQL instance:
+  ```bash
+  docker compose up db -d
+  ```
+- A valid `.env` file at the repo root containing at minimum:
+  ```dotenv
+  POSTGRES_DB=campusync
+  POSTGRES_USER=admin
+  POSTGRES_PASSWORD=<your-password>
+  ```
+
+### How to run
+
+```bash
+cd seed
+pip install -r requirements.txt
+python seed.py
+```
+
+Expected output:
+
+```
+Connecting to database...
+Truncated all tables.
+Inserted 8 users.
+Inserted university.
+Inserted student union.
+Inserted 3 SU memberships.
+Inserted 5 clubs.
+Inserted 9 club memberships.
+Inserted 8 calendars.
+Inserted 20 calendar events.
+
+Seeding complete.
+```
+
+### Overriding the DB host
+
+By default the script connects to `localhost:5432` (the port-forwarded Docker container). Override with environment variables if needed:
+
+```bash
+DB_HOST=myhost DB_PORT=5433 python seed.py
+```
+
+### Reference
+
+See [`seed/SEED_DATA.md`](seed/SEED_DATA.md) for the full list of seeded entities, login credentials (dev only), and relationships.
+
+---
+
 ## Project Structure
 
 ```
 .
 ├── backend/        # Spring Boot (Java) REST API
 ├── frontend/       # React + TypeScript (Vite)
+├── seed/           # Database seed script (Python)
 ├── docker-compose.yml
 └── .env.example
 ```
