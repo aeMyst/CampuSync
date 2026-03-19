@@ -1,8 +1,9 @@
-import { useState } from "react";
-import AdminTable from "@/components/admin/AdminTable";
 import type { AdminTableColumn } from "@/components/admin/AdminTable";
+import AccentColourPill from "@/components/admin/AccentColourPill";
+import AdminTable from "@/components/admin/AdminTable";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { Card, CardContent } from "@/components/ui/card";
+import { useState } from "react";
 
 type Status = "Active" | "Deactivated";
 
@@ -17,22 +18,30 @@ type UniversityRow = {
   status: Status;
 };
 
+const ACCENT_COLOURS = ["#EF6F6C", "#A4B0FF", "#F5BA7E", "#3348FF", "#D5C0FF"];
+
 export default function Universities() {
   // TODO: replace with actual university data from API once connected
   const [universities, setUniversities] = useState<UniversityRow[]>([
-    { university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representative: "jdoe@ucalgary.ca", joined: "April 20, 2025", clubCount: "111", accent: "—", status: "Active" },
-    { university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representative: "jdoe@ucalgary.ca", joined: "April 20, 2025", clubCount: "111", accent: "—", status: "Deactivated" },
-    ...Array.from({ length: 7 }, () => ({
+    { university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representative: "jdoe@ucalgary.ca", joined: "April 20, 2025", clubCount: "111", accent: "#EF6F6C", status: "Active" },
+    { university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representative: "jdoe@ucalgary.ca", joined: "April 20, 2025", clubCount: "111", accent: "#A4B0FF", status: "Deactivated" },
+    ...Array.from({ length: 7 }, (_, i) => ({
       university: "University of Calgary",
       domain: "@ucalgary.ca",
       primaryEmail: "suuc@ucalgary.ca",
       representative: "jdoe@ucalgary.ca",
       joined: "April 20, 2025",
       clubCount: "111",
-      accent: "—",
+      accent: ACCENT_COLOURS[(i + 2) % ACCENT_COLOURS.length],
       status: "Active" as Status,
     })),
   ]);
+
+  const handleAccentChange = (index: number, hex: string) => {
+    setUniversities((prev) =>
+      prev.map((row, i) => (i === index ? { ...row, accent: hex } : row))
+    );
+  };
 
   const handleDeactivate = (index: number) => {
     setUniversities((prev) =>
@@ -47,7 +56,18 @@ export default function Universities() {
     { key: "representative", header: "Representative" },
     { key: "joined", header: "Joined" },
     { key: "clubCount", header: "Club Count", width: "compact", align: "center" },
-    { key: "accent", header: "Accent", width: "narrow", align: "center" },
+    {
+      key: "accent",
+      header: "Accent",
+      width: "narrow",
+      align: "center",
+      render: (value, _, rowIndex) => (
+        <AccentColourPill
+          colour={value as string}
+          onChange={(hex) => handleAccentChange(rowIndex, hex)}
+        />
+      ),
+    },
     {
       key: "status",
       header: "Status",
