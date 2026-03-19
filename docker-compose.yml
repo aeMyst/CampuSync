@@ -21,6 +21,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      seaweedfs-filer:
+        condition: service_healthy
     env_file:
       - .env
     ports:
@@ -69,6 +71,12 @@ services:
     depends_on:
       - seaweedfs-master
       - seaweedfs-volume
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8888/"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
 
 volumes:
   pgdata:
