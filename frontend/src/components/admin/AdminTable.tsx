@@ -17,7 +17,7 @@ export interface AdminTableColumn<T> {
   render?: (value: unknown, row: T, rowIndex: number) => ReactNode;
 }
 
-const COL_WIDTH = { default: "14%", compact: "10%", narrow: "8%" } as const;
+const COL_WIDTH = { default: "13%", compact: "11%", narrow: "9%" } as const;
 
 interface AdminTableProps<T> {
   columns: AdminTableColumn<T>[];

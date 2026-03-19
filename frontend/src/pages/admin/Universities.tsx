@@ -1,5 +1,5 @@
-import type { AdminTableColumn } from "@/components/admin/AdminTable";
 import AccentColourPill from "@/components/admin/AccentColourPill";
+import type { AdminTableColumn } from "@/components/admin/AdminTable";
 import AdminTable from "@/components/admin/AdminTable";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,7 +12,7 @@ type UniversityRow = {
   domain: string;
   primaryEmail: string;
   representative: string;
-  joined: string;
+  activeSince: string;
   clubCount: string;
   accent: string;
   status: Status;
@@ -23,14 +23,14 @@ const ACCENT_COLOURS = ["#EF6F6C", "#A4B0FF", "#F5BA7E", "#3348FF", "#D5C0FF"];
 export default function Universities() {
   // TODO: replace with actual university data from API once connected
   const [universities, setUniversities] = useState<UniversityRow[]>([
-    { university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representative: "jdoe@ucalgary.ca", joined: "April 20, 2025", clubCount: "111", accent: "#EF6F6C", status: "Active" },
-    { university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representative: "jdoe@ucalgary.ca", joined: "April 20, 2025", clubCount: "111", accent: "#A4B0FF", status: "Deactivated" },
+    { university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representative: "jdoe@ucalgary.ca", activeSince: "April 20, 2025", clubCount: "111", accent: "#EF6F6C", status: "Active" },
+    { university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representative: "jdoe@ucalgary.ca", activeSince: "April 20, 2025", clubCount: "111", accent: "#A4B0FF", status: "Deactivated" },
     ...Array.from({ length: 7 }, (_, i) => ({
       university: "University of Calgary",
       domain: "@ucalgary.ca",
       primaryEmail: "suuc@ucalgary.ca",
       representative: "jdoe@ucalgary.ca",
-      joined: "April 20, 2025",
+      activeSince: "April 20, 2025",
       clubCount: "111",
       accent: ACCENT_COLOURS[(i + 2) % ACCENT_COLOURS.length],
       status: "Active" as Status,
@@ -54,7 +54,7 @@ export default function Universities() {
     { key: "domain", header: "Domain" },
     { key: "primaryEmail", header: "Primary Email" },
     { key: "representative", header: "Representative" },
-    { key: "joined", header: "Joined" },
+    { key: "activeSince", header: "Active Since" },
     { key: "clubCount", header: "Club Count", width: "compact", align: "center" },
     {
       key: "accent",
