@@ -1,6 +1,10 @@
+import { useState } from "react";
 import AdminTable from "@/components/admin/AdminTable";
 import type { AdminTableColumn } from "@/components/admin/AdminTable";
+import StatusBadge from "@/components/admin/StatusBadge";
 import { Card, CardContent } from "@/components/ui/card";
+
+type Status = "Active" | "Deactivated";
 
 type UniversityRow = {
   university: string;
@@ -10,21 +14,31 @@ type UniversityRow = {
   joined: string;
   clubCount: string;
   accent: string;
-  status: string;
+  status: Status;
 };
 
 export default function Universities() {
   // TODO: replace with actual university data from API once connected
-  const universities: UniversityRow[] = Array.from({ length: 9 }, () => ({
-    university: "University of Calgary",
-    domain: "@ucalgary.ca",
-    primaryEmail: "suuc@ucalgary.ca",
-    representative: "jdoe@ucalgary.ca",
-    joined: "April 20, 2025",
-    clubCount: "111",
-    accent: "—",
-    status: "—",
-  }));
+  const [universities, setUniversities] = useState<UniversityRow[]>([
+    { university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representative: "jdoe@ucalgary.ca", joined: "April 20, 2025", clubCount: "111", accent: "—", status: "Active" },
+    { university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representative: "jdoe@ucalgary.ca", joined: "April 20, 2025", clubCount: "111", accent: "—", status: "Deactivated" },
+    ...Array.from({ length: 7 }, () => ({
+      university: "University of Calgary",
+      domain: "@ucalgary.ca",
+      primaryEmail: "suuc@ucalgary.ca",
+      representative: "jdoe@ucalgary.ca",
+      joined: "April 20, 2025",
+      clubCount: "111",
+      accent: "—",
+      status: "Active" as Status,
+    })),
+  ]);
+
+  const handleDeactivate = (index: number) => {
+    setUniversities((prev) =>
+      prev.map((row, i) => (i === index ? { ...row, status: "Deactivated" as Status } : row))
+    );
+  };
 
   const columns: AdminTableColumn<UniversityRow>[] = [
     { key: "university", header: "University" },
@@ -32,9 +46,21 @@ export default function Universities() {
     { key: "primaryEmail", header: "Primary Email" },
     { key: "representative", header: "Representative" },
     { key: "joined", header: "Joined" },
-    { key: "clubCount", header: "Club Count" },
-    { key: "accent", header: "Accent" },
-    { key: "status", header: "Status" },
+    { key: "clubCount", header: "Club Count", width: "compact", align: "center" },
+    { key: "accent", header: "Accent", width: "narrow", align: "center" },
+    {
+      key: "status",
+      header: "Status",
+      width: "narrow",
+      align: "center",
+      render: (value, row, rowIndex) => (
+        <StatusBadge
+          status={value as Status}
+          universityName={row.university}
+          onDeactivate={() => handleDeactivate(rowIndex)}
+        />
+      ),
+    },
   ];
 
   return (
