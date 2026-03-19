@@ -16,4 +16,7 @@ public interface ClubMembershipRepository extends JpaRepository<ClubMembership, 
 
     /** Returns {@code true} if an active membership exists for the given user in the given club. */
     boolean existsByClubIdAndUserIdAndUnjoinAtIsNull(UUID clubId, UUID userId);
+
+    /** Returns all active club memberships for a given user across all clubs. */
+    List<ClubMembership> findByUserIdAndUnjoinAtIsNull(UUID userId);
 }

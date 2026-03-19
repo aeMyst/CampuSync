@@ -15,4 +15,7 @@ public interface SuMembershipRepository extends JpaRepository<SuMembership, UUID
 
     /** Returns {@code true} if an active membership exists for the given user in the given SU. */
     boolean existsByStudentUnionIdAndUserIdAndUnjoinAtIsNull(UUID studentUnionId, UUID userId);
+
+    /** Returns all active SU memberships for a given user across all student unions. */
+    List<SuMembership> findByUserIdAndUnjoinAtIsNull(UUID userId);
 }
