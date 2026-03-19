@@ -34,12 +34,12 @@ export default function AdminTable<T extends Record<string, unknown>>({
         ))}
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
-        <Table className="table-fixed">
+        <Table className="w-full table-fixed">
           <TableBody>
             {data.map((row, index) => (
               <TableRow
                 key={keyExtractor(row, index)}
-                className="border-border/80 hover:bg-muted/30"
+                className="border-b border-gray-200 hover:bg-gray-100"
               >
                 {columns.map((col) => {
                   const value = row[col.key];
@@ -49,7 +49,7 @@ export default function AdminTable<T extends Record<string, unknown>>({
                   return (
                     <TableCell
                       key={col.key}
-                      className="px-4 py-3 text-sm text-gray-700 [&:first-child]:text-gray-900"
+                      className="break-words whitespace-normal px-4 py-3 text-left text-sm text-gray-700 align-top"
                     >
                       {content ?? "—"}
                     </TableCell>
