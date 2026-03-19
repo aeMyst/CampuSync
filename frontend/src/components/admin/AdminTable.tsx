@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -30,33 +29,44 @@ export default function AdminTable<T extends Record<string, unknown>>({
   data,
   keyExtractor = (_, index) => String(index),
 }: AdminTableProps<T>) {
+  const colgroup = (
+    <colgroup>
+      {columns.map((col) => (
+        <col
+          key={col.key}
+          style={{ width: COL_WIDTH[col.width ?? "default"] }}
+        />
+      ))}
+    </colgroup>
+  );
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="min-h-0 flex-1 overflow-auto">
-        <Table className="w-full table-fixed">
-          <colgroup>
-            {columns.map((col) => (
-              <col
-                key={col.key}
-                style={{ width: COL_WIDTH[col.width ?? "default"] }}
-              />
-            ))}
-          </colgroup>
-          <TableHeader>
-            <TableRow className="border-b border-admin-accent transition-none hover:bg-transparent">
-              {columns.map((col) => (
-                <TableHead
-                  key={col.key}
-                  className={cn(
-                    "sticky top-0 z-10 bg-admin-accent/30 px-4 py-3 text-sm font-semibold text-gray-900",
-                    col.align === "center" ? "text-center" : "text-left"
-                  )}
-                >
-                  {col.header}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
+      <div className="flex min-h-0 flex-1 flex-col overflow-auto">
+        {/* Fixed header - stays at top */}
+        <div className="sticky top-0 z-10 flex-none border-b border-admin-accent bg-background">
+          <table className="w-full table-fixed border-collapse">
+            {colgroup}
+            <TableHeader>
+              <TableRow className="transition-none hover:bg-transparent">
+                {columns.map((col) => (
+                  <TableHead
+                    key={col.key}
+                    className={cn(
+                      "bg-admin-accent/30 px-4 py-3 text-sm font-semibold text-gray-900",
+                      col.align === "center" ? "text-center" : "text-left"
+                    )}
+                  >
+                    {col.header}
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+          </table>
+        </div>
+        {/* Scrollable body */}
+        <table className="w-full table-fixed border-collapse">
+          {colgroup}
           <TableBody>
             {data.map((row, index) => (
               <TableRow
@@ -83,7 +93,7 @@ export default function AdminTable<T extends Record<string, unknown>>({
               </TableRow>
             ))}
           </TableBody>
-        </Table>
+        </table>
       </div>
     </div>
   );
