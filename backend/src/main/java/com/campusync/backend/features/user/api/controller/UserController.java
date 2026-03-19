@@ -3,7 +3,9 @@ package com.campusync.backend.features.user.api.controller;
 import com.campusync.backend.features.user.api.dto.GetUserProfileResponse;
 import com.campusync.backend.features.user.api.dto.UpdateProfileRequest;
 import com.campusync.backend.features.user.api.dto.UpdateProfileResponse;
+import com.campusync.backend.features.user.api.dto.UserMembershipsResponse;
 import com.campusync.backend.features.user.application.DeleteUserAvatarService;
+import com.campusync.backend.features.user.application.GetUserMembershipsService;
 import com.campusync.backend.features.user.application.GetUserProfileService;
 import com.campusync.backend.features.user.application.UpdateUserProfileService;
 import com.campusync.backend.features.user.application.UploadUserAvatarService;
@@ -15,6 +17,7 @@ import java.security.Principal;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -36,17 +39,20 @@ public class UserController {
     private final UpdateUserProfileService updateProfileService;
     private final UploadUserAvatarService uploadAvatarService;
     private final DeleteUserAvatarService deleteAvatarService;
+    private final GetUserMembershipsService getUserMembershipsService;
 
     public UserController(
             GetUserProfileService getProfileService,
             UpdateUserProfileService updateProfileService,
             UploadUserAvatarService uploadAvatarService,
-            DeleteUserAvatarService deleteAvatarService
+            DeleteUserAvatarService deleteAvatarService,
+            GetUserMembershipsService getUserMembershipsService
     ) {
         this.getProfileService = getProfileService;
         this.updateProfileService = updateProfileService;
         this.uploadAvatarService = uploadAvatarService;
         this.deleteAvatarService = deleteAvatarService;
+        this.getUserMembershipsService = getUserMembershipsService;
     }
 
     @GetMapping("/me")
@@ -79,6 +85,12 @@ public class UserController {
     public ResponseEntity<Void> deleteAvatar(Principal principal) {
         deleteAvatarService.delete(principal.getName());
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/me/memberships")
+    @Operation(summary = "Get current user's active club and SU memberships", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<UserMembershipsResponse> getMemberships(Authentication auth) {
+        return ResponseEntity.ok(getUserMembershipsService.execute(auth.getName()));
     }
 
     @ExceptionHandler(InvalidEmailException.class)
