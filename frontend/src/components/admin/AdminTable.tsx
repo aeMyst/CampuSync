@@ -1,16 +1,23 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import {
   Table,
   TableBody,
   TableCell,
+  TableHead,
+  TableHeader,
   TableRow,
 } from "@/components/ui/table";
 
 export interface AdminTableColumn<T> {
   key: string;
   header: string;
-  render?: (value: unknown, row: T) => ReactNode;
+  width?: "default" | "compact" | "narrow";
+  align?: "left" | "center";
+  render?: (value: unknown, row: T, rowIndex: number) => ReactNode;
 }
+
+const COL_WIDTH = { default: "14%", compact: "10%", narrow: "8%" } as const;
 
 interface AdminTableProps<T> {
   columns: AdminTableColumn<T>[];
@@ -25,16 +32,31 @@ export default function AdminTable<T extends Record<string, unknown>>({
 }: AdminTableProps<T>) {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div
-        className="grid shrink-0 border-b border-admin-accent bg-admin-accent/30 px-4 py-3 text-left text-sm font-semibold text-gray-900"
-        style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}
-      >
-        {columns.map((col) => (
-          <span key={col.key}>{col.header}</span>
-        ))}
-      </div>
       <div className="min-h-0 flex-1 overflow-auto">
         <Table className="w-full table-fixed">
+          <colgroup>
+            {columns.map((col) => (
+              <col
+                key={col.key}
+                style={{ width: COL_WIDTH[col.width ?? "default"] }}
+              />
+            ))}
+          </colgroup>
+          <TableHeader>
+            <TableRow className="border-b border-admin-accent transition-none hover:bg-transparent">
+              {columns.map((col) => (
+                <TableHead
+                  key={col.key}
+                  className={cn(
+                    "sticky top-0 z-10 bg-admin-accent/30 px-4 py-3 text-sm font-semibold text-gray-900",
+                    col.align === "center" ? "text-center" : "text-left"
+                  )}
+                >
+                  {col.header}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
           <TableBody>
             {data.map((row, index) => (
               <TableRow
@@ -44,12 +66,15 @@ export default function AdminTable<T extends Record<string, unknown>>({
                 {columns.map((col) => {
                   const value = row[col.key];
                   const content = col.render
-                    ? col.render(value, row)
+                    ? col.render(value, row, index)
                     : (value as ReactNode);
                   return (
                     <TableCell
                       key={col.key}
-                      className="break-words whitespace-normal px-4 py-3 text-left text-sm text-gray-700 align-top"
+                      className={cn(
+                        "break-words whitespace-normal px-4 py-3 text-sm text-gray-700 align-middle",
+                        col.align === "center" ? "text-center" : "text-left"
+                      )}
                     >
                       {content ?? "—"}
                     </TableCell>
