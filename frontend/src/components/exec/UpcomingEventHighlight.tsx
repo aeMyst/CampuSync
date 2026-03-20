@@ -21,7 +21,7 @@ export default function UpcomingEventHighlight({
       <CardContent className="p-3">
         <div className="flex gap-3">
           <div className="flex-1">
-            <EventCard event={event} showAddToCalendar={false} embedded />
+              <EventCard event={event} showAddToCalendar={false} />
           </div>
 
           <div className="flex flex-col gap-2 w-36 shrink-0">
