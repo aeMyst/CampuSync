@@ -71,7 +71,7 @@ USERS = [
         "user_id": uuid.uuid4(),
         "first_name": "Jordan",
         "last_name": "Exec",
-        "email": "exec@ucalgary.ca",
+        "email": "jordan@ucalgary.ca",
         "role": "USER",
     },
     {
@@ -190,7 +190,7 @@ def seed(conn):
     # -----------------------------------------------------------------------
     su_memberships = [
         (user("president@ucalgary.ca")["user_id"], "SU_PRESIDENT"),
-        (user("exec@ucalgary.ca")["user_id"], "SU_EXEC"),
+        (user("jordan@ucalgary.ca")["user_id"], "SU_EXEC"),
         (user("alice@ucalgary.ca")["user_id"], "SU_MEMBER"),
     ]
     for uid, role in su_memberships:
@@ -323,8 +323,8 @@ def seed(conn):
         ("president@ucalgary.ca", "Welcome Event Planning", "SU Office", days_ahead(3), days_ahead(3) + timedelta(hours=1, minutes=30), "Plan the semester welcome event."),
         ("president@ucalgary.ca", "Budget Review", "SU Boardroom", days_ahead(10), days_ahead(10) + timedelta(hours=2), "Annual budget review with executives."),
         # exec
-        ("exec@ucalgary.ca", "Club Liaison Meeting", "SU Room 201", days_ago(5), days_ago(5) + timedelta(hours=1), "Check in with club presidents."),
-        ("exec@ucalgary.ca", "Event Coordination", "Online", days_ahead(7), days_ahead(7) + timedelta(hours=1, minutes=30), "Coordinating inter-club events."),
+        ("jordan@ucalgary.ca", "Club Liaison Meeting", "SU Room 201", days_ago(5), days_ago(5) + timedelta(hours=1), "Check in with club presidents."),
+        ("jordan@ucalgary.ca", "Event Coordination", "Online", days_ahead(7), days_ahead(7) + timedelta(hours=1, minutes=30), "Coordinating inter-club events."),
         # alice
         ("alice@ucalgary.ca", "Pokemon Lovers Club Meeting", "ICT 102", days_ago(3), days_ago(3) + timedelta(hours=2), "Weekly club meeting and trading session."),
         ("alice@ucalgary.ca", "SU Member Briefing", "SU Lounge", days_ahead(2), days_ahead(2) + timedelta(hours=1), "SU membership briefing."),
