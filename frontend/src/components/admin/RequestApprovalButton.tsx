@@ -74,7 +74,7 @@ export default function RequestApprovalButton({
           Pending
         </button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>Approve {universityName}?</DialogTitle>
         </DialogHeader>

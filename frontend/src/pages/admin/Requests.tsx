@@ -1,5 +1,6 @@
 import type { AdminTableColumn } from "@/components/admin/AdminTable";
 import AdminTable from "@/components/admin/AdminTable";
+import RequestApprovalButton from "@/components/admin/RequestApprovalButton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,12 +40,26 @@ const SORT_LABELS: Record<SortOption, string> = {
   "university-za": "University Name (Z-A)",
 };
 
+function parseDate(s: string): number {
+  return new Date(s).getTime();
+}
+
 export default function Requests() {
+  // TODO: replace with actual requests from API once set up
+  const [requests, setRequests] = useState<RequestRow[]>([
+    { id: "0", university: "University of Calgary", domain: "@ucalgary.ca", primaryEmail: "suuc@ucalgary.ca", representativeEmail: "jdoe@ucalgary.ca", dateRequested: "April 20, 2025" },
+    { id: "1", university: "University of British Columbia", domain: "@student.ubc.ca", primaryEmail: "club@student.ubc.ca", representativeEmail: "rep@student.ubc.ca", dateRequested: "April 18, 2025" },
+    { id: "2", university: "University of Toronto", domain: "@utoronto.ca", primaryEmail: "clubs@utoronto.ca", representativeEmail: "admin@utoronto.ca", dateRequested: "April 15, 2025" },
+    { id: "3", university: "McGill University", domain: "@mcgill.ca", primaryEmail: "ssmu@mcgill.ca", representativeEmail: "contact@mcgill.ca", dateRequested: "April 12, 2025" },
+    { id: "4", university: "University of Waterloo", domain: "@uwaterloo.ca", primaryEmail: "feds@uwaterloo.ca", representativeEmail: "info@uwaterloo.ca", dateRequested: "April 10, 2025" },
+    { id: "5", university: "University of Alberta", domain: "@ualberta.ca", primaryEmail: "su@ualberta.ca", representativeEmail: "rep@ualberta.ca", dateRequested: "April 8, 2025" },
+    { id: "6", university: "Simon Fraser University", domain: "@sfu.ca", primaryEmail: "sfss@sfu.ca", representativeEmail: "clubs@sfu.ca", dateRequested: "April 5, 2025" },
+    { id: "7", university: "Western University", domain: "@uwo.ca", primaryEmail: "usc@uwo.ca", representativeEmail: "admin@uwo.ca", dateRequested: "April 2, 2025" },
+  ]);
+
+  // TODO: replace local filtering with API query params once set up
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("date-newest");
-
-  // TODO: replace with actual requests from API once set up
-  const requests: RequestRow[] = [];
 
   const filteredAndSorted = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -57,9 +72,24 @@ export default function Requests() {
         row.representativeEmail.toLowerCase().includes(q)
       );
     });
-    // TODO: apply sort when set up
+
+    result = [...result].sort((a, b) => {
+      switch (sort) {
+        case "date-newest":
+          return parseDate(b.dateRequested) - parseDate(a.dateRequested);
+        case "date-oldest":
+          return parseDate(a.dateRequested) - parseDate(b.dateRequested);
+        case "university-az":
+          return a.university.localeCompare(b.university);
+        case "university-za":
+          return b.university.localeCompare(a.university);
+        default:
+          return 0;
+      }
+    });
+
     return result;
-  }, [requests, search]);
+  }, [requests, search, sort]);
 
   const columns: AdminTableColumn<RequestRow>[] = [
     { key: "university", header: "University" },
@@ -72,15 +102,18 @@ export default function Requests() {
       header: "Approve?",
       width: "narrow",
       align: "center",
-      render: (_value, _row) => (
-        <Button
-          size="sm"
-          variant="outline"
-          className="border-amber-500/60 bg-amber-50 text-amber-800 hover:bg-amber-100 hover:text-amber-900"
-          disabled
-        >
-          Pending
-        </Button>
+      // TODO: set up API calls for approve/decline once connected
+      render: (_value, row) => (
+        <RequestApprovalButton
+          universityName={row.university}
+          onApprove={(_accent) => {
+            // TODO: pass accent when adding university via API
+            setRequests((prev) => prev.filter((r) => r.id !== row.id));
+          }}
+          onDecline={() =>
+            setRequests((prev) => prev.filter((r) => r.id !== row.id))
+          }
+        />
       ),
     },
   ];
