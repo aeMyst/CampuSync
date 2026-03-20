@@ -137,21 +137,6 @@ function PersonalCalendar() {
 
       <div className="flex gap-6">
         <div className="flex-1">
-          <div className="mb-2 flex items-center gap-2">
-            <button
-              onClick={() => setView("month")}
-              className={`px-3 py-1 rounded ${view === "month" ? "bg-university-accent text-white" : "bg-white"}`}
-            >
-              Month
-            </button>
-            <button
-              onClick={() => setView("week")}
-              className={`px-3 py-1 rounded ${view === "week" ? "bg-university-accent text-white" : "bg-white"}`}
-            >
-              Week
-            </button>
-          </div>
-
           <InteractiveCalendar
             value={selectedDate}
             onChange={setSelectedDate}

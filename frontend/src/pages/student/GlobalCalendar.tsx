@@ -65,27 +65,6 @@ function GlobalCalendar() {
       <h1 className="text-2xl font-semibold">Global Calendar</h1>
       <div className="flex gap-6">
         <div className="flex-1">
-          <div className="mb-2 flex items-center gap-2">
-            <button
-              onClick={() => setView("month")}
-              className={`px-3 py-1 rounded ${
-                view === "month"
-                  ? "bg-university-accent text-white"
-                  : "bg-white"
-              }`}
-            >
-              Month
-            </button>
-            <button
-              onClick={() => setView("week")}
-              className={`px-3 py-1 rounded ${
-                view === "week" ? "bg-university-accent text-white" : "bg-white"
-              }`}
-            >
-              Week
-            </button>
-          </div>
-
           {/* Calendar used from react-big-calendar: https://www.npmjs.com/package/@types/react-big-calendar  */}
           <InteractiveCalendar
             value={selectedDate}
