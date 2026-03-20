@@ -31,7 +31,6 @@ import AdminLayout from "./components/layout/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import Activity from "./pages/admin/Activity";
 import Universities from "./pages/admin/Universities";
-import Domains from "./pages/admin/Domains";
 import Requests from "./pages/admin/Requests";
 
 function AppContent() {
@@ -80,7 +79,6 @@ function AppContent() {
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="activity" element={<Activity />} />
           <Route path="universities" element={<Universities />} />
-          <Route path="domains" element={<Domains />} />
           <Route path="requests" element={<Requests />} />
         </Route>
       </Routes>

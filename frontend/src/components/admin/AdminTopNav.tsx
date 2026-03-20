@@ -7,7 +7,6 @@ const navLinks = [
   { label: "Dashboard", path: "/admin/dashboard" },
   { label: "Activity", path: "/admin/activity" },
   { label: "Universities", path: "/admin/universities" },
-  { label: "Domains", path: "/admin/domains" },
   { label: "Requests", path: "/admin/requests" },
 ];
 
