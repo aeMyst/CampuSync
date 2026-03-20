@@ -1,3 +1,5 @@
+import type { AdminTableColumn } from "@/components/admin/AdminTable";
+import AdminTable from "@/components/admin/AdminTable";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +10,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ArrowUpDown, ChevronDown, Search } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+
+type RequestRow = {
+  id: string;
+  university: string;
+  domain: string;
+  primaryEmail: string;
+  representativeEmail: string;
+  dateRequested: string;
+};
 
 const triggerClass =
   "h-12 min-w-[8.5rem] rounded-full border-2 border-admin-accent bg-background px-6 text-admin-accent outline-none transition-all duration-200 hover:bg-admin-accent hover:text-white focus-visible:border-admin-accent focus-visible:ring-2 focus-visible:ring-admin-accent/30 focus-visible:ring-offset-0 data-[state=open]:bg-admin-accent data-[state=open]:text-white";
@@ -31,6 +42,48 @@ const SORT_LABELS: Record<SortOption, string> = {
 export default function Requests() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("date-newest");
+
+  // TODO: replace with actual requests from API once set up
+  const requests: RequestRow[] = [];
+
+  const filteredAndSorted = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    let result = requests.filter((row) => {
+      if (!q) return true;
+      return (
+        row.university.toLowerCase().includes(q) ||
+        row.domain.toLowerCase().includes(q) ||
+        row.primaryEmail.toLowerCase().includes(q) ||
+        row.representativeEmail.toLowerCase().includes(q)
+      );
+    });
+    // TODO: apply sort when set up
+    return result;
+  }, [requests, search]);
+
+  const columns: AdminTableColumn<RequestRow>[] = [
+    { key: "university", header: "University" },
+    { key: "domain", header: "Domain" },
+    { key: "primaryEmail", header: "Primary Email" },
+    { key: "representativeEmail", header: "Representative Email" },
+    { key: "dateRequested", header: "Date Requested" },
+    {
+      key: "approve",
+      header: "Approve?",
+      width: "narrow",
+      align: "center",
+      render: (_value, _row) => (
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-amber-500/60 bg-amber-50 text-amber-800 hover:bg-amber-100 hover:text-amber-900"
+          disabled
+        >
+          Pending
+        </Button>
+      ),
+    },
+  ];
 
   return (
     <div className="flex h-full flex-col overflow-y-auto p-6">
@@ -72,10 +125,13 @@ export default function Requests() {
           </DropdownMenu>
         </div>
 
-        {/* Placeholder: Requests table will go here (University, Domain, Primary Email, Representative Email, Date Requested, Approve?) */}
         <Card className="flex min-h-0 flex-1 flex-col overflow-hidden border-admin-accent/20 p-0 shadow-sm">
           <CardContent className="flex flex-1 flex-col overflow-hidden p-0">
-            // requests table
+            <AdminTable
+              columns={columns}
+              data={filteredAndSorted}
+              keyExtractor={(row) => `request-${row.id}`}
+            />
           </CardContent>
         </Card>
       </div>
