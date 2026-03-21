@@ -1,0 +1,301 @@
+import { useState } from "react";
+import type {
+  CalendarEvent,
+  Tag,
+} from "@/components/common/InteractiveCalendar";
+
+const PRESET_COLORS = [
+  "#000000",
+  "#3B82F6",
+  "#22C55E",
+  "#EAB308",
+  "#EF4444",
+  "#A855F7",
+  "#06B6D4",
+  "#8B5CF6",
+  "#EC4899",
+  "#6B7280",
+];
+
+interface NewEventState {
+  title: string;
+  date: string;
+  endDate: string;
+  startTime: string;
+  endTime: string;
+  desc: string;
+  location: string;
+  recurring: boolean;
+  recurringType: "Daily" | "Weekly" | "Monthly";
+  tags: Tag[];
+}
+
+interface AddEventFormProps {
+  onSave: (event: CalendarEvent) => void;
+  onCancel: () => void;
+}
+
+export default function AddEventForm({ onSave, onCancel }: AddEventFormProps) {
+  const [newEvent, setNewEvent] = useState<NewEventState>({
+    title: "",
+    date: "",
+    endDate: "",
+    startTime: "",
+    endTime: "",
+    desc: "",
+    location: "",
+    recurring: false,
+    recurringType: "Daily",
+    tags: [],
+  });
+
+  const [tagName, setTagName] = useState("");
+  const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[0]);
+
+  const set = (field: Partial<NewEventState>) =>
+    setNewEvent((prev) => ({ ...prev, ...field }));
+
+  const handleAddTag = () => {
+    if (!tagName.trim()) return;
+    set({
+      tags: [...newEvent.tags, { name: tagName.trim(), color: selectedColor }],
+    });
+    setTagName("");
+  };
+
+  const handleRemoveTag = (index: number) => {
+    set({ tags: newEvent.tags.filter((_, i) => i !== index) });
+  };
+
+  const handleSave = () => {
+    if (
+      !newEvent.title ||
+      !newEvent.date ||
+      !newEvent.startTime ||
+      !newEvent.endTime
+    )
+      return;
+
+    const [year, month, day] = newEvent.date.split("-").map(Number);
+    const [startHour, startMin] = newEvent.startTime.split(":").map(Number);
+    const [endHour, endMin] = newEvent.endTime.split(":").map(Number);
+
+    const endDateParts = newEvent.endDate
+      ? newEvent.endDate.split("-").map(Number)
+      : [year, month, day];
+
+    onSave({
+      id: crypto.randomUUID(),
+      title: newEvent.title,
+      start: new Date(year, month - 1, day, startHour, startMin),
+      end: new Date(
+        endDateParts[0],
+        endDateParts[1] - 1,
+        endDateParts[2],
+        endHour,
+        endMin,
+      ),
+      desc: newEvent.desc,
+      tags: newEvent.tags,
+    });
+  };
+
+  return (
+    <div className="bg-white rounded-lg p-4 shadow-md space-y-4">
+      <h2 className="font-semibold">New Event</h2>
+
+      {/* Event Name */}
+      <div className="space-y-1">
+        <label className="text-sm font-medium">Event Name</label>
+        <input
+          type="text"
+          placeholder="Event name"
+          value={newEvent.title}
+          onChange={(e) => set({ title: e.target.value })}
+          className="w-full border rounded px-2 py-1 text-sm"
+        />
+      </div>
+
+      {/* Location */}
+      <div className="space-y-1">
+        <label className="text-sm font-medium">Location</label>
+        <input
+          type="text"
+          placeholder="N/A"
+          value={newEvent.location}
+          onChange={(e) => set({ location: e.target.value })}
+          className="w-full border rounded px-2 py-1 text-sm"
+        />
+      </div>
+
+      {/* Starts */}
+      <div className="space-y-1">
+        <label className="text-sm font-medium">Starts</label>
+        <div className="flex gap-2">
+          <input
+            type="date"
+            value={newEvent.date}
+            onChange={(e) => set({ date: e.target.value })}
+            className="flex-1 border rounded px-2 py-1 text-sm"
+          />
+          <input
+            type="time"
+            value={newEvent.startTime}
+            onChange={(e) => set({ startTime: e.target.value })}
+            className="flex-1 border rounded px-2 py-1 text-sm"
+          />
+        </div>
+      </div>
+
+      {/* Ends */}
+      <div className="space-y-1">
+        <label className="text-sm font-medium">Ends</label>
+        <div className="flex gap-2">
+          <input
+            type="date"
+            value={newEvent.endDate || newEvent.date}
+            onChange={(e) => set({ endDate: e.target.value })}
+            className="flex-1 border rounded px-2 py-1 text-sm"
+          />
+          <input
+            type="time"
+            value={newEvent.endTime}
+            onChange={(e) => set({ endTime: e.target.value })}
+            className="flex-1 border rounded px-2 py-1 text-sm"
+          />
+        </div>
+      </div>
+
+      {/* Recurring */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <label className="text-sm font-medium">Recurring</label>
+          <button
+            onClick={() => set({ recurring: !newEvent.recurring })}
+            className={`w-10 h-6 rounded-full transition-colors relative ${
+              newEvent.recurring ? "bg-university-accent" : "bg-gray-300"
+            }`}
+          >
+            <span
+              className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                newEvent.recurring ? "translate-x-5" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+        {newEvent.recurring && (
+          <div className="flex rounded-lg border overflow-hidden text-sm">
+            {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
+              <button
+                key={option}
+                onClick={() => set({ recurringType: option })}
+                className={`flex-1 py-1 ${
+                  newEvent.recurringType === option
+                    ? "bg-university-accent text-white"
+                    : "text-university-accent"
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Description */}
+      <div className="space-y-1">
+        <label className="text-sm font-medium">Description</label>
+        <input
+          type="text"
+          placeholder="Optional"
+          value={newEvent.desc}
+          onChange={(e) => set({ desc: e.target.value })}
+          className="w-full border rounded px-2 py-1 text-sm"
+        />
+      </div>
+
+      {/* Tags */}
+      <div className="space-y-2">
+        <label className="text-sm font-medium">Tags</label>
+
+        {/* existing tags */}
+        {newEvent.tags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {newEvent.tags.map((tag, i) => (
+              <span
+                key={i}
+                className="flex items-center gap-1 px-2 py-1 rounded-full text-white text-xs"
+                style={{ backgroundColor: tag.color }}
+              >
+                {tag.name}
+                <button
+                  onClick={() => handleRemoveTag(i)}
+                  className="hover:opacity-70"
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* tag creator */}
+        <div className="border rounded-lg p-3 space-y-2 bg-red-50 border-university-accent">
+          <input
+            type="text"
+            placeholder="Tag Name"
+            value={tagName}
+            onChange={(e) => setTagName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
+            className="w-full border rounded px-2 py-1 text-sm bg-white"
+          />
+
+          {/* color swatches + preview */}
+          <div className="flex items-center gap-2">
+            <div
+              className="w-10 h-10 rounded-lg flex-shrink-0"
+              style={{ backgroundColor: selectedColor }}
+            />
+            <div className="flex flex-wrap gap-1">
+              {PRESET_COLORS.map((color) => (
+                <button
+                  key={color}
+                  onClick={() => setSelectedColor(color)}
+                  className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${
+                    selectedColor === color
+                      ? "border-gray-800 scale-110"
+                      : "border-transparent"
+                  }`}
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={handleAddTag}
+            className="w-full py-1.5 bg-university-accent text-white text-sm rounded-lg"
+          >
+            Add Tag
+          </button>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="flex gap-2">
+        <button
+          onClick={onCancel}
+          className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={handleSave}
+          className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  );
+}

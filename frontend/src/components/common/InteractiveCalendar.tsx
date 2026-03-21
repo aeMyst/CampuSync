@@ -14,6 +14,12 @@ export interface CalendarEvent {
   start: Date;
   end: Date;
   desc?: string;
+  tags?: Tag[];
+}
+
+export interface Tag {
+  name: string;
+  color: string;
 }
 
 interface InteractiveCalendarProps {

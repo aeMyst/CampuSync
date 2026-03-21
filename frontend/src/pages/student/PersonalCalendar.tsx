@@ -4,6 +4,7 @@ import InteractiveCalendar, {
   type CalendarEvent,
 } from "@/components/common/InteractiveCalendar";
 import EventCard from "@/components/common/EventCard";
+import AddEventForm from "@/components/common/AddEventForm";
 
 // TODO: replace with real user events from backend
 const initialPersonalEvents: CalendarEvent[] = [];
@@ -25,6 +26,9 @@ function PersonalCalendar() {
     startTime: "",
     endTime: "",
     desc: "",
+    location: "",
+    recurring: false,
+    recurringType: "Daily" as "Daily" | "Weekly" | "Monthly",
   });
 
   // Retrieve events for the day
@@ -58,12 +62,21 @@ function PersonalCalendar() {
       id: crypto.randomUUID(),
       title: newEvent.title,
       start: new Date(year, month - 1, day, startHour, startMin),
-      end: new Date(year, month - 1, day, startHour, startMin),
+      end: new Date(year, month - 1, day, endHour, endMin),
       desc: newEvent.desc,
     };
 
     setPersonalEvents((prev) => [...prev, event]);
-    setNewEvent({ title: "", date: "", startTime: "", endTime: "", desc: "" });
+    setNewEvent({
+      title: "",
+      date: "",
+      startTime: "",
+      endTime: "",
+      desc: "",
+      location: "",
+      recurring: false,
+      recurringType: "Daily",
+    });
   };
 
   return (
@@ -80,59 +93,13 @@ function PersonalCalendar() {
 
       {/* Add event form */}
       {showAddForm && (
-        <div className="bg-white rounded-lg p-4 shadow-md space-y-3">
-          <h2 className="font-semibold text-sm">New Event</h2>
-          <input
-            type="text"
-            placeholder="Title"
-            value={newEvent.title}
-            onChange={(e) =>
-              setNewEvent((prev) => ({ ...prev, title: e.target.value }))
-            }
-            className="w-full border rounded px-2 py-1 text-sm"
-          />
-          <input
-            type="date"
-            value={newEvent.date}
-            onChange={(e) =>
-              setNewEvent((prev) => ({ ...prev, date: e.target.value }))
-            }
-            className="w-full border rounded px-2 py-1 text-sm"
-          />
-          <div className="flex gap-2">
-            <input
-              type="time"
-              value={newEvent.startTime}
-              onChange={(e) =>
-                setNewEvent((prev) => ({ ...prev, startTime: e.target.value }))
-              }
-              className="flex-1 border rounded px-2 py-1 text-sm"
-            />
-            <input
-              type="time"
-              value={newEvent.endTime}
-              onChange={(e) =>
-                setNewEvent((prev) => ({ ...prev, endTime: e.target.value }))
-              }
-              className="flex-1 border rounded px-2 py-1 text-sm"
-            />
-          </div>
-          <input
-            type="text"
-            placeholder="Description (optional)"
-            value={newEvent.desc}
-            onChange={(e) =>
-              setNewEvent((prev) => ({ ...prev, desc: e.target.value }))
-            }
-            className="w-full border rounded px-2 py-1 text-sm"
-          />
-          <button
-            onClick={handleAddEvent}
-            className="px-3 py-1 bg-university-accent text-white text-sm rounded"
-          >
-            Save Event
-          </button>
-        </div>
+        <AddEventForm
+          onSave={(event) => {
+            setPersonalEvents((prev) => [...prev, event]);
+            setShowAddForm(false);
+          }}
+          onCancel={() => setShowAddForm(false)}
+        />
       )}
 
       <div className="flex gap-6">
