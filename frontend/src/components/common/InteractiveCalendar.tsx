@@ -15,7 +15,21 @@ export interface CalendarEvent {
   end: Date;
   desc?: string;
   tags?: Tag[];
+  color?: string;
 }
+
+const eventStyleGetter = (event: CalendarEvent) => {
+  return {
+    style: {
+      backgroundColor: event.color ?? "#EF6F6C", // falls back to coral
+      borderRadius: "4px",
+      opacity: 0.8,
+      color: "white",
+      border: "0px",
+      display: "block",
+    },
+  };
+};
 
 export interface Tag {
   name: string;
@@ -55,19 +69,6 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
 }) => {
   const handleSelectSlot = ({ start }: { start: Date }) => {
     onChange(start);
-  };
-
-  const eventStyleGetter = () => {
-    return {
-      style: {
-        backgroundColor: "#f97316",
-        borderRadius: "4px",
-        opacity: 0.8,
-        color: "white",
-        border: "0px",
-        display: "block",
-      },
-    };
   };
 
   return (

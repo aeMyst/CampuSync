@@ -28,6 +28,7 @@ interface NewEventState {
   recurring: boolean;
   recurringType: "Daily" | "Weekly" | "Monthly";
   tags: Tag[];
+  color: string;
 }
 
 interface AddEventFormProps {
@@ -47,6 +48,7 @@ export default function AddEventForm({ onSave, onCancel }: AddEventFormProps) {
     recurring: false,
     recurringType: "Daily",
     tags: [],
+    color: "#EF6F6C",
   });
 
   const [tagName, setTagName] = useState("");
@@ -97,6 +99,7 @@ export default function AddEventForm({ onSave, onCancel }: AddEventFormProps) {
       ),
       desc: newEvent.desc,
       tags: newEvent.tags,
+      color: newEvent.tags[0]?.color ?? "university-acccent",
     });
   };
 
@@ -279,6 +282,31 @@ export default function AddEventForm({ onSave, onCancel }: AddEventFormProps) {
             Add Tag
           </button>
         </div>
+
+        {/*  Color Picker */}
+        {/* <div className="space-y-1">
+          <label className="text-sm font-medium">Color</label>
+          <div className="flex gap-2 flex-wrap">
+            {[
+              "#EF6F6C",
+              "#7FB685",
+              "#426A5A",
+              "#F2C57C",
+              "#FFA432",
+              "#6366f1",
+            ].map((c) => (
+              <button
+                key={c}
+                onClick={() => set({ color: c })}
+                className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110"
+                style={{
+                  backgroundColor: c,
+                  borderColor: newEvent.color === c ? "black" : "transparent",
+                }}
+              />
+            ))}
+          </div>
+        </div> */}
       </div>
 
       {/* Actions */}
