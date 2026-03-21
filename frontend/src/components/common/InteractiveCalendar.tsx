@@ -71,6 +71,19 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
     onChange(start);
   };
 
+  const dayPropGetter = (date: Date) => {
+    const isSelected = date.toDateString() === value.toDateString();
+    if (isSelected) {
+      return {
+        style: {
+          backgroundColor: "rgba(239, 111, 108, 0.15)",
+          borderRadius: "4px",
+        },
+      };
+    }
+    return {};
+  };
+
   return (
     <div className="w-full bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
       <div className="interactive-calendar h-[600px]">
@@ -90,6 +103,7 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
           selectable
           popup
           eventPropGetter={eventStyleGetter}
+          dayPropGetter={dayPropGetter}
         />
       </div>
     </div>
