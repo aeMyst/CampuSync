@@ -34,21 +34,26 @@ interface NewEventState {
 interface AddEventFormProps {
   onSave: (event: CalendarEvent) => void;
   onCancel: () => void;
+  initialEvent?: CalendarEvent;
 }
 
-export default function AddEventForm({ onSave, onCancel }: AddEventFormProps) {
+export default function AddEventForm({
+  onSave,
+  onCancel,
+  initialEvent,
+}: AddEventFormProps) {
   const [newEvent, setNewEvent] = useState<NewEventState>({
-    title: "",
-    date: "",
-    endDate: "",
-    startTime: "",
-    endTime: "",
-    desc: "",
+    title: initialEvent?.title ?? "",
+    date: initialEvent?.start.toISOString().split("T")[0] ?? "",
+    endDate: initialEvent?.end.toISOString().split("T")[0] ?? "",
+    startTime: initialEvent?.start.toTimeString().slice(0, 5) ?? "",
+    endTime: initialEvent?.end.toTimeString().slice(0, 5) ?? "",
+    desc: initialEvent?.desc ?? "",
     location: "",
     recurring: false,
     recurringType: "Daily",
-    tags: [],
-    color: "#EF6F6C",
+    tags: initialEvent?.tags ?? [],
+    color: initialEvent?.color ?? "#EF6F6C",
   });
 
   const [tagName, setTagName] = useState("");
@@ -87,7 +92,7 @@ export default function AddEventForm({ onSave, onCancel }: AddEventFormProps) {
       : [year, month, day];
 
     onSave({
-      id: crypto.randomUUID(),
+      id: initialEvent?.id ?? crypto.randomUUID(),
       title: newEvent.title,
       start: new Date(year, month - 1, day, startHour, startMin),
       end: new Date(
@@ -99,13 +104,16 @@ export default function AddEventForm({ onSave, onCancel }: AddEventFormProps) {
       ),
       desc: newEvent.desc,
       tags: newEvent.tags,
-      color: newEvent.tags[0]?.color ?? "university-acccent",
+      color: newEvent.tags[0]?.color ?? "#EF6F6C",
     });
   };
 
   return (
     <div className="bg-white rounded-lg p-4 shadow-md space-y-4">
-      <h2 className="font-semibold">New Event</h2>
+      <h2 className="font-semibold">
+        {" "}
+        {initialEvent ? "Edit Event" : "New Event"}
+      </h2>
 
       {/* Event Name */}
       <div className="space-y-1">

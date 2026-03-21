@@ -45,6 +45,20 @@ function PersonalCalendar() {
     setSelectedCalendarEvent(null);
   };
 
+  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+
+  const handleEditEvent = (event: CalendarEvent) => {
+    setSelectedCalendarEvent(null); // close popup
+    setEditingEvent(event); // open form (pre-filled) to edit
+  };
+
+  const handleUpdateEvent = (updated: CalendarEvent) => {
+    setPersonalEvents((prev) =>
+      prev.map((e) => (e.id === updated.id ? updated : e)),
+    );
+    setEditingEvent(null);
+  };
+
   const handleAddEvent = () => {
     if (
       !newEvent.title ||
@@ -102,6 +116,15 @@ function PersonalCalendar() {
         />
       )}
 
+      {/* Edit event form */}
+      {editingEvent && (
+        <AddEventForm
+          initialEvent={editingEvent}
+          onSave={handleUpdateEvent}
+          onCancel={() => setEditingEvent(null)}
+        />
+      )}
+
       <div className="flex gap-6">
         <div className="flex-1">
           <InteractiveCalendar
@@ -134,6 +157,12 @@ function PersonalCalendar() {
                     className="px-3 py-1 bg-gray-100 text-black text-sm rounded"
                   >
                     Close
+                  </button>
+                  <button
+                    onClick={() => handleEditEvent(selectedCalendarEvent)}
+                    className="px-3 py-1 bg-university-accent text-white text-sm rounded"
+                  >
+                    Edit
                   </button>
                   <button
                     onClick={() => handleDeleteEvent(selectedCalendarEvent.id)}
