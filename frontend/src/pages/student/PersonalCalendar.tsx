@@ -20,16 +20,6 @@ function PersonalCalendar() {
 
   // Add event form states
   const [showAddForm, setShowAddForm] = useState(false);
-  const [newEvent, setNewEvent] = useState({
-    title: "",
-    date: "",
-    startTime: "",
-    endTime: "",
-    desc: "",
-    location: "",
-    recurring: false,
-    recurringType: "Daily" as "Daily" | "Weekly" | "Monthly",
-  });
 
   // Retrieve events for the day
   const eventsForDay = personalEvents.filter(
@@ -57,40 +47,6 @@ function PersonalCalendar() {
       prev.map((e) => (e.id === updated.id ? updated : e)),
     );
     setEditingEvent(null);
-  };
-
-  const handleAddEvent = () => {
-    if (
-      !newEvent.title ||
-      !newEvent.date ||
-      !newEvent.startTime ||
-      !newEvent.endTime
-    )
-      return;
-
-    const [year, month, day] = newEvent.date.split("-").map(Number);
-    const [startHour, startMin] = newEvent.startTime.split(":").map(Number);
-    const [endHour, endMin] = newEvent.endTime.split(":").map(Number);
-
-    const event: CalendarEvent = {
-      id: crypto.randomUUID(),
-      title: newEvent.title,
-      start: new Date(year, month - 1, day, startHour, startMin),
-      end: new Date(year, month - 1, day, endHour, endMin),
-      desc: newEvent.desc,
-    };
-
-    setPersonalEvents((prev) => [...prev, event]);
-    setNewEvent({
-      title: "",
-      date: "",
-      startTime: "",
-      endTime: "",
-      desc: "",
-      location: "",
-      recurring: false,
-      recurringType: "Daily",
-    });
   };
 
   return (
