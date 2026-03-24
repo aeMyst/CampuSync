@@ -1,10 +1,267 @@
+import { useState } from "react";
+import type { View } from "react-big-calendar";
+import InteractiveCalendar, {
+  type CalendarEvent,
+} from "@/components/common/InteractiveCalendar";
+import EventCard from "@/components/common/EventCard";
+import AddEventForm from "@/components/common/AddEventForm";
+import { findOverlappingEvents } from "@/utils/calendarUtils";
+import { usePersonalCalendar } from "@/context/PersonalCalendarContext";
+
+// TODO: replace with real user events from backend
+//const initialPersonalEvents: CalendarEvent[] = [];
+
 function PersonalCalendar() {
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [view, setView] = useState<View>("month");
+  const [selectedCalendarEvent, setSelectedCalendarEvent] =
+    useState<CalendarEvent | null>(null);
+  // Add event form states
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+  // handle overlapping events
+  const [pendingEvent, setPendingEvent] = useState<CalendarEvent | null>(null);
+  const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>(
+    [],
+  );
+  const { personalEvents, addEvent, updateEvent, deleteEvent } =
+    usePersonalCalendar();
+
+  // Retrieve events for the day
+  const eventsForDay = personalEvents.filter(
+    (e) => e.start.toDateString() === selectedDate.toDateString(),
+  );
+
+  const handleSelectEvent = (event: CalendarEvent) => {
+    setSelectedCalendarEvent(event);
+  };
+
+  const handleDeleteEvent = (id: string | number) => {
+    deleteEvent(id);
+    setSelectedCalendarEvent(null);
+  };
+
+  const handleEditEvent = (event: CalendarEvent) => {
+    setSelectedCalendarEvent(null); // close popup
+    setEditingEvent(event); // open form (pre-filled) to edit
+  };
+
+  // const handleUpdateEvent = (updated: CalendarEvent) => {
+  //   setPersonalEvents((prev) =>
+  //     prev.map((e) => (e.id === updated.id ? updated : e)),
+  //   );
+  //   setEditingEvent(null);
+  // };
+
+  // single commit function for both add and edit
+  const commitEvent = (event: CalendarEvent) => {
+    const exists = personalEvents.find((e) => e.id === event.id);
+
+    if (exists) {
+      updateEvent(event); // editing
+    } else {
+      addEvent(event); // new
+    }
+    setShowAddForm(false);
+    setEditingEvent(null);
+    setPendingEvent(null);
+    setOverlappingEvents([]);
+  };
+
+  // intercepts save — checks for overlaps first
+  const handleSaveEvent = (event: CalendarEvent) => {
+    const overlaps = findOverlappingEvents(event, personalEvents);
+    if (overlaps.length > 0) {
+      setPendingEvent(event);
+      setOverlappingEvents(overlaps);
+    } else {
+      commitEvent(event);
+    }
+  };
+
   return (
-    <>
-      <div className="p-4">
-        <h1>Personal Calendar</h1>
+    <div className="p-4 space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">My Calendar</h1>
+        <button
+          onClick={() => setShowAddForm((prev) => !prev)}
+          className="px-3 py-1 rounded bg-university-accent text-white text-sm"
+        >
+          {showAddForm ? "Cancel" : "+ Add Event"}
+        </button>
       </div>
-    </>
+
+      {/* Add event form */}
+      {showAddForm && (
+        <AddEventForm
+          onSave={handleSaveEvent}
+          onCancel={() => setShowAddForm(false)}
+        />
+      )}
+
+      {/* Edit event form */}
+      {editingEvent && (
+        <AddEventForm
+          initialEvent={editingEvent}
+          onSave={handleSaveEvent}
+          onCancel={() => setEditingEvent(null)}
+        />
+      )}
+
+      {/* Overlap warning popup */}
+      {pendingEvent && overlappingEvents.length > 0 && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 w-96 shadow-lg space-y-3">
+            <h2 className="text-lg font-bold text-red-500">
+              ⚠ Scheduling Conflict
+            </h2>
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">{pendingEvent.title}</span> overlaps
+              with:
+            </p>
+            <ul className="space-y-1">
+              {overlappingEvents.map((e) => (
+                <li
+                  key={e.id}
+                  className="text-sm px-3 py-2 rounded-lg text-white flex justify-between"
+                  style={{ backgroundColor: e.color ?? "#EF6F6C" }}
+                >
+                  <span>{e.title}</span>
+                  <span className="opacity-80">
+                    {e.start.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                    {" – "}
+                    {e.end.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-gray-400">
+              You can go back and adjust the time, or save anyway.
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => {
+                  setPendingEvent(null);
+                  setOverlappingEvents([]);
+                }}
+                className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+              >
+                Go Back
+              </button>
+              <button
+                onClick={() => commitEvent(pendingEvent)}
+                className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg"
+              >
+                Save Anyway
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="flex gap-6">
+        <div className="flex-1">
+          <InteractiveCalendar
+            value={selectedDate}
+            onChange={setSelectedDate}
+            markedDates={personalEvents.map((e) => e.start)}
+            events={personalEvents}
+            onSelectEvent={handleSelectEvent}
+            view={view}
+            onViewChange={setView}
+          />
+
+          {/* Event detail popup */}
+          {selectedCalendarEvent && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+              <div className="bg-white rounded-xl p-6 w-96 shadow-lg">
+                <h2 className="text-lg font-bold mb-2">
+                  {selectedCalendarEvent.title}
+                </h2>
+                <p className="text-sm text-gray-600">
+                  {selectedCalendarEvent.start.toLocaleString()} -{" "}
+                  {selectedCalendarEvent.end.toLocaleString()}
+                </p>
+                {selectedCalendarEvent.desc && (
+                  <p className="mt-2 text-sm">{selectedCalendarEvent.desc}</p>
+                )}
+                <div className="mt-4 flex gap-2">
+                  <button
+                    onClick={() => setSelectedCalendarEvent(null)}
+                    className="px-3 py-1 bg-gray-100 text-black text-sm rounded"
+                  >
+                    Close
+                  </button>
+                  <button
+                    onClick={() => handleEditEvent(selectedCalendarEvent)}
+                    className="px-3 py-1 bg-university-accent text-white text-sm rounded"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteEvent(selectedCalendarEvent.id)}
+                    className="px-3 py-1 bg-red-400 text-white text-sm rounded"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Day detail panel */}
+          <div className="mt-4 bg-white rounded-lg p-4 shadow-md">
+            {eventsForDay.length === 0 ? (
+              <p className="text-gray-500">No events for this day</p>
+            ) : (
+              <>
+                <h3 className="font-semibold mb-2">
+                  {eventsForDay.length} Event
+                  {eventsForDay.length > 1 ? "s" : ""}
+                </h3>
+                <ul className="space-y-2">
+                  {eventsForDay.map((e) => (
+                    <li key={e.id} className="flex justify-between">
+                      <span className="text-sm font-medium text-university-accent">
+                        {e.start.toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                      <span className="text-sm flex-1 ml-2">{e.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Side list */}
+        <div className="w-64 space-y-4">
+          <h2 className="font-semibold">My Events</h2>
+          {personalEvents.length === 0 ? (
+            <p className="text-sm text-gray-500">
+              No events yet. Add one above.
+            </p>
+          ) : (
+            personalEvents.map((e) => (
+              <EventCard
+                key={e.id}
+                event={e}
+                onAddToCalendar={() => {}} // not needed on personal calendar
+              />
+            ))
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 

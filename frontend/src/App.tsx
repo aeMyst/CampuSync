@@ -33,6 +33,8 @@ import Activity from "./pages/admin/Activity";
 import Universities from "./pages/admin/Universities";
 import Requests from "./pages/admin/Requests";
 
+import { PersonalCalendarProvider } from "./context/PersonalCalendarContext";
+
 function AppContent() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -105,25 +107,30 @@ function AppContent() {
 
       <div className="flex flex-1 overflow-hidden">
         <ActiveNav />
-        <main className="flex-1 overflow-y-scroll overflow-x-hidden px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
-          <Routes>
-            <Route path="/student/following" element={<Home />} />
-            <Route
-              path="/student/global-calendar"
-              element={<GlobalCalendar />}
-            />
-            <Route path="/student/my-calendar" element={<PersonalCalendar />} />
-            <Route path="/student/explore" element={<Explore />} />
-            <Route path="/student/my-clubs" element={<MyClubs />} />
-            <Route path="/student/club/:clubId" element={<ClubProfile />} />
-            <Route path="/su/dashboard" element={<Dashboard />} />
-            <Route path="/su/settings" element={<Settings />} />
-            <Route
-              path="*"
-              element={<Navigate to="/student/following" replace />}
-            />
-          </Routes>
-        </main>
+        <PersonalCalendarProvider>
+          <main className="flex-1 overflow-y-scroll overflow-x-hidden px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+            <Routes>
+              <Route path="/student/following" element={<Home />} />
+              <Route
+                path="/student/global-calendar"
+                element={<GlobalCalendar />}
+              />
+              <Route
+                path="/student/my-calendar"
+                element={<PersonalCalendar />}
+              />
+              <Route path="/student/explore" element={<Explore />} />
+              <Route path="/student/my-clubs" element={<MyClubs />} />
+              <Route path="/student/club/:clubId" element={<ClubProfile />} />
+              <Route path="/su/dashboard" element={<Dashboard />} />
+              <Route path="/su/settings" element={<Settings />} />
+              <Route
+                path="*"
+                element={<Navigate to="/student/following" replace />}
+              />
+            </Routes>
+          </main>
+        </PersonalCalendarProvider>
       </div>
     </div>
   );

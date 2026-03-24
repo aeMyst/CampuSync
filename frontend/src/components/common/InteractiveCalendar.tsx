@@ -14,6 +14,26 @@ export interface CalendarEvent {
   start: Date;
   end: Date;
   desc?: string;
+  tags?: Tag[];
+  color?: string;
+}
+
+const eventStyleGetter = (event: CalendarEvent) => {
+  return {
+    style: {
+      backgroundColor: event.color ?? "#EF6F6C", // falls back to coral
+      borderRadius: "4px",
+      opacity: 0.8,
+      color: "white",
+      border: "0px",
+      display: "block",
+    },
+  };
+};
+
+export interface Tag {
+  name: string;
+  color: string;
 }
 
 interface InteractiveCalendarProps {
@@ -51,17 +71,17 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
     onChange(start);
   };
 
-  const eventStyleGetter = () => {
-    return {
-      style: {
-        backgroundColor: "#f97316",
-        borderRadius: "4px",
-        opacity: 0.8,
-        color: "white",
-        border: "0px",
-        display: "block",
-      },
-    };
+  const dayPropGetter = (date: Date) => {
+    const isSelected = date.toDateString() === value.toDateString();
+    if (isSelected) {
+      return {
+        style: {
+          backgroundColor: "rgba(239, 111, 108, 0.15)",
+          borderRadius: "4px",
+        },
+      };
+    }
+    return {};
   };
 
   return (
@@ -83,6 +103,7 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
           selectable
           popup
           eventPropGetter={eventStyleGetter}
+          dayPropGetter={dayPropGetter}
         />
       </div>
     </div>

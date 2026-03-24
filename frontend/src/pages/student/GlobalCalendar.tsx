@@ -4,6 +4,8 @@ import InteractiveCalendar, {
   type CalendarEvent,
 } from "@/components/common/InteractiveCalendar";
 import EventCard from "@/components/common/EventCard";
+import { usePersonalCalendar } from "@/context/PersonalCalendarContext";
+import { findOverlappingEvents } from "@/utils/calendarUtils";
 
 // mock data for tabs across the calendar
 const sampleEvents: CalendarEvent[] = [
@@ -49,6 +51,23 @@ function GlobalCalendar() {
   // Used to switch calendar mode
   const [view, setView] = useState<View>("month");
 
+  // handle adding events from global calendar to personal
+  const { personalEvents, addEvent } = usePersonalCalendar();
+  const [conflictEvent, setConflictEvent] = useState<CalendarEvent | null>(
+    null,
+  );
+  const [confirmEvent, setConfirmEvent] = useState<CalendarEvent | null>(null);
+
+  const handleAddToCalendar = (event: CalendarEvent) => {
+    const overlaps = findOverlappingEvents(event, personalEvents);
+    if (overlaps.length > 0) {
+      setConflictEvent(event); // show warning
+    } else {
+      setConfirmEvent(event); // show confirmation first
+      addEvent(event);
+    }
+  };
+
   const eventsForDay = sampleEvents.filter(
     (e) => e.start.toDateString() === selectedDate.toDateString(),
   );
@@ -65,27 +84,6 @@ function GlobalCalendar() {
       <h1 className="text-2xl font-semibold">Global Calendar</h1>
       <div className="flex gap-6">
         <div className="flex-1">
-          <div className="mb-2 flex items-center gap-2">
-            <button
-              onClick={() => setView("month")}
-              className={`px-3 py-1 rounded ${
-                view === "month"
-                  ? "bg-university-accent text-white"
-                  : "bg-white"
-              }`}
-            >
-              Month
-            </button>
-            <button
-              onClick={() => setView("week")}
-              className={`px-3 py-1 rounded ${
-                view === "week" ? "bg-university-accent text-white" : "bg-white"
-              }`}
-            >
-              Week
-            </button>
-          </div>
-
           {/* Calendar used from react-big-calendar: https://www.npmjs.com/package/@types/react-big-calendar  */}
           <InteractiveCalendar
             value={selectedDate}
@@ -124,6 +122,85 @@ function GlobalCalendar() {
             </div>
           )}
 
+          {/* Schedule Conflict Popup */}
+          {conflictEvent && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+              <div className="bg-white rounded-xl p-6 w-96 shadow-lg space-y-3">
+                <h2 className="text-lg font-bold text-red-500">
+                  ⚠ Scheduling Conflict
+                </h2>
+                <p className="text-sm text-gray-600">
+                  <span className="font-medium">{conflictEvent.title}</span>{" "}
+                  overlaps with existing events on your calendar.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setConflictEvent(null)}
+                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      addEvent(conflictEvent);
+                      setConflictEvent(null);
+                    }}
+                    className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg"
+                  >
+                    Add Anyway
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Confirmation when adding event */}
+          {confirmEvent && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+              <div className="bg-white rounded-xl p-6 w-96 shadow-lg space-y-3">
+                <h2 className="text-lg font-bold">Add to My Calendar?</h2>
+                <p className="text-sm text-gray-600">
+                  Add <span className="font-medium">{confirmEvent.title}</span>{" "}
+                  to your personal calendar?
+                </p>
+                <p className="text-xs text-gray-400">
+                  {confirmEvent.start.toLocaleDateString(undefined, {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                  {" · "}
+                  {confirmEvent.start.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                  {" – "}
+                  {confirmEvent.end.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setConfirmEvent(null)}
+                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      addEvent(confirmEvent);
+                      setConfirmEvent(null);
+                    }}
+                    className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* day detail panel below calendar */}
           <div className="mt-4 bg-white rounded-lg p-4 shadow-md">
             {eventsForDay.length === 0 ? (
@@ -158,7 +235,7 @@ function GlobalCalendar() {
             <EventCard
               key={e.id}
               event={e}
-              onAddToCalendar={(event) => console.log("Add:", event)}
+              onAddToCalendar={handleAddToCalendar}
             ></EventCard>
           ))}
           {/* replace above with backend logic */}
