@@ -6,16 +6,14 @@ import InteractiveCalendar, {
 import EventCard from "@/components/common/EventCard";
 import AddEventForm from "@/components/common/AddEventForm";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
+import { usePersonalCalendar } from "@/context/PersonalCalendarContext";
 
 // TODO: replace with real user events from backend
-const initialPersonalEvents: CalendarEvent[] = [];
+//const initialPersonalEvents: CalendarEvent[] = [];
 
 function PersonalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [view, setView] = useState<View>("month");
-  const [personalEvents, setPersonalEvents] = useState<CalendarEvent[]>(
-    initialPersonalEvents,
-  );
   const [selectedCalendarEvent, setSelectedCalendarEvent] =
     useState<CalendarEvent | null>(null);
   // Add event form states
@@ -26,10 +24,12 @@ function PersonalCalendar() {
   const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>(
     [],
   );
+  const { personalEvents, addEvent, updateEvent, deleteEvent } =
+    usePersonalCalendar();
 
   // Retrieve events for the day
   const eventsForDay = personalEvents.filter(
-    (e) => e.start.toDateString() === selectedDate.toString(),
+    (e) => e.start.toDateString() === selectedDate.toDateString(),
   );
 
   const handleSelectEvent = (event: CalendarEvent) => {
@@ -37,7 +37,7 @@ function PersonalCalendar() {
   };
 
   const handleDeleteEvent = (id: string | number) => {
-    setPersonalEvents((prev) => prev.filter((e) => e.id !== id));
+    deleteEvent(id);
     setSelectedCalendarEvent(null);
   };
 
@@ -55,12 +55,13 @@ function PersonalCalendar() {
 
   // single commit function for both add and edit
   const commitEvent = (event: CalendarEvent) => {
-    setPersonalEvents((prev) => {
-      const exists = prev.find((e) => e.id === event.id);
-      return exists
-        ? prev.map((e) => (e.id === event.id ? event : e))
-        : [...prev, event];
-    });
+    const exists = personalEvents.find((e) => e.id === event.id);
+
+    if (exists) {
+      updateEvent(event); // editing
+    } else {
+      addEvent(event); // new
+    }
     setShowAddForm(false);
     setEditingEvent(null);
     setPendingEvent(null);
@@ -264,5 +265,4 @@ function PersonalCalendar() {
   );
 }
 
-export default PersonalCalendar;
 export default PersonalCalendar;

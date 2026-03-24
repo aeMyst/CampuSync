@@ -56,12 +56,14 @@ function GlobalCalendar() {
   const [conflictEvent, setConflictEvent] = useState<CalendarEvent | null>(
     null,
   );
+  const [confirmEvent, setConfirmEvent] = useState<CalendarEvent | null>(null);
 
   const handleAddToCalendar = (event: CalendarEvent) => {
     const overlaps = findOverlappingEvents(event, personalEvents);
     if (overlaps.length > 0) {
       setConflictEvent(event); // show warning
     } else {
+      setConfirmEvent(event); // show confirmation first
       addEvent(event);
     }
   };
@@ -152,6 +154,53 @@ function GlobalCalendar() {
             </div>
           )}
 
+          {/* Confirmation when adding event */}
+          {confirmEvent && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+              <div className="bg-white rounded-xl p-6 w-96 shadow-lg space-y-3">
+                <h2 className="text-lg font-bold">Add to My Calendar?</h2>
+                <p className="text-sm text-gray-600">
+                  Add <span className="font-medium">{confirmEvent.title}</span>{" "}
+                  to your personal calendar?
+                </p>
+                <p className="text-xs text-gray-400">
+                  {confirmEvent.start.toLocaleDateString(undefined, {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                  {" · "}
+                  {confirmEvent.start.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                  {" – "}
+                  {confirmEvent.end.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setConfirmEvent(null)}
+                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      addEvent(confirmEvent);
+                      setConfirmEvent(null);
+                    }}
+                    className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* day detail panel below calendar */}
           <div className="mt-4 bg-white rounded-lg p-4 shadow-md">
             {eventsForDay.length === 0 ? (
@@ -186,7 +235,7 @@ function GlobalCalendar() {
             <EventCard
               key={e.id}
               event={e}
-              onAddToCalendar={(event) => console.log("Add:", event)}
+              onAddToCalendar={handleAddToCalendar}
             ></EventCard>
           ))}
           {/* replace above with backend logic */}
