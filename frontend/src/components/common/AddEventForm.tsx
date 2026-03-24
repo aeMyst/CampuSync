@@ -58,6 +58,9 @@ export default function AddEventForm({
 
   const [tagName, setTagName] = useState("");
   const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[0]);
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof NewEventState, string>>
+  >({});
 
   const set = (field: Partial<NewEventState>) =>
     setNewEvent((prev) => ({ ...prev, ...field }));
@@ -75,13 +78,31 @@ export default function AddEventForm({
   };
 
   const handleSave = () => {
+    const newErrors: Partial<Record<keyof NewEventState, string>> = {};
+
+    if (!newEvent.title.trim()) newErrors.title = "Event name is required";
+    if (!newEvent.date) newErrors.date = "Start date is required";
+    if (!newEvent.startTime) newErrors.startTime = "Start time is required";
+    if (!newEvent.endTime) newErrors.endTime = "End time is required";
     if (
-      !newEvent.title ||
-      !newEvent.date ||
-      !newEvent.startTime ||
-      !newEvent.endTime
-    )
+      newEvent.date &&
+      newEvent.endDate &&
+      newEvent.startTime &&
+      newEvent.endTime
+    ) {
+      const start = new Date(`${newEvent.date}T${newEvent.startTime}`);
+      const end = new Date(
+        `${newEvent.endDate || newEvent.date}T${newEvent.endTime}`,
+      );
+      if (end <= start) newErrors.endTime = "End time must be after start time";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
+    }
+
+    setErrors({});
 
     const [year, month, day] = newEvent.date.split("-").map(Number);
     const [startHour, startMin] = newEvent.startTime.split(":").map(Number);
@@ -122,9 +143,15 @@ export default function AddEventForm({
           type="text"
           placeholder="Event name"
           value={newEvent.title}
-          onChange={(e) => set({ title: e.target.value })}
-          className="w-full border rounded px-2 py-1 text-sm"
+          onChange={(e) => {
+            set({ title: e.target.value });
+            setErrors((prev) => ({ ...prev, title: undefined }));
+          }}
+          className={`w-full border rounded px-2 py-1 text-sm ${
+            errors.title ? "border-red-400" : ""
+          }`}
         />
+        {errors.title && <p className="text-xs text-red-400">{errors.title}</p>}
       </div>
 
       {/* Location */}
@@ -135,7 +162,7 @@ export default function AddEventForm({
           placeholder="N/A"
           value={newEvent.location}
           onChange={(e) => set({ location: e.target.value })}
-          className="w-full border rounded px-2 py-1 text-sm"
+          className="w-full border rounded px-2 py-1 text-sm" // ← remove error border, location is optional
         />
       </div>
 
@@ -143,18 +170,38 @@ export default function AddEventForm({
       <div className="space-y-1">
         <label className="text-sm font-medium">Starts</label>
         <div className="flex gap-2">
-          <input
-            type="date"
-            value={newEvent.date}
-            onChange={(e) => set({ date: e.target.value })}
-            className="flex-1 border rounded px-2 py-1 text-sm"
-          />
-          <input
-            type="time"
-            value={newEvent.startTime}
-            onChange={(e) => set({ startTime: e.target.value })}
-            className="flex-1 border rounded px-2 py-1 text-sm"
-          />
+          <div className="flex-1 space-y-1">
+            <input
+              type="date"
+              value={newEvent.date}
+              onChange={(e) => {
+                set({ date: e.target.value });
+                setErrors((prev) => ({ ...prev, date: undefined }));
+              }}
+              className={`w-full border rounded px-2 py-1 text-sm ${
+                errors.date ? "border-red-400" : ""
+              }`}
+            />
+            {errors.date && (
+              <p className="text-xs text-red-400">{errors.date}</p>
+            )}
+          </div>
+          <div className="flex-1 space-y-1">
+            <input
+              type="time"
+              value={newEvent.startTime}
+              onChange={(e) => {
+                set({ startTime: e.target.value });
+                setErrors((prev) => ({ ...prev, startTime: undefined }));
+              }}
+              className={`w-full border rounded px-2 py-1 text-sm ${
+                errors.startTime ? "border-red-400" : ""
+              }`}
+            />
+            {errors.startTime && (
+              <p className="text-xs text-red-400">{errors.startTime}</p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -168,12 +215,22 @@ export default function AddEventForm({
             onChange={(e) => set({ endDate: e.target.value })}
             className="flex-1 border rounded px-2 py-1 text-sm"
           />
-          <input
-            type="time"
-            value={newEvent.endTime}
-            onChange={(e) => set({ endTime: e.target.value })}
-            className="flex-1 border rounded px-2 py-1 text-sm"
-          />
+          <div className="flex-1 space-y-1">
+            <input
+              type="time"
+              value={newEvent.endTime}
+              onChange={(e) => {
+                set({ endTime: e.target.value });
+                setErrors((prev) => ({ ...prev, endTime: undefined }));
+              }}
+              className={`w-full border rounded px-2 py-1 text-sm ${
+                errors.endTime ? "border-red-400" : ""
+              }`}
+            />
+            {errors.endTime && (
+              <p className="text-xs text-red-400">{errors.endTime}</p>
+            )}
+          </div>
         </div>
       </div>
 

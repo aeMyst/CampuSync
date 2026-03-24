@@ -5,6 +5,7 @@ import InteractiveCalendar, {
 } from "@/components/common/InteractiveCalendar";
 import EventCard from "@/components/common/EventCard";
 import AddEventForm from "@/components/common/AddEventForm";
+import { findOverlappingEvents } from "@/utils/calendarUtils";
 
 // TODO: replace with real user events from backend
 const initialPersonalEvents: CalendarEvent[] = [];
@@ -17,9 +18,14 @@ function PersonalCalendar() {
   );
   const [selectedCalendarEvent, setSelectedCalendarEvent] =
     useState<CalendarEvent | null>(null);
-
   // Add event form states
   const [showAddForm, setShowAddForm] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+  // handle overlapping events
+  const [pendingEvent, setPendingEvent] = useState<CalendarEvent | null>(null);
+  const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>(
+    [],
+  );
 
   // Retrieve events for the day
   const eventsForDay = personalEvents.filter(
@@ -35,18 +41,41 @@ function PersonalCalendar() {
     setSelectedCalendarEvent(null);
   };
 
-  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
-
   const handleEditEvent = (event: CalendarEvent) => {
     setSelectedCalendarEvent(null); // close popup
     setEditingEvent(event); // open form (pre-filled) to edit
   };
 
-  const handleUpdateEvent = (updated: CalendarEvent) => {
-    setPersonalEvents((prev) =>
-      prev.map((e) => (e.id === updated.id ? updated : e)),
-    );
+  // const handleUpdateEvent = (updated: CalendarEvent) => {
+  //   setPersonalEvents((prev) =>
+  //     prev.map((e) => (e.id === updated.id ? updated : e)),
+  //   );
+  //   setEditingEvent(null);
+  // };
+
+  // single commit function for both add and edit
+  const commitEvent = (event: CalendarEvent) => {
+    setPersonalEvents((prev) => {
+      const exists = prev.find((e) => e.id === event.id);
+      return exists
+        ? prev.map((e) => (e.id === event.id ? event : e))
+        : [...prev, event];
+    });
+    setShowAddForm(false);
     setEditingEvent(null);
+    setPendingEvent(null);
+    setOverlappingEvents([]);
+  };
+
+  // intercepts save — checks for overlaps first
+  const handleSaveEvent = (event: CalendarEvent) => {
+    const overlaps = findOverlappingEvents(event, personalEvents);
+    if (overlaps.length > 0) {
+      setPendingEvent(event);
+      setOverlappingEvents(overlaps);
+    } else {
+      commitEvent(event);
+    }
   };
 
   return (
@@ -64,10 +93,7 @@ function PersonalCalendar() {
       {/* Add event form */}
       {showAddForm && (
         <AddEventForm
-          onSave={(event) => {
-            setPersonalEvents((prev) => [...prev, event]);
-            setShowAddForm(false);
-          }}
+          onSave={handleSaveEvent}
           onCancel={() => setShowAddForm(false)}
         />
       )}
@@ -76,9 +102,66 @@ function PersonalCalendar() {
       {editingEvent && (
         <AddEventForm
           initialEvent={editingEvent}
-          onSave={handleUpdateEvent}
+          onSave={handleSaveEvent}
           onCancel={() => setEditingEvent(null)}
         />
+      )}
+
+      {/* Overlap warning popup */}
+      {pendingEvent && overlappingEvents.length > 0 && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 w-96 shadow-lg space-y-3">
+            <h2 className="text-lg font-bold text-red-500">
+              ⚠ Scheduling Conflict
+            </h2>
+            <p className="text-sm text-gray-600">
+              <span className="font-medium">{pendingEvent.title}</span> overlaps
+              with:
+            </p>
+            <ul className="space-y-1">
+              {overlappingEvents.map((e) => (
+                <li
+                  key={e.id}
+                  className="text-sm px-3 py-2 rounded-lg text-white flex justify-between"
+                  style={{ backgroundColor: e.color ?? "#EF6F6C" }}
+                >
+                  <span>{e.title}</span>
+                  <span className="opacity-80">
+                    {e.start.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                    {" – "}
+                    {e.end.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-gray-400">
+              You can go back and adjust the time, or save anyway.
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => {
+                  setPendingEvent(null);
+                  setOverlappingEvents([]);
+                }}
+                className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+              >
+                Go Back
+              </button>
+              <button
+                onClick={() => commitEvent(pendingEvent)}
+                className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg"
+              >
+                Save Anyway
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       <div className="flex gap-6">
