@@ -33,3 +33,7 @@ databaseChangeLog:
       file: db/changelog/changes/014-club-memberships.yaml
   - include:
       file: db/changelog/changes/015-user-profile-picture.yaml
+  - include:
+      file: db/changelog/changes/016-posts.yaml
+  - include:
+      file: db/changelog/changes/017-post-photos.yaml

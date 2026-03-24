@@ -1,10 +1,13 @@
 package com.campusync.backend.features.user.api.controller;
 
 import com.campusync.backend.infrastructure.media.SeaweedFsClient;
+import com.campusync.backend.features.post.exceptions.PostPhotoNotFoundException;
+import com.campusync.backend.features.post.persistence.PostPhotoRepository;
 import com.campusync.backend.features.user.persistence.User;
 import com.campusync.backend.features.user.persistence.UserRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -14,18 +17,22 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.concurrent.TimeUnit;
-
 /** Proxies media files from SeaweedFS. Paths under /api/media/** are public (see SecurityConfig). */
 @RestController
 @RequestMapping("/api/media")
 public class MediaController {
 
     private final UserRepository userRepository;
+    private final PostPhotoRepository postPhotoRepository;
     private final SeaweedFsClient seaweedFsClient;
 
-    public MediaController(UserRepository userRepository, SeaweedFsClient seaweedFsClient) {
+    public MediaController(
+            UserRepository userRepository,
+            PostPhotoRepository postPhotoRepository,
+            SeaweedFsClient seaweedFsClient
+    ) {
         this.userRepository = userRepository;
+        this.postPhotoRepository = postPhotoRepository;
         this.seaweedFsClient = seaweedFsClient;
     }
 
@@ -41,6 +48,22 @@ public class MediaController {
         }
 
         ResponseEntity<Resource> upstream = seaweedFsClient.get(avatarPath);
+        return ResponseEntity.status(upstream.getStatusCode())
+                .headers(upstream.getHeaders())
+                .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic())
+                .body(upstream.getBody());
+    }
+
+    @GetMapping("/posts/{postId}/photos/{photoId}")
+    @Operation(summary = "Serve a post photo image (public)", security = {})
+    public ResponseEntity<Resource> postPhoto(
+            @PathVariable UUID postId,
+            @PathVariable UUID photoId
+    ) {
+        var photo = postPhotoRepository.findById(photoId)
+                .orElseThrow(() -> new PostPhotoNotFoundException(photoId));
+
+        ResponseEntity<Resource> upstream = seaweedFsClient.get(photo.getStoragePath());
         return ResponseEntity.status(upstream.getStatusCode())
                 .headers(upstream.getHeaders())
                 .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic())
