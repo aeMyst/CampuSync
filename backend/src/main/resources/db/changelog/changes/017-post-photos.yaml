@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: 017-post-photos
+      author: ryan
+      changes:
+        - createTable:
+            tableName: post_photos
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: post_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_post_photos_post
+                    references: posts(id)
+              - column:
+                  name: storage_path
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: url
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sequence
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: post_photos
+            indexName: idx_post_photos_post_id_sequence
+            columns:
+              - column:
+                  name: post_id
+              - column:
+                  name: sequence
