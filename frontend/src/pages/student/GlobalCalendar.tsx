@@ -4,6 +4,8 @@ import InteractiveCalendar, {
   type CalendarEvent,
 } from "@/components/common/InteractiveCalendar";
 import EventCard from "@/components/common/EventCard";
+import { usePersonalCalendar } from "@/context/PersonalCalendarContext";
+import { findOverlappingEvents } from "@/utils/calendarUtils";
 
 // mock data for tabs across the calendar
 const sampleEvents: CalendarEvent[] = [
@@ -48,6 +50,21 @@ function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   // Used to switch calendar mode
   const [view, setView] = useState<View>("month");
+
+  // handle adding events from global calendar to personal
+  const { personalEvents, addEvent } = usePersonalCalendar();
+  const [conflictEvent, setConflictEvent] = useState<CalendarEvent | null>(
+    null,
+  );
+
+  const handleAddToCalendar = (event: CalendarEvent) => {
+    const overlaps = findOverlappingEvents(event, personalEvents);
+    if (overlaps.length > 0) {
+      setConflictEvent(event); // show warning
+    } else {
+      addEvent(event);
+    }
+  };
 
   const eventsForDay = sampleEvents.filter(
     (e) => e.start.toDateString() === selectedDate.toDateString(),
@@ -99,6 +116,38 @@ function GlobalCalendar() {
                 >
                   Close
                 </button>
+              </div>
+            </div>
+          )}
+
+          {/* Schedule Conflict Popup */}
+          {conflictEvent && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+              <div className="bg-white rounded-xl p-6 w-96 shadow-lg space-y-3">
+                <h2 className="text-lg font-bold text-red-500">
+                  ⚠ Scheduling Conflict
+                </h2>
+                <p className="text-sm text-gray-600">
+                  <span className="font-medium">{conflictEvent.title}</span>{" "}
+                  overlaps with existing events on your calendar.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setConflictEvent(null)}
+                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      addEvent(conflictEvent);
+                      setConflictEvent(null);
+                    }}
+                    className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg"
+                  >
+                    Add Anyway
+                  </button>
+                </div>
               </div>
             </div>
           )}
