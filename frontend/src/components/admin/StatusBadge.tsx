@@ -55,7 +55,7 @@ export default function StatusBadge({
           {status}
         </button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>Deactivate {universityName}?</DialogTitle>
         </DialogHeader>
