@@ -114,7 +114,7 @@ function GlobalCalendar() {
 
                 <button
                   onClick={() => setSelectedCalendarEvent(null)}
-                  className="mt-4 px-3 py-1 bg-university-accent text-black rounded"
+                  className="mt-4 px-3 py-1 bg-university-accent text-white rounded cursor-pointer"
                 >
                   Close
                 </button>
