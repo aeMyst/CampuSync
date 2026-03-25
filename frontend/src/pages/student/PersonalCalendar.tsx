@@ -85,7 +85,7 @@ function PersonalCalendar() {
         <h1 className="text-2xl font-semibold">My Calendar</h1>
         <button
           onClick={() => setShowAddForm((prev) => !prev)}
-          className="px-3 py-1 rounded bg-university-accent text-white text-sm"
+          className="px-3 py-1 rounded bg-university-accent text-white text-sm cursor-pointer"
         >
           {showAddForm ? "Cancel" : "+ Add Event"}
         </button>
@@ -150,13 +150,13 @@ function PersonalCalendar() {
                   setPendingEvent(null);
                   setOverlappingEvents([]);
                 }}
-                className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+                className="flex-1 py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
               >
                 Go Back
               </button>
               <button
                 onClick={() => commitEvent(pendingEvent)}
-                className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg"
+                className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg cursor-pointer"
               >
                 Save Anyway
               </button>
@@ -194,19 +194,19 @@ function PersonalCalendar() {
                 <div className="mt-4 flex gap-2">
                   <button
                     onClick={() => setSelectedCalendarEvent(null)}
-                    className="px-3 py-1 bg-gray-100 text-black text-sm rounded"
+                    className="px-3 py-1 bg-gray-100 text-black text-sm rounded cursor-pointer"
                   >
                     Close
                   </button>
                   <button
                     onClick={() => handleEditEvent(selectedCalendarEvent)}
-                    className="px-3 py-1 bg-university-accent text-white text-sm rounded"
+                    className="px-3 py-1 bg-university-accent text-white text-sm rounded cursor-pointer"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDeleteEvent(selectedCalendarEvent.id)}
-                    className="px-3 py-1 bg-red-400 text-white text-sm rounded"
+                    className="px-3 py-1 bg-red-400 text-white text-sm rounded cursor-pointer"
                   >
                     Delete
                   </button>

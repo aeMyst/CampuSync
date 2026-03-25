@@ -137,7 +137,7 @@ function GlobalCalendar() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => setConflictEvent(null)}
-                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -146,7 +146,7 @@ function GlobalCalendar() {
                       addEvent(conflictEvent);
                       setConflictEvent(null);
                     }}
-                    className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg"
+                    className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg cursor-pointer"
                   >
                     Add Anyway
                   </button>
@@ -184,7 +184,7 @@ function GlobalCalendar() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => setConfirmEvent(null)}
-                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -193,7 +193,7 @@ function GlobalCalendar() {
                       addEvent(confirmEvent);
                       setConfirmEvent(null);
                     }}
-                    className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg"
+                    className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer"
                   >
                     Add
                   </button>
