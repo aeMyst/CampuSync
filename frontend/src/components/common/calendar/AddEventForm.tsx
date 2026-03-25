@@ -9,7 +9,7 @@ import {
   ThemedDatePicker,
   ThemedTimePicker,
 } from "@/components/ui/themed-date-picker";
-import { Pencil, X } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const PRESET_COLORS = [
@@ -72,6 +72,9 @@ export default function AddEventForm({
 
   const set = (field: Partial<NewEventState>) =>
     setNewEvent((prev) => ({ ...prev, ...field }));
+
+  const clearError = (field: keyof NewEventState) =>
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
 
   const handleAddTag = () => {
     if (!tagName.trim()) return;
