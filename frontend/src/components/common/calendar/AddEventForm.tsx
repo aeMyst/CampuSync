@@ -4,6 +4,13 @@ import type {
   Tag,
 } from "@/components/common/calendar/InteractiveCalendar";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  ThemedDatePicker,
+  ThemedTimePicker,
+} from "@/components/ui/themed-date-picker";
+import { Pencil, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const PRESET_COLORS = [
   "#000000",
@@ -131,25 +138,23 @@ export default function AddEventForm({
   };
 
   return (
-    <div className="bg-white rounded-lg p-4 shadow-md space-y-4">
-      <h2 className="font-semibold">
-        {" "}
-        {initialEvent ? "Edit Event" : "New Event"}
-      </h2>
-
+    <div className="bg-card rounded-xl border border-university-accent/20 p-6 shadow-sm space-y-4">
       {/* Event Name */}
-      <Input
-        type="text"
-        placeholder="Event name"
-        value={newEvent.title}
-        onChange={(e) => {
-          set({ title: e.target.value });
-          setErrors((prev) => ({ ...prev, title: undefined }));
-        }}
-        className={`focus-visible:border-university-accent focus-visible:ring-university-accent/20 ${
-          errors.title ? "border-red-400" : ""
-        }`}
-      />
+      <div
+        className={`group flex items-center gap-2 border-b-2 border-transparent hover:border-gray-200 focus-within:border-university-accent/50 transition-colors pb-1 ${errors.title ? "border-red-400" : ""}`}
+      >
+        <Pencil className="h-4 w-4 shrink-0 text-gray-300 group-focus-within:text-university-accent transition-colors" />
+        <Input
+          placeholder={initialEvent ? "Edit Event" : "Event Name"}
+          value={newEvent.title}
+          onChange={(e) => {
+            set({ title: e.target.value });
+            clearError("title");
+          }}
+          className="border-none px-0 text-2xl font-bold shadow-none placeholder:text-gray-300 focus-visible:ring-0"
+        />
+      </div>
+      {errors.title && <p className="text-xs text-red-500">{errors.title}</p>}
 
       {/* Location */}
       <Input
