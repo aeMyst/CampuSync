@@ -2,9 +2,9 @@ import { useState } from "react";
 import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
-} from "@/components/common/InteractiveCalendar";
-import EventCard from "@/components/common/EventCard";
-import AddEventForm from "@/components/common/AddEventForm";
+} from "@/components/common/calendar/InteractiveCalendar";
+import EventCard from "@/components/common/calendar/EventCard";
+import AddEventForm from "@/components/common/calendar/AddEventForm";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
 import { usePersonalCalendar } from "@/context/PersonalCalendarContext";
 

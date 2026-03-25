@@ -2,8 +2,8 @@ import { useState } from "react";
 import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
-} from "@/components/common/InteractiveCalendar";
-import EventCard from "@/components/common/EventCard";
+} from "@/components/common/calendar/InteractiveCalendar";
+import EventCard from "@/components/common/calendar/EventCard";
 import { usePersonalCalendar } from "@/context/PersonalCalendarContext";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
 
@@ -96,6 +96,7 @@ function GlobalCalendar() {
           />
 
           {/* pop up appears when event is selected */}
+          {/* TODO take to event post w details? */}
           {selectedCalendarEvent && (
             <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
               <div className="bg-white rounded-xl p-6 w-96 shadow-lg">

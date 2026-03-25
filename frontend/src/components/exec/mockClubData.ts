@@ -1,6 +1,6 @@
 // TODO delete this file once we have real data from the backend. This is just mock data for development purposes.
 
-import type { CalendarEvent } from "@/components/common/InteractiveCalendar";
+import type { CalendarEvent } from "@/components/common/calendar/InteractiveCalendar";
 
 export const mockClubStats = {
   followers: 118,

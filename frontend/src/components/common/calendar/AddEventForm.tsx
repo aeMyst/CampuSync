@@ -2,7 +2,8 @@ import { useState } from "react";
 import type {
   CalendarEvent,
   Tag,
-} from "@/components/common/InteractiveCalendar";
+} from "@/components/common/calendar/InteractiveCalendar";
+import { Input } from "@/components/ui/input";
 
 const PRESET_COLORS = [
   "#000000",
@@ -137,103 +138,78 @@ export default function AddEventForm({
       </h2>
 
       {/* Event Name */}
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Event Name</label>
-        <input
-          type="text"
-          placeholder="Event name"
-          value={newEvent.title}
-          onChange={(e) => {
-            set({ title: e.target.value });
-            setErrors((prev) => ({ ...prev, title: undefined }));
-          }}
-          className={`w-full border rounded px-2 py-1 text-sm ${
-            errors.title ? "border-red-400" : ""
-          }`}
-        />
-        {errors.title && <p className="text-xs text-red-400">{errors.title}</p>}
-      </div>
+      <Input
+        type="text"
+        placeholder="Event name"
+        value={newEvent.title}
+        onChange={(e) => {
+          set({ title: e.target.value });
+          setErrors((prev) => ({ ...prev, title: undefined }));
+        }}
+        className={`focus-visible:border-university-accent focus-visible:ring-university-accent/20 ${
+          errors.title ? "border-red-400" : ""
+        }`}
+      />
 
       {/* Location */}
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Location</label>
-        <input
-          type="text"
-          placeholder="N/A"
-          value={newEvent.location}
-          onChange={(e) => set({ location: e.target.value })}
-          className="w-full border rounded px-2 py-1 text-sm" // ← remove error border, location is optional
-        />
-      </div>
+      <Input
+        type="text"
+        placeholder="N/A"
+        value={newEvent.location}
+        onChange={(e) => set({ location: e.target.value })}
+        className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+      />
 
       {/* Starts */}
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Starts</label>
-        <div className="flex gap-2">
-          <div className="flex-1 space-y-1">
-            <input
-              type="date"
-              value={newEvent.date}
-              onChange={(e) => {
-                set({ date: e.target.value });
-                setErrors((prev) => ({ ...prev, date: undefined }));
-              }}
-              className={`w-full border rounded px-2 py-1 text-sm ${
-                errors.date ? "border-red-400" : ""
-              }`}
-            />
-            {errors.date && (
-              <p className="text-xs text-red-400">{errors.date}</p>
-            )}
-          </div>
-          <div className="flex-1 space-y-1">
-            <input
-              type="time"
-              value={newEvent.startTime}
-              onChange={(e) => {
-                set({ startTime: e.target.value });
-                setErrors((prev) => ({ ...prev, startTime: undefined }));
-              }}
-              className={`w-full border rounded px-2 py-1 text-sm ${
-                errors.startTime ? "border-red-400" : ""
-              }`}
-            />
-            {errors.startTime && (
-              <p className="text-xs text-red-400">{errors.startTime}</p>
-            )}
-          </div>
-        </div>
-      </div>
+      <Input
+        type="date"
+        value={newEvent.date}
+        onChange={(e) => {
+          set({ date: e.target.value });
+          setErrors((prev) => ({ ...prev, date: undefined }));
+        }}
+        className={`focus-visible:border-university-accent focus-visible:ring-university-accent/20 ${
+          errors.date ? "border-red-400" : ""
+        }`}
+      />
+
+      <Input
+        type="time"
+        value={newEvent.startTime}
+        onChange={(e) => {
+          set({ startTime: e.target.value });
+          setErrors((prev) => ({ ...prev, startTime: undefined }));
+        }}
+        className={`focus-visible:border-university-accent focus-visible:ring-university-accent/20 ${
+          errors.startTime ? "border-red-400" : ""
+        }`}
+      />
 
       {/* Ends */}
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Ends</label>
-        <div className="flex gap-2">
-          <input
-            type="date"
-            value={newEvent.endDate || newEvent.date}
-            onChange={(e) => set({ endDate: e.target.value })}
-            className="flex-1 border rounded px-2 py-1 text-sm"
-          />
-          <div className="flex-1 space-y-1">
-            <input
-              type="time"
-              value={newEvent.endTime}
-              onChange={(e) => {
-                set({ endTime: e.target.value });
-                setErrors((prev) => ({ ...prev, endTime: undefined }));
-              }}
-              className={`w-full border rounded px-2 py-1 text-sm ${
-                errors.endTime ? "border-red-400" : ""
-              }`}
-            />
-            {errors.endTime && (
-              <p className="text-xs text-red-400">{errors.endTime}</p>
-            )}
-          </div>
-        </div>
-      </div>
 
+      <Input
+        type="date"
+        value={newEvent.endDate}
+        onChange={(e) => {
+          set({ endDate: e.target.value });
+          setErrors((prev) => ({ ...prev, date: undefined }));
+        }}
+        className={`focus-visible:border-university-accent focus-visible:ring-university-accent/20 ${
+          errors.endDate ? "border-red-400" : ""
+        }`}
+      />
+
+      <Input
+        type="time"
+        value={newEvent.endTime}
+        onChange={(e) => {
+          set({ endTime: e.target.value });
+          setErrors((prev) => ({ ...prev, startTime: undefined }));
+        }}
+        className={`focus-visible:border-university-accent focus-visible:ring-university-accent/20 ${
+          errors.endTime ? "border-red-400" : ""
+        }`}
+      />
       {/* Recurring */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
@@ -271,16 +247,13 @@ export default function AddEventForm({
       </div>
 
       {/* Description */}
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Description</label>
-        <input
-          type="text"
-          placeholder="Optional"
-          value={newEvent.desc}
-          onChange={(e) => set({ desc: e.target.value })}
-          className="w-full border rounded px-2 py-1 text-sm"
-        />
-      </div>
+      <Input
+        type="text"
+        placeholder="Optional"
+        value={newEvent.desc}
+        onChange={(e) => set({ desc: e.target.value })}
+        className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+      />
 
       {/* Tags */}
       <div className="space-y-2">
@@ -347,31 +320,6 @@ export default function AddEventForm({
             Add Tag
           </button>
         </div>
-
-        {/*  Color Picker */}
-        {/* <div className="space-y-1">
-          <label className="text-sm font-medium">Color</label>
-          <div className="flex gap-2 flex-wrap">
-            {[
-              "#EF6F6C",
-              "#7FB685",
-              "#426A5A",
-              "#F2C57C",
-              "#FFA432",
-              "#6366f1",
-            ].map((c) => (
-              <button
-                key={c}
-                onClick={() => set({ color: c })}
-                className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110"
-                style={{
-                  backgroundColor: c,
-                  borderColor: newEvent.color === c ? "black" : "transparent",
-                }}
-              />
-            ))}
-          </div>
-        </div> */}
       </div>
 
       {/* Actions */}

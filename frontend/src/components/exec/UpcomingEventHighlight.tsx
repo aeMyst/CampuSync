@@ -1,13 +1,13 @@
-import { Heart, MessageCircle, Check } from "lucide-react"
-import EventCard from "@/components/common/EventCard"
-import { Card, CardContent } from "@/components/ui/card"
-import type { CalendarEvent } from "@/components/common/InteractiveCalendar"
+import { Heart, MessageCircle, Check } from "lucide-react";
+import EventCard from "@/components/common/calendar/EventCard";
+import { Card, CardContent } from "@/components/ui/card";
+import type { CalendarEvent } from "@/components/common/calendar/InteractiveCalendar";
 
 interface UpcomingEventHighlightProps {
-  event: CalendarEvent
-  rsvpCount: number
-  reactionsCount: number
-  commentsCount: number
+  event: CalendarEvent;
+  rsvpCount: number;
+  reactionsCount: number;
+  commentsCount: number;
 }
 
 export default function UpcomingEventHighlight({
@@ -21,7 +21,7 @@ export default function UpcomingEventHighlight({
       <CardContent className="p-3">
         <div className="flex gap-3">
           <div className="flex-1">
-              <EventCard event={event} showAddToCalendar={false} />
+            <EventCard event={event} showAddToCalendar={false} />
           </div>
 
           <div className="flex flex-col gap-2 w-36 shrink-0">
@@ -32,7 +32,9 @@ export default function UpcomingEventHighlight({
                 </div>
                 <div>
                   <p className="text-xs font-medium">RSVPs</p>
-                  <span className="text-2xl font-bold leading-none">{rsvpCount}</span>
+                  <span className="text-2xl font-bold leading-none">
+                    {rsvpCount}
+                  </span>
                 </div>
               </CardContent>
             </Card>
@@ -43,7 +45,9 @@ export default function UpcomingEventHighlight({
                 </div>
                 <div>
                   <p className="text-xs font-medium">Reactions</p>
-                  <span className="text-2xl font-bold leading-none">{reactionsCount}</span>
+                  <span className="text-2xl font-bold leading-none">
+                    {reactionsCount}
+                  </span>
                 </div>
               </CardContent>
             </Card>
@@ -54,7 +58,9 @@ export default function UpcomingEventHighlight({
                 </div>
                 <div>
                   <p className="text-xs font-medium">Comments</p>
-                  <span className="text-2xl font-bold leading-none">{commentsCount}</span>
+                  <span className="text-2xl font-bold leading-none">
+                    {commentsCount}
+                  </span>
                 </div>
               </CardContent>
             </Card>
@@ -62,5 +68,5 @@ export default function UpcomingEventHighlight({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
