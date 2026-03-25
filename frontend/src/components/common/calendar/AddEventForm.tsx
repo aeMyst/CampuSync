@@ -156,6 +156,97 @@ export default function AddEventForm({
       </div>
       {errors.title && <p className="text-xs text-red-500">{errors.title}</p>}
 
+      {/* Dates / Times / Reccurring */}
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_1fr_auto_1fr]">
+        {/* Starts */}
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-gray-900">Starts</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            <ThemedDatePicker
+              value={newEvent.date}
+              onChange={(v) => {
+                set({ date: v });
+                clearError("date");
+              }}
+            />
+            <ThemedTimePicker
+              value={newEvent.startTime}
+              onChange={(v) => {
+                set({ startTime: v });
+                clearError("startTime");
+              }}
+            />
+          </div>
+          {(errors.date || errors.startTime) && (
+            <p className="text-xs text-red-500">
+              {errors.date || errors.startTime}
+            </p>
+          )}
+        </div>
+
+        {/* Ends */}
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-gray-900">Ends</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            <ThemedDatePicker
+              value={newEvent.endDate || newEvent.date}
+              onChange={(v) => set({ endDate: v })}
+            />
+            <ThemedTimePicker
+              value={newEvent.endTime}
+              onChange={(v) => {
+                set({ endTime: v });
+                clearError("endTime");
+              }}
+            />
+          </div>
+          {errors.endTime && (
+            <p className="text-xs text-red-500">{errors.endTime}</p>
+          )}
+        </div>
+
+        {/* Location */}
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-gray-900">Location</p>
+          <Input
+            placeholder="N/A"
+            value={newEvent.location}
+            onChange={(e) => set({ location: e.target.value })}
+            className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+          />
+        </div>
+
+        {/* Recurring — matches CreateClubPost toggle + pill selector */}
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-gray-900">Recurring</p>
+          <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => set({ recurring: !newEvent.recurring })}
+              className={`relative h-7 w-12 overflow-hidden rounded-full transition-colors ${newEvent.recurring ? "bg-university-accent" : "bg-gray-300"}`}
+            >
+              <span
+                className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${newEvent.recurring ? "left-6" : "left-1"}`}
+              />
+            </button>
+          </div>
+          <div
+            className={`flex min-h-8 rounded-md border bg-white p-0.5 transition-opacity ${newEvent.recurring ? "border-university-accent/40" : "border-gray-200 opacity-40 pointer-events-none"}`}
+          >
+            {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => set({ recurringType: option })}
+                className={`flex-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${newEvent.recurringType === option && newEvent.recurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* Location */}
       <Input
         type="text"
@@ -164,92 +255,6 @@ export default function AddEventForm({
         onChange={(e) => set({ location: e.target.value })}
         className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
       />
-
-      {/* Starts */}
-      <Input
-        type="date"
-        value={newEvent.date}
-        onChange={(e) => {
-          set({ date: e.target.value });
-          setErrors((prev) => ({ ...prev, date: undefined }));
-        }}
-        className={`focus-visible:border-university-accent focus-visible:ring-university-accent/20 ${
-          errors.date ? "border-red-400" : ""
-        }`}
-      />
-
-      <Input
-        type="time"
-        value={newEvent.startTime}
-        onChange={(e) => {
-          set({ startTime: e.target.value });
-          setErrors((prev) => ({ ...prev, startTime: undefined }));
-        }}
-        className={`focus-visible:border-university-accent focus-visible:ring-university-accent/20 ${
-          errors.startTime ? "border-red-400" : ""
-        }`}
-      />
-
-      {/* Ends */}
-
-      <Input
-        type="date"
-        value={newEvent.endDate}
-        onChange={(e) => {
-          set({ endDate: e.target.value });
-          setErrors((prev) => ({ ...prev, date: undefined }));
-        }}
-        className={`focus-visible:border-university-accent focus-visible:ring-university-accent/20 ${
-          errors.endDate ? "border-red-400" : ""
-        }`}
-      />
-
-      <Input
-        type="time"
-        value={newEvent.endTime}
-        onChange={(e) => {
-          set({ endTime: e.target.value });
-          setErrors((prev) => ({ ...prev, startTime: undefined }));
-        }}
-        className={`focus-visible:border-university-accent focus-visible:ring-university-accent/20 ${
-          errors.endTime ? "border-red-400" : ""
-        }`}
-      />
-      {/* Recurring */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">Recurring</label>
-          <button
-            onClick={() => set({ recurring: !newEvent.recurring })}
-            className={`w-10 h-6 rounded-full transition-colors relative ${
-              newEvent.recurring ? "bg-university-accent" : "bg-gray-300"
-            }`}
-          >
-            <span
-              className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${
-                newEvent.recurring ? "translate-x-5" : "translate-x-1"
-              }`}
-            />
-          </button>
-        </div>
-        {newEvent.recurring && (
-          <div className="flex rounded-lg border overflow-hidden text-sm">
-            {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
-              <button
-                key={option}
-                onClick={() => set({ recurringType: option })}
-                className={`flex-1 py-1 ${
-                  newEvent.recurringType === option
-                    ? "bg-university-accent text-white"
-                    : "text-university-accent"
-                }`}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
 
       {/* Description */}
       <Input
