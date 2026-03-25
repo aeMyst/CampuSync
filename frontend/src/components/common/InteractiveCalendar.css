@@ -163,3 +163,14 @@
 .interactive-calendar .rbc-show-more:hover {
   background: #ef6f6c;
 }
+
+/* Day cell hover */
+.interactive-calendar .rbc-day-bg {
+  border-right: 1px solid #e5e7eb;
+  transition: background-color 0.2s ease;
+}
+
+.interactive-calendar .rbc-day-bg:hover {
+  background-color: rgba(239, 111, 108, 0.08);
+  cursor: pointer;
+}
