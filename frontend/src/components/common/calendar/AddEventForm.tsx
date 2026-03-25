@@ -257,12 +257,11 @@ export default function AddEventForm({
       />
 
       {/* Description */}
-      <Input
-        type="text"
-        placeholder="Optional"
+      <Textarea
+        placeholder="Description (optional)"
         value={newEvent.desc}
         onChange={(e) => set({ desc: e.target.value })}
-        className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+        className="resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
       />
 
       {/* Tags */}
@@ -333,19 +332,22 @@ export default function AddEventForm({
       </div>
 
       {/* Actions */}
-      <div className="flex gap-2">
-        <button
+      <div className="border-t border-gray-100 pt-3 flex gap-2 justify-end">
+        <Button
+          type="button"
+          variant="outline"
           onClick={onCancel}
-          className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+          className="border-gray-200 text-gray-600"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
+          type="button"
           onClick={handleSave}
-          className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg"
+          className="bg-university-accent text-white hover:bg-university-accent/90"
         >
-          Confirm
-        </button>
+          {initialEvent ? "Save Changes" : "Add Event"}
+        </Button>
       </div>
     </div>
   );
