@@ -37,3 +37,7 @@ databaseChangeLog:
       file: db/changelog/changes/016-posts.yaml
   - include:
       file: db/changelog/changes/017-post-photos.yaml
+  - include:
+      file: db/changelog/changes/018-tags.yaml
+  - include:
+      file: db/changelog/changes/019-post-tags.yaml
