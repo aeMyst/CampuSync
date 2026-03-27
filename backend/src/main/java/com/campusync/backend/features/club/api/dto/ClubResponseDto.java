@@ -10,6 +10,10 @@ public record ClubResponseDto(
         UUID studentUnionId,
         ApprovalStatus status,
         UUID requestedUserId,
-        String denyReason
+        String denyReason,
+        String discordUrl,
+        String linkedinUrl,
+        String instagramUrl,
+        String externalUrl
 ) {
 }
