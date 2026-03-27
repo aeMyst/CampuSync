@@ -192,6 +192,84 @@ See [`seed/SEED_DATA.md`](seed/SEED_DATA.md) for the full list of seeded entitie
 
 ---
 
+## Database Schema and Migrations
+
+CampuSync uses [Liquibase](https://www.liquibase.org/) for database schema management. All table definitions and structural changes are stored as versioned YAML changesets under `backend/src/main/resources/db/changelog/`.
+
+### How migrations are applied
+
+Liquibase runs **automatically** when the Spring Boot application starts. No manual SQL execution is required. The application is configured in `application.yaml`:
+
+```yaml
+spring:
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+```
+
+The master changelog (`db.changelog-master.yaml`) includes each changeset file in order. On startup, Liquibase compares the changesets against the `databasechangelog` tracking table in PostgreSQL and applies any that have not yet been run.
+
+When you run:
+
+```bash
+docker compose up --build
+```
+
+the full sequence is:
+
+1. PostgreSQL starts and passes its health check.
+2. The Spring Boot backend starts and connects to the database.
+3. Liquibase applies all pending changesets in order (001 → 019).
+4. Hibernate validates the schema (`ddl-auto: validate`) and the application begins serving requests.
+
+### Schema overview
+
+Changesets live in `backend/src/main/resources/db/changelog/changes/` and create the following tables:
+
+| Changeset file                                                  | Table(s) created / altered                                   |
+| --------------------------------------------------------------- | ------------------------------------------------------------ |
+| `001-init.yaml`                                                 | `test_table` (bootstrap/health-check table)                  |
+| `002-user.yaml` → `004-user-role.yaml`                          | `users` (UUID PK, email, hashed password, role)              |
+| `005-universities.yaml` → `006-university-email-domain.yaml`    | `universities`, adds `email_domain`                          |
+| `005-calendar-table.yaml` → `008-user-calendar-recurrence.yaml` | `calendar_events` (ICS data, recurrence)                     |
+| `009-university-deny-reason.yaml`                               | Adds `deny_reason` column to `universities`                  |
+| `010-su-table.yaml` → `012-su-status.yaml`                      | `student_unions`, `student_union_memberships`                |
+| `013-club-table.yaml` → `014-club-memberships.yaml`             | `clubs` (FK → `student_unions`, `users`), `club_memberships` |
+| `015-user-profile-picture.yaml`                                 | Adds `profile_picture_url` to `users`                        |
+| `016-posts.yaml` → `019-post-tags.yaml`                         | `posts`, `post_photos`, `post_comments`, `tags`, `post_tags` |
+
+Key relationships:
+
+- Each `user` belongs to zero or one `university` (verified via email domain).
+- Each `club` belongs to a `student_union` and has an owning `user` (`requested_user_id`).
+- `club_memberships` and `student_union_memberships` are join tables linking users to clubs/SUs.
+- `posts` belong to a `club`; `post_comments` and `post_tags` reference `posts`.
+
+### Running migrations manually (outside Docker)
+
+If you want to apply migrations against a local or remote PostgreSQL instance without running the full Docker stack, start the backend with your datasource variables set:
+
+```bash
+cd backend
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/campusync \
+SPRING_DATASOURCE_USERNAME=admin \
+SPRING_DATASOURCE_PASSWORD=<your-password> \
+JWT_SECRET=<any-32-char-string> \
+./mvnw spring-boot:run
+```
+
+Liquibase will apply all pending changesets on startup and exit the migration phase before the HTTP server begins accepting requests.
+
+### Adding a new migration
+
+1. Create a new YAML file in `backend/src/main/resources/db/changelog/changes/` following the naming convention `NNN-description.yaml`.
+2. Add the file as a new `- include:` entry at the bottom of `db.changelog-master.yaml`.
+3. Restart the application — Liquibase will detect and apply the new changeset automatically.
+
+> **Never edit an existing changeset** that has already been applied. Liquibase checksums each changeset; modifying one will cause a `ValidationFailedError` on the next startup.
+
+---
+
 ## Project Structure
 
 ```
