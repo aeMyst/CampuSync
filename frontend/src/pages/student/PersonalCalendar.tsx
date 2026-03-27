@@ -57,6 +57,7 @@ function PersonalCalendar() {
   const handleEditEvent = (event: CalendarEvent) => {
     setSelectedCalendarEvent(null); // close popup
     setEditingEvent(event); // open form (pre-filled) to edit
+    setSideTab("Add");
   };
   const commitEvent = (event: CalendarEvent) => {
     const exists = personalEvents.find((e) => e.id === event.id);
@@ -70,6 +71,7 @@ function PersonalCalendar() {
     setEditingEvent(null);
     setPendingEvent(null);
     setOverlappingEvents([]);
+    setSideTab("Events");
   };
 
   // intercepts save — checks for overlaps first
@@ -232,7 +234,7 @@ function PersonalCalendar() {
               <button
                 key={tab}
                 onClick={() => setSideTab(tab)}
-                className={`flex-1 py-1.5 font-medium transition-colors ${
+                className={`flex-1 py-1.5 font-medium transition-colors${
                   sideTab === tab
                     ? "bg-university-accent text-white"
                     : "text-university-accent hover:bg-university-accent/10"
@@ -276,19 +278,14 @@ function PersonalCalendar() {
 
           {sideTab === "Add" && (
             <AddEventForm
+              initialEvent={editingEvent ?? undefined}
               onSave={(event) => {
                 handleSaveEvent(event);
+              }}
+              onCancel={() => {
+                setEditingEvent(null);
                 setSideTab("Events");
               }}
-              onCancel={() => setSideTab("Events")}
-            />
-          )}
-          {/* Edit event form */}
-          {editingEvent && (
-            <AddEventForm
-              initialEvent={editingEvent}
-              onSave={handleSaveEvent}
-              onCancel={() => setEditingEvent(null)}
             />
           )}
 
