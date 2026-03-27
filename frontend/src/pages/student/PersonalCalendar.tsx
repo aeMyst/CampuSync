@@ -25,8 +25,18 @@ function PersonalCalendar() {
   const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>(
     [],
   );
+
+  // for filtering events on side bar to prioritze closest upcoming
+  const now = new Date();
+  const oneWeekFromNow = new Date();
+  oneWeekFromNow.setDate(now.getDate() + 7);
+
   const { personalEvents, addEvent, updateEvent, deleteEvent } =
     usePersonalCalendar();
+
+  const upcomingEvents = personalEvents
+    .filter((e) => e.start >= now && e.start <= oneWeekFromNow)
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
 
   const [sideTab, setSideTab] = useState<"Events" | "Add" | "Upload">("Events");
 
@@ -78,23 +88,6 @@ function PersonalCalendar() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">My Calendar</h1>
       </div>
-
-      {/* Add event form */}
-      {showAddForm && (
-        <AddEventForm
-          onSave={handleSaveEvent}
-          onCancel={() => setShowAddForm(false)}
-        />
-      )}
-
-      {/* Edit event form */}
-      {editingEvent && (
-        <AddEventForm
-          initialEvent={editingEvent}
-          onSave={handleSaveEvent}
-          onCancel={() => setEditingEvent(null)}
-        />
-      )}
 
       {/* Overlap warning popup */}
       {pendingEvent && overlappingEvents.length > 0 && (
@@ -232,7 +225,7 @@ function PersonalCalendar() {
         </div>
 
         {/* Scrollable Content on right side */}
-        <div className="w-72 flex-shrink-0 flex flex-col h-[700px]">
+        <div className="w-72 flex-shrink-0 flex flex-col">
           {/* Tabs */}
           <div className="flex rounded-lg border overflow-hidden text-sm mb-3 flex-shrink-0">
             {(["Events", "Add", "Upload"] as const).map((tab) => (
@@ -244,20 +237,30 @@ function PersonalCalendar() {
                     ? "bg-university-accent text-white"
                     : "text-university-accent hover:bg-university-accent/10"
                 }`}
-              ></button>
+              >
+                {tab}
+              </button>
             ))}
           </div>
 
-          {/* Scroll */}
+          {/* Events Tab */}
 
-          <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-            {sideTab === "Events" && (
-              <>
-                <h2 className="font-semibold">My Events</h2>
-                {personalEvents.length === 0 ? (
-                  <p className="text-sm text-gray-500">No events yet.</p>
+          {sideTab === "Events" && (
+            <div className="flex flex-col h-[600px]">
+              <div className="flex items-center justify-between mb-2 flex-shrink-0">
+                <h2 className="font-semibold">Upcoming this Week</h2>
+                <span className="text-xs text-gray-400">
+                  {upcomingEvents.length} event
+                  {upcomingEvents.length !== 1 ? "s" : ""}
+                </span>
+              </div>
+              <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                {upcomingEvents.length === 0 ? (
+                  <p className="text-sm text-gray-500">
+                    No events in the next 7 days.
+                  </p>
                 ) : (
-                  personalEvents.map((e) => (
+                  upcomingEvents.map((e) => (
                     <EventCard
                       key={e.id}
                       event={e}
@@ -265,28 +268,38 @@ function PersonalCalendar() {
                     />
                   ))
                 )}
-              </>
-            )}
+              </div>
+            </div>
+          )}
 
-            {sideTab === "Add" && (
-              <AddEventForm
-                onSave={(event) => {
-                  handleSaveEvent(event);
-                  setSideTab("Events");
-                }}
-                onCancel={() => setSideTab("Events")}
-              />
-            )}
+          {/* Add Events and Upload Schedule */}
 
-            {sideTab === "Upload" && (
-              <UploadSchedule
-                onUpload={(events) => {
-                  events.forEach((event) => handleSaveEvent(event));
-                  setSideTab("Events");
-                }}
-              />
-            )}
-          </div>
+          {sideTab === "Add" && (
+            <AddEventForm
+              onSave={(event) => {
+                handleSaveEvent(event);
+                setSideTab("Events");
+              }}
+              onCancel={() => setSideTab("Events")}
+            />
+          )}
+          {/* Edit event form */}
+          {editingEvent && (
+            <AddEventForm
+              initialEvent={editingEvent}
+              onSave={handleSaveEvent}
+              onCancel={() => setEditingEvent(null)}
+            />
+          )}
+
+          {sideTab === "Upload" && (
+            <UploadSchedule
+              onUpload={(events) => {
+                events.forEach((event) => handleSaveEvent(event));
+                setSideTab("Events");
+              }}
+            />
+          )}
         </div>
       </div>
     </div>
