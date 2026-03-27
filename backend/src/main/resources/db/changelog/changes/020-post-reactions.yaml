@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: 020-post-reactions
+      author: ryan
+      changes:
+        - createTable:
+            tableName: post_reactions
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: post_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_post_reactions_post
+                    references: posts(id)
+                    deleteCascade: true
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_post_reactions_user
+                    references: users(user_id)
+              - column:
+                  name: emoji
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: post_reactions
+            columnNames: post_id, user_id, emoji
+            constraintName: uq_post_reactions_post_user_emoji
+        - createIndex:
+            tableName: post_reactions
+            indexName: idx_post_reactions_post_id
+            columns:
+              - column:
+                  name: post_id

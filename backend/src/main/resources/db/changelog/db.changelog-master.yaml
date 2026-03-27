@@ -41,3 +41,5 @@ databaseChangeLog:
       file: db/changelog/changes/018-tags.yaml
   - include:
       file: db/changelog/changes/019-post-tags.yaml
+  - include:
+      file: db/changelog/changes/020-post-reactions.yaml
