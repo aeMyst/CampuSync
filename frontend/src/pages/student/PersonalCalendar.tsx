@@ -77,12 +77,6 @@ function PersonalCalendar() {
     <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">My Calendar</h1>
-        <button
-          onClick={() => setSideTab(sideTab === "Add" ? "Events" : "Add")}
-          className="px-3 py-1 rounded bg-university-accent text-white text-sm cursor-pointer"
-        >
-          {sideTab === "Add" ? "Cancel" : "+ Add Event"}
-        </button>
       </div>
 
       {/* Add event form */}
@@ -237,39 +231,62 @@ function PersonalCalendar() {
           </div>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-          {sideTab === "Events" && (
-            <>
-              <h2 className="font-semibold">My Events</h2>
-              {personalEvents.length === 0 ? (
-                <p className="text-sm text-gray-500">No events yet.</p>
-              ) : (
-                personalEvents.map((e) => (
-                  <EventCard key={e.id} event={e} onAddToCalendar={() => {}} />
-                ))
-              )}
-            </>
-          )}
+        {/* Scrollable Content on right side */}
+        <div className="w-72 flex-shrink-0 flex flex-col h-[700px]">
+          {/* Tabs */}
+          <div className="flex rounded-lg border overflow-hidden text-sm mb-3 flex-shrink-0">
+            {(["Events", "Add", "Upload"] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setSideTab(tab)}
+                className={`flex-1 py-1.5 font-medium transition-colors ${
+                  sideTab === tab
+                    ? "bg-university-accent text-white"
+                    : "text-university-accent hover:bg-university-accent/10"
+                }`}
+              ></button>
+            ))}
+          </div>
 
-          {sideTab === "Add" && (
-            <AddEventForm
-              onSave={(event) => {
-                handleSaveEvent(event);
-                setSideTab("Events");
-              }}
-              onCancel={() => setSideTab("Events")}
-            />
-          )}
+          {/* Scroll */}
 
-          {sideTab === "Upload" && (
-            <UploadSchedule
-              onUpload={(events) => {
-                events.forEach((event) => handleSaveEvent(event));
-                setSideTab("Events");
-              }}
-            />
-          )}
+          <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+            {sideTab === "Events" && (
+              <>
+                <h2 className="font-semibold">My Events</h2>
+                {personalEvents.length === 0 ? (
+                  <p className="text-sm text-gray-500">No events yet.</p>
+                ) : (
+                  personalEvents.map((e) => (
+                    <EventCard
+                      key={e.id}
+                      event={e}
+                      onAddToCalendar={() => {}}
+                    />
+                  ))
+                )}
+              </>
+            )}
+
+            {sideTab === "Add" && (
+              <AddEventForm
+                onSave={(event) => {
+                  handleSaveEvent(event);
+                  setSideTab("Events");
+                }}
+                onCancel={() => setSideTab("Events")}
+              />
+            )}
+
+            {sideTab === "Upload" && (
+              <UploadSchedule
+                onUpload={(events) => {
+                  events.forEach((event) => handleSaveEvent(event));
+                  setSideTab("Events");
+                }}
+              />
+            )}
+          </div>
         </div>
       </div>
     </div>
