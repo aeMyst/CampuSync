@@ -17,8 +17,10 @@ import com.campusync.backend.features.club.application.ApproveClubService;
 import com.campusync.backend.features.club.application.CreateClubService;
 import com.campusync.backend.features.club.application.DenyClubService;
 import com.campusync.backend.features.club.application.GetClubService;
+import com.campusync.backend.features.club.api.dto.UpdateClubLinksRequestDto;
 import com.campusync.backend.features.club.application.RemoveClubMemberService;
 import com.campusync.backend.features.club.application.TransferPresidentService;
+import com.campusync.backend.features.club.application.UpdateClubLinksService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -49,6 +51,7 @@ public class ClubController {
     private final GetClubService getClubService;
     private final AddClubMemberService addClubMemberService;
     private final RemoveClubMemberService removeClubMemberService;
+    private final UpdateClubLinksService updateClubLinksService;
 
     public ClubController(
             CreateClubService createClubService,
@@ -57,7 +60,8 @@ public class ClubController {
             TransferPresidentService transferPresidentService,
             GetClubService getClubService,
             AddClubMemberService addClubMemberService,
-            RemoveClubMemberService removeClubMemberService
+            RemoveClubMemberService removeClubMemberService,
+            UpdateClubLinksService updateClubLinksService
     ) {
         this.createClubService = createClubService;
         this.approveClubService = approveClubService;
@@ -66,6 +70,7 @@ public class ClubController {
         this.getClubService = getClubService;
         this.addClubMemberService = addClubMemberService;
         this.removeClubMemberService = removeClubMemberService;
+        this.updateClubLinksService = updateClubLinksService;
     }
 
     @PostMapping
@@ -146,6 +151,17 @@ public class ClubController {
     @Operation(summary = "Get a single club by ID", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<ClubResponseDto> getById(@PathVariable UUID id) {
         ClubResponseDto response = getClubService.getById(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/links")
+    @Operation(summary = "Update social/external links for a club (Club Exec/President or ADMIN)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<ClubResponseDto> updateLinks(
+            @PathVariable UUID id,
+            @RequestBody UpdateClubLinksRequestDto request,
+            Principal principal
+    ) {
+        ClubResponseDto response = updateClubLinksService.updateLinks(id, principal.getName(), request);
         return ResponseEntity.ok(response);
     }
 }
