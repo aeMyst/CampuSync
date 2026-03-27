@@ -160,7 +160,7 @@ export default function AddEventForm({
       {errors.title && <p className="text-xs text-red-500">{errors.title}</p>}
 
       {/* Dates / Times / Reccurring */}
-      <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_1fr_auto_1fr]">
+      <div className="grid grid-cols-1 gap-y-3">
         {/* Starts */}
         <div className="space-y-1">
           <p className="text-sm font-semibold text-gray-900">Starts</p>
@@ -249,15 +249,6 @@ export default function AddEventForm({
           </div>
         </div>
       </div>
-
-      {/* Location */}
-      <Input
-        type="text"
-        placeholder="N/A"
-        value={newEvent.location}
-        onChange={(e) => set({ location: e.target.value })}
-        className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
-      />
 
       {/* Description */}
       <Textarea
