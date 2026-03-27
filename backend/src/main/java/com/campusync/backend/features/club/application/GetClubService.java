@@ -51,7 +51,11 @@ public class GetClubService {
                 club.getStudentUnionId(),
                 club.getStatus(),
                 club.getRequestedUserId(),
-                club.getDenyReason()
+                club.getDenyReason(),
+                club.getDiscordUrl(),
+                club.getLinkedinUrl(),
+                club.getInstagramUrl(),
+                club.getExternalUrl()
         );
     }
 }
