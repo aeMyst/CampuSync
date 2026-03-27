@@ -8,19 +8,18 @@ function parseICSDate(dateStr: string): Date {
     const m = +dateStr.slice(4, 6) - 1;
     const d = +dateStr.slice(6, 8);
     return new Date(y, m, d);
-  } else if (dateStr.length === 16) {
-    const y = +dateStr.slice(0, 4);
-    const m = +dateStr.slice(4, 6) - 1;
-    const d = +dateStr.slice(6, 8);
-    const h = +dateStr.slice(9, 11);
-    const min = +dateStr.slice(11, 13);
-    return new Date(y, m, d, h, min);
   }
+  const y = +dateStr.slice(0, 4);
+  const m = +dateStr.slice(4, 6) - 1;
+  const d = +dateStr.slice(6, 8);
+  const h = +dateStr.slice(9, 11);
+  const min = +dateStr.slice(11, 13);
+  return new Date(y, m, d, h, min);
 }
 
-export function parseICSDate(content: string): CalendarEvent[] {
+export function parseICS(content: string): CalendarEvent[] {
   const events: CalendarEvent[] = [];
-  const lines = content.replace(/\r\n/g, "\n").replace(/\r/g, "n").split("\n");
+  const lines = content.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
 
   let current: Partial<CalendarEvent> | null = null;
 
@@ -41,13 +40,13 @@ export function parseICSDate(content: string): CalendarEvent[] {
     } else if (current) {
       if (line.startsWith("SUMMARY:")) {
         current.title = line.slice(8).trim();
-      } else if (line.startsWith("DISTART")) {
+      } else if (line.startsWith("DTSTART")) {
         const val = line.split(":").pop() ?? "";
         current.start = parseICSDate(val);
       } else if (line.startsWith("DTEND")) {
         const val = line.split(":").pop() ?? "";
         current.end = parseICSDate(val);
-      } else if (line.startsWith("DESCRIPTION: ")) {
+      } else if (line.startsWith("DESCRIPTION:")) {
         current.desc = line.slice(12).trim();
       }
     }

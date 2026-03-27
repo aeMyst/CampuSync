@@ -7,6 +7,7 @@ import EventCard from "@/components/common/calendar/EventCard";
 import AddEventForm from "@/components/common/calendar/AddEventForm";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
 import { usePersonalCalendar } from "@/context/PersonalCalendarContext";
+import UploadSchedule from "@/components/common/calendar/UploadSchedule";
 
 // TODO: replace with real user events from backend
 //const initialPersonalEvents: CalendarEvent[] = [];
@@ -83,12 +84,19 @@ function PersonalCalendar() {
     <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">My Calendar</h1>
-        <button
-          onClick={() => setShowAddForm((prev) => !prev)}
-          className="px-3 py-1 rounded bg-university-accent text-white text-sm cursor-pointer"
-        >
-          {showAddForm ? "Cancel" : "+ Add Event"}
-        </button>
+        <div className="flex items-center gap-2">
+          <UploadSchedule
+            onUpload={(events) => {
+              events.forEach((event) => handleSaveEvent(event));
+            }}
+          />
+          <button
+            onClick={() => setShowAddForm((prev) => !prev)}
+            className="px-3 py-1 rounded bg-university-accent text-white text-sm cursor-pointer"
+          >
+            {showAddForm ? "Cancel" : "+ Add Event"}
+          </button>
+        </div>
       </div>
 
       {/* Add event form */}
