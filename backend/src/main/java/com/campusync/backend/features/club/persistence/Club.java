@@ -43,6 +43,23 @@ public class Club {
     @Column(name = "deny_reason")
     private String denyReason;
 
+    /**
+     * Optional social/external URLs for the club. All four are independent — a club may
+     * populate any subset. NULL means the link has not been set (or was explicitly cleared).
+     * Maximum 512 characters each to accommodate long UTM-tagged URLs.
+     */
+    @Column(name = "discord_url")
+    private String discordUrl;
+
+    @Column(name = "linkedin_url")
+    private String linkedinUrl;
+
+    @Column(name = "instagram_url")
+    private String instagramUrl;
+
+    @Column(name = "external_url")
+    private String externalUrl;
+
     protected Club() {
     }
 
@@ -106,5 +123,37 @@ public class Club {
 
     public void setDenyReason(String denyReason) {
         this.denyReason = denyReason;
+    }
+
+    public String getDiscordUrl() {
+        return discordUrl;
+    }
+
+    public void setDiscordUrl(String discordUrl) {
+        this.discordUrl = discordUrl;
+    }
+
+    public String getLinkedinUrl() {
+        return linkedinUrl;
+    }
+
+    public void setLinkedinUrl(String linkedinUrl) {
+        this.linkedinUrl = linkedinUrl;
+    }
+
+    public String getInstagramUrl() {
+        return instagramUrl;
+    }
+
+    public void setInstagramUrl(String instagramUrl) {
+        this.instagramUrl = instagramUrl;
+    }
+
+    public String getExternalUrl() {
+        return externalUrl;
+    }
+
+    public void setExternalUrl(String externalUrl) {
+        this.externalUrl = externalUrl;
     }
 }
