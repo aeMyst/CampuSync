@@ -1,6 +1,7 @@
 package com.campusync.backend.features.post.exceptions;
 
 import com.campusync.backend.common.exceptions.InsufficientPermissionsException;
+import com.campusync.backend.features.post.exceptions.CommentNotFoundException;
 import com.campusync.backend.features.post.exceptions.PostPhotoNotFoundException;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,12 @@ public class PostExceptionHandler {
 
     @ExceptionHandler(PostNotFoundException.class)
     public ResponseEntity<Map<String, String>> handlePostNotFound(PostNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(CommentNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleCommentNotFound(CommentNotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("error", exception.getMessage()));
     }
