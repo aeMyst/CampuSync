@@ -2,6 +2,8 @@ package com.campusync.backend.features.post.exceptions;
 
 import com.campusync.backend.common.exceptions.InsufficientPermissionsException;
 import com.campusync.backend.features.post.exceptions.PostPhotoNotFoundException;
+import com.campusync.backend.features.post.exceptions.PostReactionAlreadyExistsException;
+import com.campusync.backend.features.post.exceptions.PostReactionNotFoundException;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -42,6 +44,18 @@ public class PostExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException exception) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(PostReactionAlreadyExistsException.class)
+    public ResponseEntity<Map<String, String>> handlePostReactionAlreadyExists(PostReactionAlreadyExistsException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(PostReactionNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handlePostReactionNotFound(PostReactionNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("error", exception.getMessage()));
     }
 }
