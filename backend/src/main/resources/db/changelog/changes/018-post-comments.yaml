@@ -1,0 +1,52 @@
+databaseChangeLog:
+  - changeSet:
+      id: 018-post-comments
+      author: ryan
+      changes:
+        - createTable:
+            tableName: post_comments
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: post_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_post_comments_post
+                    references: posts(id)
+                    deleteCascade: true
+              - column:
+                  name: author_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_post_comments_author
+                    references: users(user_id)
+              - column:
+                  name: parent_comment_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_post_comments_parent
+                    references: post_comments(id)
+              - column:
+                  name: content
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: post_comments
+            indexName: idx_post_comments_post_id
+            columns:
+              - column:
+                  name: post_id
