@@ -11,6 +11,7 @@ export default function UploadSchedule({ onUpload }: UploadScheduleProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [count, setCount] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
 
   const handleFile = (file: File) => {
     if (!file.name.endsWith(".ics")) {
@@ -34,8 +35,43 @@ export default function UploadSchedule({ onUpload }: UploadScheduleProps) {
     reader.readAsText(file);
   };
 
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleFile(file);
+  };
+
   return (
     <div>
+      <div>
+        <h2 className="font-bold text-base">Upload Your Schedule</h2>
+        <p className="text-xs text-gray-400">(.ics file)</p>
+      </div>
+
+      <div
+        onClick={() => inputRef.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={handleDrop}
+        className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 cursor-pointer transition-colors ${
+          isDragging
+            ? "border-university-accent bg-university-accent/10"
+            : "border-university-accent/50 bg-university-accent/5 hover:bg-university-accent/10"
+        }`}
+      >
+        <Upload className="w-8 h-8 text-gray-400" />
+        <p className="text-sm font-semibold text-center text-gray-700">
+          Drag and drop your .ics file here
+        </p>
+        <p className="text-sm text-gray-500">
+          or <span className="font-bold text-gray-700">browse files</span>
+        </p>
+      </div>
+
       <input
         ref={inputRef}
         type="file"
@@ -47,14 +83,6 @@ export default function UploadSchedule({ onUpload }: UploadScheduleProps) {
           e.target.value = ""; // reset so same file can be re-uploaded
         }}
       />
-      <button
-        onClick={() => inputRef.current?.click()}
-        className="flex items-center gap-1 px-3 py-1 rounded bg-white border border-university-accent text-university-accent text-sm cursor-pointer hover:bg-university-accent/10 transition-colors"
-      >
-        <Upload className="w-3 h-3" />
-        Upload .ics
-      </button>
-
       {status === "success" && (
         <p className="text-xs text-green-500 mt-1">
           ✓ {count} event{count !== 1 ? "s" : ""} added
