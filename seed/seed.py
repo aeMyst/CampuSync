@@ -116,6 +116,21 @@ def user(email: str) -> dict:
     return next(u for u in USERS if u["email"] == email)
 
 
+TAGS = [
+    {"id": uuid.uuid4(), "name": "Gaming",  "slug": "gaming"},
+    {"id": uuid.uuid4(), "name": "Anime",   "slug": "anime"},
+    {"id": uuid.uuid4(), "name": "Chess",   "slug": "chess"},
+    {"id": uuid.uuid4(), "name": "Social",  "slug": "social"},
+    {"id": uuid.uuid4(), "name": "Study",   "slug": "study"},
+    {"id": uuid.uuid4(), "name": "Events",  "slug": "events"},
+    {"id": uuid.uuid4(), "name": "Sports",  "slug": "sports"},
+]
+
+
+def tag(slug: str) -> dict:
+    return next(t for t in TAGS if t["slug"] == slug)
+
+
 def seed(conn):
     cur = conn.cursor()
 
@@ -125,6 +140,12 @@ def seed(conn):
     cur.execute(
         """
         TRUNCATE
+            post_reactions,
+            post_comments,
+            post_tags,
+            post_photos,
+            posts,
+            tags,
             user_calendar_event,
             user_calendar,
             club_memberships,
@@ -178,10 +199,19 @@ def seed(conn):
     su_id = uuid.uuid4()
     cur.execute(
         """
-        INSERT INTO student_unions (id, name, university_id, status)
-        VALUES (%s, %s, %s, %s)
+        INSERT INTO student_unions (id, name, university_id, status, discord_url, instagram_url, linkedin_url, external_url)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
         """,
-        (str(su_id), "UCSU", str(university_id), "APPROVED"),
+        (
+            str(su_id),
+            "UCSU",
+            str(university_id),
+            "APPROVED",
+            "https://discord.gg/ucsu",
+            "https://instagram.com/ucalgarysu",
+            None,
+            "https://su.ucalgary.ca",
+        ),
     )
     print("Inserted student union.")
 
@@ -214,6 +244,10 @@ def seed(conn):
             "status": "APPROVED",
             "requested_by": "alice@ucalgary.ca",
             "deny_reason": None,
+            "discord_url": "https://discord.gg/pokemon-uofc",
+            "instagram_url": "https://instagram.com/pokemonuofc",
+            "linkedin_url": None,
+            "external_url": None,
         },
         {
             "id": uuid.uuid4(),
@@ -222,6 +256,10 @@ def seed(conn):
             "status": "APPROVED",
             "requested_by": "bob@ucalgary.ca",
             "deny_reason": None,
+            "discord_url": "https://discord.gg/chess-uofc",
+            "instagram_url": None,
+            "linkedin_url": None,
+            "external_url": None,
         },
         {
             "id": uuid.uuid4(),
@@ -230,6 +268,10 @@ def seed(conn):
             "status": "APPROVED",
             "requested_by": "carol@ucalgary.ca",
             "deny_reason": None,
+            "discord_url": "https://discord.gg/anime-uofc",
+            "instagram_url": "https://instagram.com/animesocietyuofc",
+            "linkedin_url": None,
+            "external_url": None,
         },
         {
             "id": uuid.uuid4(),
@@ -238,6 +280,10 @@ def seed(conn):
             "status": "PENDING",
             "requested_by": "dave@ucalgary.ca",
             "deny_reason": None,
+            "discord_url": None,
+            "instagram_url": None,
+            "linkedin_url": None,
+            "external_url": None,
         },
         {
             "id": uuid.uuid4(),
@@ -246,13 +292,18 @@ def seed(conn):
             "status": "DENIED",
             "requested_by": "eve@ucalgary.ca",
             "deny_reason": "Insufficient member count",
+            "discord_url": None,
+            "instagram_url": None,
+            "linkedin_url": None,
+            "external_url": None,
         },
     ]
     for c in clubs_data:
         cur.execute(
             """
-            INSERT INTO clubs (id, name, description, student_union_id, status, requested_user_id, deny_reason)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO clubs (id, name, description, student_union_id, status, requested_user_id, deny_reason,
+                               discord_url, instagram_url, linkedin_url, external_url)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 str(c["id"]),
@@ -262,6 +313,10 @@ def seed(conn):
                 c["status"],
                 str(user(c["requested_by"])["user_id"]),
                 c["deny_reason"],
+                c["discord_url"],
+                c["instagram_url"],
+                c["linkedin_url"],
+                c["external_url"],
             ),
         )
     print(f"Inserted {len(clubs_data)} clubs.")
@@ -296,6 +351,271 @@ def seed(conn):
             (str(uuid.uuid4()), str(cid), str(uid), role, days_ago(30)),
         )
     print(f"Inserted {len(club_memberships)} club memberships.")
+
+    # -----------------------------------------------------------------------
+    # Tags
+    # -----------------------------------------------------------------------
+    for t in TAGS:
+        cur.execute(
+            "INSERT INTO tags (id, name, slug) VALUES (%s, %s, %s)",
+            (str(t["id"]), t["name"], t["slug"]),
+        )
+    print(f"Inserted {len(TAGS)} tags.")
+
+    # -----------------------------------------------------------------------
+    # Posts
+    # -----------------------------------------------------------------------
+    posts_data = [
+        # SU posts
+        {
+            "id": uuid.uuid4(),
+            "owner_type": "SU",
+            "owner_id": su_id,
+            "author": "president@ucalgary.ca",
+            "title": "Fall Welcome Week Recap",
+            "content": "What an incredible week! Thank you to everyone who participated in the Fall Welcome activities. We hope you made new friends and discovered clubs you're excited about. See you at the next event!",
+            "status": "PUBLISHED",
+            "announce_at": None,
+            "links": None,
+            "recurrence_type": "NONE",
+            "created_at": days_ago(5),
+            "tags": ["social", "events"],
+        },
+        {
+            "id": uuid.uuid4(),
+            "owner_type": "SU",
+            "owner_id": su_id,
+            "author": "jordan@ucalgary.ca",
+            "title": "Upcoming Club Fair 2025",
+            "content": "The annual Club Fair is coming on April 15th in MacHall! Over 30 clubs will be tabling. Come explore, sign up, and connect with your community. Free food while supplies last.",
+            "status": "PUBLISHED",
+            "announce_at": None,
+            "links": '["https://ucalgary.ca/events/club-fair"]',
+            "recurrence_type": "NONE",
+            "created_at": days_ago(2),
+            "tags": ["social", "events"],
+        },
+        {
+            "id": uuid.uuid4(),
+            "owner_type": "SU",
+            "owner_id": su_id,
+            "author": "president@ucalgary.ca",
+            "title": "Spring Semester Update",
+            "content": "Draft: This post will cover upcoming SU initiatives for the spring semester, including new club support programs and funding opportunities.",
+            "status": "DRAFT",
+            "announce_at": None,
+            "links": None,
+            "recurrence_type": "NONE",
+            "created_at": days_ago(1),
+            "tags": ["social"],
+        },
+        # Pokemon Lovers Club posts
+        {
+            "id": uuid.uuid4(),
+            "owner_type": "CLUB",
+            "owner_id": club("Pokemon Lovers Club")["id"],
+            "author": "alice@ucalgary.ca",
+            "title": "Trading Session Recap \u2014 Week 4",
+            "content": "Another fantastic trading night! We saw some rare Pok\u00e9mon change hands and everyone brought their A-game. Shoutout to Dave for his legendary trades. Next session is in two weeks.",
+            "status": "PUBLISHED",
+            "announce_at": None,
+            "links": None,
+            "recurrence_type": "NONE",
+            "created_at": days_ago(8),
+            "tags": ["gaming", "social"],
+        },
+        {
+            "id": uuid.uuid4(),
+            "owner_type": "CLUB",
+            "owner_id": club("Pokemon Lovers Club")["id"],
+            "author": "bob@ucalgary.ca",
+            "title": "Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!",
+            "content": "Our monthly in-person tournament is happening April 20th at ICT 102. Single-elimination, bring your best team. Prizes for top 3 finishers! Sign up link below.",
+            "status": "PUBLISHED",
+            "announce_at": None,
+            "links": '["https://forms.google.com/pokemon-tournament"]',
+            "recurrence_type": "NONE",
+            "created_at": days_ago(3),
+            "tags": ["gaming", "events"],
+        },
+        {
+            "id": uuid.uuid4(),
+            "owner_type": "CLUB",
+            "owner_id": club("Pokemon Lovers Club")["id"],
+            "author": "alice@ucalgary.ca",
+            "title": "Members-Only Battle Night",
+            "content": "Exclusive battle night for club members only. Bring your strongest teams \u2014 this one\u2019s competitive. Location: ICT 120. RSVP required.",
+            "status": "SCHEDULED",
+            "announce_at": days_ahead(7),
+            "links": None,
+            "recurrence_type": "NONE",
+            "created_at": days_ago(1),
+            "tags": ["gaming"],
+        },
+        # Chess Club post
+        {
+            "id": uuid.uuid4(),
+            "owner_type": "CLUB",
+            "owner_id": club("Chess Club")["id"],
+            "author": "bob@ucalgary.ca",
+            "title": "Inter-Club Chess Tournament \u2014 Results",
+            "content": "The tournament was a huge success with 24 participants across 6 clubs. Congratulations to our own Dave Brown for reaching the semi-finals! Full bracket and standings posted on the Discord.",
+            "status": "PUBLISHED",
+            "announce_at": None,
+            "links": None,
+            "recurrence_type": "NONE",
+            "created_at": days_ago(10),
+            "tags": ["chess", "events"],
+        },
+        # Anime Society post
+        {
+            "id": uuid.uuid4(),
+            "owner_type": "CLUB",
+            "owner_id": club("Anime Society")["id"],
+            "author": "carol@ucalgary.ca",
+            "title": "Screening Night: Spirited Away",
+            "content": "Last week\u2019s Miyazaki night was magical! We watched Spirited Away on the big screen with 30+ members attending. Next screening: Princess Mononoke \u2014 April 18th, EEEL 161, 7 PM.",
+            "status": "PUBLISHED",
+            "announce_at": None,
+            "links": None,
+            "recurrence_type": "NONE",
+            "created_at": days_ago(6),
+            "tags": ["anime", "social"],
+        },
+    ]
+    for p in posts_data:
+        created = p["created_at"]
+        cur.execute(
+            """
+            INSERT INTO posts (id, owner_type, owner_id, author_id, title, content, announce_at,
+                               status, links, recurrence_type, recurrence_interval, recurrence_end_at,
+                               parent_post_id, created_at, updated_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (
+                str(p["id"]),
+                p["owner_type"],
+                str(p["owner_id"]),
+                str(user(p["author"])["user_id"]),
+                p["title"],
+                p["content"],
+                p.get("announce_at"),
+                p["status"],
+                p.get("links"),
+                p["recurrence_type"],
+                None,
+                None,
+                None,
+                created,
+                created,
+            ),
+        )
+    print(f"Inserted {len(posts_data)} posts.")
+
+    def post_by_title(title: str) -> dict:
+        return next(p for p in posts_data if p["title"] == title)
+
+    # -----------------------------------------------------------------------
+    # Post Tags
+    # -----------------------------------------------------------------------
+    post_tag_count = 0
+    for p in posts_data:
+        for slug in p["tags"]:
+            cur.execute(
+                "INSERT INTO post_tags (id, post_id, tag_id) VALUES (%s, %s, %s)",
+                (str(uuid.uuid4()), str(p["id"]), str(tag(slug)["id"])),
+            )
+            post_tag_count += 1
+    print(f"Inserted {post_tag_count} post tags.")
+
+    # -----------------------------------------------------------------------
+    # Post Reactions
+    # -----------------------------------------------------------------------
+    reactions = [
+        # Fall Welcome Week Recap
+        ("Fall Welcome Week Recap",                        "alice@ucalgary.ca",     "\U0001f44d"),
+        ("Fall Welcome Week Recap",                        "bob@ucalgary.ca",       "\U0001f44d"),
+        ("Fall Welcome Week Recap",                        "carol@ucalgary.ca",     "\u2764\ufe0f"),
+        ("Fall Welcome Week Recap",                        "dave@ucalgary.ca",      "\U0001f389"),
+        # Upcoming Club Fair 2025
+        ("Upcoming Club Fair 2025",                        "alice@ucalgary.ca",     "\U0001f389"),
+        ("Upcoming Club Fair 2025",                        "carol@ucalgary.ca",     "\U0001f44d"),
+        ("Upcoming Club Fair 2025",                        "dave@ucalgary.ca",      "\U0001f389"),
+        ("Upcoming Club Fair 2025",                        "eve@ucalgary.ca",       "\U0001f44d"),
+        # Trading Session Recap
+        ("Trading Session Recap \u2014 Week 4",            "bob@ucalgary.ca",       "\U0001f44d"),
+        ("Trading Session Recap \u2014 Week 4",            "carol@ucalgary.ca",     "\u2764\ufe0f"),
+        ("Trading Session Recap \u2014 Week 4",            "dave@ucalgary.ca",      "\U0001f389"),
+        # Monthly Pokemon Tournament
+        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "bob@ucalgary.ca",       "\U0001f389"),
+        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "carol@ucalgary.ca",     "\U0001f44d"),
+        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "dave@ucalgary.ca",      "\U0001f389"),
+        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "president@ucalgary.ca", "\U0001f44d"),
+        # Inter-Club Chess Tournament
+        ("Inter-Club Chess Tournament \u2014 Results",     "alice@ucalgary.ca",     "\U0001f44d"),
+        ("Inter-Club Chess Tournament \u2014 Results",     "carol@ucalgary.ca",     "\U0001f44d"),
+        ("Inter-Club Chess Tournament \u2014 Results",     "president@ucalgary.ca", "\U0001f3c6"),
+        # Screening Night: Spirited Away
+        ("Screening Night: Spirited Away",                 "alice@ucalgary.ca",     "\u2764\ufe0f"),
+        ("Screening Night: Spirited Away",                 "bob@ucalgary.ca",       "\U0001f44d"),
+        ("Screening Night: Spirited Away",                 "dave@ucalgary.ca",      "\U0001f602"),
+    ]
+    for post_title, email, emoji in reactions:
+        p = post_by_title(post_title)
+        cur.execute(
+            """
+            INSERT INTO post_reactions (id, post_id, user_id, emoji, created_at)
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            (str(uuid.uuid4()), str(p["id"]), str(user(email)["user_id"]), emoji, now_utc()),
+        )
+    print(f"Inserted {len(reactions)} post reactions.")
+
+    # -----------------------------------------------------------------------
+    # Post Comments
+    # -----------------------------------------------------------------------
+    comment_ids: dict = {}
+    top_level_comments = [
+        # Fall Welcome Week Recap
+        ("c_welcome_alice", "Fall Welcome Week Recap",                    "alice@ucalgary.ca",  "Great event! Can't wait for more.",                          days_ago(4)),
+        ("c_welcome_bob",   "Fall Welcome Week Recap",                    "bob@ucalgary.ca",    "Agreed! The activities were really well organised.",          days_ago(4)),
+        # Trading Session Recap
+        ("c_trade_bob",     "Trading Session Recap \u2014 Week 4",        "bob@ucalgary.ca",    "Got a shiny Eevee finally! Thanks for the session.",         days_ago(7)),
+        ("c_trade_carol",   "Trading Session Recap \u2014 Week 4",        "carol@ucalgary.ca",  "Looking forward to the next trade night.",                   days_ago(7)),
+        # Inter-Club Chess Tournament
+        ("c_chess_alice",   "Inter-Club Chess Tournament \u2014 Results", "alice@ucalgary.ca",  "Well played everyone!",                                      days_ago(9)),
+        ("c_chess_carol",   "Inter-Club Chess Tournament \u2014 Results", "carol@ucalgary.ca",  "The matches were intense, great turnout.",                   days_ago(8)),
+        # Screening Night: Spirited Away
+        ("c_anime_alice",   "Screening Night: Spirited Away",             "alice@ucalgary.ca",  "Spirited Away is a classic, great choice!",                  days_ago(5)),
+        ("c_anime_bob",     "Screening Night: Spirited Away",             "bob@ucalgary.ca",    "The studio quality on the big screen was amazing.",          days_ago(5)),
+    ]
+    replies = [
+        ("Fall Welcome Week Recap",                    "carol@ucalgary.ca", "c_welcome_alice", "I had so much fun too!",               days_ago(3)),
+        ("Trading Session Recap \u2014 Week 4",        "dave@ucalgary.ca",  "c_trade_bob",     "No way! Lucky!",                       days_ago(6)),
+        ("Screening Night: Spirited Away",             "dave@ucalgary.ca",  "c_anime_alice",   "Agreed \u2014 Miyazaki is a genius.",   days_ago(4)),
+    ]
+    for key, post_title, email, content, created_at in top_level_comments:
+        cid = uuid.uuid4()
+        comment_ids[key] = cid
+        p = post_by_title(post_title)
+        cur.execute(
+            """
+            INSERT INTO post_comments (id, post_id, author_id, parent_comment_id, content, created_at)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (str(cid), str(p["id"]), str(user(email)["user_id"]), None, content, created_at),
+        )
+    for post_title, email, parent_key, content, created_at in replies:
+        p = post_by_title(post_title)
+        cur.execute(
+            """
+            INSERT INTO post_comments (id, post_id, author_id, parent_comment_id, content, created_at)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (str(uuid.uuid4()), str(p["id"]), str(user(email)["user_id"]), str(comment_ids[parent_key]), content, created_at),
+        )
+    total_comments = len(top_level_comments) + len(replies)
+    print(f"Inserted {total_comments} post comments.")
 
     # -----------------------------------------------------------------------
     # Calendars (1 per user)

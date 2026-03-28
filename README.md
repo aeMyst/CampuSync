@@ -135,7 +135,7 @@ CORS_ALLOWED_ORIGINS=http://localhost:5173
 
 ## Database Seeding
 
-The `seed/` directory contains a Python script that truncates all application tables and inserts a realistic development dataset: 8 users, 1 university, 1 student union, 5 clubs, club and SU memberships, and 20 calendar events.
+The `seed/` directory contains a Python script that truncates all application tables and inserts a realistic development dataset: 8 users, 1 university, 1 student union, 5 clubs, club and SU memberships, 20 calendar events, 7 tags, 8 posts, post tags, reactions, and comments.
 
 > ⚠️ **This wipes all existing data.**
 
@@ -172,6 +172,11 @@ Inserted student union.
 Inserted 3 SU memberships.
 Inserted 5 clubs.
 Inserted 9 club memberships.
+Inserted 7 tags.
+Inserted 8 posts.
+Inserted 14 post tags.
+Inserted 21 post reactions.
+Inserted 11 post comments.
 Inserted 8 calendars.
 Inserted 20 calendar events.
 
@@ -226,24 +231,28 @@ the full sequence is:
 
 Changesets live in `backend/src/main/resources/db/changelog/changes/` and create the following tables:
 
-| Changeset file                                                  | Table(s) created / altered                                   |
-| --------------------------------------------------------------- | ------------------------------------------------------------ |
-| `001-init.yaml`                                                 | `test_table` (bootstrap/health-check table)                  |
-| `002-user.yaml` → `004-user-role.yaml`                          | `users` (UUID PK, email, hashed password, role)              |
-| `005-universities.yaml` → `006-university-email-domain.yaml`    | `universities`, adds `email_domain`                          |
-| `005-calendar-table.yaml` → `008-user-calendar-recurrence.yaml` | `calendar_events` (ICS data, recurrence)                     |
-| `009-university-deny-reason.yaml`                               | Adds `deny_reason` column to `universities`                  |
-| `010-su-table.yaml` → `012-su-status.yaml`                      | `student_unions`, `student_union_memberships`                |
-| `013-club-table.yaml` → `014-club-memberships.yaml`             | `clubs` (FK → `student_unions`, `users`), `club_memberships` |
-| `015-user-profile-picture.yaml`                                 | Adds `profile_picture_url` to `users`                        |
-| `016-posts.yaml` → `019-post-tags.yaml`                         | `posts`, `post_photos`, `post_comments`, `tags`, `post_tags` |
+| Changeset file                                                  | Table(s) created / altered                                                              |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `001-init.yaml`                                                 | `test_table` (bootstrap/health-check table)                                             |
+| `002-user.yaml` → `004-user-role.yaml`                          | `users` (UUID PK, email, hashed password, role)                                         |
+| `005-universities.yaml` → `006-university-email-domain.yaml`    | `universities`, adds `email_domain`                                                     |
+| `005-calendar-table.yaml` → `008-user-calendar-recurrence.yaml` | `calendar_events` (ICS data, recurrence)                                                |
+| `009-university-deny-reason.yaml`                               | Adds `deny_reason` column to `universities`                                             |
+| `010-su-table.yaml` → `012-su-status.yaml`                      | `student_unions`, `student_union_memberships`                                           |
+| `013-club-table.yaml` → `014-club-memberships.yaml`             | `clubs` (FK → `student_unions`, `users`), `club_memberships`                            |
+| `015-user-profile-picture.yaml`                                 | Adds `avatar_url`, `avatar_path` columns to `users`                                     |
+| `016-posts.yaml` → `019-post-tags.yaml`                         | `posts`, `post_photos`, `post_comments`, `tags`, `post_tags`                            |
+| `020-post-reactions.yaml`                                       | `post_reactions` (emoji reactions on posts)                                             |
+| `020-club-links.yaml`                                           | Adds `discord_url`, `instagram_url`, `linkedin_url`, `external_url` to `clubs`          |
+| `021-su-links.yaml`                                             | Adds `discord_url`, `instagram_url`, `linkedin_url`, `external_url` to `student_unions` |
 
 Key relationships:
 
 - Each `user` belongs to zero or one `university` (verified via email domain).
 - Each `club` belongs to a `student_union` and has an owning `user` (`requested_user_id`).
 - `club_memberships` and `student_union_memberships` are join tables linking users to clubs/SUs.
-- `posts` belong to a `club`; `post_comments` and `post_tags` reference `posts`.
+- `posts` are owned by either a `club` or `student_union` (polymorphic via `owner_type`/`owner_id`). `post_comments`, `post_reactions`, and `post_tags` all reference `posts`.
+- `tags` are global labels; `post_tags` is the join table linking tags to posts.
 
 ### Running migrations manually (outside Docker)
 
