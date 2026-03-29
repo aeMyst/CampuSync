@@ -234,10 +234,10 @@ function PersonalCalendar() {
               <button
                 key={tab}
                 onClick={() => setSideTab(tab)}
-                className={`flex-1 py-1.5 font-medium transition-colors${
+                className={`flex-1 py-1.5 font-medium transition-colors ${
                   sideTab === tab
                     ? "bg-university-accent text-white"
-                    : "text-university-accent hover:bg-university-accent/10"
+                    : "text-university-accent hover:bg-university-accent/10 cursor-pointer"
                 }`}
               >
                 {tab}
