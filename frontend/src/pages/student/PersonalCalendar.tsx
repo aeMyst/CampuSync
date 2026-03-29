@@ -18,7 +18,6 @@ function PersonalCalendar() {
   const [selectedCalendarEvent, setSelectedCalendarEvent] =
     useState<CalendarEvent | null>(null);
   // Add event form states
-  const [showAddForm, setShowAddForm] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   // handle overlapping events
   const [pendingEvent, setPendingEvent] = useState<CalendarEvent | null>(null);
@@ -67,7 +66,6 @@ function PersonalCalendar() {
     } else {
       addEvent(event); // new
     }
-    setShowAddForm(false);
     setEditingEvent(null);
     setPendingEvent(null);
     setOverlappingEvents([]);
