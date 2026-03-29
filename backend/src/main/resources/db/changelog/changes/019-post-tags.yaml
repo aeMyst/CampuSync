@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: 019-post-tags
+      author: ryan
+      changes:
+        - createTable:
+            tableName: post_tags
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: post_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_post_tags_post
+                    references: posts(id)
+              - column:
+                  name: tag_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_post_tags_tag
+                    references: tags(id)
+        - addUniqueConstraint:
+            tableName: post_tags
+            columnNames: post_id, tag_id
+            constraintName: uq_post_tag

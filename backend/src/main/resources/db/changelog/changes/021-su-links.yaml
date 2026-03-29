@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 021-su-links
+      author: campusync
+      changes:
+        - addColumn:
+            tableName: student_unions
+            columns:
+              - column:
+                  name: discord_url
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: linkedin_url
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: instagram_url
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: external_url
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true

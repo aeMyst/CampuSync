@@ -5,9 +5,12 @@ import com.campusync.backend.features.su.api.dto.AddSuMemberResponseDto;
 import com.campusync.backend.features.su.api.dto.CreateSuRequestDto;
 import com.campusync.backend.features.su.api.dto.CreateSuResponseDto;
 import com.campusync.backend.features.su.api.dto.RemoveSuMemberResponseDto;
+import com.campusync.backend.features.su.api.dto.UpdateSuLinksRequestDto;
+import com.campusync.backend.features.su.api.dto.UpdateSuLinksResponseDto;
 import com.campusync.backend.features.su.application.AddSuMemberService;
 import com.campusync.backend.features.su.application.CreateSuService;
 import com.campusync.backend.features.su.application.RemoveSuMemberService;
+import com.campusync.backend.features.su.application.UpdateSuLinksService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -17,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,15 +35,18 @@ public class SuController {
     private final CreateSuService createSuService;
     private final AddSuMemberService addSuMemberService;
     private final RemoveSuMemberService removeSuMemberService;
+    private final UpdateSuLinksService updateSuLinksService;
 
     public SuController(
             CreateSuService createSuService,
             AddSuMemberService addSuMemberService,
-            RemoveSuMemberService removeSuMemberService
+            RemoveSuMemberService removeSuMemberService,
+            UpdateSuLinksService updateSuLinksService
     ) {
         this.createSuService = createSuService;
         this.addSuMemberService = addSuMemberService;
         this.removeSuMemberService = removeSuMemberService;
+        this.updateSuLinksService = updateSuLinksService;
     }
 
     @PostMapping
@@ -72,6 +79,17 @@ public class SuController {
             Principal principal
     ) {
         RemoveSuMemberResponseDto response = removeSuMemberService.remove(id, userId, principal.getName());
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/links")
+    @Operation(summary = "Update social/external links for an SU (SU Exec/President or ADMIN)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<UpdateSuLinksResponseDto> updateLinks(
+            @PathVariable UUID id,
+            @RequestBody UpdateSuLinksRequestDto request,
+            Principal principal
+    ) {
+        UpdateSuLinksResponseDto response = updateSuLinksService.updateLinks(id, principal.getName(), request);
         return ResponseEntity.ok(response);
     }
 }
