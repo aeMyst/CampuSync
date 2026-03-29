@@ -2,7 +2,15 @@ import { useState } from "react";
 import type {
   CalendarEvent,
   Tag,
-} from "@/components/common/InteractiveCalendar";
+} from "@/components/common/calendar/InteractiveCalendar";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  ThemedDatePicker,
+  ThemedTimePicker,
+} from "@/components/ui/themed-date-picker";
+import { Pencil } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const PRESET_COLORS = [
   "#000000",
@@ -64,6 +72,9 @@ export default function AddEventForm({
 
   const set = (field: Partial<NewEventState>) =>
     setNewEvent((prev) => ({ ...prev, ...field }));
+
+  const clearError = (field: keyof NewEventState) =>
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
 
   const handleAddTag = () => {
     if (!tagName.trim()) return;
@@ -130,157 +141,122 @@ export default function AddEventForm({
   };
 
   return (
-    <div className="bg-white rounded-lg p-4 shadow-md space-y-4">
-      <h2 className="font-semibold">
-        {" "}
-        {initialEvent ? "Edit Event" : "New Event"}
-      </h2>
-
+    <div className="bg-card rounded-xl border border-university-accent/20 p-6 shadow-sm space-y-4">
       {/* Event Name */}
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Event Name</label>
-        <input
-          type="text"
-          placeholder="Event name"
+      <div
+        className={`group flex items-center gap-2 border-b-2 border-transparent hover:border-gray-200 focus-within:border-university-accent/50 transition-colors pb-1 ${errors.title ? "border-red-400" : ""}`}
+      >
+        <Pencil className="h-4 w-4 shrink-0 text-gray-300 group-focus-within:text-university-accent transition-colors" />
+        <Input
+          placeholder={initialEvent ? "Edit Event" : "Event Name"}
           value={newEvent.title}
           onChange={(e) => {
             set({ title: e.target.value });
-            setErrors((prev) => ({ ...prev, title: undefined }));
+            clearError("title");
           }}
-          className={`w-full border rounded px-2 py-1 text-sm ${
-            errors.title ? "border-red-400" : ""
-          }`}
-        />
-        {errors.title && <p className="text-xs text-red-400">{errors.title}</p>}
-      </div>
-
-      {/* Location */}
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Location</label>
-        <input
-          type="text"
-          placeholder="N/A"
-          value={newEvent.location}
-          onChange={(e) => set({ location: e.target.value })}
-          className="w-full border rounded px-2 py-1 text-sm" // ← remove error border, location is optional
+          className="border-none px-0 text-2xl font-bold shadow-none placeholder:text-gray-300 focus-visible:ring-0"
         />
       </div>
+      {errors.title && <p className="text-xs text-red-500">{errors.title}</p>}
 
-      {/* Starts */}
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Starts</label>
-        <div className="flex gap-2">
-          <div className="flex-1 space-y-1">
-            <input
-              type="date"
+      {/* Dates / Times / Reccurring */}
+      <div className="grid grid-cols-1 gap-y-3">
+        {/* Starts */}
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-gray-900">Starts</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            <ThemedDatePicker
               value={newEvent.date}
-              onChange={(e) => {
-                set({ date: e.target.value });
-                setErrors((prev) => ({ ...prev, date: undefined }));
+              onChange={(v) => {
+                set({ date: v });
+                clearError("date");
               }}
-              className={`w-full border rounded px-2 py-1 text-sm ${
-                errors.date ? "border-red-400" : ""
-              }`}
             />
-            {errors.date && (
-              <p className="text-xs text-red-400">{errors.date}</p>
-            )}
-          </div>
-          <div className="flex-1 space-y-1">
-            <input
-              type="time"
+            <ThemedTimePicker
               value={newEvent.startTime}
-              onChange={(e) => {
-                set({ startTime: e.target.value });
-                setErrors((prev) => ({ ...prev, startTime: undefined }));
+              onChange={(v) => {
+                set({ startTime: v });
+                clearError("startTime");
               }}
-              className={`w-full border rounded px-2 py-1 text-sm ${
-                errors.startTime ? "border-red-400" : ""
-              }`}
             />
-            {errors.startTime && (
-              <p className="text-xs text-red-400">{errors.startTime}</p>
-            )}
           </div>
+          {(errors.date || errors.startTime) && (
+            <p className="text-xs text-red-500">
+              {errors.date || errors.startTime}
+            </p>
+          )}
         </div>
-      </div>
 
-      {/* Ends */}
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Ends</label>
-        <div className="flex gap-2">
-          <input
-            type="date"
-            value={newEvent.endDate || newEvent.date}
-            onChange={(e) => set({ endDate: e.target.value })}
-            className="flex-1 border rounded px-2 py-1 text-sm"
-          />
-          <div className="flex-1 space-y-1">
-            <input
-              type="time"
+        {/* Ends */}
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-gray-900">Ends</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            <ThemedDatePicker
+              value={newEvent.endDate || newEvent.date}
+              onChange={(v) => set({ endDate: v })}
+            />
+            <ThemedTimePicker
               value={newEvent.endTime}
-              onChange={(e) => {
-                set({ endTime: e.target.value });
-                setErrors((prev) => ({ ...prev, endTime: undefined }));
+              onChange={(v) => {
+                set({ endTime: v });
+                clearError("endTime");
               }}
-              className={`w-full border rounded px-2 py-1 text-sm ${
-                errors.endTime ? "border-red-400" : ""
-              }`}
             />
-            {errors.endTime && (
-              <p className="text-xs text-red-400">{errors.endTime}</p>
-            )}
           </div>
+          {errors.endTime && (
+            <p className="text-xs text-red-500">{errors.endTime}</p>
+          )}
         </div>
-      </div>
 
-      {/* Recurring */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">Recurring</label>
-          <button
-            onClick={() => set({ recurring: !newEvent.recurring })}
-            className={`w-10 h-6 rounded-full transition-colors relative ${
-              newEvent.recurring ? "bg-university-accent" : "bg-gray-300"
-            }`}
-          >
-            <span
-              className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${
-                newEvent.recurring ? "translate-x-5" : "translate-x-1"
-              }`}
-            />
-          </button>
+        {/* Location */}
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-gray-900">Location</p>
+          <Input
+            placeholder="N/A"
+            value={newEvent.location}
+            onChange={(e) => set({ location: e.target.value })}
+            className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+          />
         </div>
-        {newEvent.recurring && (
-          <div className="flex rounded-lg border overflow-hidden text-sm">
+
+        {/* Recurring — matches CreateClubPost toggle + pill selector */}
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-gray-900">Recurring</p>
+          <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => set({ recurring: !newEvent.recurring })}
+              className={`relative h-7 w-12 overflow-hidden rounded-full transition-colors ${newEvent.recurring ? "bg-university-accent" : "bg-gray-300"}`}
+            >
+              <span
+                className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${newEvent.recurring ? "left-6" : "left-1"}`}
+              />
+            </button>
+          </div>
+          <div
+            className={`flex min-h-8 rounded-md border bg-white p-0.5 transition-opacity ${newEvent.recurring ? "border-university-accent/40" : "border-gray-200 opacity-40 pointer-events-none"}`}
+          >
             {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
               <button
                 key={option}
+                type="button"
                 onClick={() => set({ recurringType: option })}
-                className={`flex-1 py-1 ${
-                  newEvent.recurringType === option
-                    ? "bg-university-accent text-white"
-                    : "text-university-accent"
-                }`}
+                className={`flex-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${newEvent.recurringType === option && newEvent.recurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}
               >
                 {option}
               </button>
             ))}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Description */}
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Description</label>
-        <input
-          type="text"
-          placeholder="Optional"
-          value={newEvent.desc}
-          onChange={(e) => set({ desc: e.target.value })}
-          className="w-full border rounded px-2 py-1 text-sm"
-        />
-      </div>
+      <Textarea
+        placeholder="Description (optional)"
+        value={newEvent.desc}
+        onChange={(e) => set({ desc: e.target.value })}
+        className="resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+      />
 
       {/* Tags */}
       <div className="space-y-2">
@@ -347,47 +323,25 @@ export default function AddEventForm({
             Add Tag
           </button>
         </div>
-
-        {/*  Color Picker */}
-        {/* <div className="space-y-1">
-          <label className="text-sm font-medium">Color</label>
-          <div className="flex gap-2 flex-wrap">
-            {[
-              "#EF6F6C",
-              "#7FB685",
-              "#426A5A",
-              "#F2C57C",
-              "#FFA432",
-              "#6366f1",
-            ].map((c) => (
-              <button
-                key={c}
-                onClick={() => set({ color: c })}
-                className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110"
-                style={{
-                  backgroundColor: c,
-                  borderColor: newEvent.color === c ? "black" : "transparent",
-                }}
-              />
-            ))}
-          </div>
-        </div> */}
       </div>
 
       {/* Actions */}
-      <div className="flex gap-2">
-        <button
+      <div className="border-t border-gray-100 pt-3 flex gap-2 justify-end">
+        <Button
+          type="button"
+          variant="outline"
           onClick={onCancel}
-          className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+          className="border-gray-200 text-gray-600"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
+          type="button"
           onClick={handleSave}
-          className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg"
+          className="bg-university-accent text-white hover:bg-university-accent/90"
         >
-          Confirm
-        </button>
+          {initialEvent ? "Save Changes" : "Add Event"}
+        </Button>
       </div>
     </div>
   );

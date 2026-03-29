@@ -1,12 +1,12 @@
-import { ChevronRight, ListFilter } from "lucide-react"
-import EventCard from "@/components/common/EventCard"
-import type { CalendarEvent } from "@/components/common/InteractiveCalendar"
+import { ChevronRight, ListFilter } from "lucide-react";
+import EventCard from "@/components/common/calendar/EventCard";
+import type { CalendarEvent } from "@/components/common/calendar/InteractiveCalendar";
 
 interface EventsSidebarProps {
-  events: CalendarEvent[]
-  onAddToCalendar?: (event: CalendarEvent) => void
-  onEventClick?: (event: CalendarEvent) => void
-  onViewAll?: () => void
+  events: CalendarEvent[];
+  onAddToCalendar?: (event: CalendarEvent) => void;
+  onEventClick?: (event: CalendarEvent) => void;
+  onViewAll?: () => void;
 }
 
 export default function EventsSidebar({
@@ -16,9 +16,9 @@ export default function EventsSidebar({
   onViewAll,
 }: EventsSidebarProps) {
   const handleEventClick = (event: CalendarEvent) => {
-    console.log("Event card clicked:", event)
-    onEventClick?.(event)
-  }
+    console.log("Event card clicked:", event);
+    onEventClick?.(event);
+  };
 
   return (
     <div className="rounded-lg border-2 border-coral bg-white p-4 space-y-4 flex flex-col">
@@ -41,7 +41,9 @@ export default function EventsSidebar({
         ) : (
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <p className="text-sm text-gray-500">No upcoming events</p>
-            <p className="text-xs text-gray-400 mt-1">Events will appear here soon</p>
+            <p className="text-xs text-gray-400 mt-1">
+              Events will appear here soon
+            </p>
           </div>
         )}
       </div>
@@ -53,5 +55,5 @@ export default function EventsSidebar({
         <ChevronRight className="h-4 w-4" />
       </button>
     </div>
-  )
+  );
 }

@@ -1,5 +1,5 @@
 // src/utils/calendarUtils.ts
-import type { CalendarEvent } from "@/components/common/InteractiveCalendar";
+import type { CalendarEvent } from "@/components/common/calendar/InteractiveCalendar";
 
 export function findOverlappingEvents(
   newEvent: CalendarEvent,

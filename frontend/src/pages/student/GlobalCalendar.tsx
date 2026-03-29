@@ -2,8 +2,8 @@ import { useState } from "react";
 import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
-} from "@/components/common/InteractiveCalendar";
-import EventCard from "@/components/common/EventCard";
+} from "@/components/common/calendar/InteractiveCalendar";
+import EventCard from "@/components/common/calendar/EventCard";
 import { usePersonalCalendar } from "@/context/PersonalCalendarContext";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
 
@@ -96,6 +96,7 @@ function GlobalCalendar() {
           />
 
           {/* pop up appears when event is selected */}
+          {/* TODO take to event post w details? */}
           {selectedCalendarEvent && (
             <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
               <div className="bg-white rounded-xl p-6 w-96 shadow-lg">
@@ -114,7 +115,7 @@ function GlobalCalendar() {
 
                 <button
                   onClick={() => setSelectedCalendarEvent(null)}
-                  className="mt-4 px-3 py-1 bg-university-accent text-black rounded"
+                  className="mt-4 px-3 py-1 bg-university-accent text-white rounded cursor-pointer"
                 >
                   Close
                 </button>
@@ -136,7 +137,7 @@ function GlobalCalendar() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => setConflictEvent(null)}
-                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -145,7 +146,7 @@ function GlobalCalendar() {
                       addEvent(conflictEvent);
                       setConflictEvent(null);
                     }}
-                    className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg"
+                    className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg cursor-pointer"
                   >
                     Add Anyway
                   </button>
@@ -183,7 +184,7 @@ function GlobalCalendar() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => setConfirmEvent(null)}
-                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg"
+                    className="flex-1 py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -192,7 +193,7 @@ function GlobalCalendar() {
                       addEvent(confirmEvent);
                       setConfirmEvent(null);
                     }}
-                    className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg"
+                    className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer"
                   >
                     Add
                   </button>

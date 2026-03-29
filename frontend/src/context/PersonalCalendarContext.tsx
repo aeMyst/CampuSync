@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import type { CalendarEvent } from "@/components/common/InteractiveCalendar";
+import type { CalendarEvent } from "@/components/common/calendar/InteractiveCalendar";
 
 interface PersonalCalendarContextType {
   personalEvents: CalendarEvent[];
