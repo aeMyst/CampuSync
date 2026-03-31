@@ -1,13 +1,19 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import api, { AUTH_TOKEN_STORAGE_KEY } from "@/services/api";
+import type { LoginRequest, RegisterRequest } from "@/services/authService";
+import * as authService from "@/services/authService";
 import type { AuthUser } from "@/types/authUser";
+
+export type { LoginRequest, RegisterRequest };
 
 export interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
   // false after the initial token + /users/me attempt finishes
   isLoading: boolean;
+  login: (credentials: LoginRequest) => Promise<void>;
+  register: (body: RegisterRequest) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -20,6 +26,39 @@ type AuthProviderProps = {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const fetchCurrentUser = useCallback(async (): Promise<AuthUser> => {
+    const { data } = await api.get<AuthUser>("/users/me");
+    return data;
+  }, []);
+
+  const login = useCallback(
+    async (credentials: LoginRequest) => {
+      await authService.login(credentials);
+      try {
+        setUser(await fetchCurrentUser());
+      } catch (error) {
+        localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+        setUser(null);
+        throw error;
+      }
+    },
+    [fetchCurrentUser],
+  );
+
+  const register = useCallback(
+    async (body: RegisterRequest) => {
+      await authService.register(body);
+      try {
+        setUser(await fetchCurrentUser());
+      } catch (error) {
+        localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+        setUser(null);
+        throw error;
+      }
+    },
+    [fetchCurrentUser],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -34,9 +73,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
 
       try {
-        const { data } = await api.get<AuthUser>("/users/me");
+        const nextUser = await fetchCurrentUser();
         if (!cancelled) {
-          setUser(data);
+          setUser(nextUser);
         }
       } catch {
         localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
@@ -55,7 +94,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [fetchCurrentUser]);
 
   // memoize the value to avoid re-rendering
   const value = useMemo<AuthContextValue>(
@@ -63,8 +102,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       user,
       isAuthenticated: user !== null,
       isLoading,
+      login,
+      register,
     }),
-    [user, isLoading],
+    [user, isLoading, login, register],
   );
 
   return (
