@@ -148,16 +148,6 @@ export default function Register() {
 
                                     <div className="space-y-2">
                                         <Label className="text-sm font-bold text-university-accent">
-                                            Student ID
-                                        </Label>
-                                        <Input
-                                            placeholder="1234567"
-                                            className="h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0"
-                                        />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-bold text-university-accent">
                                             Password
                                         </Label>
                                         <Input
