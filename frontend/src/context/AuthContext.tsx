@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 
 import api, { AUTH_TOKEN_STORAGE_KEY } from "@/services/api";
 import type { LoginRequest, RegisterRequest } from "@/services/authService";
@@ -14,6 +15,7 @@ export interface AuthContextValue {
   isLoading: boolean;
   login: (credentials: LoginRequest) => Promise<void>;
   register: (body: RegisterRequest) => Promise<void>;
+  logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -22,8 +24,9 @@ type AuthProviderProps = {
   children: ReactNode;
 };
 
-// put inside BrowserRouter in App.tsx when connecting
+// must render under BrowserRouter (see App.tsx) so useNavigate works
 export function AuthProvider({ children }: AuthProviderProps) {
+  const navigate = useNavigate();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -59,6 +62,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     },
     [fetchCurrentUser],
   );
+
+  const logout = useCallback(() => {
+    authService.logout();
+    setUser(null);
+    navigate("/login", { replace: true });
+  }, [navigate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,8 +113,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isLoading,
       login,
       register,
+      logout,
     }),
-    [user, isLoading, login, register],
+    [user, isLoading, login, register, logout],
   );
 
   return (
