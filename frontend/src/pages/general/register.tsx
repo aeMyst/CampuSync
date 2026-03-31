@@ -31,6 +31,8 @@ export default function Register() {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [emailPrefix, setEmailPrefix] = useState("");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
 
     const selectedDomain = useMemo(() => {
         return (
@@ -152,6 +154,8 @@ export default function Register() {
                                         </Label>
                                         <Input
                                             type="password"
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
                                             className="h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0"
                                         />
                                     </div>
@@ -162,6 +166,8 @@ export default function Register() {
                                         </Label>
                                         <Input
                                             type="password"
+                                            value={confirmPassword}
+                                            onChange={(e) => setConfirmPassword(e.target.value)}
                                             className="h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0"
                                         />
                                     </div>
