@@ -28,6 +28,8 @@ export default function Register() {
     const navigate = useNavigate();
 
     const [selectedUniversity, setSelectedUniversity] = useState("uofc");
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
     const [emailPrefix, setEmailPrefix] = useState("");
 
     const selectedDomain = useMemo(() => {
@@ -101,6 +103,29 @@ export default function Register() {
                                                 ))}
                                             </SelectContent>
                                         </Select>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-bold text-university-accent">
+                                            First Name
+                                        </Label>
+                                        <Input
+                                            value={firstName}
+                                            onChange={(e) => setFirstName(e.target.value)}
+                                            className="h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-bold text-university-accent">
+                                            Last Name{" "}
+                                            <span className="font-normal text-neutral-600">(optional)</span>
+                                        </Label>
+                                        <Input
+                                            value={lastName}
+                                            onChange={(e) => setLastName(e.target.value)}
+                                            className="h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0"
+                                        />
                                     </div>
 
                                     <div className="space-y-2">
