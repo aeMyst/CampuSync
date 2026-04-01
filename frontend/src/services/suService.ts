@@ -6,7 +6,7 @@ import {
   type ClubApprovalSummary,
   type ClubFilter,
 } from "@/types/su";
-import api from "@/services/api";
+import api from "@/api/client";
 
 const SU_ENDPOINTS = {
   clubApprovals: "/su/clubs/approvals",

@@ -25,8 +25,6 @@ public record CreatePostRequestDto(
         /** How many units of {@code recurrenceType} between occurrences. Must be ≥ 1 if supplied. */
         Integer recurrenceInterval,
         /** The scheduler will not spawn new occurrences after this date. */
-        LocalDateTime recurrenceEndAt,
-        /** Optional date/time of the event this post announces. */
-        LocalDateTime eventDate
+        LocalDateTime recurrenceEndAt
 ) {
 }
