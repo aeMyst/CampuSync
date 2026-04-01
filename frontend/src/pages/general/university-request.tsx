@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import { CheckCircle } from "lucide-react";
 import campusyncLogo from "../../assets/campusync-logo.svg";
 import faqIcon from "../../assets/info.svg";
 import aboutIcon from "../../assets/book_open.svg";
@@ -37,7 +40,33 @@ export default function UniversityRequest() {
                 <div className="flex flex-1 justify-center">
                     <Card className="w-full max-w-[600px] rounded-2xl border-4 border-[#F2C57C] bg-white shadow-md">
                         <CardContent className="px-6 py-8 sm:px-10">
-                            <p className="text-center text-gray-400">Form fields coming soon</p>
+                            <form className="space-y-5">
+                                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-bold text-university-accent">University Name</Label>
+                                        <Input placeholder="University of Example" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-bold text-university-accent">Email Domain</Label>
+                                        <Input placeholder="@example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label className="text-sm font-bold text-university-accent">Student Union Primary Contact Email</Label>
+                                    <Input placeholder="su@example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label className="text-sm font-bold text-university-accent">Student Union Representative Contact Email</Label>
+                                    <Input placeholder="su.rep@example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                </div>
+
+                                <Button className="h-12 w-full bg-[#4f7d68] font-bold text-white hover:bg-[#3d6352]">
+                                    <CheckCircle className="mr-2 h-5 w-5" />
+                                    SUBMIT
+                                </Button>
+                            </form>
                         </CardContent>
                     </Card>
                 </div>
