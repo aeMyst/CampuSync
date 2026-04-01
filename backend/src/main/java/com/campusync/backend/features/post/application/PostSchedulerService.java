@@ -87,8 +87,7 @@ public class PostSchedulerService {
                 published.getRecurrenceType(),
                 published.getRecurrenceInterval(),
                 published.getRecurrenceEndAt(),
-                parentPostId,
-                published.getEventDate()
+                parentPostId
         );
 
         postRepository.save(next);
