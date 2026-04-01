@@ -1,6 +1,9 @@
 import { useState } from "react";
+import axios from "axios";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,16 +20,53 @@ const headerNavButtonClassName =
 const fieldClassName =
 	"h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0";
 
+/** Spring error json: `{ message }` or validation `{ message, errors: { field: msg } }` */
+function getLoginErrorMessage(error: unknown): string {
+	if (axios.isAxiosError(error)) {
+		const data = error.response?.data;
+		if (data && typeof data === "object") {
+			const msg = (data as { message?: unknown }).message;
+			if (typeof msg === "string" && msg.trim()) {
+				return msg;
+			}
+			const errors = (data as { errors?: Record<string, string> }).errors;
+			if (errors && typeof errors === "object") {
+				const first = Object.values(errors)[0];
+				if (typeof first === "string" && first.trim()) {
+					return first;
+				}
+			}
+		}
+		if (error.message) {
+			return error.message;
+		}
+	}
+	if (error instanceof Error && error.message) {
+		return error.message;
+	}
+	return "Something went wrong. Please try again.";
+}
+
 export default function Login() {
 	const navigate = useNavigate();
 	const { login } = useAuth();
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [submitError, setSubmitError] = useState<string | null>(null);
 
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
-		await login({ email, password });
-		navigate("/");
+		setSubmitError(null);
+		setIsSubmitting(true);
+		try {
+			await login({ email, password });
+			navigate("/student/following");
+		} catch (err) {
+			setSubmitError(getLoginErrorMessage(err));
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 
 	return (
@@ -62,7 +102,10 @@ export default function Login() {
 
 						<Card className="w-full rounded-2xl border-0 bg-[#f8f8f8] shadow-md">
 							<CardContent className="px-6 py-7 sm:px-8">
-								<h2 id="login-heading" className="mb-6 text-center text-3xl font-extrabold text-university-accent sm:text-4xl">
+								<h2
+									id="login-heading"
+									className="mb-6 text-center text-3xl font-extrabold text-university-accent sm:text-4xl"
+								>
 									Login
 								</h2>
 
@@ -72,7 +115,10 @@ export default function Login() {
 									onSubmit={handleSubmit}
 								>
 									<div className="space-y-2">
-										<Label htmlFor="login-email" className="text-sm font-bold text-university-accent">
+										<Label
+											htmlFor="login-email"
+											className="text-sm font-bold text-university-accent"
+										>
 											Email
 										</Label>
 										<Input
@@ -82,13 +128,19 @@ export default function Login() {
 											autoComplete="email"
 											inputMode="email"
 											value={email}
-											onChange={(e) => setEmail(e.target.value)}
+											onChange={(e) => {
+												setEmail(e.target.value);
+												setSubmitError(null);
+											}}
 											className={fieldClassName}
 										/>
 									</div>
 
 									<div className="space-y-2">
-										<Label htmlFor="login-password" className="text-sm font-bold text-university-accent">
+										<Label
+											htmlFor="login-password"
+											className="text-sm font-bold text-university-accent"
+										>
 											Password
 										</Label>
 										<Input
@@ -97,13 +149,37 @@ export default function Login() {
 											type="password"
 											autoComplete="current-password"
 											value={password}
-											onChange={(e) => setPassword(e.target.value)}
+											onChange={(e) => {
+												setPassword(e.target.value);
+												setSubmitError(null);
+											}}
 											className={fieldClassName}
 										/>
 									</div>
 
-									<Button type="submit" className="h-12 w-full bg-university-accent font-bold text-white hover:bg-[#e55f5a]">
-										Sign In
+									{submitError ? (
+										<Alert variant="destructive">
+											<AlertCircle />
+											<AlertDescription>{submitError}</AlertDescription>
+										</Alert>
+									) : null}
+
+									<Button
+										type="submit"
+										disabled={isSubmitting}
+										className="flex h-12 w-full items-center justify-center gap-2 bg-university-accent font-bold text-white hover:bg-[#e55f5a] disabled:opacity-70"
+									>
+										{isSubmitting ? (
+											<>
+												<Loader2
+													className="h-4 w-4 shrink-0 animate-spin"
+													aria-hidden
+												/>
+												<span>Signing in…</span>
+											</>
+										) : (
+											"Sign In"
+										)}
 									</Button>
 									<Button
 										type="button"
@@ -118,7 +194,10 @@ export default function Login() {
 											Forgot password?
 										</Link>
 
-										<Link to="/register" className="text-right hover:underline">
+										<Link
+											to="/register"
+											className="text-right hover:underline"
+										>
 											Not yet a member? Register here
 										</Link>
 									</div>
