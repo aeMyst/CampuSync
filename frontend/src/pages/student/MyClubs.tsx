@@ -8,30 +8,34 @@ const clubs: Club[] = [];
 
 function MyClubs() {
   return (
-    <div className="min-h-screen bg-[var(--color-light-coral)]/30 p-6">
+    <div className="min-h-screen bg-[var(--color-light-coral)]/40 p-4 sm:p-6">
       <div className="mx-auto max-w-3xl">
-        <div className="mb-6 flex items-center justify-between">
+        {/* Header */}
+        <div className="mb-4 flex items-center justify-between">
           <h1 className="flex items-center gap-2 text-2xl font-bold text-[var(--color-coral)]">
-            <Users size={28} />
+            <Users size={26} />
             My Clubs
           </h1>
-          <Button variant="outline" className="border-[var(--color-coral)] text-[var(--color-coral)] hover:bg-[var(--color-coral)] hover:text-white">
+          <Button className="bg-white border border-[var(--color-coral)] text-[var(--color-coral)] hover:bg-[var(--color-coral)] hover:text-white px-5 py-2 text-sm font-semibold shadow-sm">
             <Plus size={16} className="mr-1" />
             Create Club
           </Button>
         </div>
 
-        {clubs.length === 0 ? (
-          <p className="text-center text-sm text-muted-foreground mt-12">
-            You haven't joined any clubs yet. Explore to find one!
-          </p>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {clubs.map((club) => (
-              <ClubCard key={club.id} club={club} />
-            ))}
-          </div>
-        )}
+        {/* Club list panel */}
+        <div className="rounded-2xl bg-[var(--color-light-coral)]/60 border border-[var(--color-coral)]/20 p-4 shadow-inner min-h-[300px]">
+          {clubs.length === 0 ? (
+            <p className="mt-16 text-center text-sm text-[var(--color-coral)]/70">
+              You haven't joined any clubs yet. Explore to find one!
+            </p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {clubs.map((club) => (
+                <ClubCard key={club.id} club={club} />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
