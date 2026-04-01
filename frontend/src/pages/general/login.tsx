@@ -1,5 +1,4 @@
 import { useState } from "react";
-import axios from "axios";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -9,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
+import { getApiErrorMessage } from "@/lib/apiErrorMessage";
 
 import aboutIcon from "@/assets/book_open.svg";
 import campusyncLogo from "@/assets/campusync-logo.svg";
@@ -19,33 +19,6 @@ const headerNavButtonClassName =
 
 const fieldClassName =
 	"h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0";
-
-/** Spring error json: `{ message }` or validation `{ message, errors: { field: msg } }` */
-function getLoginErrorMessage(error: unknown): string {
-	if (axios.isAxiosError(error)) {
-		const data = error.response?.data;
-		if (data && typeof data === "object") {
-			const msg = (data as { message?: unknown }).message;
-			if (typeof msg === "string" && msg.trim()) {
-				return msg;
-			}
-			const errors = (data as { errors?: Record<string, string> }).errors;
-			if (errors && typeof errors === "object") {
-				const first = Object.values(errors)[0];
-				if (typeof first === "string" && first.trim()) {
-					return first;
-				}
-			}
-		}
-		if (error.message) {
-			return error.message;
-		}
-	}
-	if (error instanceof Error && error.message) {
-		return error.message;
-	}
-	return "Something went wrong. Please try again.";
-}
 
 export default function Login() {
 	const navigate = useNavigate();
@@ -63,7 +36,7 @@ export default function Login() {
 			await login({ email, password });
 			navigate("/student/following");
 		} catch (err) {
-			setSubmitError(getLoginErrorMessage(err));
+			setSubmitError(getApiErrorMessage(err));
 		} finally {
 			setIsSubmitting(false);
 		}
