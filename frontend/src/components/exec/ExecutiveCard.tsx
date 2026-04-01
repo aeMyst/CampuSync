@@ -13,6 +13,7 @@ import { AlertTriangle, Check, ChevronDown, X } from "lucide-react"
 interface ExecutiveCardProps {
   executive: Executive
   isEditMode?: boolean
+  listLayout?: boolean
   assignedPosition?: ExecutivePosition
   onPositionChange?: (position: ExecutivePosition) => void
   onPermissionToggle?: (key: "canCreatePosts" | "canEditPosts") => void
@@ -57,6 +58,7 @@ const getInitialPosition = (position: string): ExecutivePosition => {
 export function ExecutiveCard({
   executive,
   isEditMode = false,
+  listLayout = false,
   assignedPosition,
   onPositionChange,
   onPermissionToggle,
@@ -77,6 +79,23 @@ export function ExecutiveCard({
   const displayPosition = executive.role === "CLUB_MEMBER"
     ? "Member"
     : currentPosition === "Assign Role" ? "Executive Member" : currentPosition
+
+  if (!isEditMode && listLayout) {
+    return (
+      <Card className="rounded-2xl border-university-accent/25 bg-white shadow-sm transition-all hover:shadow-md">
+        <CardContent className="flex items-center gap-3 p-4">
+          <Avatar className="h-12 w-12 shrink-0 border-2 border-university-accent/30 ring-2 ring-university-accent/10">
+            <AvatarImage src={executive.profileImageUrl} alt={executive.name} />
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <h3 className="truncate text-base font-semibold text-gray-900">{executive.name}</h3>
+            <p className="truncate text-sm text-gray-500">{displayPosition}</p>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
 
   if (!isEditMode) {
     return (

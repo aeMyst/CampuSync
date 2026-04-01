@@ -16,12 +16,14 @@ import { Plus, Search, Users } from "lucide-react"
 interface ExecutiveCardListProps {
   executives: Executive[]
   isEditMode?: boolean
+  listLayout?: boolean
   currentUserRole?: string
 }
 
 export function ExecutiveCardList({
   executives,
   isEditMode = false,
+  listLayout = false,
 }: ExecutiveCardListProps) {
   const [managedExecutives, setManagedExecutives] = useState(executives)
   const [isAddOpen, setIsAddOpen] = useState(false)
@@ -91,8 +93,12 @@ export function ExecutiveCardList({
     ? "space-y-4 rounded-2xl border border-university-accent/35 bg-university-accent/10 p-4 shadow-sm sm:p-6"
     : "space-y-4 rounded-2xl border border-university-accent/20 bg-university-accent/5 p-4 shadow-sm sm:p-6"
 
+  const gridPanelClassName = isEditMode
+    ? "rounded-2xl border border-university-accent/35 bg-university-accent/10 p-4 shadow-sm sm:p-6"
+    : "rounded-2xl border border-university-accent/20 bg-university-accent/5 p-4 shadow-sm sm:p-6"
+
   return (
-    <div className={panelClassName}>
+    <div className={listLayout ? "space-y-4" : panelClassName}>
       {isEditMode && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative max-w-sm w-full">
@@ -157,34 +163,36 @@ export function ExecutiveCardList({
         onConfirm={handleConfirmDelete}
       />
 
-      {filteredExecutives.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-12 text-center text-gray-400">
-          <Users className="mb-3 h-10 w-10 opacity-30" />
-          <p className="text-sm font-medium">No members found</p>
-          {searchTerm && (
-            <p className="mt-1 text-xs">Try a different search term</p>
+      {listLayout ? (
+        <div className={gridPanelClassName}>
+          {filteredExecutives.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-12 text-center text-gray-400">
+              <Users className="mb-3 h-10 w-10 opacity-30" />
+              <p className="text-sm font-medium">No members found</p>
+              {searchTerm && (
+                <p className="mt-1 text-xs">Try a different search term</p>
+              )}
+            </div>
           )}
-        </div>
-      )}
-
-      <div className={isEditMode ? "grid grid-cols-1 gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
-        {filteredExecutives.map((executive) => (
-          <ExecutiveCard
-            key={executive.id}
-            executive={executive}
-            isEditMode={isEditMode}
-            onRemove={() => setExecutivePendingDelete(executive)}
-            assignedPosition={getAssignedPosition(executive.position)}
-            onPositionChange={(position) =>
-              updateExecutive(executive.id, (current) => ({
-                ...current,
-                position: position === "Assign Role" ? "Executive Member" : position,
-              }))
-            }
-            onPermissionToggle={(key) =>
-              updateExecutive(executive.id, (current) => ({
-                ...current,
-                permissions: {
+          <div className="grid grid-cols-1 gap-3">
+            {filteredExecutives.map((executive) => (
+              <ExecutiveCard
+                key={executive.id}
+                executive={executive}
+                isEditMode={isEditMode}
+                listLayout={true}
+                onRemove={() => setExecutivePendingDelete(executive)}
+                assignedPosition={getAssignedPosition(executive.position)}
+                onPositionChange={(position) =>
+                  updateExecutive(executive.id, (current) => ({
+                    ...current,
+                    position: position === "Assign Role" ? "Executive Member" : position,
+                  }))
+                }
+                onPermissionToggle={(key) =>
+                  updateExecutive(executive.id, (current) => ({
+                    ...current,
+                    permissions: {
                   canCreatePosts: current.permissions?.canCreatePosts ?? false,
                   canEditPosts: current.permissions?.canEditPosts ?? false,
                   [key]: !(current.permissions?.[key] ?? false),
@@ -193,7 +201,49 @@ export function ExecutiveCardList({
             }
           />
         ))}
-      </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          {filteredExecutives.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-12 text-center text-gray-400">
+              <Users className="mb-3 h-10 w-10 opacity-30" />
+              <p className="text-sm font-medium">No members found</p>
+              {searchTerm && (
+                <p className="mt-1 text-xs">Try a different search term</p>
+              )}
+            </div>
+          )}
+          <div className={isEditMode ? "grid grid-cols-1 gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
+            {filteredExecutives.map((executive) => (
+              <ExecutiveCard
+                key={executive.id}
+                executive={executive}
+                isEditMode={isEditMode}
+                listLayout={false}
+                onRemove={() => setExecutivePendingDelete(executive)}
+                assignedPosition={getAssignedPosition(executive.position)}
+                onPositionChange={(position) =>
+                  updateExecutive(executive.id, (current) => ({
+                    ...current,
+                    position: position === "Assign Role" ? "Executive Member" : position,
+                  }))
+                }
+                onPermissionToggle={(key) =>
+                  updateExecutive(executive.id, (current) => ({
+                    ...current,
+                    permissions: {
+                      canCreatePosts: current.permissions?.canCreatePosts ?? false,
+                      canEditPosts: current.permissions?.canEditPosts ?? false,
+                      [key]: !(current.permissions?.[key] ?? false),
+                    },
+                  }))
+                }
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }

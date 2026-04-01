@@ -288,7 +288,7 @@ function ClubProfile() {
 
             {activeTab === "Members" ? (
                 <div className="mt-6">
-                    <ExecutiveCardList executives={mockClubMembers} isEditMode={false} />
+                    <ExecutiveCardList executives={mockClubMembers} isEditMode={false} listLayout={true} />
                 </div>
             ) : null}
 
