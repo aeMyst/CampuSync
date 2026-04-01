@@ -7,24 +7,61 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Upload, Users } from "lucide-react";
 
-// Tags from seed data
 const CATEGORIES = ["Gaming", "Anime", "Chess", "Social", "Study", "Events", "Sports"];
+const URL_RE = /^https?:\/\/.+/;
 
 interface CreateClubModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
+type Errors = Partial<Record<"name" | "acronym" | "description" | "categories" | "discord" | "instagram" | "externalUrl" | "president", string>>;
+
 export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
+  const [name, setName] = useState("");
+  const [acronym, setAcronym] = useState("");
+  const [description, setDescription] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [discord, setDiscord] = useState("");
+  const [instagram, setInstagram] = useState("");
+  const [externalUrl, setExternalUrl] = useState("");
   const [logoName, setLogoName] = useState<string | null>(null);
   const [isPresident, setIsPresident] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
 
   const toggleCategory = (cat: string) => {
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
     );
   };
+
+  const validate = (): Errors => {
+    const e: Errors = {};
+    if (!name.trim()) e.name = "Club name is required.";
+    else if (name.trim().length < 3) e.name = "Must be at least 3 characters.";
+    if (!acronym.trim()) e.acronym = "Acronym is required.";
+    else if (acronym.trim().length > 8) e.acronym = "Max 8 characters.";
+    if (!description.trim()) e.description = "Description is required.";
+    else if (description.trim().length < 20) e.description = "Please write at least 20 characters.";
+    if (selectedCategories.length === 0) e.categories = "Select at least one category.";
+    if (discord && !URL_RE.test(discord)) e.discord = "Must be a valid URL (https://...)";
+    if (instagram && !URL_RE.test(instagram)) e.instagram = "Must be a valid URL (https://...)";
+    if (externalUrl && !URL_RE.test(externalUrl)) e.externalUrl = "Must be a valid URL (https://...)";
+    if (!isPresident) e.president = "You must confirm you are the club president.";
+    return e;
+  };
+
+  const handleSubmit = () => {
+    const e = validate();
+    setErrors(e);
+    if (Object.keys(e).length === 0) {
+      // TODO: POST /api/clubs with form data
+      onOpenChange(false);
+    }
+  };
+
+  const err = (key: keyof Errors) =>
+    errors[key] ? <p className="mt-1 text-xs text-red-500">{errors[key]}</p> : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -40,24 +77,27 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
           {/* Name + Acronym */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="club-name">Club Name</Label>
-              <Input id="club-name" placeholder="e.g. Pokemon Lovers Club" />
+              <Label htmlFor="club-name">Club Name <span className="text-red-500">*</span></Label>
+              <Input id="club-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Pokemon Lovers Club" className={errors.name ? "border-red-400" : ""} />
+              {err("name")}
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="club-acronym">Club Acronym</Label>
-              <Input id="club-acronym" placeholder="e.g. PLC" />
+              <Label htmlFor="club-acronym">Club Acronym <span className="text-red-500">*</span></Label>
+              <Input id="club-acronym" value={acronym} onChange={(e) => setAcronym(e.target.value)} placeholder="e.g. PLC" className={errors.acronym ? "border-red-400" : ""} />
+              {err("acronym")}
             </div>
           </div>
 
           {/* Description */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="club-description">Club Description</Label>
-            <Textarea id="club-description" placeholder="Tell people what your club is about..." rows={4} />
+            <Label htmlFor="club-description">Club Description <span className="text-red-500">*</span></Label>
+            <Textarea id="club-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tell people what your club is about..." rows={4} className={errors.description ? "border-red-400" : ""} />
+            {err("description")}
           </div>
 
           {/* Categories */}
           <div className="flex flex-col gap-2">
-            <Label>Categories</Label>
+            <Label>Categories <span className="text-red-500">*</span></Label>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((cat) => (
                 <Badge
@@ -73,6 +113,7 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
                 </Badge>
               ))}
             </div>
+            {err("categories")}
           </div>
 
           {/* Social Media Links */}
@@ -81,15 +122,18 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
             <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
               <div className="flex flex-col gap-1">
                 <span className="text-xs text-muted-foreground">Discord</span>
-                <Input placeholder="https://discord.gg/..." />
+                <Input value={discord} onChange={(e) => setDiscord(e.target.value)} placeholder="https://discord.gg/..." className={errors.discord ? "border-red-400" : ""} />
+                {err("discord")}
               </div>
               <div className="flex flex-col gap-1">
                 <span className="text-xs text-muted-foreground">Instagram</span>
-                <Input placeholder="https://instagram.com/..." />
+                <Input value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="https://instagram.com/..." className={errors.instagram ? "border-red-400" : ""} />
+                {err("instagram")}
               </div>
               <div className="flex flex-col gap-1">
                 <span className="text-xs text-muted-foreground">External URL</span>
-                <Input placeholder="https://..." />
+                <Input value={externalUrl} onChange={(e) => setExternalUrl(e.target.value)} placeholder="https://..." className={errors.externalUrl ? "border-red-400" : ""} />
+                {err("externalUrl")}
               </div>
             </div>
           </div>
@@ -100,32 +144,23 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
             <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--color-coral)]/40 bg-[var(--color-light-coral)]/30 py-6 text-sm text-[var(--color-coral)] hover:bg-[var(--color-light-coral)]/50 transition-colors">
               <Upload size={22} />
               <span>{logoName ?? "Click to upload club logo"}</span>
-              <input
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                onChange={(e) => setLogoName(e.target.files?.[0]?.name ?? null)}
-              />
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => setLogoName(e.target.files?.[0]?.name ?? null)} />
             </label>
           </div>
 
           {/* President Checkbox */}
           <label className="flex cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              checked={isPresident}
-              onChange={(e) => setIsPresident(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-[var(--color-coral)]"
-            />
+            <input type="checkbox" checked={isPresident} onChange={(e) => setIsPresident(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--color-coral)]" />
             <div>
-              <p className="text-sm font-medium">Are you the president?</p>
+              <p className="text-sm font-medium">Are you the president? <span className="text-red-500">*</span></p>
               <p className="text-xs text-muted-foreground">Only presidents are allowed to register a club. Please contact your president otherwise.</p>
+              {err("president")}
             </div>
           </label>
 
           {/* Submit */}
           <div className="flex justify-end">
-            <Button className="bg-[var(--color-coral)] text-white hover:bg-[var(--color-coral)]/90 px-6">
+            <Button onClick={handleSubmit} className="bg-[var(--color-coral)] text-white hover:bg-[var(--color-coral)]/90 px-6">
               Register
             </Button>
           </div>
