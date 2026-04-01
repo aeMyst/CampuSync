@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Upload, Users } from "lucide-react";
+import { Upload, Users, AlertCircle } from "lucide-react";
 
 const CATEGORIES = ["Gaming", "Anime", "Chess", "Social", "Study", "Events", "Sports"];
 const URL_RE = /^https?:\/\/.+/;
@@ -28,6 +28,7 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
   const [logoName, setLogoName] = useState<string | null>(null);
   const [isPresident, setIsPresident] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [showErrorPopup, setShowErrorPopup] = useState(false);
 
   const toggleCategory = (cat: string) => {
     setSelectedCategories((prev) =>
@@ -54,16 +55,19 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
   const handleSubmit = () => {
     const e = validate();
     setErrors(e);
-    if (Object.keys(e).length === 0) {
-      // TODO: POST /api/clubs with form data
-      onOpenChange(false);
+    if (Object.keys(e).length > 0) {
+      setShowErrorPopup(true);
+      return;
     }
+    // TODO: POST /api/clubs with form data
+    onOpenChange(false);
   };
 
   const err = (key: keyof Errors) =>
     errors[key] ? <p className="mt-1 text-xs text-red-500">{errors[key]}</p> : null;
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl w-full max-h-[85dvh] overflow-y-auto p-4 sm:p-6">
         <DialogHeader>
@@ -167,6 +171,32 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
         </div>
       </DialogContent>
     </Dialog>
+
+    {/* Validation error popup */}
+    <Dialog open={showErrorPopup} onOpenChange={setShowErrorPopup}>
+      <DialogContent className="max-w-sm p-6">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-red-600">
+            <AlertCircle size={20} />
+            Please fix the following
+          </DialogTitle>
+        </DialogHeader>
+        <ul className="mt-3 space-y-1.5 text-sm text-gray-700">
+          {Object.values(errors).map((msg, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span className="mt-0.5 text-red-500">•</span>
+              {msg}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex justify-end">
+          <Button onClick={() => setShowErrorPopup(false)} className="bg-[var(--color-coral)] text-white hover:bg-[var(--color-coral)]/90 px-5">
+            Got it
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }
 
