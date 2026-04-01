@@ -74,7 +74,9 @@ export function ExecutiveCard({
   const currentPosition = assignedPosition ?? initialPosition
   const permissions = executive.permissions ?? { canCreatePosts: false, canEditPosts: false }
   const activePosition = executivePositionMeta[currentPosition]
-  const displayPosition = currentPosition === "Assign Role" ? "Executive Member" : currentPosition
+  const displayPosition = executive.role === "CLUB_MEMBER"
+    ? "Member"
+    : currentPosition === "Assign Role" ? "Executive Member" : currentPosition
 
   if (!isEditMode) {
     return (
