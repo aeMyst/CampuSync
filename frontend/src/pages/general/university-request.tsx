@@ -4,17 +4,19 @@ import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, X } from "lucide-react";
 import campusyncLogo from "../../assets/campusync-logo.svg";
 import faqIcon from "../../assets/info.svg";
 import aboutIcon from "../../assets/book_open.svg";
 
 export default function UniversityRequest() {
+    const navigate = useNavigate();
     const [universityName, setUniversityName] = useState("");
     const [emailDomain, setEmailDomain] = useState("");
     const [suName, setSuName] = useState("");
     const [suPrimaryEmail, setSuPrimaryEmail] = useState("");
     const [suRepEmail, setSuRepEmail] = useState("");
+    const [showExitModal, setShowExitModal] = useState(false);
 
     const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -45,7 +47,8 @@ export default function UniversityRequest() {
 
     return (
         <div className="min-h-screen w-full bg-university-accent">
-            <div className="mx-auto flex max-w-[1500px] flex-col p-4 sm:p-6">
+        <div className="min-h-screen w-full bg-university-accent pb-10">
+            <div className="mx-auto flex min-h-screen max-w-[1500px] flex-col p-4 sm:p-6">
                 {/* Top nav */}
                 <div className="mb-6 flex shrink-0 items-center justify-between">
                     <img src={campusyncLogo} alt="CampuSync Logo" className="h-12 w-auto" />
@@ -71,20 +74,25 @@ export default function UniversityRequest() {
                 </h1>
 
                 {/* Form card */}
-                <div className="flex flex-1 justify-center">
+                <div className="flex flex-1 items-center justify-center">
                     <Card className="w-full max-w-[900px] rounded-2xl border-4 border-[#F2C57C] bg-white shadow-md">
                         <CardContent className="px-6 py-8 sm:px-10">
+                            <div className="mb-4 flex justify-end">
+                                <button type="button" onClick={() => setShowExitModal(true)} className="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+                                    <X className="h-5 w-5" />
+                                </button>
+                            </div>
                             {/* TODO: on submit call POST /api/universities/createRequest
                                  body: { universityName, emailDomain, suName, suPrimaryContactEmail, suRepContactEmail } */}
                             <form className="space-y-5" onSubmit={handleSubmit}>
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-bold text-university-accent">University Name</Label>
+                                        <Label className="text-sm font-bold text-university-accent">University Name <span className="text-red-500">*</span></Label>
                                         <Input value={universityName} onChange={(e) => setUniversityName(e.target.value)} placeholder="University of Example" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.universityName ? "border-red-500" : "border-university-accent"}`} />
                                         {errors.universityName && <p className="text-xs text-red-500">{errors.universityName}</p>}
                                     </div>
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-bold text-university-accent">Email Domain</Label>
+                                        <Label className="text-sm font-bold text-university-accent">Email Domain <span className="text-red-500">*</span></Label>
                                         {/* stored without @ prefix e.g. "ucalgary.ca" */}
                                         <Input value={emailDomain} onChange={(e) => setEmailDomain(e.target.value)} placeholder="example.com" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.emailDomain ? "border-red-500" : "border-university-accent"}`} />
                                         {errors.emailDomain && <p className="text-xs text-red-500">{errors.emailDomain}</p>}
@@ -92,24 +100,23 @@ export default function UniversityRequest() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label className="text-sm font-bold text-university-accent">Student Union Name</Label>
+                                    <Label className="text-sm font-bold text-university-accent">Student Union Name <span className="text-red-500">*</span></Label>
                                     <Input value={suName} onChange={(e) => setSuName(e.target.value)} placeholder="Example Student Union" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.suName ? "border-red-500" : "border-university-accent"}`} />
                                     {errors.suName && <p className="text-xs text-red-500">{errors.suName}</p>}
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label className="text-sm font-bold text-university-accent">Student Union Primary Contact Email</Label>
                                     <Input value={suPrimaryEmail} onChange={(e) => setSuPrimaryEmail(e.target.value)} placeholder="su@example.com" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.suPrimaryEmail ? "border-red-500" : "border-university-accent"}`} />
                                     {errors.suPrimaryEmail && <p className="text-xs text-red-500">{errors.suPrimaryEmail}</p>}
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label className="text-sm font-bold text-university-accent">Student Union Representative Contact Email</Label>
+                                    <Label className="text-sm font-bold text-university-accent">Student Union Representative Contact Email <span className="text-red-500">*</span></Label>
                                     <Input value={suRepEmail} onChange={(e) => setSuRepEmail(e.target.value)} placeholder="su.rep@example.com" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.suRepEmail ? "border-red-500" : "border-university-accent"}`} />
                                     {errors.suRepEmail && <p className="text-xs text-red-500">{errors.suRepEmail}</p>}
                                 </div>
 
-                                <Button className="h-12 w-full bg-[#4f7d68] font-bold text-white hover:bg-[#3d6352]">
+                                <Button type="submit" className="h-12 w-full bg-[#4f7d68] font-bold text-white hover:bg-[#3d6352]">
                                     <CheckCircle className="mr-2 h-5 w-5" />
                                     SUBMIT
                                 </Button>
@@ -118,6 +125,17 @@ export default function UniversityRequest() {
                     </Card>
                 </div>
             </div>
+
+            <ConfirmationModal
+                open={showExitModal}
+                title="Leave this page?"
+                message="Any information you've entered will be lost."
+                confirmLabel="Leave"
+                cancelLabel="Stay"
+                variant="danger"
+                onConfirm={() => navigate("/register")}
+                onCancel={() => setShowExitModal(false)}
+            />
         </div>
     );
 }
