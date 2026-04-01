@@ -1,19 +1,29 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
-import api, { AUTH_TOKEN_STORAGE_KEY } from "@/services/api";
-import type { LoginRequest, RegisterRequest } from "@/services/authService";
-import * as authService from "@/services/authService";
-import type { AuthUser } from "@/types/authUser";
+import { logout as apiLogout } from "@/api/auth/authApi";
+import { AUTH_TOKEN_STORAGE_KEY } from "@/api/client";
+import { getMe } from "@/api/user/userApi";
+import { useLoginMutation, useRegisterMutation } from "@/hooks/auth/useAuth";
+import type { LoginUserRequest, RegisterUserRequest } from "@/types/auth";
+import type { UserProfile } from "@/types/user";
 
-export type { LoginRequest, RegisterRequest };
+export type { LoginUserRequest, RegisterUserRequest };
 
 export interface AuthContextValue {
-  user: AuthUser | null;
+  user: UserProfile | null;
   isAuthenticated: boolean;
   // false after the initial token + /users/me attempt finishes
   isLoading: boolean;
-  login: (credentials: LoginRequest) => Promise<void>;
-  register: (body: RegisterRequest) => Promise<void>;
+  login: (credentials: LoginUserRequest) => Promise<void>;
+  register: (body: RegisterUserRequest) => Promise<void>;
   logout: () => void;
 }
 
@@ -24,17 +34,19 @@ type AuthProviderProps = {
 };
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchCurrentUser = useCallback(async (): Promise<AuthUser> => {
-    const { data } = await api.get<AuthUser>("/users/me");
-    return data;
+  const { mutateAsync: loginMutateAsync } = useLoginMutation();
+  const { mutateAsync: registerMutateAsync } = useRegisterMutation();
+
+  const fetchCurrentUser = useCallback(async (): Promise<UserProfile> => {
+    return getMe();
   }, []);
 
   const login = useCallback(
-    async (credentials: LoginRequest) => {
-      await authService.login(credentials);
+    async (credentials: LoginUserRequest) => {
+      await loginMutateAsync(credentials);
       try {
         setUser(await fetchCurrentUser());
       } catch (error) {
@@ -43,12 +55,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw error;
       }
     },
-    [fetchCurrentUser],
+    [fetchCurrentUser, loginMutateAsync],
   );
 
   const register = useCallback(
-    async (body: RegisterRequest) => {
-      await authService.register(body);
+    async (body: RegisterUserRequest) => {
+      await registerMutateAsync(body);
       try {
         setUser(await fetchCurrentUser());
       } catch (error) {
@@ -57,11 +69,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw error;
       }
     },
-    [fetchCurrentUser],
+    [fetchCurrentUser, registerMutateAsync],
   );
 
   const logout = useCallback(() => {
-    authService.logout();
+    apiLogout();
     setUser(null);
     window.location.assign("/login");
   }, []);
