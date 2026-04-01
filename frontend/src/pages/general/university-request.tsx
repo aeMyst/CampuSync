@@ -137,7 +137,7 @@ export default function UniversityRequest() {
             <ConfirmationModal
                 open={showExitModal}
                 title="Leave this page?"
-                message="Any information you've entered will be lost."
+                message="Any information you've entered will be lost. You will be returned to the register page."
                 confirmLabel="Leave"
                 cancelLabel="Stay"
                 variant="danger"
