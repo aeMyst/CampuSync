@@ -38,7 +38,7 @@ export default function UniversityRequest() {
 
                 {/* Form card */}
                 <div className="flex flex-1 justify-center">
-                    <Card className="w-full max-w-[600px] rounded-2xl border-4 border-[#F2C57C] bg-white shadow-md">
+                    <Card className="w-full max-w-[900px] rounded-2xl border-4 border-[#F2C57C] bg-white shadow-md">
                         <CardContent className="px-6 py-8 sm:px-10">
                             <form className="space-y-5">
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
