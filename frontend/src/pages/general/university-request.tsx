@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useState } from "react";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
@@ -9,6 +10,18 @@ import faqIcon from "../../assets/info.svg";
 import aboutIcon from "../../assets/book_open.svg";
 
 export default function UniversityRequest() {
+    const [universityName, setUniversityName] = useState("");
+    const [emailDomain, setEmailDomain] = useState("");
+    const [suName, setSuName] = useState("");
+    const [suPrimaryEmail, setSuPrimaryEmail] = useState("");
+    const [suRepEmail, setSuRepEmail] = useState("");
+
+    function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+        // TODO: call POST /api/universities/createRequest
+        console.log({ universityName, emailDomain, suName, suPrimaryEmail, suRepEmail });
+    }
+
     return (
         <div className="min-h-screen w-full bg-university-accent">
             <div className="mx-auto flex max-w-[1500px] flex-col p-4 sm:p-6">
@@ -42,32 +55,32 @@ export default function UniversityRequest() {
                         <CardContent className="px-6 py-8 sm:px-10">
                             {/* TODO: on submit call POST /api/universities/createRequest
                                  body: { universityName, emailDomain, suName, suPrimaryContactEmail, suRepContactEmail } */}
-                            <form className="space-y-5">
+                            <form className="space-y-5" onSubmit={handleSubmit}>
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <div className="space-y-2">
                                         <Label className="text-sm font-bold text-university-accent">University Name</Label>
-                                        <Input placeholder="University of Example" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                        <Input value={universityName} onChange={(e) => setUniversityName(e.target.value)} placeholder="University of Example" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
                                     </div>
                                     <div className="space-y-2">
                                         <Label className="text-sm font-bold text-university-accent">Email Domain</Label>
                                         {/* stored without @ prefix e.g. "ucalgary.ca" */}
-                                        <Input placeholder="example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                        <Input value={emailDomain} onChange={(e) => setEmailDomain(e.target.value)} placeholder="example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
                                     </div>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label className="text-sm font-bold text-university-accent">Student Union Name</Label>
-                                    <Input placeholder="Example Student Union" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                    <Input value={suName} onChange={(e) => setSuName(e.target.value)} placeholder="Example Student Union" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label className="text-sm font-bold text-university-accent">Student Union Primary Contact Email</Label>
-                                    <Input placeholder="su@example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                    <Input value={suPrimaryEmail} onChange={(e) => setSuPrimaryEmail(e.target.value)} placeholder="su@example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label className="text-sm font-bold text-university-accent">Student Union Representative Contact Email</Label>
-                                    <Input placeholder="su.rep@example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                    <Input value={suRepEmail} onChange={(e) => setSuRepEmail(e.target.value)} placeholder="su.rep@example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
                                 </div>
 
                                 <Button className="h-12 w-full bg-[#4f7d68] font-bold text-white hover:bg-[#3d6352]">
