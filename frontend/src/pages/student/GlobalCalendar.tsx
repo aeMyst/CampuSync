@@ -80,10 +80,6 @@ function GlobalCalendar() {
     }
   };
 
-  const eventsForDay = sampleEvents.filter(
-    (e) => e.start.toDateString() === selectedDate.toDateString(),
-  );
-
   const [selectedCalendarEvent, setSelectedCalendarEvent] =
     useState<CalendarEvent | null>(null);
 
@@ -104,10 +100,14 @@ function GlobalCalendar() {
           (e) => e.type && activeFilters.includes(e.type as FilterTag),
         );
 
+  const eventsForDay = filteredEvents.filter(
+    (e) => e.start.toDateString() === selectedDate.toDateString(),
+  );
+
   return (
     <div className="p-4 space-y-4">
       <h1 className="text-2xl font-semibold">Global Calendar</h1>
-      <div className="flex gap-6">
+      <div className="flex flex-col lg:flex-row gap-6">
         <div className="flex-1">
           {/* Calendar used from react-big-calendar: https://www.npmjs.com/package/@types/react-big-calendar  */}
           <InteractiveCalendar
@@ -255,7 +255,7 @@ function GlobalCalendar() {
           </div>
         </div>
         {/* Side list of events on the right */}
-        <div className="w-64 space-y-4">
+        <div className="w-full lg:w-64 space-y-4">
           <CalendarFilter
             selected={activeFilters}
             onChange={setActiveFilters}
@@ -269,13 +269,17 @@ function GlobalCalendar() {
               </span>
             )}
           </h2>
-          {sampleEvents.map((e) => (
-            <EventCard
-              key={e.id}
-              event={e}
-              onAddToCalendar={handleAddToCalendar}
-            ></EventCard>
-          ))}
+
+          {/* event cards: grid on mobile, stack on desktop */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            {filteredEvents.map((e) => (
+              <EventCard
+                key={e.id}
+                event={e}
+                onAddToCalendar={handleAddToCalendar}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </div>
