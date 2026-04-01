@@ -45,3 +45,9 @@ databaseChangeLog:
       file: db/changelog/changes/019-post-tags.yaml
   - include:
       file: db/changelog/changes/020-post-reactions.yaml
+  - include:
+      file: db/changelog/changes/020-club-links.yaml
+  - include:
+      file: db/changelog/changes/021-su-links.yaml
+  - include:
+      file: db/changelog/changes/022-post-event-date.yaml
