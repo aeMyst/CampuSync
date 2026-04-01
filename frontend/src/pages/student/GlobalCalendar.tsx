@@ -6,8 +6,12 @@ import InteractiveCalendar, {
 import EventCard from "@/components/common/calendar/EventCard";
 import { usePersonalCalendar } from "@/context/PersonalCalendarContext";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
+import CalendarFilter, {
+  type FilterTag,
+} from "@/components/common/calendar/CalendarFilter";
 
 // mock data for tabs across the calendar
+// !! sampleEvents is used inside filteredEvents, be careful when changing this
 const sampleEvents: CalendarEvent[] = [
   {
     id: "1",
@@ -15,6 +19,7 @@ const sampleEvents: CalendarEvent[] = [
     start: new Date(2026, 2, 15, 10, 0), // March 15, 2026 at 10:00 AM
     end: new Date(2026, 2, 15, 11, 30), // 1.5 hours duration
     desc: "Monthly club meeting",
+    type: "Social",
   },
   {
     id: "2",
@@ -22,6 +27,7 @@ const sampleEvents: CalendarEvent[] = [
     start: new Date(2026, 2, 20, 23, 59), // March 20, 2026 23:59
     end: new Date(2026, 2, 20, 23, 59),
     desc: "Submit final project",
+    type: "Workshops",
   },
   {
     id: "3",
@@ -29,6 +35,7 @@ const sampleEvents: CalendarEvent[] = [
     start: new Date(2026, 2, 20, 14, 0), // March 20, 2026 at 2:00 PM
     end: new Date(2026, 2, 20, 16, 0), // 2 hours duration
     desc: "Group study for finals",
+    type: "Workshops",
   },
   {
     id: "4",
@@ -36,6 +43,7 @@ const sampleEvents: CalendarEvent[] = [
     start: new Date(2026, 2, 25, 9, 0), // March 25, 2026 at 9:00 AM
     end: new Date(2026, 2, 25, 17, 0), // All day event
     desc: "University career fair",
+    type: "Network",
   },
   {
     id: "e1",
@@ -43,10 +51,12 @@ const sampleEvents: CalendarEvent[] = [
     start: new Date(2026, 2, 27, 12, 0),
     end: new Date(2026, 2, 27, 15, 0),
     desc: "Meet and Greet",
+    type: "Social",
   },
 ];
 
 function GlobalCalendar() {
+  // selecting specific date
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   // Used to switch calendar mode
   const [view, setView] = useState<View>("month");
@@ -56,8 +66,10 @@ function GlobalCalendar() {
   const [conflictEvent, setConflictEvent] = useState<CalendarEvent | null>(
     null,
   );
+  // for confimation popup
   const [confirmEvent, setConfirmEvent] = useState<CalendarEvent | null>(null);
 
+  // adds events to the calendar
   const handleAddToCalendar = (event: CalendarEvent) => {
     const overlaps = findOverlappingEvents(event, personalEvents);
     if (overlaps.length > 0) {
@@ -79,6 +91,19 @@ function GlobalCalendar() {
     setSelectedCalendarEvent(event);
   };
 
+  // states for filtering
+  const [activeFilters, setActiveFilters] = useState<FilterTag[]>([]);
+
+  // use this to show events
+  // if no filiters selcted just direct to the default list of events
+  // !! When integrating to backend double check this
+  const filteredEvents =
+    activeFilters.length === 0
+      ? sampleEvents
+      : sampleEvents.filter(
+          (e) => e.type && activeFilters.includes(e.type as FilterTag),
+        );
+
   return (
     <div className="p-4 space-y-4">
       <h1 className="text-2xl font-semibold">Global Calendar</h1>
@@ -88,8 +113,8 @@ function GlobalCalendar() {
           <InteractiveCalendar
             value={selectedDate}
             onChange={setSelectedDate}
-            markedDates={sampleEvents.map((e) => e.start)}
-            events={sampleEvents}
+            markedDates={filteredEvents.map((e) => e.start)}
+            events={filteredEvents}
             onSelectEvent={handleSelectEvent}
             view={view}
             onViewChange={setView}
@@ -128,7 +153,7 @@ function GlobalCalendar() {
             <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
               <div className="bg-white rounded-xl p-6 w-96 shadow-lg space-y-3">
                 <h2 className="text-lg font-bold text-red-500">
-                  ⚠ Scheduling Conflict
+                  Scheduling Conflict
                 </h2>
                 <p className="text-sm text-gray-600">
                   <span className="font-medium">{conflictEvent.title}</span>{" "}
@@ -231,7 +256,19 @@ function GlobalCalendar() {
         </div>
         {/* Side list of events on the right */}
         <div className="w-64 space-y-4">
-          <h2 className="font-semibold">Events</h2>
+          <CalendarFilter
+            selected={activeFilters}
+            onChange={setActiveFilters}
+          ></CalendarFilter>
+          {/* If filter is selected, only show filtered ones on calendar  */}
+          <h2 className="font-semibold">
+            Events{" "}
+            {activeFilters.length > 0 && (
+              <span className="text-xs text-gray-400 font-normal">
+                ({filteredEvents.length} shown)
+              </span>
+            )}
+          </h2>
           {sampleEvents.map((e) => (
             <EventCard
               key={e.id}
@@ -239,7 +276,6 @@ function GlobalCalendar() {
               onAddToCalendar={handleAddToCalendar}
             ></EventCard>
           ))}
-          {/* replace above with backend logic */}
         </div>
       </div>
     </div>
