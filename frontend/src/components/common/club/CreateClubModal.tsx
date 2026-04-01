@@ -28,7 +28,7 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl w-full max-h-[85dvh] overflow-y-auto p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-bold text-[var(--color-coral)]">
             <Users size={22} />
@@ -38,7 +38,7 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
 
         <div className="flex flex-col gap-5 mt-2">
           {/* Name + Acronym */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="club-name">Club Name</Label>
               <Input id="club-name" placeholder="e.g. Pokemon Lovers Club" />
@@ -78,7 +78,7 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
           {/* Social Media Links */}
           <div className="flex flex-col gap-2">
             <Label>Social Media Links</Label>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
               <div className="flex flex-col gap-1">
                 <span className="text-xs text-muted-foreground">Discord</span>
                 <Input placeholder="https://discord.gg/..." />
