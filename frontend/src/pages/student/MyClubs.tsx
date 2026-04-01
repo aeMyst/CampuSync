@@ -1,5 +1,10 @@
 import { Button } from "@/components/ui/button";
+import { ClubCard } from "@/components/common/club/ClubCard";
+import type { Club } from "@/types/club";
 import { Plus, Users } from "lucide-react";
+
+// TODO: fetch from GET /api/users/me/memberships — ClubMembershipEntry[]
+const clubs: Club[] = [];
 
 function MyClubs() {
   return (
@@ -15,6 +20,18 @@ function MyClubs() {
             Create Club
           </Button>
         </div>
+
+        {clubs.length === 0 ? (
+          <p className="text-center text-sm text-muted-foreground mt-12">
+            You haven't joined any clubs yet. Explore to find one!
+          </p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {clubs.map((club) => (
+              <ClubCard key={club.id} club={club} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
