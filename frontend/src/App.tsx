@@ -26,6 +26,7 @@ import Login from "./pages/general/login";
 import Register from "./pages/general/register";
 import About from "./pages/general/about";
 import FAQ from "./pages/general/faq";
+import UniversityRequest from "./pages/general/university-request"
 
 import AdminLayout from "./components/layout/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -40,7 +41,7 @@ function AppContent() {
   const navigate = useNavigate();
   const { role, setRole } = useRole();
 
-  const publicRoutes = ["/", "/login", "/register", "/about", "/faq"];
+  const publicRoutes = ["/", "/login", "/register", "/about", "/faq", "/university-request"];
   const isPublicRoute = publicRoutes.includes(location.pathname);
   const isAdminRoute = location.pathname.startsWith("/admin");
 
@@ -95,6 +96,7 @@ function AppContent() {
         <Route path="/register" element={<Register />} />
         <Route path="/about" element={<About />} />
         <Route path="/faq" element={<FAQ />} />
+        <Route path="/university-request" element={<UniversityRequest />} />
       </Routes>
     );
   }
