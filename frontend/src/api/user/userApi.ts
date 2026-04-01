@@ -1,15 +1,11 @@
-import api from "../client";
+import api from "@/api/client";
 import type {
   UpdateProfileRequest,
   UpdateProfileResponse,
+  UploadAvatarResponse,
   UserMembershipsResponse,
   UserProfile,
-} from "../../types/user";
-
-/** PUT /api/users/me/avatar — backend returns a map with avatarUrl */
-export interface UploadAvatarResponse {
-  avatarUrl: string;
-}
+} from "@/types/user";
 
 export async function getMe(): Promise<UserProfile> {
   const { data } = await api.get<UserProfile>("/users/me");

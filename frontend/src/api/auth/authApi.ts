@@ -1,10 +1,10 @@
-import api, { AUTH_TOKEN_STORAGE_KEY } from "../client";
+import api, { AUTH_TOKEN_STORAGE_KEY } from "@/api/client";
 import type {
   LoginUserRequest,
   LoginUserResponse,
   RegisterUserRequest,
   RegisterUserResponse,
-} from "../../types/auth";
+} from "@/types/auth";
 
 export async function login(
   body: LoginUserRequest

@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { logout as apiLogout } from "@/api/auth/authApi";
-import { AUTH_TOKEN_STORAGE_KEY } from "@/api/client";
+import { AUTH_TOKEN_STORAGE_KEY, getAppLoginPath } from "@/api/client";
 import { getMe } from "@/api/user/userApi";
 import { useLoginMutation, useRegisterMutation } from "@/hooks/auth/useAuth";
 import type { LoginUserRequest, RegisterUserRequest } from "@/types/auth";
@@ -40,9 +40,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const { mutateAsync: loginMutateAsync } = useLoginMutation();
   const { mutateAsync: registerMutateAsync } = useRegisterMutation();
 
-  const fetchCurrentUser = useCallback(async (): Promise<UserProfile> => {
-    return getMe();
-  }, []);
+  const fetchCurrentUser = useCallback(() => getMe(), []);
 
   const login = useCallback(
     async (credentials: LoginUserRequest) => {
@@ -75,7 +73,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const logout = useCallback(() => {
     apiLogout();
     setUser(null);
-    window.location.assign("/login");
+    window.location.assign(getAppLoginPath());
   }, []);
 
   useEffect(() => {

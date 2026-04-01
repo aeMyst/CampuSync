@@ -43,6 +43,11 @@ export interface UpdateProfileRequest {
   email?: string | null
 }
 
+/** PUT /api/users/me/avatar — backend returns a map with avatarUrl */
+export interface UploadAvatarResponse {
+  avatarUrl: string
+}
+
 export interface ClubMembershipEntry {
   clubId: string
   clubName: string
