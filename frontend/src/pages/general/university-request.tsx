@@ -16,8 +16,29 @@ export default function UniversityRequest() {
     const [suPrimaryEmail, setSuPrimaryEmail] = useState("");
     const [suRepEmail, setSuRepEmail] = useState("");
 
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    const isValidDomain = (v: string) => /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(v) && !v.startsWith("@");
+
+    function validate() {
+        const e: Record<string, string> = {};
+        if (!universityName.trim()) e.universityName = "University name is required.";
+        if (!emailDomain.trim()) e.emailDomain = "Email domain is required.";
+        else if (!isValidDomain(emailDomain)) e.emailDomain = "Enter a valid domain without @ (e.g. example.com).";
+        if (!suName.trim()) e.suName = "Student union name is required.";
+        if (!suPrimaryEmail.trim()) e.suPrimaryEmail = "Primary contact email is required.";
+        else if (!isValidEmail(suPrimaryEmail)) e.suPrimaryEmail = "Enter a valid email address.";
+        if (!suRepEmail.trim()) e.suRepEmail = "Representative contact email is required.";
+        else if (!isValidEmail(suRepEmail)) e.suRepEmail = "Enter a valid email address.";
+        return e;
+    }
+
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        const errs = validate();
+        setErrors(errs);
+        if (Object.keys(errs).length > 0) return;
         // TODO: call POST /api/universities/createRequest
         console.log({ universityName, emailDomain, suName, suPrimaryEmail, suRepEmail });
     }
@@ -59,28 +80,33 @@ export default function UniversityRequest() {
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <div className="space-y-2">
                                         <Label className="text-sm font-bold text-university-accent">University Name</Label>
-                                        <Input value={universityName} onChange={(e) => setUniversityName(e.target.value)} placeholder="University of Example" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                        <Input value={universityName} onChange={(e) => setUniversityName(e.target.value)} placeholder="University of Example" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.universityName ? "border-red-500" : "border-university-accent"}`} />
+                                        {errors.universityName && <p className="text-xs text-red-500">{errors.universityName}</p>}
                                     </div>
                                     <div className="space-y-2">
                                         <Label className="text-sm font-bold text-university-accent">Email Domain</Label>
                                         {/* stored without @ prefix e.g. "ucalgary.ca" */}
-                                        <Input value={emailDomain} onChange={(e) => setEmailDomain(e.target.value)} placeholder="example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                        <Input value={emailDomain} onChange={(e) => setEmailDomain(e.target.value)} placeholder="example.com" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.emailDomain ? "border-red-500" : "border-university-accent"}`} />
+                                        {errors.emailDomain && <p className="text-xs text-red-500">{errors.emailDomain}</p>}
                                     </div>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label className="text-sm font-bold text-university-accent">Student Union Name</Label>
-                                    <Input value={suName} onChange={(e) => setSuName(e.target.value)} placeholder="Example Student Union" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                    <Input value={suName} onChange={(e) => setSuName(e.target.value)} placeholder="Example Student Union" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.suName ? "border-red-500" : "border-university-accent"}`} />
+                                    {errors.suName && <p className="text-xs text-red-500">{errors.suName}</p>}
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label className="text-sm font-bold text-university-accent">Student Union Primary Contact Email</Label>
-                                    <Input value={suPrimaryEmail} onChange={(e) => setSuPrimaryEmail(e.target.value)} placeholder="su@example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                    <Input value={suPrimaryEmail} onChange={(e) => setSuPrimaryEmail(e.target.value)} placeholder="su@example.com" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.suPrimaryEmail ? "border-red-500" : "border-university-accent"}`} />
+                                    {errors.suPrimaryEmail && <p className="text-xs text-red-500">{errors.suPrimaryEmail}</p>}
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label className="text-sm font-bold text-university-accent">Student Union Representative Contact Email</Label>
-                                    <Input value={suRepEmail} onChange={(e) => setSuRepEmail(e.target.value)} placeholder="su.rep@example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                    <Input value={suRepEmail} onChange={(e) => setSuRepEmail(e.target.value)} placeholder="su.rep@example.com" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.suRepEmail ? "border-red-500" : "border-university-accent"}`} />
+                                    {errors.suRepEmail && <p className="text-xs text-red-500">{errors.suRepEmail}</p>}
                                 </div>
 
                                 <Button className="h-12 w-full bg-[#4f7d68] font-bold text-white hover:bg-[#3d6352]">
