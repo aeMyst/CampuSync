@@ -26,7 +26,6 @@ public record PostResponseDto(
         LocalDateTime recurrenceEndAt,
         UUID parentPostId,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt,
-        LocalDateTime eventDate
+        LocalDateTime updatedAt
 ) {
 }

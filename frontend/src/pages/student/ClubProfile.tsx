@@ -9,7 +9,7 @@ import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
 import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
 import ClubDashboard from "@/components/exec/ClubDashboard";
-import { mockExecutives } from "@/components/exec/mockExecutives";
+import type { Executive } from "@/types/user";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
@@ -35,7 +35,7 @@ function ClubProfile() {
 
     // TODO: replace follow state with actual API call once backend is connected
     const [isFollowing, setIsFollowing] = useState(false);
-    const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives">("Executives");
+    const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives" | "Members">("Executives");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
 
@@ -50,8 +50,8 @@ function ClubProfile() {
     const showExecView = isExecMode && isExecOfThisClub;
 
     const tabs = showExecView
-        ? (["Dashboard", "Events", "Executives"] as const)
-        : (["Events", "Executives"] as const);
+        ? (["Dashboard", "Events", "Executives", "Members"] as const)
+        : (["Events", "Executives", "Members"] as const);
 
     const bannerImage = null;
     const profileImage = null;
@@ -208,7 +208,7 @@ function ClubProfile() {
                     <div className="mt-7 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
                         <button
                             type="button"
-                            onClick={() => setActiveTab("Executives")}
+                            onClick={() => setActiveTab("Members")}
                             className="flex items-center gap-2 hover:text-university-accent transition-colors"
                             aria-label="View executives"
                         >
@@ -282,7 +282,15 @@ function ClubProfile() {
 
             {activeTab === "Executives" ? (
                 <div className="mt-6">
-                    <ExecutiveCardList executives={mockExecutives} isEditMode={showExecView} />
+                    {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_PRESIDENT | CLUB_EXEC */}
+                    <ExecutiveCardList executives={[] as Executive[]} isEditMode={showExecView} />
+                </div>
+            ) : null}
+
+            {activeTab === "Members" ? (
+                <div className="mt-6">
+                    {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_MEMBER */}
+                    <ExecutiveCardList executives={[] as Executive[]} isEditMode={false} listLayout={true} showSearch={showExecView} />
                 </div>
             ) : null}
 

@@ -33,8 +33,7 @@ final class PostMapper {
                 post.getRecurrenceEndAt(),
                 post.getParentPostId(),
                 post.getCreatedAt(),
-                post.getUpdatedAt(),
-                post.getEventDate()
+                post.getUpdatedAt()
         );
     }
 

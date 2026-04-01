@@ -84,8 +84,7 @@ public class CreatePostService {
                 recurrence,
                 request.recurrenceInterval(),
                 request.recurrenceEndAt(),
-                null,
-                request.eventDate()
+                null
         );
 
         postRepository.save(post);
