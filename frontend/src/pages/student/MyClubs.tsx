@@ -8,8 +8,8 @@ const clubs: Club[] = [];
 
 function MyClubs() {
   return (
-    <div className="min-h-screen bg-[var(--color-light-coral)]/40 p-4 sm:p-6">
-      <div className="mx-auto max-w-3xl">
+    <div className="p-4 sm:p-6 min-h-screen">
+      <div className="rounded-2xl bg-[var(--color-light-coral)]/40 p-4 sm:p-6 min-h-[calc(100vh-2rem)]">
         {/* Header */}
         <div className="mb-4 flex items-center justify-between">
           <h1 className="flex items-center gap-2 text-2xl font-bold text-[var(--color-coral)]">
@@ -23,7 +23,7 @@ function MyClubs() {
         </div>
 
         {/* Club list panel */}
-        <div className="rounded-2xl bg-[var(--color-light-coral)]/60 border border-[var(--color-coral)]/20 p-4 shadow-inner min-h-[300px]">
+        <div className="rounded-2xl bg-[var(--color-light-coral)]/50 border border-[var(--color-coral)]/20 p-4 min-h-[300px]">
           {clubs.length === 0 ? (
             <p className="mt-16 text-center text-sm text-[var(--color-coral)]/70">
               You haven't joined any clubs yet. Explore to find one!
