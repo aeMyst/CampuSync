@@ -6,6 +6,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
 import { RoleProvider, useRole } from "./context/RoleContext";
 import { useEffect } from "react";
 
@@ -139,9 +140,11 @@ function AppContent() {
 function App() {
   return (
     <BrowserRouter>
-      <RoleProvider>
-        <AppContent />
-      </RoleProvider>
+      <AuthProvider>
+        <RoleProvider>
+          <AppContent />
+        </RoleProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
