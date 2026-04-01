@@ -82,12 +82,13 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="club-name">Club Name <span className="text-red-500">*</span></Label>
-              <Input id="club-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Pokemon Lovers Club" className={errors.name ? "border-red-400" : ""} />
+              <Input id="club-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Pokemon Lovers Club" className={errors.name ? "border-red-400 focus-visible:ring-red-300" : "focus-visible:ring-[var(--color-coral)]/40"} />
               {err("name")}
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="club-acronym">Club Acronym <span className="text-red-500">*</span></Label>
-              <Input id="club-acronym" value={acronym} onChange={(e) => setAcronym(e.target.value)} placeholder="e.g. PLC" className={errors.acronym ? "border-red-400" : ""} />
+              <Input id="club-acronym" value={acronym} onChange={(e) => setAcronym(e.target.value.toUpperCase())} placeholder="e.g. PLC" maxLength={8} className={errors.acronym ? "border-red-400 focus-visible:ring-red-300" : "focus-visible:ring-[var(--color-coral)]/40"} />
+              <span className="text-xs text-muted-foreground">{acronym.length}/8 characters</span>
               {err("acronym")}
             </div>
           </div>
@@ -95,8 +96,11 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
           {/* Description */}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="club-description">Club Description <span className="text-red-500">*</span></Label>
-            <Textarea id="club-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tell people what your club is about..." rows={4} className={errors.description ? "border-red-400" : ""} />
-            {err("description")}
+            <Textarea id="club-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tell people what your club is about..." rows={4} className={errors.description ? "border-red-400 focus-visible:ring-red-300" : "focus-visible:ring-[var(--color-coral)]/40"} />
+            <div className="flex items-center justify-between">
+              {err("description") ?? <span />}
+              <span className={`text-xs ml-auto ${description.length < 20 ? "text-muted-foreground" : "text-[var(--color-coral)]"}`}>{description.length} chars</span>
+            </div>
           </div>
 
           {/* Categories */}
@@ -143,6 +147,7 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
           </div>
 
           {/* Club Logo Upload */}
+          <div className="border-t border-[var(--color-coral)]/15 pt-4">
           <div className="flex flex-col gap-1.5">
             <Label>Club Logo</Label>
             <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--color-coral)]/40 bg-[var(--color-light-coral)]/30 py-6 text-sm text-[var(--color-coral)] hover:bg-[var(--color-light-coral)]/50 transition-colors">
@@ -150,6 +155,7 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
               <span>{logoName ?? "Click to upload club logo"}</span>
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => setLogoName(e.target.files?.[0]?.name ?? null)} />
             </label>
+          </div>
           </div>
 
           {/* President Checkbox */}
