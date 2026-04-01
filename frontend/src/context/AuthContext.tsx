@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
 
 import api, { AUTH_TOKEN_STORAGE_KEY } from "@/services/api";
 import type { LoginRequest, RegisterRequest } from "@/services/authService";
@@ -24,9 +23,7 @@ type AuthProviderProps = {
   children: ReactNode;
 };
 
-// must render under BrowserRouter (see App.tsx) so useNavigate works
 export function AuthProvider({ children }: AuthProviderProps) {
-  const navigate = useNavigate();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -66,8 +63,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const logout = useCallback(() => {
     authService.logout();
     setUser(null);
-    navigate("/login", { replace: true });
-  }, [navigate]);
+    window.location.assign("/login");
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
