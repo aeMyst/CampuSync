@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Plus, Search } from "lucide-react"
+import { Plus, Search, Users } from "lucide-react"
 
 interface ExecutiveCardListProps {
   executives: Executive[]
@@ -156,6 +156,16 @@ export function ExecutiveCardList({
         onCancel={() => setExecutivePendingDelete(null)}
         onConfirm={handleConfirmDelete}
       />
+
+      {filteredExecutives.length === 0 && (
+        <div className="flex flex-col items-center justify-center py-12 text-center text-gray-400">
+          <Users className="mb-3 h-10 w-10 opacity-30" />
+          <p className="text-sm font-medium">No members found</p>
+          {searchTerm && (
+            <p className="mt-1 text-xs">Try a different search term</p>
+          )}
+        </div>
+      )}
 
       <div className={isEditMode ? "grid grid-cols-1 gap-3" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
         {filteredExecutives.map((executive) => (
