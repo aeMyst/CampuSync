@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ClubCard } from "@/components/common/club/ClubCard";
+import { CreateClubModal } from "@/components/common/club/CreateClubModal";
 import type { Club } from "@/types/club";
 import { Plus, Users } from "lucide-react";
 
@@ -7,6 +9,8 @@ import { Plus, Users } from "lucide-react";
 const clubs: Club[] = [];
 
 function MyClubs() {
+  const [createOpen, setCreateOpen] = useState(false);
+
   return (
     <div className="p-4 sm:p-6 min-h-screen">
       <div className="rounded-2xl bg-[var(--color-light-coral)]/40 p-4 sm:p-6 min-h-[calc(100vh-2rem)]">
@@ -16,7 +20,7 @@ function MyClubs() {
             <Users size={26} />
             My Clubs
           </h1>
-          <Button className="bg-white border border-[var(--color-coral)] text-[var(--color-coral)] hover:bg-[var(--color-coral)] hover:text-white px-5 py-2 text-sm font-semibold shadow-sm">
+          <Button onClick={() => setCreateOpen(true)} className="bg-white border border-[var(--color-coral)] text-[var(--color-coral)] hover:bg-[var(--color-coral)] hover:text-white px-5 py-2 text-sm font-semibold shadow-sm">
             <Plus size={16} className="mr-1" />
             Create Club
           </Button>
@@ -37,6 +41,7 @@ function MyClubs() {
           )}
         </div>
       </div>
+      <CreateClubModal open={createOpen} onOpenChange={setCreateOpen} />
     </div>
   );
 }
