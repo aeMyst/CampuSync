@@ -63,6 +63,10 @@ public class Post {
     @Column(name = "parent_post_id")
     private UUID parentPostId;
 
+    /** Optional date/time when the event described by this post takes place. */
+    @Column(name = "event_date")
+    private LocalDateTime eventDate;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -85,7 +89,8 @@ public class Post {
             PostRecurrenceType recurrenceType,
             Integer recurrenceInterval,
             LocalDateTime recurrenceEndAt,
-            UUID parentPostId
+            UUID parentPostId,
+            LocalDateTime eventDate
     ) {
         this.id = id;
         this.ownerType = ownerType;
@@ -100,6 +105,7 @@ public class Post {
         this.recurrenceInterval = recurrenceInterval;
         this.recurrenceEndAt = recurrenceEndAt;
         this.parentPostId = parentPostId;
+        this.eventDate = eventDate;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }
@@ -143,4 +149,7 @@ public class Post {
 
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
+    public LocalDateTime getEventDate() { return eventDate; }
+    public void setEventDate(LocalDateTime eventDate) { this.eventDate = eventDate; }
 }

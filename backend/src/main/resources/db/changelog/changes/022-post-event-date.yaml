@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 022-post-event-date
+      author: ryan
+      changes:
+        - addColumn:
+            tableName: posts
+            columns:
+              - column:
+                  name: event_date
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true

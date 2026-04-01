@@ -14,6 +14,8 @@ public record UpdatePostRequestDto(
         PostStatus status,
         PostRecurrenceType recurrenceType,
         Integer recurrenceInterval,
-        LocalDateTime recurrenceEndAt
+        LocalDateTime recurrenceEndAt,
+        /** Optional date/time of the event this post announces. Omit to leave unchanged. */
+        LocalDateTime eventDate
 ) {
 }
