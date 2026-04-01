@@ -9,7 +9,7 @@ import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
 import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
 import ClubDashboard from "@/components/exec/ClubDashboard";
-import { mockExecutives, mockClubMembers } from "@/components/exec/mockExecutives";
+import type { Executive } from "@/types/user";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
@@ -282,13 +282,15 @@ function ClubProfile() {
 
             {activeTab === "Executives" ? (
                 <div className="mt-6">
-                    <ExecutiveCardList executives={mockExecutives} isEditMode={showExecView} />
+                    {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_PRESIDENT | CLUB_EXEC */}
+                    <ExecutiveCardList executives={[] as Executive[]} isEditMode={showExecView} />
                 </div>
             ) : null}
 
             {activeTab === "Members" ? (
                 <div className="mt-6">
-                    <ExecutiveCardList executives={mockClubMembers} isEditMode={false} listLayout={true} />
+                    {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_MEMBER */}
+                    <ExecutiveCardList executives={[] as Executive[]} isEditMode={false} listLayout={true} showSearch={showExecView} />
                 </div>
             ) : null}
 
