@@ -40,6 +40,8 @@ export default function UniversityRequest() {
                 <div className="flex flex-1 justify-center">
                     <Card className="w-full max-w-[900px] rounded-2xl border-4 border-[#F2C57C] bg-white shadow-md">
                         <CardContent className="px-6 py-8 sm:px-10">
+                            {/* TODO: on submit call POST /api/universities/createRequest
+                                 body: { universityName, emailDomain, suName, suPrimaryContactEmail, suRepContactEmail } */}
                             <form className="space-y-5">
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <div className="space-y-2">
@@ -48,8 +50,14 @@ export default function UniversityRequest() {
                                     </div>
                                     <div className="space-y-2">
                                         <Label className="text-sm font-bold text-university-accent">Email Domain</Label>
-                                        <Input placeholder="@example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
+                                        {/* stored without @ prefix e.g. "ucalgary.ca" */}
+                                        <Input placeholder="example.com" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
                                     </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label className="text-sm font-bold text-university-accent">Student Union Name</Label>
+                                    <Input placeholder="Example Student Union" className="h-12 border-2 border-university-accent bg-white focus-visible:ring-0" />
                                 </div>
 
                                 <div className="space-y-2">
