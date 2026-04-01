@@ -7,8 +7,6 @@ import { Label } from "../../components/ui/label";
 import { CheckCircle, X } from "lucide-react";
 import ConfirmationModal from "../../components/ui/confirmation-modal";
 import campusyncLogo from "../../assets/campusync-logo.svg";
-import faqIcon from "../../assets/info.svg";
-import aboutIcon from "../../assets/book_open.svg";
 
 export default function UniversityRequest() {
     const navigate = useNavigate();
@@ -59,20 +57,16 @@ export default function UniversityRequest() {
         <div className="min-h-screen w-full bg-university-accent pb-10">
             <div className="mx-auto max-w-[1500px] p-4 sm:p-6">
                 {/* Top nav */}
-                <div className="mb-6 flex shrink-0 items-center justify-between">
-                    <img src={campusyncLogo} alt="CampuSync Logo" className="h-12 w-auto" />
+                <div className="mb-6 flex items-start justify-between gap-4">
+                    <Link to="/" className="block transition hover:scale-[1.02]">
+                        <img src={campusyncLogo} alt="CampuSync Logo" className="h-16 w-auto sm:h-20" />
+                    </Link>
                     <div className="flex gap-4">
-                        <Button asChild variant="outline" className="h-12 rounded-xl border-2 border-white bg-white px-7 font-bold text-university-accent hover:bg-[#fff5f5]">
-                            <Link to="/about" className="flex items-center gap-2">
-                                <img src={aboutIcon} alt="" className="h-5 w-5" />
-                                About Us
-                            </Link>
+                        <Button asChild variant="secondary" className="h-11 rounded-xl bg-white px-8 text-university-accent hover:bg-[#fff5f5]">
+                            <Link to="/about">About Us</Link>
                         </Button>
-                        <Button asChild variant="outline" className="h-12 rounded-xl border-2 border-white bg-white px-7 font-bold text-university-accent hover:bg-[#fff5f5]">
-                            <Link to="/faq" className="flex items-center gap-2">
-                                <img src={faqIcon} alt="" className="h-5 w-5" />
-                                FAQ
-                            </Link>
+                        <Button asChild variant="secondary" className="h-11 rounded-xl bg-white px-8 text-university-accent hover:bg-[#fff5f5]">
+                            <Link to="/faq">FAQ</Link>
                         </Button>
                     </div>
                 </div>
