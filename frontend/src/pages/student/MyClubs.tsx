@@ -2,11 +2,17 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ClubCard } from "@/components/common/club/ClubCard";
 import { CreateClubModal } from "@/components/common/club/CreateClubModal";
-import type { Club } from "@/types/club";
+import type { Club, ClubMembershipRole } from "@/types/club";
 import { Plus, Users } from "lucide-react";
 
 // TODO: fetch from GET /api/users/me/memberships — ClubMembershipEntry[]
 const clubs: Club[] = [];
+
+const ROLE_SECTIONS: { role: ClubMembershipRole; label: string }[] = [
+  { role: "CLUB_PRESIDENT", label: "President" },
+  { role: "CLUB_EXEC", label: "Executive Member" },
+  { role: "CLUB_MEMBER", label: "Member" },
+];
 
 function MyClubs() {
   const [createOpen, setCreateOpen] = useState(false);
@@ -33,10 +39,23 @@ function MyClubs() {
               You haven't joined any clubs yet. Explore to find one!
             </p>
           ) : (
-            <div className="flex flex-col gap-3">
-              {clubs.map((club) => (
-                <ClubCard key={club.id} club={club} />
-              ))}
+            <div className="flex flex-col gap-6">
+              {ROLE_SECTIONS.map(({ role, label }) => {
+                const group = clubs.filter((c) => c.role === role);
+                if (group.length === 0) return null;
+                return (
+                  <div key={role}>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-coral)]/70">
+                      {label}
+                    </p>
+                    <div className="flex flex-col gap-3">
+                      {group.map((club) => (
+                        <ClubCard key={club.id} club={club} />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

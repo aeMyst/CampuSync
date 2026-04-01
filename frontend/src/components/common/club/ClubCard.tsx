@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { Club, ClubMembershipRole } from "@/types/club";
@@ -22,7 +23,8 @@ export function ClubCard({ club }: ClubCardProps) {
     .toUpperCase();
 
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-[var(--color-coral)]/30 bg-white p-4">
+    <Link to={`/student/club/${club.id}`} className="block">
+    <div className="flex items-center gap-4 rounded-xl border border-[var(--color-coral)]/30 bg-white p-4 hover:shadow-md hover:border-[var(--color-coral)]/60 transition-all">
       <Avatar className="h-12 w-12 shrink-0">
         <AvatarImage src={club.logoUrl} alt={club.name} />
         <AvatarFallback className="bg-[var(--color-light-coral)] text-[var(--color-coral)] font-semibold">
@@ -36,5 +38,6 @@ export function ClubCard({ club }: ClubCardProps) {
         </Badge>
       </div>
     </div>
+    </Link>
   );
 }
