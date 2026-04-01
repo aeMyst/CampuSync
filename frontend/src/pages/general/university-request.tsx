@@ -1,10 +1,11 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { CheckCircle, X } from "lucide-react";
+import ConfirmationModal from "../../components/ui/confirmation-modal";
 import campusyncLogo from "../../assets/campusync-logo.svg";
 import faqIcon from "../../assets/info.svg";
 import aboutIcon from "../../assets/book_open.svg";
@@ -36,6 +37,15 @@ export default function UniversityRequest() {
         return e;
     }
 
+    function handleExit() {
+        const isDirty = [universityName, emailDomain, suName, suPrimaryEmail, suRepEmail].some((v) => v.trim() !== "");
+        if (isDirty) {
+            setShowExitModal(true);
+        } else {
+            navigate("/register");
+        }
+    }
+
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         const errs = validate();
@@ -46,9 +56,8 @@ export default function UniversityRequest() {
     }
 
     return (
-        <div className="min-h-screen w-full bg-university-accent">
         <div className="min-h-screen w-full bg-university-accent pb-10">
-            <div className="mx-auto flex min-h-screen max-w-[1500px] flex-col p-4 sm:p-6">
+            <div className="mx-auto max-w-[1500px] p-4 sm:p-6">
                 {/* Top nav */}
                 <div className="mb-6 flex shrink-0 items-center justify-between">
                     <img src={campusyncLogo} alt="CampuSync Logo" className="h-12 w-auto" />
@@ -74,14 +83,12 @@ export default function UniversityRequest() {
                 </h1>
 
                 {/* Form card */}
-                <div className="flex flex-1 items-center justify-center">
-                    <Card className="w-full max-w-[900px] rounded-2xl border-4 border-[#F2C57C] bg-white shadow-md">
+                <div className="flex justify-center">
+                    <Card className="relative w-full max-w-[900px] rounded-2xl border-4 border-[#F2C57C] bg-white shadow-md">
                         <CardContent className="px-6 py-8 sm:px-10">
-                            <div className="mb-4 flex justify-end">
-                                <button type="button" onClick={() => setShowExitModal(true)} className="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
-                                    <X className="h-5 w-5" />
-                                </button>
-                            </div>
+                            <button type="button" onClick={handleExit} className="absolute right-4 top-4 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+                                <X className="h-5 w-5" />
+                            </button>
                             {/* TODO: on submit call POST /api/universities/createRequest
                                  body: { universityName, emailDomain, suName, suPrimaryContactEmail, suRepContactEmail } */}
                             <form className="space-y-5" onSubmit={handleSubmit}>
@@ -106,6 +113,7 @@ export default function UniversityRequest() {
                                 </div>
 
                                 <div className="space-y-2">
+                                    <Label className="text-sm font-bold text-university-accent">Student Union Primary Contact Email <span className="text-red-500">*</span></Label>
                                     <Input value={suPrimaryEmail} onChange={(e) => setSuPrimaryEmail(e.target.value)} placeholder="su@example.com" className={`h-12 border-2 bg-white focus-visible:ring-0 ${errors.suPrimaryEmail ? "border-red-500" : "border-university-accent"}`} />
                                     {errors.suPrimaryEmail && <p className="text-xs text-red-500">{errors.suPrimaryEmail}</p>}
                                 </div>
