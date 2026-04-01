@@ -7,6 +7,7 @@ import Login from "../pages/general/login";
 import Register from "../pages/general/register";
 import About from "../pages/general/about";
 import FAQ from "../pages/general/faq";
+import MyClubs from "../pages/student/MyClubs";
 
 export const router = createBrowserRouter([
   { path: "/", element: <Landing /> },
@@ -17,6 +18,7 @@ export const router = createBrowserRouter([
   {
     element: <SidebarLayout />,
     children: [
+      { path: "/student/my-clubs", element: <MyClubs /> },
       { path: "/student/*", element: null },
       { path: "/exec/*", element: null },
       { path: "/su/*", element: null },
