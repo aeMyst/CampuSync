@@ -22,7 +22,7 @@ export const router = createBrowserRouter([
     children: [
       { path: "/student/my-clubs", element: <MyClubs /> },
       { path: "/student/*", element: null },
-      { path: "/exec/*", e1ement: null },
+      { path: "/exec/*", element: null },
       { path: "/su/*", element: null },
     ],
   },
