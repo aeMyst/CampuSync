@@ -10,7 +10,6 @@ export async function login(
   body: LoginUserRequest
 ): Promise<LoginUserResponse> {
   const { data } = await api.post<LoginUserResponse>("/auth/login", body);
-  localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, data.token);
   return data;
 }
 
@@ -23,7 +22,6 @@ export async function register(
     email: body.email,
     password: body.password,
   });
-  localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, data.token);
   return data;
 }
 
