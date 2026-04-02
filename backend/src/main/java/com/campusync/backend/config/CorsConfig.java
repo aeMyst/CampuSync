@@ -14,8 +14,11 @@ import java.util.List;
 @EnableConfigurationProperties(CorsConfig.CorsProperties.class)
 public class CorsConfig {
 
-    @ConfigurationProperties("cors")
-    public record CorsProperties(List<String> allowedOrigins) {}
+    private static final List<String> DEFAULT_DEV_ORIGINS = List.of(
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174"); // could remove 5174, just make sure to only have either docker running or vite running, not both
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(CorsProperties props) {
