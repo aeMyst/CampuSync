@@ -11,14 +11,4 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-  
-  // Dev: same-origin `/api` to Spring on 8080 (no browser CORS), set when VITE_API_URL is unset
-  server: {
-    proxy: {
-      "/api": {
-        target: "http://localhost:8080",
-        changeOrigin: true,
-      },
-    },
-  },
 });
