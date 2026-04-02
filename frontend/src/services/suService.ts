@@ -250,7 +250,16 @@ export const fetchClubApprovals = async (): Promise<ClubApprovalItem[]> => {
       SU_ENDPOINTS.clubApprovals,
     );
     if (Array.isArray(response.data)) {
-      clubApprovalsStore = response.data;
+      clubApprovalsStore = response.data.map((club: any) => ({
+        id: club.id,
+        name: club.name,
+        acronym: club.acronym ?? "",
+        description: club.description ?? "",
+        categories: club.categories ?? [],
+        socialLinks: club.socialLinks ?? [],
+        approvalStatus: club.approvalStatus?.toLowerCase() ?? "pending",
+        lifecycleStatus: club.lifecycleStatus?.toLowerCase() ?? "active",
+      }));
     }
   } catch {
     // backend not ready yet, continue with local mock store
@@ -280,6 +289,7 @@ export const fetchClubSummary = async (): Promise<ClubApprovalSummary> => {
 export const setClubApprovalStatus = async (
   clubId: string,
   nextStatus: "approved" | "pending" | "rejected",
+  reason?:
 ) => {
   try {
     if (nextStatus === "approved") {
