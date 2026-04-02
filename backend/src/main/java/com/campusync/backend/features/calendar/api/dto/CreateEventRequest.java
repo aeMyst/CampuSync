@@ -8,6 +8,10 @@ import java.time.OffsetDateTime;
 public record CreateEventRequest(
         @NotBlank String title,
         String location,
+        String description,
         @NotNull OffsetDateTime startAt,
-        @NotNull OffsetDateTime endAt
+        @NotNull OffsetDateTime endAt,
+        String color,
+        boolean isRecurring,
+        String rrule
 ) {}

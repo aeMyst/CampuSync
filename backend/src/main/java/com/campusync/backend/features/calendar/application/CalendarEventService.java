@@ -47,27 +47,61 @@ public class CalendarEventService {
     }
 
     @Transactional
-    public CalendarEvent createEvent(String email, CreateEventRequest req) {
+    public List<CalendarEvent> createEvent(String email, CreateEventRequest req) {
         User user = requireUserByEmail(email);
         Calendar calendar = requireCalendarForUser(user.getUserId());
         validateTimeRange(req.startAt(), req.endAt());
 
-        CalendarEvent event = new CalendarEvent(
-                UuidCreator.getTimeOrderedEpoch(),
-                calendar,
-                req.title().trim(),
-                req.location(),
-                null,
-                null,
-                "manual",
-                false,
-                null,
-                null,
-                req.startAt(),
-                req.endAt()
-        );
+        List<CalendarEvent> saved = new ArrayList<>();
 
-        return eventRepository.save(event);
+        if (req.isRecurring() && req.rrule() != null && !req.rrule().isBlank()) {
+            // Expand recurring event into occurrences
+            List<OccurrenceWindow> occurrences = expandOccurrences(
+                    req.startAt(),
+                    req.endAt(),
+                    req.rrule(),
+                    null
+            );
+
+            String recurrenceGroupId = UuidCreator.getTimeOrderedEpoch().toString();
+
+            for (OccurrenceWindow occurrence : occurrences) {
+                CalendarEvent event = new CalendarEvent(
+                        UuidCreator.getTimeOrderedEpoch(),
+                        calendar,
+                        req.title().trim(),
+                        req.location(),
+                        req.description(),
+                        null,
+                        "manual",
+                        true,
+                        recurrenceGroupId,
+                        req.rrule(),
+                        occurrence.startAt(),
+                        occurrence.endAt()
+                );
+                saved.add(eventRepository.save(event));
+            }
+        } else {
+            // Single event
+            CalendarEvent event = new CalendarEvent(
+                    UuidCreator.getTimeOrderedEpoch(),
+                    calendar,
+                    req.title().trim(),
+                    req.location(),
+                    req.description(),
+                    null,
+                    "manual",
+                    false,
+                    null,
+                    null,
+                    req.startAt(),
+                    req.endAt()
+            );
+            saved.add(eventRepository.save(event));
+        }
+
+        return saved;
     }
 
     @Transactional(readOnly = true)
@@ -225,7 +259,6 @@ public class CalendarEventService {
                 String baseUid = rawEvent.get("UID");
                 String rrule = rawEvent.get("RRULE");
 
-                // TZID-aware datetime parsing
                 OffsetDateTime baseStartAt = parseIcsDateTime(
                         rawEvent.get("DTSTART"),
                         rawEvent.get("DTSTART_TZID")
@@ -349,7 +382,7 @@ public class CalendarEventService {
         }
     }
 
-    // ── ICS parsing ────────────────────────────────────────────────────────
+    // ICS parsing
 
     private List<Map<String, String>> parseIcsEvents(String content) {
         List<String> lines = unfoldLines(content);
@@ -383,7 +416,6 @@ public class CalendarEventService {
             String rawKey = line.substring(0, colonIndex).trim();
             String value = line.substring(colonIndex + 1).trim();
 
-            // Split base key from parameters e.g. DTSTART;TZID=America/Denver
             String key;
             String tzid = null;
 
@@ -399,7 +431,6 @@ public class CalendarEventService {
                 key = rawKey;
             }
 
-            // Store TZID under a companion key so parseIcsDateTime can use it
             if (tzid != null) {
                 currentEvent.put(key + "_TZID", tzid);
             }
@@ -445,7 +476,6 @@ public class CalendarEventService {
                 .replace("\\\\", "\\");
     }
 
-    // Overload without TZID for internal use (e.g. UNTIL in RRULE)
     private OffsetDateTime parseIcsDateTime(String value) {
         return parseIcsDateTime(value, null);
     }
@@ -456,20 +486,17 @@ public class CalendarEventService {
         }
 
         try {
-            // All-day date: 20260311
             if (value.matches("^\\d{8}$")) {
                 LocalDate localDate = LocalDate.parse(value, DateTimeFormatter.BASIC_ISO_DATE);
                 ZoneId zone = resolveZone(tzid);
                 return localDate.atStartOfDay(zone).toOffsetDateTime();
             }
 
-            // UTC datetime: 20260311T153000Z
             if (value.endsWith("Z")) {
                 DateTimeFormatter utcFormatter = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmssX");
                 return OffsetDateTime.parse(value, utcFormatter);
             }
 
-            // Local datetime — use TZID if present, otherwise fall back to system default
             LocalDateTime localDateTime = LocalDateTime.parse(
                     value,
                     DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss")
@@ -487,7 +514,6 @@ public class CalendarEventService {
             try {
                 return ZoneId.of(tzid);
             } catch (Exception ignored) {
-                // Unknown TZID — fall back to system default
             }
         }
         return ZoneId.systemDefault();

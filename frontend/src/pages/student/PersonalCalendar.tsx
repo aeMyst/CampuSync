@@ -16,6 +16,14 @@ import {
 } from "@/hooks/calendar/useCalendarMutations";
 import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
 
+function buildRrule(recurringType: "Daily" | "Weekly" | "Monthly"): string {
+  switch (recurringType) {
+    case "Daily":   return "FREQ=DAILY";
+    case "Weekly":  return "FREQ=WEEKLY";
+    case "Monthly": return "FREQ=MONTHLY";
+  }
+}
+
 function toCreateRequest(event: CalendarEvent): CreateEventRequest {
   return {
     title: event.title,
@@ -24,6 +32,10 @@ function toCreateRequest(event: CalendarEvent): CreateEventRequest {
     startAt: event.start.toISOString(),
     endAt: event.end.toISOString(),
     color: event.color,
+    isRecurring: event.recurring ?? false,
+    rrule: event.recurring && event.recurringType
+        ? buildRrule(event.recurringType)
+        : undefined,
   };
 }
 

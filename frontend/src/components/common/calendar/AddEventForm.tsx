@@ -72,8 +72,8 @@ export default function AddEventForm({
     endTime: initialEvent?.end.toTimeString().slice(0, 5) ?? "",
     desc: initialEvent?.desc ?? "",
     location: initialEvent?.location ?? "",
-    recurring: false,
-    recurringType: "Daily",
+    recurring: initialEvent?.recurring ?? false,
+    recurringType: initialEvent?.recurringType ?? "Daily",
     tags: initialEvent?.tags ?? [],
     color: initialEvent?.color ?? "#EF6F6C",
   });
@@ -150,6 +150,8 @@ export default function AddEventForm({
       location: newEvent.location,
       tags: newEvent.tags,
       color: newEvent.tags[0]?.color ?? "#EF6F6C",
+      recurring: newEvent.recurring,
+      recurringType: newEvent.recurring ? newEvent.recurringType : undefined,
     });
   };
 
@@ -172,7 +174,6 @@ export default function AddEventForm({
         </div>
         {errors.title && <p className="text-xs text-red-500">{errors.title}</p>}
 
-        {/* Dates / Times / Recurring */}
         <div className="grid grid-cols-1 gap-y-3">
           {/* Starts */}
           <div className="space-y-1">
@@ -304,7 +305,6 @@ export default function AddEventForm({
                 onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
                 className="w-full border rounded px-2 py-1 text-sm bg-white"
             />
-
             <div className="flex items-center gap-2">
               <div
                   className="w-10 h-10 rounded-lg flex-shrink-0"
@@ -325,7 +325,6 @@ export default function AddEventForm({
                 ))}
               </div>
             </div>
-
             <button
                 onClick={handleAddTag}
                 className="w-full py-1.5 bg-university-accent text-white text-sm rounded-lg"

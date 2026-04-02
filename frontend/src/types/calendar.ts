@@ -24,6 +24,7 @@ export interface CreateEventRequest {
     endAt: string;
     color?: string;
     isRecurring?: boolean;
+    rrule?: string;
 }
 
 export interface UpdateEventRequest {
