@@ -53,6 +53,9 @@ public class CalendarEvent {
     @Column(name = "rrule", length = 1000)
     private String rrule;
 
+    @Column(name = "color", length = 32)
+    private String color;
+
     @Column(name = "start_at", nullable = false)
     private OffsetDateTime startAt;
 
@@ -164,6 +167,14 @@ public class CalendarEvent {
 
     public void setRrule(String rrule) {
         this.rrule = rrule;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
     }
 
     public OffsetDateTime getStartAt() {
