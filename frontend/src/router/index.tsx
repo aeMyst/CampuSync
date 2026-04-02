@@ -1,8 +1,8 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
-import { ProtectedRoute } from "../components/common/ProtectedRoute";
-import AdminLayout from "../components/layout/AdminLayout";
-import MainAppLayout from "../components/layout/MainAppLayout";
+import { ProtectedRoute } from "@/components/common/ProtectedRoute";
+import AdminLayout from "@/components/layout/AdminLayout";
+import MainAppLayout from "@/components/layout/MainAppLayout";
 
 import Activity from "../pages/admin/Activity";
 import AdminDashboard from "../pages/admin/AdminDashboard";

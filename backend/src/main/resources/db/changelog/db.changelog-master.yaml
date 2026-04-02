@@ -51,3 +51,5 @@ databaseChangeLog:
       file: db/changelog/changes/022-su-links.yaml
   - include:
       file: db/changelog/changes/023-university-verifications.yaml
+  - include:
+      file: db/changelog/changes/023-calendar-event-color.yaml
