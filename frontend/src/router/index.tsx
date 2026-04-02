@@ -13,6 +13,7 @@ import FAQ from "../pages/general/faq";
 import Landing from "../pages/general/landing";
 import Login from "../pages/general/login";
 import Register from "../pages/general/register";
+import UniversityRequest from "../pages/general/university-request";
 import ClubProfile from "../pages/student/ClubProfile";
 import Explore from "../pages/student/Explore";
 import GlobalCalendar from "../pages/student/GlobalCalendar";
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
   },
   { path: "/about", element: <About /> },
   { path: "/faq", element: <FAQ /> },
+  { path: "/university-request", element: <UniversityRequest /> },
   {
     path: "/admin",
     element: (
