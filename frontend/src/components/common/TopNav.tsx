@@ -31,16 +31,22 @@ interface TopNavProps {
   onRoleChange?: (role: UserRole) => void;
 }
 
-// TODO: remove hardcoded info, pull from auth context and university context
 export default function TopNav({
-  userName = "Osha Wott",
+  userName: userNameProp,
   universityName = "University of Calgary",
   role: roleProp,
   onRoleChange,
 }: TopNavProps) {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const { role: contextRole, setRole } = useRole();
   const role = roleProp ?? contextRole;
+
+  const userName =
+    userNameProp ??
+    (user
+      ? [user.firstName, user.lastName].filter(Boolean).join(" ").trim() ||
+        user.email
+      : "User");
 
   // TODO: derive from AuthContext memberships object once auth is set up, soemthing like:
   // const isExec = Object.values(memberships).some(roles => roles.includes("Club_Exec"))
@@ -183,7 +189,8 @@ export default function TopNav({
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent"
-                onSelect={() => {
+                onSelect={(e) => {
+                  e.preventDefault();
                   logout();
                 }}
               >

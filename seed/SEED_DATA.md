@@ -11,13 +11,13 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 | Email                   | Password       | App Role | Notes                                                                              |
 | ----------------------- | -------------- | -------- | ---------------------------------------------------------------------------------- |
 | `admin@campusync.com`   | `Password123!` | `ADMIN`  | Platform admin; approves universities                                              |
-| `president@ucalgary.ca` | `Password123!` | `USER`   | SU President of UCSU                                                               |
-| `jordan@ucalgary.ca`    | `Password123!` | `USER`   | SU Executive member                                                                |
-| `alice@ucalgary.ca`     | `Password123!` | `USER`   | SU Member; Club President of Pokemon Lovers Club                                   |
-| `bob@ucalgary.ca`       | `Password123!` | `USER`   | Club President of Chess Club; Exec of Pokemon Lovers Club                          |
-| `carol@ucalgary.ca`     | `Password123!` | `USER`   | Club President of Anime Society; member of two other clubs                         |
-| `dave@ucalgary.ca`      | `Password123!` | `USER`   | Club Exec of Chess Club; Member of Pokemon Lovers Club; requested Board Games Club |
-| `eve@ucalgary.ca`       | `Password123!` | `USER`   | Regular student; no club memberships; requested (denied) Hiking Club               |
+| `president@ualberta.ca` | `Password123!` | `USER`   | SU President of UASU                                                               |
+| `jordan@ualberta.ca`    | `Password123!` | `USER`   | SU Executive member                                                                |
+| `alice@ualberta.ca`     | `Password123!` | `USER`   | SU Member; Club President of Pokemon Lovers Club                                   |
+| `bob@ualberta.ca`       | `Password123!` | `USER`   | Club President of Chess Club; Exec of Pokemon Lovers Club                          |
+| `carol@ualberta.ca`     | `Password123!` | `USER`   | Club President of Anime Society; member of two other clubs                         |
+| `dave@ualberta.ca`      | `Password123!` | `USER`   | Club Exec of Chess Club; Member of Pokemon Lovers Club; requested Board Games Club |
+| `eve@ualberta.ca`       | `Password123!` | `USER`   | Regular student; no club memberships; requested (denied) Hiking Club               |
 
 ---
 
@@ -25,10 +25,10 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 
 | Field        | Value                   |
 | ------------ | ----------------------- |
-| Name         | University of Calgary   |
-| Email Domain | `ucalgary.ca`           |
+| Name         | University of Alberta   |
+| Email Domain | `ualberta.ca`           |
 | Status       | `APPROVED`              |
-| Requested By | `president@ucalgary.ca` |
+| Requested By | `president@ualberta.ca` |
 | Approved By  | `admin@campusync.com`   |
 
 ---
@@ -37,17 +37,17 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 
 | Field             | Value                 |
 | ----------------- | --------------------- |
-| Name              | UCSU                  |
+| Name              | UASU                  |
 | Status            | `APPROVED`            |
-| Linked University | University of Calgary |
+| Linked University | University of Alberta |
 
 ### SU Memberships
 
 | User                    | SU Role        |
 | ----------------------- | -------------- |
-| `president@ucalgary.ca` | `SU_PRESIDENT` |
-| `jordan@ucalgary.ca`    | `SU_EXEC`      |
-| `alice@ucalgary.ca`     | `SU_MEMBER`    |
+| `president@ualberta.ca` | `SU_PRESIDENT` |
+| `jordan@ualberta.ca`    | `SU_EXEC`      |
+| `alice@ualberta.ca`     | `SU_MEMBER`    |
 
 ---
 
@@ -55,41 +55,41 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 
 | Name                | Status     | Requested By        | Deny Reason               |
 | ------------------- | ---------- | ------------------- | ------------------------- |
-| Pokemon Lovers Club | `APPROVED` | `alice@ucalgary.ca` | —                         |
-| Chess Club          | `APPROVED` | `bob@ucalgary.ca`   | —                         |
-| Anime Society       | `APPROVED` | `carol@ucalgary.ca` | —                         |
-| Board Games Club    | `PENDING`  | `dave@ucalgary.ca`  | —                         |
-| Hiking Club         | `DENIED`   | `eve@ucalgary.ca`   | Insufficient member count |
+| Pokemon Lovers Club | `APPROVED` | `alice@ualberta.ca` | —                         |
+| Chess Club          | `APPROVED` | `bob@ualberta.ca`   | —                         |
+| Anime Society       | `APPROVED` | `carol@ualberta.ca` | —                         |
+| Board Games Club    | `PENDING`  | `dave@ualberta.ca`  | —                         |
+| Hiking Club         | `DENIED`   | `eve@ualberta.ca`   | Insufficient member count |
 
 ### Club Memberships
 
 | Club                | User                | Club Role        |
 | ------------------- | ------------------- | ---------------- |
-| Pokemon Lovers Club | `alice@ucalgary.ca` | `CLUB_PRESIDENT` |
-| Pokemon Lovers Club | `bob@ucalgary.ca`   | `CLUB_EXEC`      |
-| Pokemon Lovers Club | `carol@ucalgary.ca` | `CLUB_MEMBER`    |
-| Pokemon Lovers Club | `dave@ucalgary.ca`  | `CLUB_MEMBER`    |
-| Chess Club          | `bob@ucalgary.ca`   | `CLUB_PRESIDENT` |
-| Chess Club          | `dave@ucalgary.ca`  | `CLUB_EXEC`      |
-| Chess Club          | `carol@ucalgary.ca` | `CLUB_MEMBER`    |
-| Anime Society       | `carol@ucalgary.ca` | `CLUB_PRESIDENT` |
-| Anime Society       | `alice@ucalgary.ca` | `CLUB_EXEC`      |
+| Pokemon Lovers Club | `alice@ualberta.ca` | `CLUB_PRESIDENT` |
+| Pokemon Lovers Club | `bob@ualberta.ca`   | `CLUB_EXEC`      |
+| Pokemon Lovers Club | `carol@ualberta.ca` | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `dave@ualberta.ca`  | `CLUB_MEMBER`    |
+| Chess Club          | `bob@ualberta.ca`   | `CLUB_PRESIDENT` |
+| Chess Club          | `dave@ualberta.ca`  | `CLUB_EXEC`      |
+| Chess Club          | `carol@ualberta.ca` | `CLUB_MEMBER`    |
+| Anime Society       | `carol@ualberta.ca` | `CLUB_PRESIDENT` |
+| Anime Society       | `alice@ualberta.ca` | `CLUB_EXEC`      |
 
 ### Club Social Links
 
 | Club                | Discord                           | Instagram                                |
 | ------------------- | --------------------------------- | ---------------------------------------- |
-| Pokemon Lovers Club | `https://discord.gg/pokemon-uofc` | `https://instagram.com/pokemonuofc`      |
-| Chess Club          | `https://discord.gg/chess-uofc`   | —                                        |
-| Anime Society       | `https://discord.gg/anime-uofc`   | `https://instagram.com/animesocietyuofc` |
+| Pokemon Lovers Club | `https://discord.gg/pokemon-uofa` | `https://instagram.com/pokemonuofa`      |
+| Chess Club          | `https://discord.gg/chess-uofa`   | —                                        |
+| Anime Society       | `https://discord.gg/anime-uofa`   | `https://instagram.com/animesocietyuofa` |
 
 ### SU Social Links
 
 | Field        | Value                              |
 | ------------ | ---------------------------------- |
-| Discord      | `https://discord.gg/ucsu`          |
-| Instagram    | `https://instagram.com/ucalgarysu` |
-| External URL | `https://su.ucalgary.ca`           |
+| Discord      | `https://discord.gg/uasu`          |
+| Instagram    | `https://instagram.com/ualbertasu` |
+| External URL | `https://su.ualberta.ca`           |
 
 ---
 
@@ -102,7 +102,7 @@ Each user has one calendar. Events are relative to the seed date and mix past (u
 | admin     | Platform Launch Planning    | Past (−10 days)   |
 | admin     | Admin Review Meeting        | Future (+5 days)  |
 | admin     | System Maintenance Window   | Future (+14 days) |
-| president | UCSU General Assembly       | Past (−7 days)    |
+| president | UASU General Assembly       | Past (−7 days)    |
 | president | Welcome Event Planning      | Future (+3 days)  |
 | president | Budget Review               | Future (+10 days) |
 | exec      | Club Liaison Meeting        | Past (−5 days)    |
@@ -144,14 +144,14 @@ Each user has one calendar. Events are relative to the seed date and mix past (u
 
 | Title                                     | Owner               | Owner Type | Author                  | Status      | Tags           |
 | ----------------------------------------- | ------------------- | ---------- | ----------------------- | ----------- | -------------- |
-| Fall Welcome Week Recap                   | UCSU                | SU         | `president@ucalgary.ca` | `PUBLISHED` | social, events |
-| Upcoming Club Fair 2025                   | UCSU                | SU         | `jordan@ucalgary.ca`    | `PUBLISHED` | social, events |
-| Spring Semester Update                    | UCSU                | SU         | `president@ucalgary.ca` | `DRAFT`     | social         |
-| Trading Session Recap — Week 4            | Pokemon Lovers Club | CLUB       | `alice@ucalgary.ca`     | `PUBLISHED` | gaming, social |
-| Monthly Pokémon Tournament — Sign Up Now! | Pokemon Lovers Club | CLUB       | `bob@ucalgary.ca`       | `PUBLISHED` | gaming, events |
-| Members-Only Battle Night                 | Pokemon Lovers Club | CLUB       | `alice@ucalgary.ca`     | `SCHEDULED` | gaming         |
-| Inter-Club Chess Tournament — Results     | Chess Club          | CLUB       | `bob@ucalgary.ca`       | `PUBLISHED` | chess, events  |
-| Screening Night: Spirited Away            | Anime Society       | CLUB       | `carol@ucalgary.ca`     | `PUBLISHED` | anime, social  |
+| Fall Welcome Week Recap                   | UASU                | SU         | `president@ualberta.ca` | `PUBLISHED` | social, events |
+| Upcoming Club Fair 2025                   | UASU                | SU         | `jordan@ualberta.ca`    | `PUBLISHED` | social, events |
+| Spring Semester Update                    | UASU                | SU         | `president@ualberta.ca` | `DRAFT`     | social         |
+| Trading Session Recap — Week 4            | Pokemon Lovers Club | CLUB       | `alice@ualberta.ca`     | `PUBLISHED` | gaming, social |
+| Monthly Pokémon Tournament — Sign Up Now! | Pokemon Lovers Club | CLUB       | `bob@ualberta.ca`       | `PUBLISHED` | gaming, events |
+| Members-Only Battle Night                 | Pokemon Lovers Club | CLUB       | `alice@ualberta.ca`     | `SCHEDULED` | gaming         |
+| Inter-Club Chess Tournament — Results     | Chess Club          | CLUB       | `bob@ualberta.ca`       | `PUBLISHED` | chess, events  |
+| Screening Night: Spirited Away            | Anime Society       | CLUB       | `carol@ualberta.ca`     | `PUBLISHED` | anime, social  |
 
 ---
 
@@ -161,27 +161,27 @@ Each user has one calendar. Events are relative to the seed date and mix past (u
 
 | Post                                      | User                    | Emoji |
 | ----------------------------------------- | ----------------------- | ----- |
-| Fall Welcome Week Recap                   | `alice@ucalgary.ca`     | 👍    |
-| Fall Welcome Week Recap                   | `bob@ucalgary.ca`       | 👍    |
-| Fall Welcome Week Recap                   | `carol@ucalgary.ca`     | ❤️    |
-| Fall Welcome Week Recap                   | `dave@ucalgary.ca`      | 🎉    |
-| Upcoming Club Fair 2025                   | `alice@ucalgary.ca`     | 🎉    |
-| Upcoming Club Fair 2025                   | `carol@ucalgary.ca`     | 👍    |
-| Upcoming Club Fair 2025                   | `dave@ucalgary.ca`      | 🎉    |
-| Upcoming Club Fair 2025                   | `eve@ucalgary.ca`       | 👍    |
-| Trading Session Recap — Week 4            | `bob@ucalgary.ca`       | 👍    |
-| Trading Session Recap — Week 4            | `carol@ucalgary.ca`     | ❤️    |
-| Trading Session Recap — Week 4            | `dave@ucalgary.ca`      | 🎉    |
-| Monthly Pokémon Tournament — Sign Up Now! | `bob@ucalgary.ca`       | 🎉    |
-| Monthly Pokémon Tournament — Sign Up Now! | `carol@ucalgary.ca`     | 👍    |
-| Monthly Pokémon Tournament — Sign Up Now! | `dave@ucalgary.ca`      | 🎉    |
-| Monthly Pokémon Tournament — Sign Up Now! | `president@ucalgary.ca` | 👍    |
-| Inter-Club Chess Tournament — Results     | `alice@ucalgary.ca`     | 👍    |
-| Inter-Club Chess Tournament — Results     | `carol@ucalgary.ca`     | 👍    |
-| Inter-Club Chess Tournament — Results     | `president@ucalgary.ca` | 🏆    |
-| Screening Night: Spirited Away            | `alice@ucalgary.ca`     | ❤️    |
-| Screening Night: Spirited Away            | `bob@ucalgary.ca`       | 👍    |
-| Screening Night: Spirited Away            | `dave@ucalgary.ca`      | 😂    |
+| Fall Welcome Week Recap                   | `alice@ualberta.ca`     | 👍    |
+| Fall Welcome Week Recap                   | `bob@ualberta.ca`       | 👍    |
+| Fall Welcome Week Recap                   | `carol@ualberta.ca`     | ❤️    |
+| Fall Welcome Week Recap                   | `dave@ualberta.ca`      | 🎉    |
+| Upcoming Club Fair 2025                   | `alice@ualberta.ca`     | 🎉    |
+| Upcoming Club Fair 2025                   | `carol@ualberta.ca`     | 👍    |
+| Upcoming Club Fair 2025                   | `dave@ualberta.ca`      | 🎉    |
+| Upcoming Club Fair 2025                   | `eve@ualberta.ca`       | 👍    |
+| Trading Session Recap — Week 4            | `bob@ualberta.ca`       | 👍    |
+| Trading Session Recap — Week 4            | `carol@ualberta.ca`     | ❤️    |
+| Trading Session Recap — Week 4            | `dave@ualberta.ca`      | 🎉    |
+| Monthly Pokémon Tournament — Sign Up Now! | `bob@ualberta.ca`       | 🎉    |
+| Monthly Pokémon Tournament — Sign Up Now! | `carol@ualberta.ca`     | 👍    |
+| Monthly Pokémon Tournament — Sign Up Now! | `dave@ualberta.ca`      | 🎉    |
+| Monthly Pokémon Tournament — Sign Up Now! | `president@ualberta.ca` | 👍    |
+| Inter-Club Chess Tournament — Results     | `alice@ualberta.ca`     | 👍    |
+| Inter-Club Chess Tournament — Results     | `carol@ualberta.ca`     | 👍    |
+| Inter-Club Chess Tournament — Results     | `president@ualberta.ca` | 🏆    |
+| Screening Night: Spirited Away            | `alice@ualberta.ca`     | ❤️    |
+| Screening Night: Spirited Away            | `bob@ualberta.ca`       | 👍    |
+| Screening Night: Spirited Away            | `dave@ualberta.ca`      | 😂    |
 
 ---
 
@@ -191,14 +191,14 @@ Each user has one calendar. Events are relative to the seed date and mix past (u
 
 | Post                                  | Author              | Parent Comment Author | Content                                            |
 | ------------------------------------- | ------------------- | --------------------- | -------------------------------------------------- |
-| Fall Welcome Week Recap               | `alice@ucalgary.ca` | —                     | Great event! Can't wait for more.                  |
-| Fall Welcome Week Recap               | `bob@ucalgary.ca`   | —                     | Agreed! The activities were really well organised. |
-| Fall Welcome Week Recap               | `carol@ucalgary.ca` | alice (reply)         | I had so much fun too!                             |
-| Trading Session Recap — Week 4        | `bob@ucalgary.ca`   | —                     | Got a shiny Eevee finally! Thanks for the session. |
-| Trading Session Recap — Week 4        | `carol@ucalgary.ca` | —                     | Looking forward to the next trade night.           |
-| Trading Session Recap — Week 4        | `dave@ucalgary.ca`  | bob (reply)           | No way! Lucky!                                     |
-| Inter-Club Chess Tournament — Results | `alice@ucalgary.ca` | —                     | Well played everyone!                              |
-| Inter-Club Chess Tournament — Results | `carol@ucalgary.ca` | —                     | The matches were intense, great turnout.           |
-| Screening Night: Spirited Away        | `alice@ucalgary.ca` | —                     | Spirited Away is a classic, great choice!          |
-| Screening Night: Spirited Away        | `bob@ucalgary.ca`   | —                     | The studio quality on the big screen was amazing.  |
-| Screening Night: Spirited Away        | `dave@ucalgary.ca`  | alice (reply)         | Agreed — Miyazaki is a genius.                     |
+| Fall Welcome Week Recap               | `alice@ualberta.ca` | —                     | Great event! Can't wait for more.                  |
+| Fall Welcome Week Recap               | `bob@ualberta.ca`   | —                     | Agreed! The activities were really well organised. |
+| Fall Welcome Week Recap               | `carol@ualberta.ca` | alice (reply)         | I had so much fun too!                             |
+| Trading Session Recap — Week 4        | `bob@ualberta.ca`   | —                     | Got a shiny Eevee finally! Thanks for the session. |
+| Trading Session Recap — Week 4        | `carol@ualberta.ca` | —                     | Looking forward to the next trade night.           |
+| Trading Session Recap — Week 4        | `dave@ualberta.ca`  | bob (reply)           | No way! Lucky!                                     |
+| Inter-Club Chess Tournament — Results | `alice@ualberta.ca` | —                     | Well played everyone!                              |
+| Inter-Club Chess Tournament — Results | `carol@ualberta.ca` | —                     | The matches were intense, great turnout.           |
+| Screening Night: Spirited Away        | `alice@ualberta.ca` | —                     | Spirited Away is a classic, great choice!          |
+| Screening Night: Spirited Away        | `bob@ualberta.ca`   | —                     | The studio quality on the big screen was amazing.  |
+| Screening Night: Spirited Away        | `dave@ualberta.ca`  | alice (reply)         | Agreed — Miyazaki is a genius.                     |
