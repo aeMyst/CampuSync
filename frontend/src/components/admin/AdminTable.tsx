@@ -24,7 +24,7 @@ interface AdminTableProps<T> {
   keyExtractor?: (row: T, index: number) => string;
 }
 
-export default function AdminTable<T extends Record<string, unknown>>({
+export default function AdminTable<T extends object>({
   columns,
   data,
   keyExtractor = (_, index) => String(index),
@@ -74,7 +74,7 @@ export default function AdminTable<T extends Record<string, unknown>>({
                 className="border-b border-gray-200 hover:bg-gray-100"
               >
                 {columns.map((col) => {
-                  const value = row[col.key];
+                  const value = (row as Record<string, unknown>)[col.key];
                   const content = col.render
                     ? col.render(value, row, index)
                     : (value as ReactNode);
