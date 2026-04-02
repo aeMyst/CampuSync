@@ -324,3 +324,23 @@
   padding-top: 0.85rem;
   padding-bottom: 0.85rem;
 }
+
+/* pro title over time */
+.interactive-calendar .rbc-day-slot .rbc-event-label {
+  display: none;
+}
+
+.interactive-calendar .rbc-day-slot .rbc-event-content {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.interactive-calendar .rbc-day-slot .rbc-event {
+  display: flex;
+  align-items: center;
+  padding: 0.1rem 0.4rem;
+}
