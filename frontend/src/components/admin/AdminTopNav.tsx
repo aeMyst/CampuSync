@@ -3,8 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { useAuth } from "@/context/AuthContext";
-
 const navLinks = [
   { label: "Dashboard", path: "/admin/dashboard" },
   { label: "Activity", path: "/admin/activity" },
@@ -13,7 +11,6 @@ const navLinks = [
 ];
 
 export default function AdminTopNav() {
-  const { logout } = useAuth();
   const { pathname } = useLocation();
   const [isHovered, setIsHovered] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
@@ -32,7 +29,7 @@ export default function AdminTopNav() {
 
   const handleAdminClick = () => {
     if (isConfirming) {
-      logout();
+      // TODO: call logout from AuthContext and redirect to /login once auth is set up
       setIsConfirming(false);
     } else {
       setIsConfirming(true);

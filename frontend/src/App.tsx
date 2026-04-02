@@ -10,7 +10,7 @@ const queryClient = new QueryClient();
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>        
+      <AuthProvider>
         <RoleProvider>
           <RouterProvider router={router} />
         </RoleProvider>
