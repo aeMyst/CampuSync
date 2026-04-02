@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { useRole } from "@/context/RoleContext";
 
 export type UserRole = "Student" | "Executive" | "Student Union";
@@ -37,6 +38,7 @@ export default function TopNav({
   role: roleProp,
   onRoleChange,
 }: TopNavProps) {
+  const { logout } = useAuth();
   const { role: contextRole, setRole } = useRole();
   const role = roleProp ?? contextRole;
 
@@ -179,7 +181,12 @@ export default function TopNav({
                 <User className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
                 <span>Profile</span>
               </DropdownMenuItem>
-              <DropdownMenuItem className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent">
+              <DropdownMenuItem
+                className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent"
+                onSelect={() => {
+                  logout();
+                }}
+              >
                 <LogOut className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
                 <span>Log Out</span>
               </DropdownMenuItem>
