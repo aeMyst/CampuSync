@@ -344,7 +344,11 @@ function PersonalCalendar() {
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
                           {upcomingEvents.map((e) => (
-                              <EventCard key={e.id} event={e} onAddToCalendar={() => {}} />
+                              <EventCard
+                                  key={e.id}
+                                  event={e}
+                                  onClick={() => handleSelectEvent(e)}
+                              />
                           ))}
                         </div>
                     )}

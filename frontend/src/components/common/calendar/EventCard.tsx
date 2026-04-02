@@ -1,7 +1,6 @@
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -10,18 +9,13 @@ import type { CalendarEvent } from "./InteractiveCalendar";
 
 interface EventCardProps {
   event: CalendarEvent;
-  onAddToCalendar?: (event: CalendarEvent) => void; // optional handler
+  onAddToCalendar?: (event: CalendarEvent) => void;
   onClick?: () => void;
-  showAddToCalendar?: boolean;
 }
 
-export default function EventCard({
-  event,
-  onAddToCalendar,
-  onClick,
-  showAddToCalendar = true,
-}: EventCardProps) {
+export default function EventCard({ event, onClick }: EventCardProps) {
   const dateLabel = event.start.toLocaleDateString(undefined, {
+    weekday: "short",
     month: "short",
     day: "numeric",
   });
@@ -35,50 +29,54 @@ export default function EventCard({
   });
 
   return (
-    <>
       <Card
-        className="shadow-sm hover:shadow-md hover:border-coral transition-all cursor-pointer"
-        onClick={onClick}
+          className="shadow-sm hover:shadow-md transition-all cursor-pointer border-l-4"
+          style={{ borderLeftColor: event.color ?? "#EF6F6C" }}
+          onClick={onClick}
       >
-        <CardHeader>
-          <CardTitle className="text-sm font-bold text-coral">
+        <CardHeader className="pb-1 pt-3 px-3">
+          <CardTitle className="text-sm font-bold" style={{ color: event.color ?? "#EF6F6C" }}>
             {event.title}
           </CardTitle>
+          {event.seriesId && (
+              <span className="text-xs text-gray-400">↻ Recurring</span>
+          )}
         </CardHeader>
-        <CardContent>
+
+        <CardContent className="px-3 pb-3 space-y-1">
+          {/* Date & time */}
           <p className="text-xs text-gray-500">
-            {dateLabel} · {startTime} - {endTime}
+            {dateLabel} · {startTime} – {endTime}
           </p>
-          {event.desc && (
-            <p className="text-xs text-gray-400 mt-1">{event.desc}</p>
+
+          {/* Location */}
+          {event.location && (
+              <p className="text-xs text-gray-500 flex items-center gap-1">
+                <span>📍</span>
+                <span>{event.location}</span>
+              </p>
           )}
 
+          {/* Description */}
+          {event.desc && (
+              <p className="text-xs text-gray-400 line-clamp-2">{event.desc}</p>
+          )}
+
+          {/* Tags */}
           {event.tags && event.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1 mt-2">
-              {event.tags.map((tag, i) => (
-                <span
-                  key={i}
-                  className="px-2 py-0.5 rounded-full text-white text-xs"
-                  style={{ backgroundColor: tag.color }}
-                >
-                  {tag.name}
-                </span>
-              ))}
-            </div>
+              <div className="flex flex-wrap gap-1 pt-1">
+                {event.tags.map((tag, i) => (
+                    <span
+                        key={i}
+                        className="px-2 py-0.5 rounded-full text-white text-xs"
+                        style={{ backgroundColor: tag.color }}
+                    >
+                {tag.name}
+              </span>
+                ))}
+              </div>
           )}
         </CardContent>
-
-        {showAddToCalendar ? (
-          <CardFooter>
-            <button
-              onClick={() => onAddToCalendar?.(event)}
-              className="px-3 py-1.5 rounded-md text-xs font-medium text-white bg-university-accent hover:opacity-70 cursor-pointer border-red-600 transition-colors"
-            >
-              Add to calendar
-            </button>
-          </CardFooter>
-        ) : null}
       </Card>
-    </>
   );
 }
