@@ -55,6 +55,13 @@ interface AddEventFormProps {
   initialEvent?: CalendarEvent;
 }
 
+function toLocalDateString(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export default function AddEventForm({
                                        onSave,
                                        onCancel,
@@ -62,8 +69,8 @@ export default function AddEventForm({
                                      }: AddEventFormProps) {
   const [newEvent, setNewEvent] = useState<NewEventState>({
     title: initialEvent?.title ?? "",
-    date: initialEvent?.start.toISOString().split("T")[0] ?? "",
-    endDate: initialEvent?.end.toISOString().split("T")[0] ?? "",
+    date: initialEvent ? toLocalDateString(initialEvent.start) : "",
+    endDate: initialEvent ? toLocalDateString(initialEvent.end) : "",
     startTime: initialEvent?.start.toTimeString().slice(0, 5) ?? "",
     endTime: initialEvent?.end.toTimeString().slice(0, 5) ?? "",
     desc: initialEvent?.desc ?? "",
@@ -112,7 +119,13 @@ export default function AddEventForm({
       id: initialEvent?.id ?? crypto.randomUUID(),
       title: newEvent.title,
       start: new Date(year, month - 1, day, startHour, startMin),
-      end: new Date(endDateParts[0], endDateParts[1] - 1, endDateParts[2], endHour, endMin),
+      end: new Date(
+          endDateParts[0],
+          endDateParts[1] - 1,
+          endDateParts[2],
+          endHour,
+          endMin,
+      ),
       desc: newEvent.desc,
       location: newEvent.location,
       color: newEvent.color,
@@ -131,7 +144,10 @@ export default function AddEventForm({
           <Input
               placeholder={initialEvent ? "Edit Event" : "Event Name"}
               value={newEvent.title}
-              onChange={(e) => { set({ title: e.target.value }); clearError("title"); }}
+              onChange={(e) => {
+                set({ title: e.target.value });
+                clearError("title");
+              }}
               className="border-none px-0 text-2xl font-bold shadow-none placeholder:text-gray-300 focus-visible:ring-0"
           />
         </div>
@@ -144,15 +160,23 @@ export default function AddEventForm({
             <div className="grid grid-cols-2 gap-1.5">
               <ThemedDatePicker
                   value={newEvent.date}
-                  onChange={(v) => { set({ date: v }); clearError("date"); }}
+                  onChange={(v) => {
+                    set({ date: v });
+                    clearError("date");
+                  }}
               />
               <ThemedTimePicker
                   value={newEvent.startTime}
-                  onChange={(v) => { set({ startTime: v }); clearError("startTime"); }}
+                  onChange={(v) => {
+                    set({ startTime: v });
+                    clearError("startTime");
+                  }}
               />
             </div>
             {(errors.date || errors.startTime) && (
-                <p className="text-xs text-red-500">{errors.date || errors.startTime}</p>
+                <p className="text-xs text-red-500">
+                  {errors.date || errors.startTime}
+                </p>
             )}
           </div>
 
@@ -166,10 +190,15 @@ export default function AddEventForm({
               />
               <ThemedTimePicker
                   value={newEvent.endTime}
-                  onChange={(v) => { set({ endTime: v }); clearError("endTime"); }}
+                  onChange={(v) => {
+                    set({ endTime: v });
+                    clearError("endTime");
+                  }}
               />
             </div>
-            {errors.endTime && <p className="text-xs text-red-500">{errors.endTime}</p>}
+            {errors.endTime && (
+                <p className="text-xs text-red-500">{errors.endTime}</p>
+            )}
           </div>
 
           {/* Location */}
@@ -187,7 +216,6 @@ export default function AddEventForm({
           <div className="space-y-2">
             <p className="text-sm font-semibold text-gray-900">Color</p>
             <div className="flex items-center gap-2">
-              {/* Preview swatch */}
               <div
                   className="w-8 h-8 rounded-lg flex-shrink-0 border border-gray-200"
                   style={{ backgroundColor: newEvent.color }}
@@ -217,15 +245,23 @@ export default function AddEventForm({
               <button
                   type="button"
                   onClick={() => set({ recurring: !newEvent.recurring })}
-                  className={`relative h-7 w-12 overflow-hidden rounded-full transition-colors ${newEvent.recurring ? "bg-university-accent" : "bg-gray-300"}`}
+                  className={`relative h-7 w-12 overflow-hidden rounded-full transition-colors ${
+                      newEvent.recurring ? "bg-university-accent" : "bg-gray-300"
+                  }`}
               >
               <span
-                  className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${newEvent.recurring ? "left-6" : "left-1"}`}
+                  className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                      newEvent.recurring ? "left-6" : "left-1"
+                  }`}
               />
               </button>
             </div>
             <div
-                className={`flex min-h-8 rounded-md border bg-white p-0.5 transition-opacity ${newEvent.recurring ? "border-university-accent/40" : "border-gray-200 opacity-40 pointer-events-none"}`}
+                className={`flex min-h-8 rounded-md border bg-white p-0.5 transition-opacity ${
+                    newEvent.recurring
+                        ? "border-university-accent/40"
+                        : "border-gray-200 opacity-40 pointer-events-none"
+                }`}
             >
               {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
                   <button
