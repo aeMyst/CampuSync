@@ -1,15 +1,8 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { logout as apiLogout } from "@/api/auth/authApi";
 import { AUTH_TOKEN_STORAGE_KEY, getAppLoginPath } from "@/api/client";
+import { getMyUniversityRequest } from "@/api/university/universityApi";
 import { getMe } from "@/api/user/userApi";
 import { useLoginMutation, useRegisterMutation } from "@/hooks/auth/useAuth";
 import type { LoginUserRequest, RegisterUserRequest } from "@/types/auth";
@@ -46,7 +39,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
     async (credentials: LoginUserRequest) => {
       await loginMutateAsync(credentials);
       try {
-        setUser(await fetchCurrentUser());
+        const nextUser = await fetchCurrentUser();
+        setUser(nextUser);
+        // After login, non-admin users whose university is still PENDING or DENIED are
+        // hard-redirected to the pending page. A 404 from the endpoint means the user
+        // has no university request at all, so we let them proceed normally.
+        if (nextUser.role !== "ADMIN") {
+          try {
+            const req = await getMyUniversityRequest();
+            if (req.approvalStatus === "PENDING" || req.approvalStatus === "DENIED") {
+              window.location.assign("/university-pending");
+              return;
+            }
+          } catch {
+            // No university request — proceed normally
+          }
+        }
       } catch (error) {
         localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
         setUser(null);
@@ -125,9 +133,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [user, isLoading, login, register, logout],
   );
 
-  return (
-    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 // hook to access auth context
