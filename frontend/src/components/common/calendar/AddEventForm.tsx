@@ -1,8 +1,5 @@
 import { useState } from "react";
-import type {
-  CalendarEvent,
-  Tag,
-} from "@/components/common/calendar/InteractiveCalendar";
+import type { CalendarEvent } from "@/components/common/calendar/InteractiveCalendar";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -13,7 +10,7 @@ import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const PRESET_COLORS = [
-  "#000000",
+  "#EF6F6C",
   "#3B82F6",
   "#22C55E",
   "#EAB308",
@@ -23,6 +20,7 @@ const PRESET_COLORS = [
   "#8B5CF6",
   "#EC4899",
   "#6B7280",
+  "#000000",
 ];
 
 interface NewEventState {
@@ -33,10 +31,9 @@ interface NewEventState {
   endTime: string;
   desc: string;
   location: string;
+  color: string;
   recurring: boolean;
   recurringType: "Daily" | "Weekly" | "Monthly";
-  tags: Tag[];
-  color: string;
 }
 
 type FormErrors = Partial<{
@@ -47,10 +44,9 @@ type FormErrors = Partial<{
   endTime: string;
   desc: string;
   location: string;
+  color: string;
   recurring: string;
   recurringType: string;
-  tags: string;
-  color: string;
 }>;
 
 interface AddEventFormProps {
@@ -72,14 +68,11 @@ export default function AddEventForm({
     endTime: initialEvent?.end.toTimeString().slice(0, 5) ?? "",
     desc: initialEvent?.desc ?? "",
     location: initialEvent?.location ?? "",
+    color: initialEvent?.color ?? "#EF6F6C",
     recurring: initialEvent?.recurring ?? false,
     recurringType: initialEvent?.recurringType ?? "Daily",
-    tags: initialEvent?.tags ?? [],
-    color: initialEvent?.color ?? "#EF6F6C",
   });
 
-  const [tagName, setTagName] = useState("");
-  const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[0]);
   const [errors, setErrors] = useState<FormErrors>({});
 
   const set = (field: Partial<NewEventState>) =>
@@ -88,18 +81,6 @@ export default function AddEventForm({
   const clearError = (field: keyof NewEventState) =>
       setErrors((prev) => ({ ...prev, [field]: undefined }));
 
-  const handleAddTag = () => {
-    if (!tagName.trim()) return;
-    set({
-      tags: [...newEvent.tags, { name: tagName.trim(), color: selectedColor }],
-    });
-    setTagName("");
-  };
-
-  const handleRemoveTag = (index: number) => {
-    set({ tags: newEvent.tags.filter((_, i) => i !== index) });
-  };
-
   const handleSave = () => {
     const newErrors: FormErrors = {};
 
@@ -107,16 +88,9 @@ export default function AddEventForm({
     if (!newEvent.date) newErrors.date = "Start date is required";
     if (!newEvent.startTime) newErrors.startTime = "Start time is required";
     if (!newEvent.endTime) newErrors.endTime = "End time is required";
-    if (
-        newEvent.date &&
-        newEvent.endDate &&
-        newEvent.startTime &&
-        newEvent.endTime
-    ) {
+    if (newEvent.date && newEvent.endDate && newEvent.startTime && newEvent.endTime) {
       const start = new Date(`${newEvent.date}T${newEvent.startTime}`);
-      const end = new Date(
-          `${newEvent.endDate || newEvent.date}T${newEvent.endTime}`,
-      );
+      const end = new Date(`${newEvent.endDate || newEvent.date}T${newEvent.endTime}`);
       if (end <= start) newErrors.endTime = "End time must be after start time";
     }
 
@@ -130,7 +104,6 @@ export default function AddEventForm({
     const [year, month, day] = newEvent.date.split("-").map(Number);
     const [startHour, startMin] = newEvent.startTime.split(":").map(Number);
     const [endHour, endMin] = newEvent.endTime.split(":").map(Number);
-
     const endDateParts = newEvent.endDate
         ? newEvent.endDate.split("-").map(Number)
         : [year, month, day];
@@ -139,17 +112,10 @@ export default function AddEventForm({
       id: initialEvent?.id ?? crypto.randomUUID(),
       title: newEvent.title,
       start: new Date(year, month - 1, day, startHour, startMin),
-      end: new Date(
-          endDateParts[0],
-          endDateParts[1] - 1,
-          endDateParts[2],
-          endHour,
-          endMin,
-      ),
+      end: new Date(endDateParts[0], endDateParts[1] - 1, endDateParts[2], endHour, endMin),
       desc: newEvent.desc,
       location: newEvent.location,
-      tags: newEvent.tags,
-      color: newEvent.tags[0]?.color ?? "#EF6F6C",
+      color: newEvent.color,
       recurring: newEvent.recurring,
       recurringType: newEvent.recurring ? newEvent.recurringType : undefined,
     });
@@ -165,10 +131,7 @@ export default function AddEventForm({
           <Input
               placeholder={initialEvent ? "Edit Event" : "Event Name"}
               value={newEvent.title}
-              onChange={(e) => {
-                set({ title: e.target.value });
-                clearError("title");
-              }}
+              onChange={(e) => { set({ title: e.target.value }); clearError("title"); }}
               className="border-none px-0 text-2xl font-bold shadow-none placeholder:text-gray-300 focus-visible:ring-0"
           />
         </div>
@@ -181,23 +144,15 @@ export default function AddEventForm({
             <div className="grid grid-cols-2 gap-1.5">
               <ThemedDatePicker
                   value={newEvent.date}
-                  onChange={(v) => {
-                    set({ date: v });
-                    clearError("date");
-                  }}
+                  onChange={(v) => { set({ date: v }); clearError("date"); }}
               />
               <ThemedTimePicker
                   value={newEvent.startTime}
-                  onChange={(v) => {
-                    set({ startTime: v });
-                    clearError("startTime");
-                  }}
+                  onChange={(v) => { set({ startTime: v }); clearError("startTime"); }}
               />
             </div>
             {(errors.date || errors.startTime) && (
-                <p className="text-xs text-red-500">
-                  {errors.date || errors.startTime}
-                </p>
+                <p className="text-xs text-red-500">{errors.date || errors.startTime}</p>
             )}
           </div>
 
@@ -211,15 +166,10 @@ export default function AddEventForm({
               />
               <ThemedTimePicker
                   value={newEvent.endTime}
-                  onChange={(v) => {
-                    set({ endTime: v });
-                    clearError("endTime");
-                  }}
+                  onChange={(v) => { set({ endTime: v }); clearError("endTime"); }}
               />
             </div>
-            {errors.endTime && (
-                <p className="text-xs text-red-500">{errors.endTime}</p>
-            )}
+            {errors.endTime && <p className="text-xs text-red-500">{errors.endTime}</p>}
           </div>
 
           {/* Location */}
@@ -231,6 +181,33 @@ export default function AddEventForm({
                 onChange={(e) => set({ location: e.target.value })}
                 className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
             />
+          </div>
+
+          {/* Color */}
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-gray-900">Color</p>
+            <div className="flex items-center gap-2">
+              {/* Preview swatch */}
+              <div
+                  className="w-8 h-8 rounded-lg flex-shrink-0 border border-gray-200"
+                  style={{ backgroundColor: newEvent.color }}
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {PRESET_COLORS.map((color) => (
+                    <button
+                        key={color}
+                        type="button"
+                        onClick={() => set({ color })}
+                        className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${
+                            newEvent.color === color
+                                ? "border-gray-800 scale-110"
+                                : "border-transparent"
+                        }`}
+                        style={{ backgroundColor: color }}
+                    />
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Recurring */}
@@ -255,7 +232,11 @@ export default function AddEventForm({
                       key={option}
                       type="button"
                       onClick={() => set({ recurringType: option })}
-                      className={`flex-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${newEvent.recurringType === option && newEvent.recurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}
+                      className={`flex-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${
+                          newEvent.recurringType === option && newEvent.recurring
+                              ? "bg-university-accent text-white"
+                              : "text-university-accent/80 hover:bg-university-accent/10"
+                      }`}
                   >
                     {option}
                   </button>
@@ -271,68 +252,6 @@ export default function AddEventForm({
             onChange={(e) => set({ desc: e.target.value })}
             className="resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
         />
-
-        {/* Tags */}
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Tags</label>
-
-          {newEvent.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {newEvent.tags.map((tag, i) => (
-                    <span
-                        key={i}
-                        className="flex items-center gap-1 px-2 py-1 rounded-full text-white text-xs"
-                        style={{ backgroundColor: tag.color }}
-                    >
-                {tag.name}
-                      <button
-                          onClick={() => handleRemoveTag(i)}
-                          className="hover:opacity-70"
-                      >
-                  ×
-                </button>
-              </span>
-                ))}
-              </div>
-          )}
-
-          <div className="border rounded-lg p-3 space-y-2 bg-red-50 border-university-accent">
-            <input
-                type="text"
-                placeholder="Tag Name"
-                value={tagName}
-                onChange={(e) => setTagName(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleAddTag()}
-                className="w-full border rounded px-2 py-1 text-sm bg-white"
-            />
-            <div className="flex items-center gap-2">
-              <div
-                  className="w-10 h-10 rounded-lg flex-shrink-0"
-                  style={{ backgroundColor: selectedColor }}
-              />
-              <div className="flex flex-wrap gap-1">
-                {PRESET_COLORS.map((color) => (
-                    <button
-                        key={color}
-                        onClick={() => setSelectedColor(color)}
-                        className={`w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${
-                            selectedColor === color
-                                ? "border-gray-800 scale-110"
-                                : "border-transparent"
-                        }`}
-                        style={{ backgroundColor: color }}
-                    />
-                ))}
-              </div>
-            </div>
-            <button
-                onClick={handleAddTag}
-                className="w-full py-1.5 bg-university-accent text-white text-sm rounded-lg"
-            >
-              Add Tag
-            </button>
-          </div>
-        </div>
 
         {/* Actions */}
         <div className="border-t border-gray-100 pt-3 flex gap-2 justify-end">

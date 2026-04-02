@@ -9,6 +9,7 @@ public record GetEventResponse(
         String title,
         String location,
         String description,
+        String color,
         OffsetDateTime startAt,
         OffsetDateTime endAt,
         boolean isRecurring,

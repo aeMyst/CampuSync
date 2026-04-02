@@ -12,7 +12,6 @@ export interface CalendarEvent {
   end: Date;
   location?: string;
   desc?: string;
-  tags?: Tag[];
   color?: string;
   type?: string;
   seriesId?: string;
@@ -33,11 +32,6 @@ const eventStyleGetter = (event: CalendarEvent) => {
   };
 };
 
-export interface Tag {
-  name: string;
-  color: string;
-}
-
 interface InteractiveCalendarProps {
   value: Date;
   onChange: (date: Date) => void;
@@ -48,9 +42,7 @@ interface InteractiveCalendarProps {
   onViewChange: (View: View) => void;
 }
 
-const locales = {
-  "en-US": enUS,
-};
+const locales = { "en-US": enUS };
 
 const localizer = dateFnsLocalizer({
   format,

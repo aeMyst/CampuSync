@@ -55,7 +55,6 @@ public class CalendarEventService {
         List<CalendarEvent> saved = new ArrayList<>();
 
         if (req.isRecurring() && req.rrule() != null && !req.rrule().isBlank()) {
-            // Expand recurring event into occurrences
             List<OccurrenceWindow> occurrences = expandOccurrences(
                     req.startAt(),
                     req.endAt(),
@@ -80,10 +79,10 @@ public class CalendarEventService {
                         occurrence.startAt(),
                         occurrence.endAt()
                 );
+                event.setColor(req.color());
                 saved.add(eventRepository.save(event));
             }
         } else {
-            // Single event
             CalendarEvent event = new CalendarEvent(
                     UuidCreator.getTimeOrderedEpoch(),
                     calendar,
@@ -98,6 +97,7 @@ public class CalendarEventService {
                     req.startAt(),
                     req.endAt()
             );
+            event.setColor(req.color());
             saved.add(eventRepository.save(event));
         }
 
@@ -134,11 +134,17 @@ public class CalendarEventService {
         if (req.location() != null) {
             event.setLocation(req.location());
         }
+        if (req.description() != null) {
+            event.setDescription(req.description());
+        }
         if (req.startAt() != null) {
             event.setStartAt(req.startAt());
         }
         if (req.endAt() != null) {
             event.setEndAt(req.endAt());
+        }
+        if (req.color() != null) {
+            event.setColor(req.color());
         }
 
         validateTimeRange(event.getStartAt(), event.getEndAt());
@@ -173,25 +179,21 @@ public class CalendarEventService {
         if (req.startAt() != null) {
             startShiftSeconds = req.startAt().toEpochSecond() - baseEvent.getStartAt().toEpochSecond();
         }
-
         if (req.endAt() != null) {
             endShiftSeconds = req.endAt().toEpochSecond() - baseEvent.getEndAt().toEpochSecond();
         }
 
         for (CalendarEvent event : seriesEvents) {
-            if (req.title() != null) {
-                event.setTitle(req.title().trim());
-            }
-            if (req.location() != null) {
-                event.setLocation(req.location());
-            }
+            if (req.title() != null) event.setTitle(req.title().trim());
+            if (req.location() != null) event.setLocation(req.location());
+            if (req.description() != null) event.setDescription(req.description());
+            if (req.color() != null) event.setColor(req.color());
             if (startShiftSeconds != null) {
                 event.setStartAt(event.getStartAt().plusSeconds(startShiftSeconds));
             }
             if (endShiftSeconds != null) {
                 event.setEndAt(event.getEndAt().plusSeconds(endShiftSeconds));
             }
-
             validateTimeRange(event.getStartAt(), event.getEndAt());
         }
 
@@ -268,13 +270,8 @@ public class CalendarEventService {
                         rawEvent.get("DTEND_TZID")
                 );
 
-                if (baseStartAt == null) {
-                    continue;
-                }
-
-                if (baseEndAt == null) {
-                    baseEndAt = baseStartAt.plusHours(1);
-                }
+                if (baseStartAt == null) continue;
+                if (baseEndAt == null) baseEndAt = baseStartAt.plusHours(1);
 
                 validateTimeRange(baseStartAt, baseEndAt);
 
@@ -366,6 +363,7 @@ public class CalendarEventService {
                 event.getTitle(),
                 event.getLocation(),
                 event.getDescription(),
+                event.getColor(),
                 event.getStartAt(),
                 event.getEndAt(),
                 event.isRecurring(),
@@ -382,12 +380,9 @@ public class CalendarEventService {
         }
     }
 
-    // ICS parsing
-
     private List<Map<String, String>> parseIcsEvents(String content) {
         List<String> lines = unfoldLines(content);
         List<Map<String, String>> events = new ArrayList<>();
-
         Map<String, String> currentEvent = null;
 
         for (String line : lines) {
@@ -395,23 +390,15 @@ public class CalendarEventService {
                 currentEvent = new HashMap<>();
                 continue;
             }
-
             if ("END:VEVENT".equals(line)) {
-                if (currentEvent != null) {
-                    events.add(currentEvent);
-                }
+                if (currentEvent != null) events.add(currentEvent);
                 currentEvent = null;
                 continue;
             }
-
-            if (currentEvent == null) {
-                continue;
-            }
+            if (currentEvent == null) continue;
 
             int colonIndex = line.indexOf(':');
-            if (colonIndex < 0) {
-                continue;
-            }
+            if (colonIndex < 0) continue;
 
             String rawKey = line.substring(0, colonIndex).trim();
             String value = line.substring(colonIndex + 1).trim();
@@ -431,9 +418,7 @@ public class CalendarEventService {
                 key = rawKey;
             }
 
-            if (tzid != null) {
-                currentEvent.put(key + "_TZID", tzid);
-            }
+            if (tzid != null) currentEvent.put(key + "_TZID", tzid);
 
             currentEvent.merge(
                     key,
@@ -448,7 +433,6 @@ public class CalendarEventService {
     private List<String> unfoldLines(String content) {
         String normalized = content.replace("\r\n", "\n").replace("\r", "\n");
         String[] rawLines = normalized.split("\n");
-
         List<String> unfolded = new ArrayList<>();
 
         for (String line : rawLines) {
@@ -464,10 +448,7 @@ public class CalendarEventService {
     }
 
     private String unescapeIcsText(String value) {
-        if (value == null) {
-            return null;
-        }
-
+        if (value == null) return null;
         return value
                 .replace("\\n", "\n")
                 .replace("\\N", "\n")
@@ -481,9 +462,7 @@ public class CalendarEventService {
     }
 
     private OffsetDateTime parseIcsDateTime(String value, String tzid) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
+        if (value == null || value.isBlank()) return null;
 
         try {
             if (value.matches("^\\d{8}$")) {
@@ -513,8 +492,7 @@ public class CalendarEventService {
         if (tzid != null && !tzid.isBlank()) {
             try {
                 return ZoneId.of(tzid);
-            } catch (Exception ignored) {
-            }
+            } catch (Exception ignored) {}
         }
         return ZoneId.systemDefault();
     }
@@ -554,13 +532,8 @@ public class CalendarEventService {
         int generated = 0;
 
         while (generated < MAX_RECURRING_OCCURRENCES) {
-            if (count != null && generated >= count) {
-                break;
-            }
-
-            if (until != null && currentStart.isAfter(until)) {
-                break;
-            }
+            if (count != null && generated >= count) break;
+            if (until != null && currentStart.isAfter(until)) break;
 
             if (!excludedStarts.contains(currentStart)) {
                 occurrences.add(new OccurrenceWindow(currentStart, currentEnd));
@@ -581,9 +554,7 @@ public class CalendarEventService {
                     currentStart = currentStart.plusMonths(interval);
                     currentEnd = currentEnd.plusMonths(interval);
                 }
-                default -> {
-                    return occurrences;
-                }
+                default -> { return occurrences; }
             }
         }
 
@@ -596,10 +567,7 @@ public class CalendarEventService {
 
         for (String part : parts) {
             int equalsIndex = part.indexOf('=');
-            if (equalsIndex < 0) {
-                continue;
-            }
-
+            if (equalsIndex < 0) continue;
             String key = part.substring(0, equalsIndex).trim().toUpperCase();
             String value = part.substring(equalsIndex + 1).trim();
             map.put(key, value);
@@ -610,17 +578,12 @@ public class CalendarEventService {
 
     private Set<OffsetDateTime> parseExdates(String exdateRaw) {
         Set<OffsetDateTime> exdates = new HashSet<>();
-
-        if (exdateRaw == null || exdateRaw.isBlank()) {
-            return exdates;
-        }
+        if (exdateRaw == null || exdateRaw.isBlank()) return exdates;
 
         String[] parts = exdateRaw.split(",");
         for (String part : parts) {
             OffsetDateTime parsed = parseIcsDateTime(part.trim());
-            if (parsed != null) {
-                exdates.add(parsed);
-            }
+            if (parsed != null) exdates.add(parsed);
         }
 
         return exdates;
@@ -628,9 +591,7 @@ public class CalendarEventService {
 
     private int parsePositiveInt(String raw, int fallback) {
         try {
-            if (raw == null) {
-                return fallback;
-            }
+            if (raw == null) return fallback;
             int parsed = Integer.parseInt(raw);
             return parsed > 0 ? parsed : fallback;
         } catch (Exception exception) {
@@ -640,9 +601,7 @@ public class CalendarEventService {
 
     private Integer parseNullablePositiveInt(String raw) {
         try {
-            if (raw == null) {
-                return null;
-            }
+            if (raw == null) return null;
             int parsed = Integer.parseInt(raw);
             return parsed > 0 ? parsed : null;
         } catch (Exception exception) {
@@ -651,13 +610,9 @@ public class CalendarEventService {
     }
 
     private String buildOccurrenceExternalUid(String baseUid, OffsetDateTime occurrenceStart) {
-        if (baseUid == null || baseUid.isBlank()) {
-            return null;
-        }
-
+        if (baseUid == null || baseUid.isBlank()) return null;
         return baseUid + "__" + occurrenceStart.toInstant();
     }
 
-    private record OccurrenceWindow(OffsetDateTime startAt, OffsetDateTime endAt) {
-    }
+    private record OccurrenceWindow(OffsetDateTime startAt, OffsetDateTime endAt) {}
 }

@@ -4,9 +4,9 @@ export interface CalendarEvent {
     title: string;
     location?: string;
     description?: string;
+    color?: string;
     startAt: string;
     endAt: string;
-    color?: string;
     isRecurring: boolean;
     recurrenceGroupId?: string | null;
 }
@@ -37,7 +37,6 @@ export interface UpdateEventRequest {
 }
 
 export type UpdateSeriesRequest = UpdateEventRequest;
-
 export type GetEventsResponse = CalendarEvent[];
 export type CreateEventResponse = CalendarEvent;
 export type UpdateEventResponse = CalendarEvent;

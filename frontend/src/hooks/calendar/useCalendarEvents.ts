@@ -23,6 +23,7 @@ export function useCalendarEvents(params?: GetEventsParams) {
                 end: new Date(e.endAt),
                 color: e.color,
                 seriesId: e.recurrenceGroupId ?? undefined,
+                recurring: e.isRecurring,
             }));
         },
         staleTime: 1000 * 60 * 2,
