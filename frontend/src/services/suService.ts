@@ -12,8 +12,8 @@ const SU_ENDPOINTS = {
   clubApprovals: "/clubs", // GET /api/clubs
   clubApprove: (id: string) => `/clubs/${id}/approve`,
   clubDeny: (id: string) => `/clubs/${id}/deny`,
-  announcements: "/su/announcements", // ?? still need to connect to backend endpoint
-  clubSummary: "/su/clubs/summary", // also dk what this one is connected to
+  suPosts: (suId: string) => `/su/${suId}/posts`,
+  suPost: (suId: string, postId: string) => `/su/${suId}/posts/${postId}`,
 };
 
 const initialClubApprovals: ClubApprovalItem[] = [
@@ -289,7 +289,7 @@ export const fetchClubSummary = async (): Promise<ClubApprovalSummary> => {
 export const setClubApprovalStatus = async (
   clubId: string,
   nextStatus: "approved" | "pending" | "rejected",
-  reason?:
+  reason?: string,
 ) => {
   try {
     if (nextStatus === "approved") {
@@ -306,33 +306,42 @@ export const setClubApprovalStatus = async (
   updateClubApprovalStatus(clubId, nextStatus);
 };
 
-export const fetchAnnouncementBuckets =
-  async (): Promise<AnnouncementBuckets> => {
-    try {
-      const response = await api.get<AnnouncementItem[]>(
-        SU_ENDPOINTS.announcements,
-      );
-      if (Array.isArray(response.data)) {
-        announcementsStore = response.data;
-      }
-    } catch {
-      // backend not ready yet, continue with local mock store
+export const fetchAnnouncementBuckets = async (
+  suId: string,
+): Promise<AnnouncementBuckets> => {
+  try {
+    const response = await api.get<AnnouncementItem[]>(
+      SU_ENDPOINTS.suPosts(suId),
+    );
+    if (Array.isArray(response.data)) {
+      announcementsStore = response.data.map((post: any) => ({
+        id: post.id,
+        title: post.title,
+        description: post.content ?? "",
+        announceAt: post.publishedAt ?? post.createdAt,
+        links: post.links ?? [],
+        status: post.status?.toLowerCase() ?? "draft",
+      }));
     }
+  } catch {
+    // backend not ready yet, continue with local mock store
+  }
 
-    return getAnnouncementBuckets();
-  };
+  return getAnnouncementBuckets();
+};
 
 export const saveAnnouncementDraftAsync = async (
+  suId: string,
   input: AnnouncementDraftInput,
 ) => {
   try {
     if (input.id) {
-      await api.put(`${SU_ENDPOINTS.announcements}/${input.id}`, {
+      await api.put(SU_ENDPOINTS.suPost(suId, input.id), {
         ...input,
         status: "DRAFT",
       });
     } else {
-      await api.post(`${SU_ENDPOINTS.announcements}/draft`, {
+      await api.post(SU_ENDPOINTS.suPosts(suId), {
         ...input,
         status: "DRAFT",
       });
@@ -344,15 +353,18 @@ export const saveAnnouncementDraftAsync = async (
   saveAnnouncementDraft(input);
 };
 
-export const postAnnouncementAsync = async (input: AnnouncementDraftInput) => {
+export const postAnnouncementAsync = async (
+  suId: string,
+  input: AnnouncementDraftInput,
+) => {
   try {
     if (input.id) {
-      await api.put(`${SU_ENDPOINTS.announcements}/${input.id}`, {
+      await api.put(SU_ENDPOINTS.suPost(suId, input.id), {
         ...input,
         status: "SCHEDULED",
       });
     } else {
-      await api.post(SU_ENDPOINTS.announcements, {
+      await api.post(SU_ENDPOINTS.suPosts(suId), {
         ...input,
         status: "SCHEDULED",
       });
