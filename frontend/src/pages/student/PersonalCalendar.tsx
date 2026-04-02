@@ -121,7 +121,21 @@ function PersonalCalendar() {
     const isExisting = personalEvents.some((e) => e.id === event.id);
 
     if (isExisting) {
-      updateEvent.mutate({ id: String(event.id), body: toUpdateRequest(event) });
+      const original = personalEvents.find((e) => e.id === event.id);
+      const wasRecurring = !!original?.seriesId;
+      const nowRecurring = event.recurring ?? false;
+
+      if (!wasRecurring && nowRecurring) {
+        // Convert single event to recurring series:
+        // delete the original then create a fresh recurring series
+        deleteEvent.mutate(String(event.id), {
+          onSuccess: () => {
+            createEvent.mutate(toCreateRequest(event));
+          },
+        });
+      } else {
+        updateEvent.mutate({ id: String(event.id), body: toUpdateRequest(event) });
+      }
     } else {
       createEvent.mutate(toCreateRequest(event));
     }

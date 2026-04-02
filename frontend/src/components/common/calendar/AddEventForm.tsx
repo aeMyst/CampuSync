@@ -138,7 +138,9 @@ export default function AddEventForm({
       <div className="bg-card rounded-xl border border-university-accent/20 p-6 shadow-sm space-y-4">
         {/* Event Name */}
         <div
-            className={`group flex items-center gap-2 border-b-2 border-transparent hover:border-gray-200 focus-within:border-university-accent/50 transition-colors pb-1 ${errors.title ? "border-red-400" : ""}`}
+            className={`group flex items-center gap-2 border-b-2 border-transparent hover:border-gray-200 focus-within:border-university-accent/50 transition-colors pb-1 ${
+                errors.title ? "border-red-400" : ""
+            }`}
         >
           <Pencil className="h-4 w-4 shrink-0 text-gray-300 group-focus-within:text-university-accent transition-colors" />
           <Input
@@ -241,6 +243,14 @@ export default function AddEventForm({
           {/* Recurring */}
           <div className="space-y-1">
             <p className="text-sm font-semibold text-gray-900">Recurring</p>
+
+            {/* Warning when converting a single event to a recurring series */}
+            {initialEvent && !initialEvent.recurring && newEvent.recurring && (
+                <p className="text-xs text-amber-500 bg-amber-50 rounded-md px-2 py-1.5">
+                  ⚠ Enabling recurrence will replace this event with a new recurring series.
+                </p>
+            )}
+
             <div className="flex items-center gap-2 pt-1">
               <button
                   type="button"
