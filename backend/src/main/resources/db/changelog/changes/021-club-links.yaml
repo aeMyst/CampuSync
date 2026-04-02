@@ -1,10 +1,10 @@
 databaseChangeLog:
   - changeSet:
-      id: 021-su-links
+      id: 021-club-links
       author: campusync
       changes:
         - addColumn:
-            tableName: student_unions
+            tableName: clubs
             columns:
               - column:
                   name: discord_url
