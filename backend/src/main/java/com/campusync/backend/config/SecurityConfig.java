@@ -40,6 +40,9 @@ public class SecurityConfig {
                         "/api/auth/**",
                         "/api/health",
                         "/api/media/**",
+                        "/api/universities/initiate-request",
+                        "/api/universities/verify-email",
+                        "/api/universities/resend-otp",
                         "/swagger-ui/**",
                         "/v3/api-docs/**"
                     ).permitAll()
