@@ -10,6 +10,7 @@ export async function login(
   body: LoginUserRequest
 ): Promise<LoginUserResponse> {
   const { data } = await api.post<LoginUserResponse>("/auth/login", body);
+  console.log("test");
   return data;
 }
 

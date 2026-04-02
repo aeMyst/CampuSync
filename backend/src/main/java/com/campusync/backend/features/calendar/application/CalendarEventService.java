@@ -225,8 +225,15 @@ public class CalendarEventService {
                 String baseUid = rawEvent.get("UID");
                 String rrule = rawEvent.get("RRULE");
 
-                OffsetDateTime baseStartAt = parseIcsDateTime(rawEvent.get("DTSTART"));
-                OffsetDateTime baseEndAt = parseIcsDateTime(rawEvent.get("DTEND"));
+                // TZID-aware datetime parsing
+                OffsetDateTime baseStartAt = parseIcsDateTime(
+                        rawEvent.get("DTSTART"),
+                        rawEvent.get("DTSTART_TZID")
+                );
+                OffsetDateTime baseEndAt = parseIcsDateTime(
+                        rawEvent.get("DTEND"),
+                        rawEvent.get("DTEND_TZID")
+                );
 
                 if (baseStartAt == null) {
                     continue;
@@ -305,7 +312,7 @@ public class CalendarEventService {
 
             return importedCount;
         } catch (Exception exception) {
-            throw new IllegalArgumentException("Failed to parse ICS file");
+            throw new IllegalArgumentException("Failed to parse ICS file: " + exception.getMessage());
         }
     }
 
@@ -341,6 +348,8 @@ public class CalendarEventService {
         }
     }
 
+    // ── ICS parsing ────────────────────────────────────────────────────────
+
     private List<Map<String, String>> parseIcsEvents(String content) {
         List<String> lines = unfoldLines(content);
         List<Map<String, String>> events = new ArrayList<>();
@@ -373,9 +382,26 @@ public class CalendarEventService {
             String rawKey = line.substring(0, colonIndex).trim();
             String value = line.substring(colonIndex + 1).trim();
 
-            String key = rawKey.contains(";")
-                    ? rawKey.substring(0, rawKey.indexOf(';'))
-                    : rawKey;
+            // Split base key from parameters e.g. DTSTART;TZID=America/Denver
+            String key;
+            String tzid = null;
+
+            if (rawKey.contains(";")) {
+                key = rawKey.substring(0, rawKey.indexOf(';'));
+                String paramsPart = rawKey.substring(rawKey.indexOf(';') + 1);
+                for (String param : paramsPart.split(";")) {
+                    if (param.toUpperCase().startsWith("TZID=")) {
+                        tzid = param.substring(5).trim();
+                    }
+                }
+            } else {
+                key = rawKey;
+            }
+
+            // Store TZID under a companion key so parseIcsDateTime can use it
+            if (tzid != null) {
+                currentEvent.put(key + "_TZID", tzid);
+            }
 
             currentEvent.merge(
                     key,
@@ -418,31 +444,52 @@ public class CalendarEventService {
                 .replace("\\\\", "\\");
     }
 
+    // Overload without TZID for internal use (e.g. UNTIL in RRULE)
     private OffsetDateTime parseIcsDateTime(String value) {
+        return parseIcsDateTime(value, null);
+    }
+
+    private OffsetDateTime parseIcsDateTime(String value, String tzid) {
         if (value == null || value.isBlank()) {
             return null;
         }
 
         try {
+            // All-day date: 20260311
             if (value.matches("^\\d{8}$")) {
                 LocalDate localDate = LocalDate.parse(value, DateTimeFormatter.BASIC_ISO_DATE);
-                return localDate.atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();
+                ZoneId zone = resolveZone(tzid);
+                return localDate.atStartOfDay(zone).toOffsetDateTime();
             }
 
+            // UTC datetime: 20260311T153000Z
             if (value.endsWith("Z")) {
                 DateTimeFormatter utcFormatter = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmssX");
                 return OffsetDateTime.parse(value, utcFormatter);
             }
 
+            // Local datetime — use TZID if present, otherwise fall back to system default
             LocalDateTime localDateTime = LocalDateTime.parse(
                     value,
                     DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss")
             );
+            ZoneId zone = resolveZone(tzid);
+            return localDateTime.atZone(zone).toOffsetDateTime();
 
-            return localDateTime.atZone(ZoneId.systemDefault()).toOffsetDateTime();
         } catch (Exception exception) {
             return null;
         }
+    }
+
+    private ZoneId resolveZone(String tzid) {
+        if (tzid != null && !tzid.isBlank()) {
+            try {
+                return ZoneId.of(tzid);
+            } catch (Exception ignored) {
+                // Unknown TZID — fall back to system default
+            }
+        }
+        return ZoneId.systemDefault();
     }
 
     private List<OccurrenceWindow> expandOccurrences(
