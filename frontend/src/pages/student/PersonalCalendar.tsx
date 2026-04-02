@@ -12,12 +12,14 @@ import {
   useCreateEvent,
   useUpdateEvent,
   useDeleteEvent,
+  useDeleteSeries,
 } from "@/hooks/calendar/useCalendarMutations";
 import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
 
 function toCreateRequest(event: CalendarEvent): CreateEventRequest {
   return {
     title: event.title,
+    location: undefined,
     description: event.desc,
     startAt: event.start.toISOString(),
     endAt: event.end.toISOString(),
@@ -28,6 +30,7 @@ function toCreateRequest(event: CalendarEvent): CreateEventRequest {
 function toUpdateRequest(event: CalendarEvent): UpdateEventRequest {
   return {
     title: event.title,
+    location: undefined,
     description: event.desc,
     startAt: event.start.toISOString(),
     endAt: event.end.toISOString(),
@@ -45,11 +48,15 @@ function PersonalCalendar() {
   const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>([]);
   const [sideTab, setSideTab] = useState<"Events" | "Add" | "Upload">("Events");
 
+  // Recurring delete confirmation
+  const [deleteTarget, setDeleteTarget] = useState<CalendarEvent | null>(null);
+
   const { data: personalEvents = [], isLoading, isError } = useCalendarEvents();
 
   const createEvent = useCreateEvent();
   const updateEvent = useUpdateEvent();
   const deleteEvent = useDeleteEvent();
+  const deleteSeries = useDeleteSeries();
 
   const now = new Date();
   const oneWeekFromNow = new Date();
@@ -63,14 +70,8 @@ function PersonalCalendar() {
       (e) => e.start.toDateString() === selectedDate.toDateString(),
   );
 
-  // ── Handlers ───────────────────────────────────────────────────────────
   const handleSelectEvent = (event: CalendarEvent) => {
     setSelectedCalendarEvent(event);
-  };
-
-  const handleDeleteEvent = (id: string | number) => {
-    deleteEvent.mutate(Number(id));
-    setSelectedCalendarEvent(null);
   };
 
   const handleEditEvent = (event: CalendarEvent) => {
@@ -79,11 +80,34 @@ function PersonalCalendar() {
     setSideTab("Add");
   };
 
+  // If recurring, show the confirmation popup — otherwise delete immediately
+  const handleDeleteEvent = (event: CalendarEvent) => {
+    if (event.seriesId) {
+      setSelectedCalendarEvent(null);
+      setDeleteTarget(event);
+    } else {
+      deleteEvent.mutate(String(event.id));
+      setSelectedCalendarEvent(null);
+    }
+  };
+
+  const handleConfirmDeleteOne = () => {
+    if (!deleteTarget) return;
+    deleteEvent.mutate(String(deleteTarget.id));
+    setDeleteTarget(null);
+  };
+
+  const handleConfirmDeleteSeries = () => {
+    if (!deleteTarget) return;
+    deleteSeries.mutate(String(deleteTarget.id));
+    setDeleteTarget(null);
+  };
+
   const commitEvent = (event: CalendarEvent) => {
     const isExisting = personalEvents.some((e) => e.id === event.id);
 
     if (isExisting) {
-      updateEvent.mutate({ id: Number(event.id), body: toUpdateRequest(event) });
+      updateEvent.mutate({ id: String(event.id), body: toUpdateRequest(event) });
     } else {
       createEvent.mutate(toCreateRequest(event));
     }
@@ -104,7 +128,6 @@ function PersonalCalendar() {
     }
   };
 
-  // Render
   return (
       <div className="p-4 space-y-4">
         <div className="flex items-center justify-between">
@@ -162,6 +185,41 @@ function PersonalCalendar() {
             </div>
         )}
 
+        {/* Recurring delete confirmation popup */}
+        {deleteTarget && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+              <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
+                <h2 className="text-lg font-bold text-gray-800">Delete Recurring Event</h2>
+                <p className="text-sm text-gray-600">
+                  <span className="font-medium">{deleteTarget.title}</span> is part of a
+                  recurring series. What would you like to delete?
+                </p>
+                <div className="flex flex-col gap-2">
+                  <button
+                      onClick={handleConfirmDeleteOne}
+                      disabled={deleteEvent.isPending || deleteSeries.isPending}
+                      className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
+                  >
+                    Delete This Event Only
+                  </button>
+                  <button
+                      onClick={handleConfirmDeleteSeries}
+                      disabled={deleteEvent.isPending || deleteSeries.isPending}
+                      className="w-full py-2 bg-red-400 text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
+                  >
+                    Delete All Events in Series
+                  </button>
+                  <button
+                      onClick={() => setDeleteTarget(null)}
+                      className="w-full py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+        )}
+
         <div className="flex flex-col lg:flex-row gap-6">
           <div className="flex-1">
             <InteractiveCalendar
@@ -186,6 +244,9 @@ function PersonalCalendar() {
                     {selectedCalendarEvent.desc && (
                         <p className="mt-2 text-sm">{selectedCalendarEvent.desc}</p>
                     )}
+                    {selectedCalendarEvent.seriesId && (
+                        <p className="mt-1 text-xs text-university-accent">↻ Recurring event</p>
+                    )}
                     <div className="mt-4 flex gap-2">
                       <button
                           onClick={() => setSelectedCalendarEvent(null)}
@@ -200,11 +261,11 @@ function PersonalCalendar() {
                         Edit
                       </button>
                       <button
-                          onClick={() => handleDeleteEvent(selectedCalendarEvent.id)}
-                          disabled={deleteEvent.isPending}
+                          onClick={() => handleDeleteEvent(selectedCalendarEvent)}
+                          disabled={deleteEvent.isPending || deleteSeries.isPending}
                           className="px-3 py-1 bg-red-400 text-white text-sm rounded cursor-pointer disabled:opacity-60"
                       >
-                        {deleteEvent.isPending ? "Deleting…" : "Delete"}
+                        Delete
                       </button>
                     </div>
                   </div>

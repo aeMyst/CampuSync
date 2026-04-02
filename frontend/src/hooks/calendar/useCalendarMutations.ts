@@ -30,7 +30,7 @@ export function useCreateEvent() {
 export function useUpdateEvent() {
     const invalidate = useInvalidateCalendar();
     return useMutation({
-        mutationFn: ({ id, body }: { id: number; body: UpdateEventRequest }) =>
+        mutationFn: ({ id, body }: { id: string; body: UpdateEventRequest }) =>
             updateCalendarEvent(id, body),
         onSuccess: invalidate,
     });
@@ -39,7 +39,7 @@ export function useUpdateEvent() {
 export function useUpdateSeries() {
     const invalidate = useInvalidateCalendar();
     return useMutation({
-        mutationFn: ({ id, body }: { id: number; body: UpdateSeriesRequest }) =>
+        mutationFn: ({ id, body }: { id: string; body: UpdateSeriesRequest }) =>
             updateCalendarSeries(id, body),
         onSuccess: invalidate,
     });
@@ -48,7 +48,7 @@ export function useUpdateSeries() {
 export function useDeleteEvent() {
     const invalidate = useInvalidateCalendar();
     return useMutation({
-        mutationFn: (id: number) => deleteCalendarEvent(id),
+        mutationFn: (id: string) => deleteCalendarEvent(id),
         onSuccess: invalidate,
     });
 }
@@ -56,7 +56,7 @@ export function useDeleteEvent() {
 export function useDeleteSeries() {
     const invalidate = useInvalidateCalendar();
     return useMutation({
-        mutationFn: (id: number) => deleteCalendarSeries(id),
+        mutationFn: (id: string) => deleteCalendarSeries(id),
         onSuccess: invalidate,
     });
 }

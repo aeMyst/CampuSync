@@ -17,6 +17,7 @@ export interface CalendarEvent {
   tags?: Tag[];
   color?: string;
   type?: string;
+  seriesId?: string;
 }
 
 const eventStyleGetter = (event: CalendarEvent) => {

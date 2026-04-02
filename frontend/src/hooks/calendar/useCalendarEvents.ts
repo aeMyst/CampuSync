@@ -3,14 +3,11 @@ import { getCalendarEvents } from "@/api/calendar/calendarApi";
 import type { CalendarEvent as UICalendarEvent } from "@/components/common/calendar/InteractiveCalendar";
 import type { GetEventsParams } from "@/types/calendar";
 
-// Query key factory
 export const calendarKeys = {
     all: ["calendar", "events"] as const,
     filtered: (params: GetEventsParams) => [...calendarKeys.all, params] as const,
 };
 
-// useCalendarEvents
-// Fetches events and converts ISO strings → Date objects to match UI shape.
 export function useCalendarEvents(params?: GetEventsParams) {
     return useQuery({
         queryKey: params ? calendarKeys.filtered(params) : calendarKeys.all,
@@ -24,8 +21,9 @@ export function useCalendarEvents(params?: GetEventsParams) {
                 start: new Date(e.startAt),
                 end: new Date(e.endAt),
                 color: e.color,
+                seriesId: e.recurrenceGroupId ?? undefined,
             }));
         },
-        staleTime: 1000 * 60 * 2, // 2 min
+        staleTime: 1000 * 60 * 2,
     });
 }

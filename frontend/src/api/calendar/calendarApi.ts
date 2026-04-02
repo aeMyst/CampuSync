@@ -9,7 +9,6 @@ import type {
     UpdateSeriesRequest,
 } from "@/types/calendar";
 
-// GET /api/calendar/events
 export async function getCalendarEvents(
     params?: GetEventsParams,
 ): Promise<GetEventsResponse> {
@@ -19,7 +18,6 @@ export async function getCalendarEvents(
     return data;
 }
 
-// POST /api/calendar/events
 export async function createCalendarEvent(
     body: CreateEventRequest,
 ): Promise<CreateEventResponse> {
@@ -30,7 +28,6 @@ export async function createCalendarEvent(
     return data;
 }
 
-// POST /api/calendar/events/import
 export async function importIcsFile(file: File): Promise<CreateEventResponse[]> {
     const form = new FormData();
     form.append("file", file);
@@ -41,9 +38,8 @@ export async function importIcsFile(file: File): Promise<CreateEventResponse[]> 
     return data;
 }
 
-// PUT /api/calendar/events/:id
 export async function updateCalendarEvent(
-    id: number,
+    id: string,
     body: UpdateEventRequest,
 ): Promise<UpdateEventResponse> {
     const { data } = await client.put<UpdateEventResponse>(
@@ -53,9 +49,8 @@ export async function updateCalendarEvent(
     return data;
 }
 
-// PUT /api/calendar/events/:id/series
 export async function updateCalendarSeries(
-    id: number,
+    id: string,
     body: UpdateSeriesRequest,
 ): Promise<UpdateEventResponse> {
     const { data } = await client.put<UpdateEventResponse>(
@@ -65,12 +60,10 @@ export async function updateCalendarSeries(
     return data;
 }
 
-//  DELETE /api/calendar/events/:id
-export async function deleteCalendarEvent(id: number): Promise<void> {
+export async function deleteCalendarEvent(id: string): Promise<void> {
     await client.delete(`/calendar/events/${id}`);
 }
 
-//  DELETE /api/calendar/events/:id/series
-export async function deleteCalendarSeries(id: number): Promise<void> {
+export async function deleteCalendarSeries(id: string): Promise<void> {
     await client.delete(`/calendar/events/${id}/series`);
 }
