@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
@@ -61,6 +61,8 @@ function PersonalCalendar() {
   const [sideTab, setSideTab] = useState<"Events" | "Add" | "Upload">("Events");
   const [deleteTarget, setDeleteTarget] = useState<CalendarEvent | null>(null);
 
+  const addFormRef = useRef<HTMLDivElement>(null);
+
   const { data: personalEvents = [], isLoading, isError } = useCalendarEvents();
 
   const createEvent = useCreateEvent();
@@ -88,6 +90,9 @@ function PersonalCalendar() {
     setSelectedCalendarEvent(null);
     setEditingEvent(event);
     setSideTab("Add");
+    setTimeout(() => {
+      addFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
   };
 
   const handleDeleteEvent = (event: CalendarEvent) => {
@@ -312,6 +317,7 @@ function PersonalCalendar() {
 
           {/* Sidebar */}
           <div className="w-full lg:w-72 lg:flex-shrink-0 flex flex-col">
+            {/* Tabs */}
             <div className="flex rounded-lg border overflow-hidden text-sm mb-3 flex-shrink-0">
               {(["Events", "Add", "Upload"] as const).map((tab) => (
                   <button
@@ -331,6 +337,7 @@ function PersonalCalendar() {
               ))}
             </div>
 
+            {/* Events Tab */}
             {sideTab === "Events" && (
                 <div className="flex flex-col h-64 lg:h-[600px]">
                   <div className="flex items-center justify-between mb-2 flex-shrink-0">
@@ -359,15 +366,19 @@ function PersonalCalendar() {
                 </div>
             )}
 
+            {/* Add / Edit Form */}
             {sideTab === "Add" && (
-                <AddEventForm
-                    key={editingEvent ? String(editingEvent.id) : "new"}
-                    initialEvent={editingEvent ?? undefined}
-                    onSave={handleSaveEvent}
-                    onCancel={() => { setEditingEvent(null); setSideTab("Events"); }}
-                />
+                <div ref={addFormRef}>
+                  <AddEventForm
+                      key={editingEvent ? String(editingEvent.id) : "new"}
+                      initialEvent={editingEvent ?? undefined}
+                      onSave={handleSaveEvent}
+                      onCancel={() => { setEditingEvent(null); setSideTab("Events"); }}
+                  />
+                </div>
             )}
 
+            {/* ICS Upload */}
             {sideTab === "Upload" && <UploadSchedule />}
           </div>
         </div>
