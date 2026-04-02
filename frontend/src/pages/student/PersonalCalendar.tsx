@@ -316,7 +316,10 @@ function PersonalCalendar() {
               {(["Events", "Add", "Upload"] as const).map((tab) => (
                   <button
                       key={tab}
-                      onClick={() => setSideTab(tab)}
+                      onClick={() => {
+                        if (tab === "Add") setEditingEvent(null);
+                        setSideTab(tab);
+                      }}
                       className={`flex-1 py-1.5 font-medium transition-colors ${
                           sideTab === tab
                               ? "bg-university-accent text-white"
@@ -358,6 +361,7 @@ function PersonalCalendar() {
 
             {sideTab === "Add" && (
                 <AddEventForm
+                    key={editingEvent ? String(editingEvent.id) : "new"}
                     initialEvent={editingEvent ?? undefined}
                     onSave={handleSaveEvent}
                     onCancel={() => { setEditingEvent(null); setSideTab("Events"); }}
