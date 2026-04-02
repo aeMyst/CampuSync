@@ -92,7 +92,7 @@ function PersonalCalendar() {
       {/* Overlap warning popup */}
       {pendingEvent && overlappingEvents.length > 0 && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
+          <div className="bg-white rounded-xl p-6 w-96 shadow-lg space-y-3">
             <h2 className="text-lg font-bold text-red-500">
               ⚠ Scheduling Conflict
             </h2>
@@ -146,7 +146,7 @@ function PersonalCalendar() {
         </div>
       )}
 
-      <div className="flex flex-col lg:flex-row gap-6">
+      <div className="flex gap-6">
         <div className="flex-1">
           <InteractiveCalendar
             value={selectedDate}
@@ -161,7 +161,7 @@ function PersonalCalendar() {
           {/* Event detail popup */}
           {selectedCalendarEvent && (
             <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-              <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg">
+              <div className="bg-white rounded-xl p-6 w-96 shadow-lg">
                 <h2 className="text-lg font-bold mb-2">
                   {selectedCalendarEvent.title}
                 </h2>
@@ -225,7 +225,7 @@ function PersonalCalendar() {
         </div>
 
         {/* Scrollable Content on right side */}
-        <div className="w-full lg:w-72 lg:flex-shrink-0 flex flex-col">
+        <div className="w-72 flex-shrink-0 flex flex-col">
           {/* Tabs */}
           <div className="flex rounded-lg border overflow-hidden text-sm mb-3 flex-shrink-0">
             {(["Events", "Add", "Upload"] as const).map((tab) => (
@@ -246,7 +246,7 @@ function PersonalCalendar() {
           {/* Events Tab */}
 
           {sideTab === "Events" && (
-            <div className="flex flex-col h-64 lg:h-[600px]">
+            <div className="flex flex-col h-[600px]">
               <div className="flex items-center justify-between mb-2 flex-shrink-0">
                 <h2 className="font-semibold">Upcoming this Week</h2>
                 <span className="text-xs text-gray-400">
@@ -254,21 +254,19 @@ function PersonalCalendar() {
                   {upcomingEvents.length !== 1 ? "s" : ""}
                 </span>
               </div>
-              <div className="flex-1 overflow-y-auto pr-1">
+              <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                 {upcomingEvents.length === 0 ? (
                   <p className="text-sm text-gray-500">
                     No events in the next 7 days.
                   </p>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-                    {upcomingEvents.map((e) => (
-                      <EventCard
-                        key={e.id}
-                        event={e}
-                        onAddToCalendar={() => {}}
-                      />
-                    ))}
-                  </div>
+                  upcomingEvents.map((e) => (
+                    <EventCard
+                      key={e.id}
+                      event={e}
+                      onAddToCalendar={() => {}}
+                    />
+                  ))
                 )}
               </div>
             </div>
