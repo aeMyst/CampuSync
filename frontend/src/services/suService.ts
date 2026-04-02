@@ -13,6 +13,7 @@ const SU_ENDPOINTS = {
   clubApprove: (id: string) => `/clubs/${id}/approve`,
   clubDeny: (id: string) => `/clubs/${id}/deny`,
   announcements: "/su/announcements", // ?? still need to connect to backend endpoint
+  clubSummary: "/su/clubs/summary", // also dk what this one is connected to
 };
 
 const initialClubApprovals: ClubApprovalItem[] = [
@@ -281,9 +282,13 @@ export const setClubApprovalStatus = async (
   nextStatus: "approved" | "pending" | "rejected",
 ) => {
   try {
-    await api.patch(`${SU_ENDPOINTS.clubApprovals}/${clubId}`, {
-      status: mapNextStatusToBackendStatus(nextStatus),
-    });
+    if (nextStatus === "approved") {
+      await api.patch(`/clubs/${clubId}/approve`);
+    } else if (nextStatus === "rejected") {
+      await api.patch(`/clubs/${clubId}/deny`, {
+        reason: reason ?? "Denied by SU",
+      });
+    }
   } catch {
     // backend not ready yet, continue with local mock update
   }
