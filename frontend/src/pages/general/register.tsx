@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { useAuth } from "@/context/AuthContext";
 import { getApiErrorMessage } from "@/lib/apiErrorMessage";
+import { UserRole } from "@/types/user";
 
 import campusyncLogo from "@/assets/campusync-logo.svg";
 import faqIcon from "@/assets/info.svg";
@@ -28,6 +29,7 @@ const universities = [
 	{ value: "ubc", label: "University of British Columbia", domain: "@ubc.ca" },
 ];
 
+// TODO: remove hard coded values and adjust code to accommodate admin changes
 const headerNavButtonClassName =
 	"h-12 rounded-xl border-2 border-university-accent bg-white px-7 font-bold text-university-accent hover:bg-[#fff5f5]";
 
@@ -55,8 +57,9 @@ export default function Register() {
 	}, [selectedUniversity]);
 
 	const fullEmail = useMemo(() => {
-		const local = emailPrefix.trim();
-		return `${local}${selectedDomain}`.toLowerCase();
+		const local = emailPrefix.trim().toLowerCase();
+		const domain = selectedDomain.toLowerCase();
+		return local ? `${local}${domain}` : "";
 	}, [emailPrefix, selectedDomain]);
 
 	const clearSubmitError = () => setSubmitError(null);
@@ -65,6 +68,18 @@ export default function Register() {
 		e.preventDefault();
 		setSubmitError(null);
 
+		if (!firstName.trim()) {
+			setSubmitError("Please enter your first name.");
+			return;
+		}
+		if (!fullEmail) {
+			setSubmitError("Please enter your student email.");
+			return;
+		}
+		if (password.length < 8) {
+			setSubmitError("Password must be at least 8 characters.");
+			return;
+		}
 		if (password !== confirmPassword) {
 			setSubmitError("Passwords do not match.");
 			return;
@@ -72,13 +87,17 @@ export default function Register() {
 
 		setIsSubmitting(true);
 		try {
-			await register({
+			const profile = await register({
 				firstName: firstName.trim(),
-				lastName: lastName.trim() || undefined,
+				lastName: lastName.trim() || null,
 				email: fullEmail,
 				password,
 			});
-			navigate("/student/following");
+			navigate(
+				profile.role === UserRole.ADMIN
+					? "/admin/dashboard"
+					: "/student/following"
+			);
 		} catch (err) {
 			setSubmitError(getApiErrorMessage(err));
 		} finally {
@@ -111,7 +130,7 @@ export default function Register() {
 							<div className="mb-8 flex justify-center">
 								<img
 									src={campusyncLogo}
-                                    alt="Campusync Logo"
+									alt="Campusync Logo"
 									className="h-38 sm:h-48 md:h-62"
 								/>
 							</div>

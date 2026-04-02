@@ -1,9 +1,8 @@
 import logoSrc from "@/assets/campusync-logo.svg";
+import { useAuth } from "@/context/AuthContext";
 import { Link, useLocation } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-
-import { useAuth } from "@/context/AuthContext";
 
 const navLinks = [
   { label: "Dashboard", path: "/admin/dashboard" },
@@ -33,7 +32,6 @@ export default function AdminTopNav() {
   const handleAdminClick = () => {
     if (isConfirming) {
       logout();
-      setIsConfirming(false);
     } else {
       setIsConfirming(true);
     }

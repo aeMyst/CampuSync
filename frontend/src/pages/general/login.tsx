@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { getLoginErrorMessage } from "@/lib/apiErrorMessage";
+import { UserRole } from "@/types/user";
 
 import aboutIcon from "@/assets/book_open.svg";
 import campusyncLogo from "@/assets/campusync-logo.svg";
@@ -33,8 +34,12 @@ export default function Login() {
 		setSubmitError(null);
 		setIsSubmitting(true);
 		try {
-			await login({ email, password });
-			navigate("/student/following");
+			const profile = await login({ email, password });
+			navigate(
+				profile.role === UserRole.ADMIN
+					? "/admin/dashboard"
+					: "/student/following"
+			);
 		} catch (err) {
 			setSubmitError(getLoginErrorMessage(err));
 		} finally {

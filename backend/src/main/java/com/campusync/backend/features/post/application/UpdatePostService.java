@@ -86,6 +86,7 @@ public class UpdatePostService {
         if (request.recurrenceType() != null) post.setRecurrenceType(request.recurrenceType());
         if (request.recurrenceInterval() != null) post.setRecurrenceInterval(request.recurrenceInterval());
         if (request.recurrenceEndAt() != null) post.setRecurrenceEndAt(request.recurrenceEndAt());
+        if (request.eventDate() != null) post.setEventDate(request.eventDate());
         post.setUpdatedAt(LocalDateTime.now());
     }
 
