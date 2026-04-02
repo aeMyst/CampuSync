@@ -8,9 +8,9 @@ public record GetEventResponse(
         UUID calendarId,
         String title,
         String location,
+        String description,
         OffsetDateTime startAt,
         OffsetDateTime endAt,
         boolean isRecurring,
         String recurrenceGroupId
-) {
-}
+) {}

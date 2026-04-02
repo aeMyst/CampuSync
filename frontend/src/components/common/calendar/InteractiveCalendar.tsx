@@ -13,6 +13,7 @@ export interface CalendarEvent {
   title: string;
   start: Date;
   end: Date;
+  location?: string;
   desc?: string;
   tags?: Tag[];
   color?: string;

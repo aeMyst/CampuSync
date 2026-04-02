@@ -332,6 +332,7 @@ public class CalendarEventService {
                 event.getCalendar().getCalendarId(),
                 event.getTitle(),
                 event.getLocation(),
+                event.getDescription(),
                 event.getStartAt(),
                 event.getEndAt(),
                 event.isRecurring(),

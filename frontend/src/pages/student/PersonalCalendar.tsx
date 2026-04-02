@@ -19,7 +19,7 @@ import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
 function toCreateRequest(event: CalendarEvent): CreateEventRequest {
   return {
     title: event.title,
-    location: undefined,
+    location: event.location,
     description: event.desc,
     startAt: event.start.toISOString(),
     endAt: event.end.toISOString(),
@@ -30,7 +30,7 @@ function toCreateRequest(event: CalendarEvent): CreateEventRequest {
 function toUpdateRequest(event: CalendarEvent): UpdateEventRequest {
   return {
     title: event.title,
-    location: undefined,
+    location: event.location,
     description: event.desc,
     startAt: event.start.toISOString(),
     endAt: event.end.toISOString(),
@@ -47,8 +47,6 @@ function PersonalCalendar() {
   const [pendingEvent, setPendingEvent] = useState<CalendarEvent | null>(null);
   const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>([]);
   const [sideTab, setSideTab] = useState<"Events" | "Add" | "Upload">("Events");
-
-  // Recurring delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<CalendarEvent | null>(null);
 
   const { data: personalEvents = [], isLoading, isError } = useCalendarEvents();
@@ -80,7 +78,6 @@ function PersonalCalendar() {
     setSideTab("Add");
   };
 
-  // If recurring, show the confirmation popup — otherwise delete immediately
   const handleDeleteEvent = (event: CalendarEvent) => {
     if (event.seriesId) {
       setSelectedCalendarEvent(null);
@@ -241,6 +238,11 @@ function PersonalCalendar() {
                       {selectedCalendarEvent.start.toLocaleString()} -{" "}
                       {selectedCalendarEvent.end.toLocaleString()}
                     </p>
+                    {selectedCalendarEvent.location && (
+                        <p className="mt-1 text-sm text-gray-500">
+                          📍 {selectedCalendarEvent.location}
+                        </p>
+                    )}
                     {selectedCalendarEvent.desc && (
                         <p className="mt-2 text-sm">{selectedCalendarEvent.desc}</p>
                     )}

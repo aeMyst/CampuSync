@@ -18,6 +18,7 @@ export function useCalendarEvents(params?: GetEventsParams) {
                 id: e.eventId,
                 title: e.title,
                 desc: e.description,
+                location: e.location,
                 start: new Date(e.startAt),
                 end: new Date(e.endAt),
                 color: e.color,
