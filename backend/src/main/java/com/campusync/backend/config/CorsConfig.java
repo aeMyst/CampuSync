@@ -21,11 +21,11 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class CorsConfig {
 
-      private static final List<String> DEFAULT_DEV_ORIGINS = List.of(
-            "http://localhost:5173",
-            "http://localhost:5174",
-            "http://127.0.0.1:5173",
-            "http://127.0.0.1:5174"); // could remove 5174, just make sure to only have either docker running or vite running, not both
+    private static final List<String> DEFAULT_DEV_ORIGINS = List.of(
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174"); // could remove 5174, just make sure to only have either docker running or vite running, not both
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(

@@ -29,7 +29,7 @@ jwt:
 
 # CORS is configured in CorsConfig.java (reads CORS_ALLOWED_ORIGINS and merges default local vite origins)
 # moved it out of YAML because list binding from ${CORS_ALLOWED_ORIGINS} led to missing CORS headers when the env looked correct
-# left this commented for reference
+# left the code here commented for reference
 # cors:
 #   allowed-origins: ${CORS_ALLOWED_ORIGINS}
 
