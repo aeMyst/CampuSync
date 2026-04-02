@@ -9,9 +9,10 @@ import {
 import api from "@/api/client";
 
 const SU_ENDPOINTS = {
-  clubApprovals: "/su/clubs/approvals",
-  clubSummary: "/su/clubs/summary",
-  announcements: "/su/announcements",
+  clubApprovals: "/clubs", // GET /api/clubs
+  clubApprove: (id: string) => `/clubs/${id}/approve`,
+  clubDeny: (id: string) => `/clubs/${id}/deny`,
+  announcements: "/su/announcements", // ?? still need to connect to backend endpoint
 };
 
 const initialClubApprovals: ClubApprovalItem[] = [
@@ -24,7 +25,11 @@ const initialClubApprovals: ClubApprovalItem[] = [
     socialLinks: [
       { id: "discord", label: "Discord", value: "discord.gg/oshawoot" },
       { id: "email", label: "Email", value: "oshawoot@campusync.ca" },
-      { id: "linkedin", label: "LinkedIn", value: "linkedin.com/company/oshawoot" },
+      {
+        id: "linkedin",
+        label: "LinkedIn",
+        value: "linkedin.com/company/oshawoot",
+      },
     ],
     approvalStatus: "approved",
     lifecycleStatus: "active",
@@ -33,12 +38,17 @@ const initialClubApprovals: ClubApprovalItem[] = [
     id: "club-2",
     name: "Eevee Enthusiasts",
     acronym: "EVE",
-    description: "A fun community for students who love Eevee and its evolutions.",
+    description:
+      "A fun community for students who love Eevee and its evolutions.",
     categories: ["Gaming", "Social"],
     socialLinks: [
       { id: "discord", label: "Discord", value: "discord.gg/eevee" },
       { id: "email", label: "Email", value: "eevee@campusync.ca" },
-      { id: "linkedin", label: "LinkedIn", value: "linkedin.com/company/eevee" },
+      {
+        id: "linkedin",
+        label: "LinkedIn",
+        value: "linkedin.com/company/eevee",
+      },
     ],
     approvalStatus: "pending",
     lifecycleStatus: "active",
@@ -52,7 +62,11 @@ const initialClubApprovals: ClubApprovalItem[] = [
     socialLinks: [
       { id: "discord", label: "Discord", value: "discord.gg/piplup" },
       { id: "email", label: "Email", value: "piplup@campusync.ca" },
-      { id: "linkedin", label: "LinkedIn", value: "linkedin.com/company/piplup" },
+      {
+        id: "linkedin",
+        label: "LinkedIn",
+        value: "linkedin.com/company/piplup",
+      },
     ],
     approvalStatus: "rejected",
     lifecycleStatus: "active",
@@ -66,7 +80,11 @@ const initialClubApprovals: ClubApprovalItem[] = [
     socialLinks: [
       { id: "discord", label: "Discord", value: "discord.gg/tandemaus" },
       { id: "email", label: "Email", value: "tandemaus@campusync.ca" },
-      { id: "linkedin", label: "LinkedIn", value: "linkedin.com/company/tandemaus" },
+      {
+        id: "linkedin",
+        label: "LinkedIn",
+        value: "linkedin.com/company/tandemaus",
+      },
     ],
     approvalStatus: "approved",
     lifecycleStatus: "deactivated",
@@ -79,17 +97,21 @@ export const getClubApprovals = () => [...clubApprovalsStore];
 
 export const getClubSummary = (): ClubApprovalSummary => ({
   totalClubs: clubApprovalsStore.length,
-  pendingRequests: clubApprovalsStore.filter((club) => club.approvalStatus === "pending").length,
+  pendingRequests: clubApprovalsStore.filter(
+    (club) => club.approvalStatus === "pending",
+  ).length,
 });
 
 export const filterClubApprovals = (
   clubs: ClubApprovalItem[],
-  filter: ClubFilter
+  filter: ClubFilter,
 ): ClubApprovalItem[] => {
   switch (filter) {
     case "approved":
       return clubs.filter(
-        (club) => club.approvalStatus === "approved" && club.lifecycleStatus === "active"
+        (club) =>
+          club.approvalStatus === "approved" &&
+          club.lifecycleStatus === "active",
       );
     case "pending":
       return clubs.filter((club) => club.approvalStatus === "pending");
@@ -104,10 +126,10 @@ export const filterClubApprovals = (
 
 export const updateClubApprovalStatus = (
   clubId: string,
-  nextStatus: "approved" | "pending" | "rejected"
+  nextStatus: "approved" | "pending" | "rejected",
 ) => {
   clubApprovalsStore = clubApprovalsStore.map((club) =>
-    club.id === clubId ? { ...club, approvalStatus: nextStatus } : club
+    club.id === clubId ? { ...club, approvalStatus: nextStatus } : club,
   );
 };
 
@@ -124,7 +146,8 @@ const initialAnnouncements: AnnouncementItem[] = [
   {
     id: "announcement-2",
     title: "Exam Relief Week",
-    description: "Join wellness booths and free snack stations during exam week.",
+    description:
+      "Join wellness booths and free snack stations during exam week.",
     announceAt: "2026-02-05T08:30",
     links: ["https://campusync.su/events/exam-relief"],
     status: "published",
@@ -144,21 +167,27 @@ let announcementsStore = [...initialAnnouncements];
 const byAnnounceAtDesc = (a: AnnouncementItem, b: AnnouncementItem) =>
   new Date(b.announceAt).getTime() - new Date(a.announceAt).getTime();
 
-const bucketAnnouncements = (items: AnnouncementItem[]): AnnouncementBuckets => {
+const bucketAnnouncements = (
+  items: AnnouncementItem[],
+): AnnouncementBuckets => {
   const current = items
     .filter((announcement) => announcement.status === "scheduled")
     .sort(byAnnounceAtDesc);
 
   const past = items
-    .filter((announcement) =>
-      announcement.status === "published" || announcement.status === "expired"
+    .filter(
+      (announcement) =>
+        announcement.status === "published" ||
+        announcement.status === "expired",
     )
     .sort(byAnnounceAtDesc);
 
   return { current, past };
 };
 
-const mapNextStatusToBackendStatus = (status: "approved" | "pending" | "rejected") => {
+const mapNextStatusToBackendStatus = (
+  status: "approved" | "pending" | "rejected",
+) => {
   if (status === "approved") return "APPROVED";
   if (status === "rejected") return "REJECTED";
   return "PENDING";
@@ -173,7 +202,7 @@ export const saveAnnouncementDraft = (input: AnnouncementDraftInput) => {
     announcementsStore = announcementsStore.map((announcement) =>
       announcement.id === input.id
         ? { ...announcement, ...input, status: "draft" as const }
-        : announcement
+        : announcement,
     );
     return;
   }
@@ -196,7 +225,7 @@ export const postAnnouncement = (input: AnnouncementDraftInput) => {
     announcementsStore = announcementsStore.map((announcement) =>
       announcement.id === input.id
         ? { ...announcement, ...input, status: "scheduled" as const }
-        : announcement
+        : announcement,
     );
     return;
   }
@@ -216,7 +245,9 @@ export const postAnnouncement = (input: AnnouncementDraftInput) => {
 
 export const fetchClubApprovals = async (): Promise<ClubApprovalItem[]> => {
   try {
-    const response = await api.get<ClubApprovalItem[]>(SU_ENDPOINTS.clubApprovals);
+    const response = await api.get<ClubApprovalItem[]>(
+      SU_ENDPOINTS.clubApprovals,
+    );
     if (Array.isArray(response.data)) {
       clubApprovalsStore = response.data;
     }
@@ -229,8 +260,13 @@ export const fetchClubApprovals = async (): Promise<ClubApprovalItem[]> => {
 
 export const fetchClubSummary = async (): Promise<ClubApprovalSummary> => {
   try {
-    const response = await api.get<ClubApprovalSummary>(SU_ENDPOINTS.clubSummary);
-    if (response.data?.totalClubs !== undefined && response.data?.pendingRequests !== undefined) {
+    const response = await api.get<ClubApprovalSummary>(
+      SU_ENDPOINTS.clubSummary,
+    );
+    if (
+      response.data?.totalClubs !== undefined &&
+      response.data?.pendingRequests !== undefined
+    ) {
       return response.data;
     }
   } catch {
@@ -242,7 +278,7 @@ export const fetchClubSummary = async (): Promise<ClubApprovalSummary> => {
 
 export const setClubApprovalStatus = async (
   clubId: string,
-  nextStatus: "approved" | "pending" | "rejected"
+  nextStatus: "approved" | "pending" | "rejected",
 ) => {
   try {
     await api.patch(`${SU_ENDPOINTS.clubApprovals}/${clubId}`, {
@@ -255,20 +291,25 @@ export const setClubApprovalStatus = async (
   updateClubApprovalStatus(clubId, nextStatus);
 };
 
-export const fetchAnnouncementBuckets = async (): Promise<AnnouncementBuckets> => {
-  try {
-    const response = await api.get<AnnouncementItem[]>(SU_ENDPOINTS.announcements);
-    if (Array.isArray(response.data)) {
-      announcementsStore = response.data;
+export const fetchAnnouncementBuckets =
+  async (): Promise<AnnouncementBuckets> => {
+    try {
+      const response = await api.get<AnnouncementItem[]>(
+        SU_ENDPOINTS.announcements,
+      );
+      if (Array.isArray(response.data)) {
+        announcementsStore = response.data;
+      }
+    } catch {
+      // backend not ready yet, continue with local mock store
     }
-  } catch {
-    // backend not ready yet, continue with local mock store
-  }
 
-  return getAnnouncementBuckets();
-};
+    return getAnnouncementBuckets();
+  };
 
-export const saveAnnouncementDraftAsync = async (input: AnnouncementDraftInput) => {
+export const saveAnnouncementDraftAsync = async (
+  input: AnnouncementDraftInput,
+) => {
   try {
     if (input.id) {
       await api.put(`${SU_ENDPOINTS.announcements}/${input.id}`, {
