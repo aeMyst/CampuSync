@@ -49,5 +49,3 @@ databaseChangeLog:
       file: db/changelog/changes/021-club-links.yaml
   - include:
       file: db/changelog/changes/022-su-links.yaml
-  - include:
-      file: db/changelog/changes/023-calendar-event-color.yaml
