@@ -1,5 +1,5 @@
 import api from "@/api/client";
-import type { MyUniversityRequest, ResendOtpResponse, UniversityListItem, UniversityApprovalStatus, UniversityRequest, UniversityRequestResponse, UniversityVerificationResponse } from "@/types/university";
+import type { MyUniversityRequest, PublicUniversity, ResendOtpResponse, UniversityListItem, UniversityApprovalStatus, UniversityRequest, UniversityRequestResponse, UniversityVerificationResponse } from "@/types/university";
 
 // Three-step university registration flow:
 //   1. initiateUniversityRequest  — sends OTP to the provided email, returns a verificationId
@@ -29,6 +29,11 @@ export async function getMyUniversityRequest(): Promise<MyUniversityRequest> {
 export async function getUniversities(status?: UniversityApprovalStatus): Promise<UniversityListItem[]> {
   const params = status ? { status } : {};
   const { data } = await api.get<UniversityListItem[]>("/universities", { params });
+  return data;
+}
+
+export async function getApprovedUniversities(): Promise<PublicUniversity[]> {
+  const { data } = await api.get<PublicUniversity[]>("/universities/approved");
   return data;
 }
 

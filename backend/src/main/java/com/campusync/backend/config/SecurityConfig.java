@@ -44,6 +44,7 @@ public class SecurityConfig {
                         "/api/universities/initiate-request",
                         "/api/universities/verify-email",
                         "/api/universities/resend-otp",
+                        "/api/universities/approved",
                         "/swagger-ui/**",
                         "/v3/api-docs/**"
                     ).permitAll()
