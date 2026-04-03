@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import logoSrc from "@/assets/campusync-logo.svg";
 import {
   Collapsible,
@@ -13,10 +12,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
-import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRole } from "@/context/RoleContext";
+import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 export type UserRole = "Student" | "Executive" | "Student Union";
 
@@ -75,28 +75,30 @@ export default function TopNav({
   };
 
   return (
-    <header className="relative flex w-full items-center justify-between px-6">
+    <header className="flex w-full items-center px-6">
       {/* Left: Logo */}
-      <div className="flex items-center">
+      <div className="flex min-w-0 shrink-0 items-center">
         <Link to="/student/following">
           <img src={logoSrc} alt="CampuSync Logo" className="h-22 w-auto" />
         </Link>
       </div>
 
       {/* Center: Search Bar */}
-      <div className="absolute left-1/2 -translate-x-1/2 w-full max-w-xl px-6">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input
-            type="text"
-            placeholder="Search clubs and events..."
-            className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
-          />
+      <div className="flex min-w-0 flex-1 justify-center px-6">
+        <div className="w-full max-w-2xl">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              type="text"
+              placeholder="Search clubs and events..."
+              className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+            />
+          </div>
         </div>
       </div>
 
       {/* Right: Role Badge + Avatar */}
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 shrink-0 items-center gap-3">
         <div className="relative">
           <Collapsible open={roleOpen} onOpenChange={setRoleOpen}>
             <CollapsibleTrigger asChild>
