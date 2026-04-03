@@ -3,6 +3,7 @@ import type { ClubMembershipRole } from "./club";
 /** Section titles on the student settings page (used by SettingsSection). */
 export type SettingsSectionTitle =
   | "Profile"
+  | "Account"
   | "Clubs you manage"
   | "Connected roles";
 

@@ -1,3 +1,4 @@
+import { AccountSection } from "@/components/student/settings/AccountSection";
 import { ProfileSection } from "@/components/student/settings/ProfileSection";
 import { SettingsSection } from "@/components/student/settings/SettingsSection";
 
@@ -12,6 +13,7 @@ function StudentSettings() {
       </header>
       <div className="flex flex-col gap-6 sm:gap-8">
         <ProfileSection />
+        <AccountSection />
         <SettingsSection title="Clubs you manage">
           <div className="rounded-xl border border-dashed border-university-accent/30 bg-university-accent/[0.04] px-6 py-10 text-center">
             <p className="text-sm font-medium text-neutral-700">
