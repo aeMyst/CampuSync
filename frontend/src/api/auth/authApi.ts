@@ -4,6 +4,10 @@ import type {
 	LoginUserResponse,
 	RegisterUserRequest,
 	RegisterUserResponse,
+	ResendRegistrationOtpRequest,
+	ResendRegistrationOtpResponse,
+	VerifyRegistrationEmailRequest,
+	VerifyRegistrationEmailResponse,
 } from "@/types/auth";
 
 export async function login(
@@ -25,6 +29,27 @@ export async function register(
 	return data;
 }
 
+export async function verifyRegistrationEmail(
+	body: VerifyRegistrationEmailRequest
+): Promise<VerifyRegistrationEmailResponse> {
+	const { data } = await api.post<VerifyRegistrationEmailResponse>(
+		"/auth/verify-email",
+		body
+	);
+	return data;
+}
+
+export async function resendRegistrationOtp(
+	body: ResendRegistrationOtpRequest
+): Promise<ResendRegistrationOtpResponse> {
+	const { data } = await api.post<ResendRegistrationOtpResponse>(
+		"/auth/resend-otp",
+		body
+	);
+	return data;
+}
+
 export function logout(): void {
 	localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
 }
+

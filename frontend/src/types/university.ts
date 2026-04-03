@@ -45,3 +45,10 @@ export interface MyUniversityRequest {
   denyReason: string | null;
 }
 
+/** Item in GET /api/universities/approved (public) */
+export type PublicUniversity = {
+  id: string;
+  universityName: string;
+  emailDomain: string;
+};
+

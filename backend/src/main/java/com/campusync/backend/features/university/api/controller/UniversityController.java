@@ -10,9 +10,11 @@ import com.campusync.backend.features.university.api.dto.InitiateUniversityRespo
 import com.campusync.backend.features.university.api.dto.MyUniversityRequestDto;
 import com.campusync.backend.features.university.api.dto.ResendOtpRequestDto;
 import com.campusync.backend.features.university.api.dto.ResendOtpResponseDto;
+import com.campusync.backend.features.university.api.dto.PublicUniversityDto;
 import com.campusync.backend.features.university.api.dto.UniversityListItemDto;
 import com.campusync.backend.features.university.api.dto.VerifyUniversityEmailRequestDto;
 import com.campusync.backend.features.university.application.ApproveUniversityService;
+import com.campusync.backend.features.university.application.GetApprovedUniversitiesService;
 import com.campusync.backend.features.university.application.DenyUniversityService;
 import com.campusync.backend.features.university.application.GetMyUniversityRequestService;
 import com.campusync.backend.features.university.application.InitiateUniversityVerificationService;
@@ -49,6 +51,7 @@ public class UniversityController {
     private final GetMyUniversityRequestService getMyUniversityRequestService;
     private final ApproveUniversityService approveUniversityService;
     private final DenyUniversityService denyUniversityService;
+    private final GetApprovedUniversitiesService getApprovedUniversitiesService;
 
     public UniversityController(
             InitiateUniversityVerificationService initiateService,
@@ -57,7 +60,8 @@ public class UniversityController {
             ListUniversitiesService listUniversitiesService,
             GetMyUniversityRequestService getMyUniversityRequestService,
             ApproveUniversityService approveUniversityService,
-            DenyUniversityService denyUniversityService
+            DenyUniversityService denyUniversityService,
+            GetApprovedUniversitiesService getApprovedUniversitiesService
     ) {
         this.initiateService = initiateService;
         this.verifyService = verifyService;
@@ -66,6 +70,7 @@ public class UniversityController {
         this.getMyUniversityRequestService = getMyUniversityRequestService;
         this.approveUniversityService = approveUniversityService;
         this.denyUniversityService = denyUniversityService;
+        this.getApprovedUniversitiesService = getApprovedUniversitiesService;
     }
 
     // ── Public endpoints (no JWT required) ───────────────────────────────────
@@ -93,6 +98,12 @@ public class UniversityController {
             @RequestBody ResendOtpRequestDto request
     ) {
         return ResponseEntity.ok(resendOtpService.resend(request));
+    }
+
+    @GetMapping("/approved")
+    @Operation(summary = "List approved universities (public)")
+    public ResponseEntity<List<PublicUniversityDto>> getApprovedUniversities() {
+        return ResponseEntity.ok(getApprovedUniversitiesService.getApproved());
     }
 
     // ── Authenticated endpoints ───────────────────────────────────────────────

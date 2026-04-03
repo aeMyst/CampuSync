@@ -39,7 +39,8 @@ export default function TopNav({
 }: TopNavProps) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { role: contextRole, setRole } = useRole();
+  const { role: contextRole, setRole, canBeExec, canBeSU } = useRole();
+  const navigate = useNavigate();
   const role = roleProp ?? contextRole;
 
   const userName =
@@ -49,13 +50,8 @@ export default function TopNav({
         user.email
       : "User");
 
-  // TODO: derive from AuthContext memberships object once auth is set up, soemthing like:
-  // const isExec = Object.values(memberships).some(roles => roles.includes("Club_Exec"))
-  const isExec = true;
-
-  // TODO: derive from AuthContext memberships object once auth is set up, something like:
-  // const isSU = Object.values(memberships).some(roles => roles.includes("SU_Member"))
-  const isSU = true;
+  const isExec = canBeExec;
+  const isSU = canBeSU;
 
   const [roleOpen, setRoleOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -74,6 +70,9 @@ export default function TopNav({
     setRole(nextRole);
     onRoleChange?.(nextRole);
     setRoleOpen(false);
+    if (nextRole === "Student") navigate("/student/following");
+    else if (nextRole === "Executive") navigate("/exec/dashboard");
+    else if (nextRole === "Student Union") navigate("/su/dashboard");
   };
 
   return (
