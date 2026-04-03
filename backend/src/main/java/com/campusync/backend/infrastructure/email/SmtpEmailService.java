@@ -84,6 +84,22 @@ public class SmtpEmailService {
         send(to, "Your University Has Been Approved – CampuSync", html);
     }
 
+    public void sendUserRegistrationOtpEmail(String to, String otpCode) {
+        if (!enabled) {
+            log.info("Email disabled — would have sent registration OTP to {}", to);
+            return;
+        }
+        String html = """
+                <p>Hello,</p>
+                <p>Thank you for registering on CampuSync.</p>
+                <p>Your email verification code is:</p>
+                <h2 style="letter-spacing:0.2em;">%s</h2>
+                <p>This code expires in <strong>15 minutes</strong>.</p>
+                <p>If you did not create this account, please ignore this email.</p>
+                """.formatted(otpCode);
+        send(to, "Your CampuSync Registration Code", html);
+    }
+
     private void send(String to, String subject, String html) {
         try {
             MimeMessage message = mailSender.createMimeMessage();

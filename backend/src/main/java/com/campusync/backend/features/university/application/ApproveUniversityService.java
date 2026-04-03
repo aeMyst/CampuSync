@@ -67,7 +67,7 @@ public class ApproveUniversityService {
                 UUID.randomUUID(),
                 saved.getUniversityName() + " Student Union",
                 saved.getId(),
-                ApprovalStatus.PENDING
+                ApprovalStatus.APPROVED
         );
         StudentUnion savedSu = studentUnionRepository.save(studentUnion);
 

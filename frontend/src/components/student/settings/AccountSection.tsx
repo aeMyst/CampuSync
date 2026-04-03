@@ -1,0 +1,157 @@
+import { GraduationCap, Lock, Mail } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SettingsSection } from "@/components/student/settings/SettingsSection";
+import { MIN_NEW_PASSWORD_LENGTH, usePasswordForm } from "@/hooks/usePasswordForm";
+
+const accountInfoCardClassName =
+  "flex flex-col justify-center rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent px-4 py-5 sm:px-5 sm:py-6 lg:min-h-0 lg:flex-1";
+
+const accountIconCircleClassName =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-university-accent/10 text-university-accent";
+
+export function AccountSection() {
+  // TODO: pull email and university from AuthContext once auth is wired up for settings.
+  const universityName = "University of Calgary";
+  const email = "alex.johnson@ucalgary.ca";
+
+  const {
+    currentPassword,
+    newPassword,
+    confirmNewPassword,
+    submitError,
+    setCurrentPassword,
+    setNewPassword,
+    setConfirmNewPassword,
+    handleSubmit,
+  } = usePasswordForm();
+
+  return (
+    <SettingsSection title="Account">
+      <div className="flex w-full flex-col gap-10 lg:flex-row lg:items-stretch lg:gap-12 xl:gap-14">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6 lg:max-w-md xl:max-w-lg">
+          <div className="flex flex-col gap-6 lg:min-h-0 lg:flex-1">
+            <div className={accountInfoCardClassName}>
+              <div className="flex items-center gap-4">
+                <div className={accountIconCircleClassName} aria-hidden>
+                  <GraduationCap className="h-5 w-5" strokeWidth={2} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    University
+                  </p>
+                  <p
+                    id="settings-account-university"
+                    className="mt-1.5 text-lg font-semibold tracking-tight text-black"
+                  >
+                    {universityName}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className={accountInfoCardClassName}>
+              <div className="flex items-center gap-4">
+                <div className={accountIconCircleClassName} aria-hidden>
+                  <Mail className="h-5 w-5" strokeWidth={2} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    Email
+                  </p>
+                  <p
+                    id="settings-account-email"
+                    className="mt-1.5 break-all text-lg font-semibold tracking-tight text-black"
+                  >
+                    {email}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="shrink-0 text-sm leading-relaxed text-neutral-600">
+            Your email is managed by your university and cannot be changed.
+          </p>
+        </div>
+
+        <form
+          className="flex min-h-0 min-w-0 flex-1 flex-col gap-6 self-stretch rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent p-4 sm:p-5"
+          onSubmit={handleSubmit}
+        >
+          <div className="flex gap-4">
+            <div className={accountIconCircleClassName} aria-hidden>
+              <Lock className="h-5 w-5" strokeWidth={2} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-semibold text-black">Change password</h3>
+              <p className="mt-0.5 text-xs text-neutral-500">
+                Enter your current password, then choose a new one.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="settings-current-password">Current password</Label>
+              <Input
+                id="settings-current-password"
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+                className="focus-visible:ring-university-accent/30"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="settings-new-password">New password</Label>
+              <Input
+                id="settings-new-password"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                autoComplete="new-password"
+                className="focus-visible:ring-university-accent/30"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="settings-confirm-new-password">Confirm new password</Label>
+              <Input
+                id="settings-confirm-new-password"
+                type="password"
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                autoComplete="new-password"
+                className="focus-visible:ring-university-accent/30"
+              />
+            </div>
+            {newPassword.trim().length > 0 &&
+              newPassword.trim().length < MIN_NEW_PASSWORD_LENGTH && (
+                <p className="text-xs text-red-500" role="alert">
+                  Password must be at least {MIN_NEW_PASSWORD_LENGTH} characters.
+                </p>
+              )}
+            {confirmNewPassword.length > 0 &&
+              newPassword.trim() !== confirmNewPassword.trim() && (
+                <p className="text-xs text-red-500" role="alert">
+                  New passwords do not match.
+                </p>
+              )}
+            {submitError ? (
+              <p className="text-xs text-red-500" role="alert">
+                {submitError}
+              </p>
+            ) : null}
+          </div>
+
+          <Button
+            type="submit"
+            className="w-full bg-university-accent font-semibold text-white hover:bg-university-accent/90"
+          >
+            Save
+          </Button>
+        </form>
+      </div>
+    </SettingsSection>
+  );
+}

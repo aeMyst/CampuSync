@@ -1,5 +1,6 @@
 package com.campusync.backend.features.user.persistence;
 
+import com.campusync.backend.common.enums.UserVerificationStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -38,6 +39,16 @@ public class User {
 
     @Column(name = "avatar_path", length = 512)
     private String avatarPath;
+
+    /**
+     * The Java field default is {@code UNVERIFIED}, which applies to all new accounts
+     * created through the application. The DB column carries a default of {@code 'VERIFIED'}
+     * so that rows inserted before this column existed (e.g. in tests or migrations that
+     * bypass JPA) are treated as fully verified rather than locked out.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "verification_status", nullable = false)
+    private UserVerificationStatus verificationStatus = UserVerificationStatus.UNVERIFIED;
 
     protected User() {
     }
@@ -109,5 +120,13 @@ public class User {
 
     public void setAvatarPath(String avatarPath) {
         this.avatarPath = avatarPath;
+    }
+
+    public UserVerificationStatus getVerificationStatus() {
+        return verificationStatus;
+    }
+
+    public void setVerificationStatus(UserVerificationStatus verificationStatus) {
+        this.verificationStatus = verificationStatus;
     }
 }

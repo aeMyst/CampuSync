@@ -16,7 +16,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useRole } from "@/context/RoleContext";
 import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export type UserRole = "Student" | "Executive" | "Student Union";
 
@@ -37,8 +37,9 @@ export default function TopNav({
   role: roleProp,
   onRoleChange,
 }: TopNavProps) {
+  const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { role: contextRole, setRole } = useRole();
+  const { role: contextRole, setRole, canBeExec, canBeSU } = useRole();
   const role = roleProp ?? contextRole;
 
   const userName =
@@ -48,13 +49,8 @@ export default function TopNav({
         user.email
       : "User");
 
-  // TODO: derive from AuthContext memberships object once auth is set up, soemthing like:
-  // const isExec = Object.values(memberships).some(roles => roles.includes("Club_Exec"))
-  const isExec = true;
-
-  // TODO: derive from AuthContext memberships object once auth is set up, something like:
-  // const isSU = Object.values(memberships).some(roles => roles.includes("SU_Member"))
-  const isSU = true;
+  const isExec = canBeExec;
+  const isSU = canBeSU;
 
   const [roleOpen, setRoleOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -73,6 +69,9 @@ export default function TopNav({
     setRole(nextRole);
     onRoleChange?.(nextRole);
     setRoleOpen(false);
+    if (nextRole === "Student") navigate("/student/following");
+    else if (nextRole === "Executive") navigate("/exec/dashboard");
+    else if (nextRole === "Student Union") navigate("/su/dashboard");
   };
 
   return (
@@ -247,7 +246,12 @@ export default function TopNav({
               <DropdownMenuSeparator className="bg-white/30 my-2" />
             </div>
             <div className="space-y-2">
-              <DropdownMenuItem className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent">
+              <DropdownMenuItem
+                className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent"
+                onSelect={() => {
+                  navigate("/student/settings");
+                }}
+              >
                 <User className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
                 <span>Profile</span>
               </DropdownMenuItem>
