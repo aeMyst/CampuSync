@@ -5,6 +5,8 @@ import java.time.OffsetDateTime;
 public record UpdateEventRequest(
         String title,
         String location,
+        String description,
         OffsetDateTime startAt,
-        OffsetDateTime endAt
+        OffsetDateTime endAt,
+        String color
 ) {}

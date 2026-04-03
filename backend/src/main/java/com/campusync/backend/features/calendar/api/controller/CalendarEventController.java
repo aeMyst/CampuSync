@@ -33,12 +33,15 @@ public class CalendarEventController {
 
     @PostMapping
     @Operation(summary = "Create a calendar event")
-    public ResponseEntity<CreateEventResponse> create(
+    public ResponseEntity<List<CreateEventResponse>> create(
             @Valid @RequestBody CreateEventRequest request,
             Principal principal
     ) {
-        CalendarEvent created = service.createEvent(principal.getName(), request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(toCreateResponse(created));
+        List<CalendarEvent> created = service.createEvent(principal.getName(), request);
+        List<CreateEventResponse> response = created.stream()
+                .map(this::toCreateResponse)
+                .toList();
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
