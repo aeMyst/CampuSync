@@ -355,10 +355,10 @@ export function ProfileSection() {
               <DialogFooter className="w-full flex-row justify-center gap-2 pt-2 sm:justify-center">
                 <Button
                   type="submit"
-                  disabled={updateProfileMutation.isPending}
+                  disabled={isSaving}
                   className="flex h-9 min-w-[13rem] items-center justify-center gap-2 bg-university-accent px-8 text-sm font-semibold text-white hover:bg-university-accent/90 disabled:opacity-70"
                 >
-                  {updateProfileMutation.isPending ? (
+                  {isSaving ? (
                     <>
                       <Loader2
                         className="h-4 w-4 shrink-0 animate-spin"

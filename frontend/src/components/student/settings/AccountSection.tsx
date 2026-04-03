@@ -1,10 +1,23 @@
+import { useQuery } from "@tanstack/react-query";
 import { GraduationCap, Lock, Mail } from "lucide-react";
 
+import { getApprovedUniversities } from "@/api/university/universityApi";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SettingsSection } from "@/components/student/settings/SettingsSection";
+import { useAuth } from "@/context/AuthContext";
+import { useUniversityName } from "@/hooks/university/useUniversityName";
 import { MIN_NEW_PASSWORD_LENGTH, usePasswordForm } from "@/hooks/usePasswordForm";
+
+function emailDomain(email: string): string {
+  const at = email.lastIndexOf("@");
+  if (at === -1) return "";
+  return email.slice(at + 1).trim().toLowerCase();
+}
+
+const textLineSkeletonClassName =
+  "mt-1.5 h-7 w-full max-w-[16rem] animate-pulse rounded-md bg-neutral-200/80";
 
 const accountInfoCardClassName =
   "flex flex-col justify-center rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent px-4 py-5 sm:px-5 sm:py-6 lg:min-h-0 lg:flex-1";
@@ -13,9 +26,18 @@ const accountIconCircleClassName =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-university-accent/10 text-university-accent";
 
 export function AccountSection() {
-  // TODO: pull email and university from AuthContext once auth is wired up for settings.
-  const universityName = "University of Calgary";
-  const email = "alex.johnson@ucalgary.ca";
+  const { user, isLoading: authLoading } = useAuth();
+  const universityName = useUniversityName();
+  const domain = user?.email ? emailDomain(user.email) : "";
+
+  const { isPending: universityNameLoading } = useQuery({
+    queryKey: ["universities", "approved"],
+    queryFn: getApprovedUniversities,
+    enabled: Boolean(domain),
+    staleTime: 5 * 60_000,
+  });
+
+  const showUniversitySkeleton = Boolean(domain) && universityNameLoading;
 
   const {
     currentPassword,
@@ -42,12 +64,19 @@ export function AccountSection() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
                     University
                   </p>
-                  <p
-                    id="settings-account-university"
-                    className="mt-1.5 text-lg font-semibold tracking-tight text-black"
-                  >
-                    {universityName}
-                  </p>
+                  {showUniversitySkeleton ? (
+                    <div
+                      className={textLineSkeletonClassName}
+                      aria-hidden
+                    />
+                  ) : (
+                    <p
+                      id="settings-account-university"
+                      className="mt-1.5 text-lg font-semibold tracking-tight text-black"
+                    >
+                      {universityName ?? "—"}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -60,12 +89,19 @@ export function AccountSection() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
                     Email
                   </p>
-                  <p
-                    id="settings-account-email"
-                    className="mt-1.5 break-all text-lg font-semibold tracking-tight text-black"
-                  >
-                    {email}
-                  </p>
+                  {authLoading ? (
+                    <div
+                      className={textLineSkeletonClassName}
+                      aria-hidden
+                    />
+                  ) : (
+                    <p
+                      id="settings-account-email"
+                      className="mt-1.5 break-all text-lg font-semibold tracking-tight text-black"
+                    >
+                      {user?.email ?? "—"}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
