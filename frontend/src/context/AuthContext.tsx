@@ -1,3 +1,4 @@
+import axios from "axios";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { logout as apiLogout } from "@/api/auth/authApi";
@@ -5,7 +6,7 @@ import { AUTH_TOKEN_STORAGE_KEY, getAppLoginPath } from "@/api/client";
 import { getMyUniversityRequest } from "@/api/university/universityApi";
 import { getMe } from "@/api/user/userApi";
 import { useLoginMutation, useRegisterMutation } from "@/hooks/auth/useAuth";
-import type { LoginUserRequest, RegisterUserRequest } from "@/types/auth";
+import type { EmailNotVerifiedError, LoginUserRequest, RegisterUserRequest } from "@/types/auth";
 import type { UniversityApprovalStatus } from "@/types/university";
 import type { UserProfile } from "@/types/user";
 
@@ -19,7 +20,7 @@ export interface AuthContextValue {
   // null means no restriction (approved university or admin)
   universityApprovalStatus: UniversityApprovalStatus | null;
   login: (credentials: LoginUserRequest) => Promise<UserProfile>;
-  register: (body: RegisterUserRequest) => Promise<UserProfile>;
+  register: (body: RegisterUserRequest) => Promise<{ verificationId: string }>;
   logout: () => void;
 }
 
@@ -52,7 +53,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = useCallback(
     async (credentials: LoginUserRequest): Promise<UserProfile> => {
-      await loginMutateAsync(credentials);
+      try {
+        await loginMutateAsync(credentials);
+      } catch (err) {
+        // Unverified user — backend returns 403 EMAIL_NOT_VERIFIED with a verificationId.
+        if (axios.isAxiosError(err) && err.response?.status === 403) {
+          const data = err.response.data as EmailNotVerifiedError;
+          if (data?.code === "EMAIL_NOT_VERIFIED") {
+            window.location.assign(`/verify-email?id=${data.verificationId}`);
+            // window.location.assign triggers a full-page navigation, so this promise will
+            // never settle. Returning a never-resolving promise prevents the caller from
+            // receiving an error or a null user while the browser is mid-redirect.
+            return new Promise(() => {});
+          }
+        }
+        throw err;
+      }
       try {
         const nextUser = await fetchCurrentUser();
         setUser(nextUser);
@@ -68,20 +84,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   const register = useCallback(
-    async (body: RegisterUserRequest): Promise<UserProfile> => {
-      await registerMutateAsync(body);
-      try {
-        const nextUser = await fetchCurrentUser();
-        setUser(nextUser);
-        await fetchUniversityStatus(nextUser.role);
-        return nextUser;
-      } catch (error) {
-        localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
-        setUser(null);
-        throw error;
-      }
+    async (body: RegisterUserRequest): Promise<{ verificationId: string }> => {
+      const result = await registerMutateAsync(body);
+      return { verificationId: result.verificationId };
     },
-    [fetchCurrentUser, fetchUniversityStatus, registerMutateAsync],
+    [registerMutateAsync],
   );
 
   const logout = useCallback(() => {
