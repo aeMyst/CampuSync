@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
+import { Loader2 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,6 +16,8 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { SettingsSection } from "@/components/student/settings/SettingsSection";
 import { useAuth } from "@/context/AuthContext";
+import { useUpdateProfile } from "@/hooks/user/useUpdateProfile";
+import { getApiErrorMessage } from "@/lib/apiErrorMessage";
 
 function isHttpUrl(value: string | null | undefined): value is string {
   if (!value?.trim()) return false;
@@ -36,6 +40,7 @@ type FieldErrors = Partial<Record<"firstName" | "lastName", string>>;
 
 export function ProfileSection() {
   const { user } = useAuth();
+  const updateProfileMutation = useUpdateProfile();
   const [editOpen, setEditOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -45,6 +50,7 @@ export function ProfileSection() {
   const [draftFirstName, setDraftFirstName] = useState("");
   const [draftLastName, setDraftLastName] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
   const [, setAvatarFile] = useState<File | null>(null);
 
@@ -75,6 +81,7 @@ export function ProfileSection() {
     setDraftFirstName(firstName);
     setDraftLastName(lastName);
     setFieldErrors({});
+    setSaveError(null);
     setAvatarFile(null);
     setAvatarPreviewUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
@@ -115,15 +122,24 @@ export function ProfileSection() {
     return e;
   };
 
-  const handleSave = (event: FormEvent) => {
+  const handleSave = async (event: FormEvent) => {
     event.preventDefault();
     const nextErrors = validate();
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    setFirstName(draftFirstName.trim());
-    setLastName(draftLastName.trim());
-    setEditOpen(false);
+    setSaveError(null);
+    try {
+      await updateProfileMutation.mutateAsync({
+        firstName: draftFirstName.trim(),
+        lastName: draftLastName.trim(),
+      });
+      setFirstName(draftFirstName.trim());
+      setLastName(draftLastName.trim());
+      setEditOpen(false);
+    } catch (err) {
+      setSaveError(getApiErrorMessage(err));
+    }
   };
 
   const err = (key: keyof FieldErrors) =>
@@ -169,7 +185,13 @@ export function ProfileSection() {
           </Button>
         </div>
 
-        <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <Dialog
+          open={editOpen}
+          onOpenChange={(open) => {
+            setEditOpen(open);
+            if (!open) setSaveError(null);
+          }}
+        >
           <DialogContent className="max-h-[90dvh] overflow-y-auto border-university-accent/20 sm:max-w-lg">
             <DialogHeader>
               <DialogTitle className="text-university-accent">Edit profile</DialogTitle>
@@ -236,7 +258,10 @@ export function ProfileSection() {
                   <Input
                     id="edit-profile-first-name"
                     value={draftFirstName}
-                    onChange={(e) => setDraftFirstName(e.target.value)}
+                    onChange={(e) => {
+                      setDraftFirstName(e.target.value);
+                      setSaveError(null);
+                    }}
                     autoComplete="given-name"
                     className={cn(
                       fieldErrors.firstName
@@ -253,7 +278,10 @@ export function ProfileSection() {
                   <Input
                     id="edit-profile-last-name"
                     value={draftLastName}
-                    onChange={(e) => setDraftLastName(e.target.value)}
+                    onChange={(e) => {
+                      setDraftLastName(e.target.value);
+                      setSaveError(null);
+                    }}
                     autoComplete="family-name"
                     className={cn(
                       fieldErrors.lastName
@@ -265,12 +293,32 @@ export function ProfileSection() {
                 </div>
               </div>
 
+              {saveError ? (
+                <p
+                  className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-center text-sm text-red-700"
+                  role="alert"
+                >
+                  {saveError}
+                </p>
+              ) : null}
+
               <DialogFooter className="w-full flex-row justify-center gap-2 pt-2 sm:justify-center">
                 <Button
                   type="submit"
-                  className="h-9 min-w-[13rem] bg-university-accent px-8 text-sm font-semibold text-white hover:bg-university-accent/90"
+                  disabled={updateProfileMutation.isPending}
+                  className="flex h-9 min-w-[13rem] items-center justify-center gap-2 bg-university-accent px-8 text-sm font-semibold text-white hover:bg-university-accent/90 disabled:opacity-70"
                 >
-                  Save
+                  {updateProfileMutation.isPending ? (
+                    <>
+                      <Loader2
+                        className="h-4 w-4 shrink-0 animate-spin"
+                        aria-hidden
+                      />
+                      <span>Saving…</span>
+                    </>
+                  ) : (
+                    "Save"
+                  )}
                 </Button>
               </DialogFooter>
             </form>
