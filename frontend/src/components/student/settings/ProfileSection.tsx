@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +25,6 @@ type FieldErrors = Partial<Record<"firstName" | "lastName", string>>;
 
 export function ProfileSection() {
   const [editOpen, setEditOpen] = useState(false);
-  const prevEditOpen = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // TODO: pull initial values from AuthContext once auth is wired up for settings.
@@ -47,21 +47,18 @@ export function ProfileSection() {
     ? getInitials(draftDisplayForInitials)
     : "";
 
-  useEffect(() => {
-    if (editOpen && !prevEditOpen.current) {
-      setDraftFirstName(firstName);
-      setDraftLastName(lastName);
-      setFieldErrors({});
-      setAvatarFile(null);
-      setAvatarPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
-      const input = fileInputRef.current;
-      if (input) input.value = "";
-    }
-    prevEditOpen.current = editOpen;
-  }, [editOpen, firstName, lastName]);
+  const resetEditDialogToSavedProfile = () => {
+    setDraftFirstName(firstName);
+    setDraftLastName(lastName);
+    setFieldErrors({});
+    setAvatarFile(null);
+    setAvatarPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    const input = fileInputRef.current;
+    if (input) input.value = "";
+  };
 
   useEffect(() => {
     return () => {
@@ -73,7 +70,7 @@ export function ProfileSection() {
     fileInputRef.current?.click();
   };
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setAvatarFile(file);
@@ -94,7 +91,7 @@ export function ProfileSection() {
     return e;
   };
 
-  const handleSave = (event: React.FormEvent) => {
+  const handleSave = (event: FormEvent) => {
     event.preventDefault();
     const nextErrors = validate();
     setFieldErrors(nextErrors);
@@ -116,8 +113,8 @@ export function ProfileSection() {
   return (
     <SettingsSection title="Profile">
       <>
-        <div className="flex flex-row items-center justify-between gap-4">
-          <div className="flex min-w-0 flex-1 flex-row items-center gap-6 sm:gap-8">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-6 sm:gap-8">
             <div
               className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-university-accent text-3xl font-semibold tracking-wide text-white shadow-md shadow-university-accent/35 ring-4 ring-university-accent/15"
               aria-hidden
@@ -133,6 +130,7 @@ export function ProfileSection() {
             variant="outline"
             className="h-9 min-w-[8.25rem] shrink-0 rounded-full border border-university-accent/45 bg-white px-8 text-sm font-medium leading-none text-university-accent transition-colors hover:border-university-accent hover:bg-university-accent/[0.08] hover:text-university-accent focus-visible:ring-university-accent/30"
             onClick={() => {
+              resetEditDialogToSavedProfile();
               setEditOpen(true);
             }}
           >
@@ -201,9 +199,7 @@ export function ProfileSection() {
                   <Input
                     id="edit-profile-first-name"
                     value={draftFirstName}
-                    onChange={(e) => {
-                      setDraftFirstName(e.target.value);
-                    }}
+                    onChange={(e) => setDraftFirstName(e.target.value)}
                     autoComplete="given-name"
                     className={cn(
                       fieldErrors.firstName
@@ -220,9 +216,7 @@ export function ProfileSection() {
                   <Input
                     id="edit-profile-last-name"
                     value={draftLastName}
-                    onChange={(e) => {
-                      setDraftLastName(e.target.value);
-                    }}
+                    onChange={(e) => setDraftLastName(e.target.value)}
                     autoComplete="family-name"
                     className={cn(
                       fieldErrors.lastName

@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { ReactNode } from "react";
 
 import {
   Card,
@@ -11,7 +11,7 @@ import type { SettingsSectionTitle } from "@/types/settings";
 
 export type SettingsSectionProps = {
   title: SettingsSectionTitle;
-  children?: React.ReactNode;
+  children?: ReactNode;
   className?: string;
 };
 

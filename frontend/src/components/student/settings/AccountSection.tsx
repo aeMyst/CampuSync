@@ -6,6 +6,12 @@ import { Label } from "@/components/ui/label";
 import { SettingsSection } from "@/components/student/settings/SettingsSection";
 import { MIN_NEW_PASSWORD_LENGTH, usePasswordForm } from "@/hooks/usePasswordForm";
 
+const accountInfoCardClassName =
+  "flex flex-col justify-center rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent px-4 py-5 sm:px-5 sm:py-6 lg:min-h-0 lg:flex-1";
+
+const accountIconCircleClassName =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-university-accent/10 text-university-accent";
+
 export function AccountSection() {
   // TODO: pull email and university from AuthContext once auth is wired up for settings.
   const universityName = "University of Calgary";
@@ -27,12 +33,9 @@ export function AccountSection() {
       <div className="flex w-full flex-col gap-10 lg:flex-row lg:items-stretch lg:gap-12 xl:gap-14">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6 lg:max-w-md xl:max-w-lg">
           <div className="flex flex-col gap-6 lg:min-h-0 lg:flex-1">
-            <div className="flex flex-col justify-center rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent px-4 py-5 sm:px-5 sm:py-6 lg:min-h-0 lg:flex-1">
+            <div className={accountInfoCardClassName}>
               <div className="flex items-center gap-4">
-                <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-university-accent/10 text-university-accent"
-                  aria-hidden
-                >
+                <div className={accountIconCircleClassName} aria-hidden>
                   <GraduationCap className="h-5 w-5" strokeWidth={2} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -48,12 +51,9 @@ export function AccountSection() {
                 </div>
               </div>
             </div>
-            <div className="flex flex-col justify-center rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent px-4 py-5 sm:px-5 sm:py-6 lg:min-h-0 lg:flex-1">
+            <div className={accountInfoCardClassName}>
               <div className="flex items-center gap-4">
-                <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-university-accent/10 text-university-accent"
-                  aria-hidden
-                >
+                <div className={accountIconCircleClassName} aria-hidden>
                   <Mail className="h-5 w-5" strokeWidth={2} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -80,10 +80,7 @@ export function AccountSection() {
           onSubmit={handleSubmit}
         >
           <div className="flex gap-4">
-            <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-university-accent/10 text-university-accent"
-              aria-hidden
-            >
+            <div className={accountIconCircleClassName} aria-hidden>
               <Lock className="h-5 w-5" strokeWidth={2} />
             </div>
             <div className="min-w-0 flex-1">
@@ -101,9 +98,7 @@ export function AccountSection() {
                 id="settings-current-password"
                 type="password"
                 value={currentPassword}
-                onChange={(e) => {
-                  setCurrentPassword(e.target.value);
-                }}
+                onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
                 className="focus-visible:ring-university-accent/30"
               />
@@ -114,9 +109,7 @@ export function AccountSection() {
                 id="settings-new-password"
                 type="password"
                 value={newPassword}
-                onChange={(e) => {
-                  setNewPassword(e.target.value);
-                }}
+                onChange={(e) => setNewPassword(e.target.value)}
                 autoComplete="new-password"
                 className="focus-visible:ring-university-accent/30"
               />
@@ -127,9 +120,7 @@ export function AccountSection() {
                 id="settings-confirm-new-password"
                 type="password"
                 value={confirmNewPassword}
-                onChange={(e) => {
-                  setConfirmNewPassword(e.target.value);
-                }}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
                 autoComplete="new-password"
                 className="focus-visible:ring-university-accent/30"
               />

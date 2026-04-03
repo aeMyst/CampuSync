@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import type { FormEvent } from "react";
 
 /** New password must be at least this many characters (after trim). */
@@ -8,7 +8,6 @@ export type UsePasswordFormResult = {
   currentPassword: string;
   newPassword: string;
   confirmNewPassword: string;
-  passwordValid: boolean;
   submitError: string | null;
   setCurrentPassword: (value: string) => void;
   setNewPassword: (value: string) => void;
@@ -84,15 +83,6 @@ export function usePasswordForm(): UsePasswordFormResult {
     [clearSubmitError],
   );
 
-  const passwordValid = useMemo(() => {
-    const result = validatePasswordForm(
-      currentPassword,
-      newPassword,
-      confirmNewPassword,
-    );
-    return result.ok;
-  }, [currentPassword, newPassword, confirmNewPassword]);
-
   const handleSubmit = useCallback(
     (event: FormEvent) => {
       event.preventDefault();
@@ -108,9 +98,7 @@ export function usePasswordForm(): UsePasswordFormResult {
 
       setSubmitError(null);
 
-      // TODO: POST /api/users/me/password (or auth change-password) with trimmed fields, e.g. { currentPassword: result.currentTrimmed, newPassword: result.newTrimmed }
-      // TODO: Backend must verify `currentPassword` matches the authenticated user's stored password; reject with 401/403 if it does not - map that response to setSubmitError("Current password is incorrect.") (or API message) and return without clearing fields
-      // TODO: On success response only, clear the form (move the three setState lines below into that success branch when the API exists)
+      // TODO: POST change-password with { currentPassword: result.currentTrimmed, newPassword: result.newTrimmed }; on wrong current password set submitError and return; on success clear fields (move reset below into the success path).
 
       setCurrentPasswordState("");
       setNewPasswordState("");
@@ -123,7 +111,6 @@ export function usePasswordForm(): UsePasswordFormResult {
     currentPassword,
     newPassword,
     confirmNewPassword,
-    passwordValid,
     submitError,
     setCurrentPassword,
     setNewPassword,
