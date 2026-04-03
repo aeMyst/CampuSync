@@ -57,6 +57,7 @@ export default function TopNav({
   const isSU = true;
 
   const [roleOpen, setRoleOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   // TODO: replace initials with actual avatar image once auth is setup, use avatarUrl from AuthContext, fall back to initials if no photo is set
   const getInitials = (name: string) => {
@@ -75,31 +76,43 @@ export default function TopNav({
   };
 
   return (
-    <header className="flex w-full items-center px-6">
-      {/* Left: Logo */}
-      <div className="flex min-w-0 shrink-0 items-center">
-        <Link to="/student/following">
-          <img src={logoSrc} alt="CampuSync Logo" className="h-22 w-auto" />
-        </Link>
-      </div>
+    <>
+      <header className="flex w-full items-center px-6">
+        {/* Left: Logo */}
+        <div className="flex min-w-0 shrink-0 items-center">
+          <Link to="/student/following">
+            <img src={logoSrc} alt="CampuSync Logo" className="h-22 w-auto" />
+          </Link>
+        </div>
 
-      {/* Center: Search Bar */}
-      <div className="flex min-w-0 flex-1 justify-center px-6">
-        <div className="w-full max-w-2xl">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input
-              type="text"
-              placeholder="Search clubs and events..."
-              className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
-            />
+        {/* Center: Search Bar (desktop) */}
+        <div className="hidden min-w-0 flex-1 justify-center px-6 md:flex">
+          <div className="w-full max-w-2xl">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                type="text"
+                placeholder="Search clubs and events..."
+                className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Right: Role Badge + Avatar */}
-      <div className="flex min-w-0 shrink-0 items-center gap-3">
-        <div className="relative">
+        {/* Right: Mobile search + Role Badge + Avatar */}
+        <div className="ml-auto flex min-w-0 shrink-0 items-center gap-3">
+          <button
+            type="button"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-university-accent transition-colors hover:bg-university-accent/10 md:hidden"
+            onClick={() => {
+              setMobileSearchOpen((open) => !open);
+            }}
+            aria-expanded={mobileSearchOpen}
+            aria-label={mobileSearchOpen ? "Close search" : "Open search"}
+          >
+            <Search className="h-6 w-6" />
+          </button>
+          <div className="relative">
           <Collapsible open={roleOpen} onOpenChange={setRoleOpen}>
             <CollapsibleTrigger asChild>
               <button
@@ -160,7 +173,7 @@ export default function TopNav({
               </div>
             </CollapsibleContent>
           </Collapsible>
-        </div>
+          </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -204,5 +217,18 @@ export default function TopNav({
         </DropdownMenu>
       </div>
     </header>
+      {mobileSearchOpen ? (
+        <div className="md:hidden w-full border-t border-university-accent/20 px-6 py-3">
+          <div className="relative w-full">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Input
+              type="text"
+              placeholder="Search clubs and events..."
+              className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+            />
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }
