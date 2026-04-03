@@ -6,6 +6,7 @@ import { getMyUniversityRequest } from "@/api/university/universityApi";
 import { getMe } from "@/api/user/userApi";
 import { useLoginMutation, useRegisterMutation } from "@/hooks/auth/useAuth";
 import type { LoginUserRequest, RegisterUserRequest } from "@/types/auth";
+import type { UniversityApprovalStatus } from "@/types/university";
 import type { UserProfile } from "@/types/user";
 
 export type { LoginUserRequest, RegisterUserRequest };
@@ -15,6 +16,8 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   // false after the initial token + /users/me attempt finishes
   isLoading: boolean;
+  // null means no restriction (approved university or admin)
+  universityApprovalStatus: UniversityApprovalStatus | null;
   login: (credentials: LoginUserRequest) => Promise<UserProfile>;
   register: (body: RegisterUserRequest) => Promise<UserProfile>;
   logout: () => void;
@@ -29,11 +32,23 @@ type AuthProviderProps = {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [universityApprovalStatus, setUniversityApprovalStatus] = useState<UniversityApprovalStatus | null>(null);
 
   const { mutateAsync: loginMutateAsync } = useLoginMutation();
   const { mutateAsync: registerMutateAsync } = useRegisterMutation();
 
   const fetchCurrentUser = useCallback(() => getMe(), []);
+
+  const fetchUniversityStatus = useCallback(async (role: UserProfile["role"]) => {
+    if (role === "ADMIN") return;
+    try {
+      const req = await getMyUniversityRequest();
+      setUniversityApprovalStatus(req.approvalStatus);
+    } catch {
+      // 404 = user has no university request (joined an already-approved university)
+      setUniversityApprovalStatus(null);
+    }
+  }, []);
 
   const login = useCallback(
     async (credentials: LoginUserRequest): Promise<UserProfile> => {
@@ -41,20 +56,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         const nextUser = await fetchCurrentUser();
         setUser(nextUser);
-        // After login, non-admin users whose university is still PENDING or DENIED are
-        // hard-redirected to the pending page. A 404 from the endpoint means the user
-        // has no university request at all, so we let them proceed normally.
-        if (nextUser.role !== "ADMIN") {
-          try {
-            const req = await getMyUniversityRequest();
-            if (req.approvalStatus === "PENDING" || req.approvalStatus === "DENIED") {
-              window.location.assign("/university-pending");
-              return nextUser;
-            }
-          } catch {
-            // No university request — proceed normally
-          }
-        }
+        await fetchUniversityStatus(nextUser.role);
         return nextUser;
       } catch (error) {
         localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
@@ -62,7 +64,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw error;
       }
     },
-    [fetchCurrentUser, loginMutateAsync],
+    [fetchCurrentUser, fetchUniversityStatus, loginMutateAsync],
   );
 
   const register = useCallback(
@@ -71,6 +73,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         const nextUser = await fetchCurrentUser();
         setUser(nextUser);
+        await fetchUniversityStatus(nextUser.role);
         return nextUser;
       } catch (error) {
         localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
@@ -78,12 +81,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw error;
       }
     },
-    [fetchCurrentUser, registerMutateAsync],
+    [fetchCurrentUser, fetchUniversityStatus, registerMutateAsync],
   );
 
   const logout = useCallback(() => {
     apiLogout();
     setUser(null);
+    setUniversityApprovalStatus(null);
     window.location.assign(getAppLoginPath());
   }, []);
 
@@ -103,6 +107,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const nextUser = await fetchCurrentUser();
         if (!cancelled) {
           setUser(nextUser);
+          if (nextUser.role !== "ADMIN") {
+            try {
+              const req = await getMyUniversityRequest();
+              if (!cancelled) setUniversityApprovalStatus(req.approvalStatus);
+            } catch {
+              if (!cancelled) setUniversityApprovalStatus(null);
+            }
+          }
         }
       } catch {
         localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
@@ -129,11 +141,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       user,
       isAuthenticated: user !== null,
       isLoading,
+      universityApprovalStatus,
       login,
       register,
       logout,
     }),
-    [user, isLoading, login, register, logout],
+    [user, isLoading, universityApprovalStatus, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
