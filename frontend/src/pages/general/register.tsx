@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -16,18 +16,12 @@ import {
 } from "@/components/ui/select";
 import { useAuth } from "@/context/AuthContext";
 import { getApiErrorMessage } from "@/lib/apiErrorMessage";
+import { useApprovedUniversities } from "@/hooks/university/useApprovedUniversities";
 import { UserRole } from "@/types/user";
 
 import campusyncLogo from "@/assets/campusync-logo.svg";
 import faqIcon from "@/assets/info.svg";
 import aboutIcon from "@/assets/book_open.svg";
-
-// TODO: remove hard coded values
-const universities = [
-	{ value: "uofc", label: "University of Calgary", domain: "@ucalgary.ca" },
-	{ value: "ualberta", label: "University of Alberta", domain: "@ualberta.ca" },
-	{ value: "ubc", label: "University of British Columbia", domain: "@ubc.ca" },
-];
 
 // TODO: remove hard coded values and adjust code to accommodate admin changes
 const headerNavButtonClassName =
@@ -40,7 +34,13 @@ export default function Register() {
 	const navigate = useNavigate();
 	const { register } = useAuth();
 
-	const [selectedUniversity, setSelectedUniversity] = useState("uofc");
+	const {
+		data: universities = [],
+		isLoading: universitiesLoading,
+		isError: universitiesError,
+	} = useApprovedUniversities();
+
+	const [selectedUniversity, setSelectedUniversity] = useState("");
 	const [firstName, setFirstName] = useState("");
 	const [lastName, setLastName] = useState("");
 	const [emailPrefix, setEmailPrefix] = useState("");
@@ -49,12 +49,16 @@ export default function Register() {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
 
+	useEffect(() => {
+		if (universities.length > 0 && !selectedUniversity) {
+			setSelectedUniversity(universities[0].id);
+		}
+	}, [universities, selectedUniversity]);
+
 	const selectedDomain = useMemo(() => {
-		return (
-			universities.find((school) => school.value === selectedUniversity)
-				?.domain ?? "@ucalgary.ca"
-		);
-	}, [selectedUniversity]);
+		const found = universities.find((u) => u.id === selectedUniversity);
+		return found ? `@${found.emailDomain}` : "";
+	}, [selectedUniversity, universities]);
 
 	const fullEmail = useMemo(() => {
 		const local = emailPrefix.trim().toLowerCase();
@@ -157,23 +161,30 @@ export default function Register() {
 
 										<Select
 											value={selectedUniversity}
-											onValueChange={(v) => {
-												setSelectedUniversity(v);
-												clearSubmitError();
-											}}
-										>
-											<SelectTrigger className="h-12 w-full border-2 border-[#4f7d68] bg-white focus:ring-0">
-												<SelectValue placeholder="Select your university" />
-											</SelectTrigger>
+										disabled={universitiesLoading}
+										onValueChange={(v) => {
+											setSelectedUniversity(v);
+											clearSubmitError();
+										}}
+									>
+										<SelectTrigger className="h-12 w-full border-2 border-[#4f7d68] bg-white focus:ring-0">
+											<SelectValue placeholder={universitiesLoading ? "Loading universities…" : "Select your university"} />
+										</SelectTrigger>
 
-											<SelectContent>
-												{universities.map((school) => (
-													<SelectItem key={school.value} value={school.value}>
-														{school.label}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
+										<SelectContent>
+											{universities.map((u) => (
+												<SelectItem key={u.id} value={u.id}>
+													{u.universityName}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+
+									{universitiesError && (
+										<p className="text-xs text-red-600">
+											Failed to load universities. Please refresh and try again.
+										</p>
+									)}
 									</div>
 
 									<div className="space-y-2">
