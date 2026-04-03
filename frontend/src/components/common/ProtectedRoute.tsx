@@ -3,6 +3,11 @@ import { Loader2 } from "lucide-react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/context/AuthContext";
+import {
+  isClubExecOrPresident,
+  isSUExecOrPresident,
+  useUserMemberships,
+} from "@/hooks/user/useUserMemberships";
 import type { AuthUserRole } from "@/types/authUser";
 
 const PATH_LOGIN = "/login";
@@ -43,11 +48,16 @@ export type ProtectedRouteProps = {
   adminOnly?: boolean;
   // login/register: authed users redirect to role home; use with <Outlet /> for nested routes
   guestOnly?: boolean;
+  // require SU_EXEC or SU_PRESIDENT
+  suOnly?: boolean;
+  // require CLUB_EXEC or CLUB_PRESIDENT
+  execOnly?: boolean;
 };
 
-export function ProtectedRoute({ children, adminOnly = false, guestOnly = false }: ProtectedRouteProps) {
+export function ProtectedRoute({ children, adminOnly = false, guestOnly = false, suOnly = false, execOnly = false }: ProtectedRouteProps) {
   const { user, isAuthenticated, isLoading, universityApprovalStatus } = useAuth();
   const location = useLocation();
+  const { data: memberships, isFetching: membershipsFetching } = useUserMemberships();
 
   if (isLoading) {
     return <FullPageLoading />;
@@ -92,6 +102,19 @@ export function ProtectedRoute({ children, adminOnly = false, guestOnly = false 
         replace
       />
     );
+  }
+
+  // Show loading while membership data is being fetched for role-gated routes
+  if ((suOnly || execOnly) && membershipsFetching && !memberships) {
+    return <FullPageLoading />;
+  }
+
+  if (suOnly && memberships && !isSUExecOrPresident(memberships)) {
+    return <Navigate to={PATH_STUDENT_HOME} replace />;
+  }
+
+  if (execOnly && memberships && !isClubExecOrPresident(memberships)) {
+    return <Navigate to={PATH_STUDENT_HOME} replace />;
   }
 
   return renderContent(children);

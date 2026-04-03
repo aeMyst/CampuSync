@@ -8,6 +8,8 @@ import Activity from "../pages/admin/Activity";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import Requests from "../pages/admin/Requests";
 import Universities from "../pages/admin/Universities";
+import ExecClubDashboard from "../pages/exec/ExecClubDashboard";
+import ExecDashboard from "../pages/exec/ExecDashboard";
 import About from "../pages/general/about";
 import FAQ from "../pages/general/faq";
 import Landing from "../pages/general/landing";
@@ -99,8 +101,22 @@ export const router = createBrowserRouter([
       { path: "/student/explore", element: <Explore /> },
       { path: "/student/my-clubs", element: <MyClubs /> },
       { path: "/student/club/:clubId", element: <ClubProfile /> },
-      { path: "/su/dashboard", element: <Dashboard /> },
-      { path: "/su/settings", element: <Settings /> },
+      {
+        path: "/su",
+        element: <ProtectedRoute suOnly />,
+        children: [
+          { path: "dashboard", element: <Dashboard /> },
+          { path: "settings", element: <Settings /> },
+        ],
+      },
+      {
+        path: "/exec",
+        element: <ProtectedRoute execOnly />,
+        children: [
+          { path: "dashboard", element: <ExecDashboard /> },
+          { path: "club/:clubId", element: <ExecClubDashboard /> },
+        ],
+      },
       {
         path: "*",
         element: (
