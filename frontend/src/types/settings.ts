@@ -1,5 +1,11 @@
 import type { ClubMembershipRole } from "./club";
 
+/** Section titles on the student settings page (used by SettingsSection). */
+export type SettingsSectionTitle =
+  | "Profile"
+  | "Clubs you manage"
+  | "Connected roles";
+
 // PATCH /api/users/me - firstName / lastName form fields on student settings
 export interface ProfileSettingsFormFields {
   firstName: string;
