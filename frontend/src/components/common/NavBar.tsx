@@ -1,6 +1,8 @@
-import { Calendar, ChevronRight, Globe, MapPin, Search, X, Users } from "lucide-react";
+import { Calendar, ChevronRight, Globe, LayoutDashboard, MapPin, Search, Settings, X, Users } from "lucide-react";
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useRole } from "@/context/RoleContext";
+import { getExecClubs, useUserMemberships } from "@/hooks/user/useUserMemberships";
 
 interface NavItem {
   label: string;
@@ -24,15 +26,17 @@ interface CalendarEvent {
   date: Date;
 }
 
-interface Club {
-  id: string;
-  name: string;
-  role: string;
-}
-
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const { canBeExec, canBeSU } = useRole();
+  const { data: memberships } = useUserMemberships();
+
+  const execClubs = memberships ? getExecClubs(memberships).map((m) => ({
+    id: m.clubId,
+    name: m.clubName,
+    role: m.role === "CLUB_PRESIDENT" ? "President" : "Executive",
+  })) : [];
 
   const closeMenu = () => setIsMenuOpen(false);
 
@@ -136,19 +140,8 @@ const Navbar: React.FC = () => {
     },
   ];
 
-  // Mock executive member clubs data
-  const mockExecutiveClubs: Club[] = [
-    {
-      id: "1",
-      name: "Computer Science Club",
-      role: "President",
-    },
-    {
-      id: "2",
-      name: "Debate Society",
-      role: "Vice President",
-    },
-  ];
+  // Mock executive member clubs data — replaced by live data from useUserMemberships
+  // const mockExecutiveClubs: Club[] = [...]
 
   // Function to group events by relative date
   const groupEventsByDate = (events: CalendarEvent[]) => {
@@ -275,14 +268,16 @@ const Navbar: React.FC = () => {
         <div className="mx-4 border-t border-white border-opacity-20 transition-opacity duration-300"></div>
 
         {/* Executive Member Section */}
+        {canBeExec && (
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-white text-opacity-80 px-4 uppercase tracking-wide">
             Executive Member
           </h3>
           <div className="mx-3 space-y-2">
-            {mockExecutiveClubs.map((club) => (
-              <div
+            {execClubs.map((club) => (
+              <Link
                 key={club.id}
+                to={`/exec/club/${club.id}`}
                 className="bg-white rounded-xl px-4 py-3 cursor-pointer h-20 flex flex-col justify-between transition-all duration-300 ease-out hover:bg-gray-50 hover:shadow-md hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <div className="text-university-accent text-sm font-medium truncate">
@@ -293,36 +288,42 @@ const Navbar: React.FC = () => {
                     {club.role}
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
+        )}
 
-        {/* Role-Based Sections */}
-        {/* {roleBasedSections.map((section, idx) => (
-          <div key={idx}>
-            {section.title && (
-              <h3 className="text-sm font-semibold text-white text-opacity-80 px-4 py-2 uppercase tracking-wide">
-                {section.title}
-              </h3>
-            )}
-            <NavigationMenu className="w-full">
-              <NavigationMenuList className="flex flex-col space-y-2 w-full">
-                {section.items.map((item) => (
-                  <NavigationMenuItem key={item.href} className="w-full">
-                    <NavigationMenuLink
-                      href={item.href}
-                      className={`${getLinkClass(item.href)} flex items-center gap-3 w-full px-3 py-2`}
-                    >
-                      {item.icon}
-                      <span>{item.label}</span>
-                    </NavigationMenuLink>
-                  </NavigationMenuItem>
-                ))}
-              </NavigationMenuList>
-            </NavigationMenu>
+        {/* Student Union Section */}
+        {canBeSU && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold text-white text-opacity-80 px-4 uppercase tracking-wide">
+            Student Union
+          </h3>
+          <div className="mx-3 space-y-2">
+            <Link
+              to="/su/dashboard"
+              onClick={closeMenu}
+              className={`group ${getLinkClass("/su/dashboard")}`}
+            >
+              <span className="w-5 flex justify-center text-current">
+                <LayoutDashboard size={20} className="text-current transition-transform duration-300 group-hover:scale-110" />
+              </span>
+              <span className="text-sm">SU Dashboard</span>
+            </Link>
+            <Link
+              to="/su/settings"
+              onClick={closeMenu}
+              className={`group ${getLinkClass("/su/settings")}`}
+            >
+              <span className="w-5 flex justify-center text-current">
+                <Settings size={20} className="text-current transition-transform duration-300 group-hover:scale-110" />
+              </span>
+              <span className="text-sm">SU Settings</span>
+            </Link>
           </div>
-        ))} */}
+        </div>
+        )}
     </div>
   );
 
