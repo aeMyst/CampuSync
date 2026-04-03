@@ -15,8 +15,8 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   // false after the initial token + /users/me attempt finishes
   isLoading: boolean;
-  login: (credentials: LoginUserRequest) => Promise<void>;
-  register: (body: RegisterUserRequest) => Promise<void>;
+  login: (credentials: LoginUserRequest) => Promise<UserProfile>;
+  register: (body: RegisterUserRequest) => Promise<UserProfile>;
   logout: () => void;
 }
 
@@ -36,7 +36,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const fetchCurrentUser = useCallback(() => getMe(), []);
 
   const login = useCallback(
-    async (credentials: LoginUserRequest) => {
+    async (credentials: LoginUserRequest): Promise<UserProfile> => {
       await loginMutateAsync(credentials);
       try {
         const nextUser = await fetchCurrentUser();
@@ -49,12 +49,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
             const req = await getMyUniversityRequest();
             if (req.approvalStatus === "PENDING" || req.approvalStatus === "DENIED") {
               window.location.assign("/university-pending");
-              return;
+              return nextUser;
             }
           } catch {
             // No university request — proceed normally
           }
         }
+        return nextUser;
       } catch (error) {
         localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
         setUser(null);
@@ -65,10 +66,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   const register = useCallback(
-    async (body: RegisterUserRequest) => {
+    async (body: RegisterUserRequest): Promise<UserProfile> => {
       await registerMutateAsync(body);
       try {
-        setUser(await fetchCurrentUser());
+        const nextUser = await fetchCurrentUser();
+        setUser(nextUser);
+        return nextUser;
       } catch (error) {
         localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
         setUser(null);
