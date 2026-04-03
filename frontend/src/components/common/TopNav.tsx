@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import logoSrc from "@/assets/campusync-logo.svg";
 import {
   Collapsible,
@@ -13,10 +12,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
-import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRole } from "@/context/RoleContext";
+import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 export type UserRole = "Student" | "Executive" | "Student Union";
 
@@ -57,6 +57,7 @@ export default function TopNav({
   const isSU = true;
 
   const [roleOpen, setRoleOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   // TODO: replace initials with actual avatar image once auth is setup, use avatarUrl from AuthContext, fall back to initials if no photo is set
   const getInitials = (name: string) => {
@@ -75,30 +76,44 @@ export default function TopNav({
   };
 
   return (
-    <header className="relative flex w-full items-center justify-between px-6">
-      {/* Left: Logo */}
-      <div className="flex items-center">
-        <Link to="/student/following">
-          <img src={logoSrc} alt="CampuSync Logo" className="h-22 w-auto" />
-        </Link>
-      </div>
-
-      {/* Center: Search Bar */}
-      <div className="absolute left-1/2 -translate-x-1/2 w-full max-w-xl px-6">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input
-            type="text"
-            placeholder="Search clubs and events..."
-            className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
-          />
+    <>
+      <header className="flex min-w-0 w-full items-center px-4 py-2.5 sm:px-8 md:px-6 md:py-0">
+        {/* Left: Logo */}
+        <div className="flex min-w-0 shrink-0 items-center">
+          <Link to="/student/following">
+            <img src={logoSrc} alt="CampuSync Logo" className="h-22 w-auto" />
+          </Link>
         </div>
-      </div>
 
-      {/* Right: Role Badge + Avatar */}
-      <div className="flex items-center gap-3">
-        <div className="relative">
-          <Collapsible open={roleOpen} onOpenChange={setRoleOpen}>
+        {/* Center: Search Bar (desktop) */}
+        <div className="hidden min-w-0 flex-1 justify-center px-6 md:flex">
+          <div className="w-full max-w-2xl">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                type="text"
+                placeholder="Search clubs and events..."
+                className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Mobile search + Role Badge + Avatar */}
+        <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 md:gap-3">
+          <button
+            type="button"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-university-accent transition-colors hover:bg-university-accent/10 md:hidden"
+            onClick={() => {
+              setMobileSearchOpen((open) => !open);
+            }}
+            aria-expanded={mobileSearchOpen}
+            aria-label={mobileSearchOpen ? "Close search" : "Open search"}
+          >
+            <Search className="h-6 w-6" />
+          </button>
+          <div className="relative hidden md:block">
+            <Collapsible open={roleOpen} onOpenChange={setRoleOpen}>
             <CollapsibleTrigger asChild>
               <button
                 type="button"
@@ -157,13 +172,13 @@ export default function TopNav({
                 )}
               </div>
             </CollapsibleContent>
-          </Collapsible>
-        </div>
-        <DropdownMenu>
+            </Collapsible>
+          </div>
+          <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="h-12 w-12 rounded-full bg-university-accent cursor-pointer flex items-center justify-center text-white text-sm font-semibold"
+              className="h-12 w-12 shrink-0 rounded-full bg-university-accent cursor-pointer flex items-center justify-center text-white text-sm font-semibold"
             >
               {initials}
             </button>
@@ -182,6 +197,55 @@ export default function TopNav({
               </div>
             </div>
             <DropdownMenuSeparator className="bg-white/30 my-2" />
+            <div className="md:hidden space-y-2">
+              <div className="px-3 pb-1 pt-0">
+                <p className="text-xs font-medium uppercase tracking-wide text-white/70">
+                  Current role
+                </p>
+                <p className="text-base font-semibold text-white">{role}</p>
+              </div>
+              <DropdownMenuItem
+                className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${
+                  role === "Student"
+                    ? "border-white bg-white/5 font-semibold"
+                    : "border-transparent"
+                }`}
+                onSelect={() => {
+                  handleRoleSelect("Student");
+                }}
+              >
+                <span>Student</span>
+              </DropdownMenuItem>
+              {isExec ? (
+                <DropdownMenuItem
+                  className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${
+                    role === "Executive"
+                      ? "border-white bg-white/5 font-semibold"
+                      : "border-transparent"
+                  }`}
+                  onSelect={() => {
+                    handleRoleSelect("Executive");
+                  }}
+                >
+                  <span>Executive</span>
+                </DropdownMenuItem>
+              ) : null}
+              {isSU ? (
+                <DropdownMenuItem
+                  className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${
+                    role === "Student Union"
+                      ? "border-white bg-white/5 font-semibold"
+                      : "border-transparent"
+                  }`}
+                  onSelect={() => {
+                    handleRoleSelect("Student Union");
+                  }}
+                >
+                  <span>Student Union</span>
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuSeparator className="bg-white/30 my-2" />
+            </div>
             <div className="space-y-2">
               <DropdownMenuItem className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent">
                 <User className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
@@ -199,8 +263,31 @@ export default function TopNav({
               </DropdownMenuItem>
             </div>
           </DropdownMenuContent>
-        </DropdownMenu>
+          </DropdownMenu>
       </div>
     </header>
+      <div
+        className={`md:hidden w-full overflow-hidden transition-[max-height] duration-300 ease-out motion-reduce:transition-none ${
+          mobileSearchOpen ? "max-h-40" : "max-h-0"
+        }`}
+      >
+        <div
+          className={`border-t border-university-accent/20 px-4 py-3 sm:px-8 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+            mobileSearchOpen
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none -translate-y-2 opacity-0"
+          }`}
+        >
+          <div className="relative min-w-0 w-full">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Input
+              type="text"
+              placeholder="Search clubs and events..."
+              className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+            />
+          </div>
+        </div>
+      </div>
+    </>
   );
 }
