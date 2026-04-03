@@ -13,6 +13,7 @@ import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
 import com.campusync.backend.features.user.persistence.User;
 import com.campusync.backend.features.user.persistence.UserRepository;
+import com.campusync.backend.infrastructure.email.SmtpEmailService;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -26,17 +27,20 @@ public class ApproveUniversityService {
     private final UserRepository userRepository;
     private final StudentUnionRepository studentUnionRepository;
     private final SuMembershipRepository suMembershipRepository;
+    private final SmtpEmailService emailService;
 
     public ApproveUniversityService(
             UniversityRepository universityRepository,
             UserRepository userRepository,
             StudentUnionRepository studentUnionRepository,
-            SuMembershipRepository suMembershipRepository
+            SuMembershipRepository suMembershipRepository,
+            SmtpEmailService emailService
     ) {
         this.universityRepository = universityRepository;
         this.userRepository = userRepository;
         this.studentUnionRepository = studentUnionRepository;
         this.suMembershipRepository = suMembershipRepository;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -56,7 +60,8 @@ public class ApproveUniversityService {
 
         University saved = universityRepository.save(university);
 
-        // Auto-create a default Student Union for the newly approved university.
+        // Bootstrapping: the first Student Union is created automatically on approval so
+        // the SU president can immediately start configuring clubs without an extra admin step.
         // The user who originally submitted the request becomes its SU_PRESIDENT.
         StudentUnion studentUnion = new StudentUnion(
                 UUID.randomUUID(),
@@ -74,6 +79,11 @@ public class ApproveUniversityService {
                 LocalDateTime.now()
         );
         suMembershipRepository.save(presidentMembership);
+
+        // Notify the requester that their university has been approved.
+        userRepository.findById(saved.getRequestedUserId()).ifPresent(requester ->
+                emailService.sendUniversityApprovedEmail(requester.getEmail(), saved.getUniversityName())
+        );
 
         return new ApproveUniversityResponseDto(
                 saved.getId(),
