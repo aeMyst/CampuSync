@@ -64,49 +64,49 @@ USERS = [
         "user_id": uuid.uuid4(),
         "first_name": "Sam",
         "last_name": "President",
-        "email": "president@ucalgary.ca",
+        "email": "president@ualberta.ca",
         "role": "USER",
     },
     {
         "user_id": uuid.uuid4(),
         "first_name": "Jordan",
         "last_name": "Exec",
-        "email": "jordan@ucalgary.ca",
+        "email": "jordan@ualberta.ca",
         "role": "USER",
     },
     {
         "user_id": uuid.uuid4(),
         "first_name": "Alice",
         "last_name": "Smith",
-        "email": "alice@ucalgary.ca",
+        "email": "alice@ualberta.ca",
         "role": "USER",
     },
     {
         "user_id": uuid.uuid4(),
         "first_name": "Bob",
         "last_name": "Jones",
-        "email": "bob@ucalgary.ca",
+        "email": "bob@ualberta.ca",
         "role": "USER",
     },
     {
         "user_id": uuid.uuid4(),
         "first_name": "Carol",
         "last_name": "White",
-        "email": "carol@ucalgary.ca",
+        "email": "carol@ualberta.ca",
         "role": "USER",
     },
     {
         "user_id": uuid.uuid4(),
         "first_name": "Dave",
         "last_name": "Brown",
-        "email": "dave@ucalgary.ca",
+        "email": "dave@ualberta.ca",
         "role": "USER",
     },
     {
         "user_id": uuid.uuid4(),
         "first_name": "Eve",
         "last_name": "Taylor",
-        "email": "eve@ucalgary.ca",
+        "email": "eve@ualberta.ca",
         "role": "USER",
     },
 ]
@@ -184,11 +184,11 @@ def seed(conn):
         """,
         (
             str(university_id),
-            "University of Calgary",
-            "ucalgary.ca",
+            "University of Alberta",
+            "ualberta.ca",
             "APPROVED",
             str(user("admin@campusync.com")["user_id"]),
-            str(user("president@ucalgary.ca")["user_id"]),
+            str(user("president@ualberta.ca")["user_id"]),
         ),
     )
     print("Inserted university.")
@@ -204,13 +204,13 @@ def seed(conn):
         """,
         (
             str(su_id),
-            "UCSU",
+            "UASU",
             str(university_id),
             "APPROVED",
-            "https://discord.gg/ucsu",
-            "https://instagram.com/ucalgarysu",
+            "https://discord.gg/uasu",
+            "https://instagram.com/ualbertasu",
             None,
-            "https://su.ucalgary.ca",
+            "https://su.ualberta.ca",
         ),
     )
     print("Inserted student union.")
@@ -219,9 +219,9 @@ def seed(conn):
     # SU Memberships
     # -----------------------------------------------------------------------
     su_memberships = [
-        (user("president@ucalgary.ca")["user_id"], "SU_PRESIDENT"),
-        (user("jordan@ucalgary.ca")["user_id"], "SU_EXEC"),
-        (user("alice@ucalgary.ca")["user_id"], "SU_MEMBER"),
+        (user("president@ualberta.ca")["user_id"], "SU_PRESIDENT"),
+        (user("jordan@ualberta.ca")["user_id"], "SU_EXEC"),
+        (user("alice@ualberta.ca")["user_id"], "SU_MEMBER"),
     ]
     for uid, role in su_memberships:
         cur.execute(
@@ -242,10 +242,10 @@ def seed(conn):
             "name": "Pokemon Lovers Club",
             "description": "A club for Pokemon fans to battle, trade, and discuss everything Pokemon.",
             "status": "APPROVED",
-            "requested_by": "alice@ucalgary.ca",
+            "requested_by": "alice@ualberta.ca",
             "deny_reason": None,
-            "discord_url": "https://discord.gg/pokemon-uofc",
-            "instagram_url": "https://instagram.com/pokemonuofc",
+            "discord_url": "https://discord.gg/pokemon-uofa",
+            "instagram_url": "https://instagram.com/pokemonuofa",
             "linkedin_url": None,
             "external_url": None,
         },
@@ -254,9 +254,9 @@ def seed(conn):
             "name": "Chess Club",
             "description": "Competitive and casual chess for all skill levels.",
             "status": "APPROVED",
-            "requested_by": "bob@ucalgary.ca",
+            "requested_by": "bob@ualberta.ca",
             "deny_reason": None,
-            "discord_url": "https://discord.gg/chess-uofc",
+            "discord_url": "https://discord.gg/chess-uofa",
             "instagram_url": None,
             "linkedin_url": None,
             "external_url": None,
@@ -266,10 +266,10 @@ def seed(conn):
             "name": "Anime Society",
             "description": "Weekly screenings and discussions of Japanese animation.",
             "status": "APPROVED",
-            "requested_by": "carol@ucalgary.ca",
+            "requested_by": "carol@ualberta.ca",
             "deny_reason": None,
-            "discord_url": "https://discord.gg/anime-uofc",
-            "instagram_url": "https://instagram.com/animesocietyuofc",
+            "discord_url": "https://discord.gg/anime-uofa",
+            "instagram_url": "https://instagram.com/animesocietyuofa",
             "linkedin_url": None,
             "external_url": None,
         },
@@ -278,7 +278,7 @@ def seed(conn):
             "name": "Board Games Club",
             "description": "Board game nights every Friday.",
             "status": "PENDING",
-            "requested_by": "dave@ucalgary.ca",
+            "requested_by": "dave@ualberta.ca",
             "deny_reason": None,
             "discord_url": None,
             "instagram_url": None,
@@ -288,9 +288,9 @@ def seed(conn):
         {
             "id": uuid.uuid4(),
             "name": "Hiking Club",
-            "description": "Weekend hikes around Calgary and the Rockies.",
+            "description": "Weekend hikes around Edmonton and the Rockies.",
             "status": "DENIED",
-            "requested_by": "eve@ucalgary.ca",
+            "requested_by": "eve@ualberta.ca",
             "deny_reason": "Insufficient member count",
             "discord_url": None,
             "instagram_url": None,
@@ -330,17 +330,17 @@ def seed(conn):
     # -----------------------------------------------------------------------
     club_memberships = [
         # Pokemon Lovers Club
-        (club("Pokemon Lovers Club")["id"], user("alice@ucalgary.ca")["user_id"], "CLUB_PRESIDENT"),
-        (club("Pokemon Lovers Club")["id"], user("bob@ucalgary.ca")["user_id"], "CLUB_EXEC"),
-        (club("Pokemon Lovers Club")["id"], user("carol@ucalgary.ca")["user_id"], "CLUB_MEMBER"),
-        (club("Pokemon Lovers Club")["id"], user("dave@ucalgary.ca")["user_id"], "CLUB_MEMBER"),
+        (club("Pokemon Lovers Club")["id"], user("alice@ualberta.ca")["user_id"], "CLUB_PRESIDENT"),
+        (club("Pokemon Lovers Club")["id"], user("bob@ualberta.ca")["user_id"], "CLUB_EXEC"),
+        (club("Pokemon Lovers Club")["id"], user("carol@ualberta.ca")["user_id"], "CLUB_MEMBER"),
+        (club("Pokemon Lovers Club")["id"], user("dave@ualberta.ca")["user_id"], "CLUB_MEMBER"),
         # Chess Club
-        (club("Chess Club")["id"], user("bob@ucalgary.ca")["user_id"], "CLUB_PRESIDENT"),
-        (club("Chess Club")["id"], user("dave@ucalgary.ca")["user_id"], "CLUB_EXEC"),
-        (club("Chess Club")["id"], user("carol@ucalgary.ca")["user_id"], "CLUB_MEMBER"),
+        (club("Chess Club")["id"], user("bob@ualberta.ca")["user_id"], "CLUB_PRESIDENT"),
+        (club("Chess Club")["id"], user("dave@ualberta.ca")["user_id"], "CLUB_EXEC"),
+        (club("Chess Club")["id"], user("carol@ualberta.ca")["user_id"], "CLUB_MEMBER"),
         # Anime Society
-        (club("Anime Society")["id"], user("carol@ucalgary.ca")["user_id"], "CLUB_PRESIDENT"),
-        (club("Anime Society")["id"], user("alice@ucalgary.ca")["user_id"], "CLUB_EXEC"),
+        (club("Anime Society")["id"], user("carol@ualberta.ca")["user_id"], "CLUB_PRESIDENT"),
+        (club("Anime Society")["id"], user("alice@ualberta.ca")["user_id"], "CLUB_EXEC"),
     ]
     for cid, uid, role in club_memberships:
         cur.execute(
@@ -371,7 +371,7 @@ def seed(conn):
             "id": uuid.uuid4(),
             "owner_type": "SU",
             "owner_id": su_id,
-            "author": "president@ucalgary.ca",
+            "author": "president@ualberta.ca",
             "title": "Fall Welcome Week Recap",
             "content": "What an incredible week! Thank you to everyone who participated in the Fall Welcome activities. We hope you made new friends and discovered clubs you're excited about. See you at the next event!",
             "status": "PUBLISHED",
@@ -385,12 +385,12 @@ def seed(conn):
             "id": uuid.uuid4(),
             "owner_type": "SU",
             "owner_id": su_id,
-            "author": "jordan@ucalgary.ca",
+            "author": "jordan@ualberta.ca",
             "title": "Upcoming Club Fair 2025",
             "content": "The annual Club Fair is coming on April 15th in MacHall! Over 30 clubs will be tabling. Come explore, sign up, and connect with your community. Free food while supplies last.",
             "status": "PUBLISHED",
             "announce_at": None,
-            "links": '["https://ucalgary.ca/events/club-fair"]',
+            "links": '["https://ualberta.ca/events/club-fair"]',
             "recurrence_type": "NONE",
             "created_at": days_ago(2),
             "tags": ["social", "events"],
@@ -399,7 +399,7 @@ def seed(conn):
             "id": uuid.uuid4(),
             "owner_type": "SU",
             "owner_id": su_id,
-            "author": "president@ucalgary.ca",
+            "author": "president@ualberta.ca",
             "title": "Spring Semester Update",
             "content": "Draft: This post will cover upcoming SU initiatives for the spring semester, including new club support programs and funding opportunities.",
             "status": "DRAFT",
@@ -414,7 +414,7 @@ def seed(conn):
             "id": uuid.uuid4(),
             "owner_type": "CLUB",
             "owner_id": club("Pokemon Lovers Club")["id"],
-            "author": "alice@ucalgary.ca",
+            "author": "alice@ualberta.ca",
             "title": "Trading Session Recap \u2014 Week 4",
             "content": "Another fantastic trading night! We saw some rare Pok\u00e9mon change hands and everyone brought their A-game. Shoutout to Dave for his legendary trades. Next session is in two weeks.",
             "status": "PUBLISHED",
@@ -428,7 +428,7 @@ def seed(conn):
             "id": uuid.uuid4(),
             "owner_type": "CLUB",
             "owner_id": club("Pokemon Lovers Club")["id"],
-            "author": "bob@ucalgary.ca",
+            "author": "bob@ualberta.ca",
             "title": "Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!",
             "content": "Our monthly in-person tournament is happening April 20th at ICT 102. Single-elimination, bring your best team. Prizes for top 3 finishers! Sign up link below.",
             "status": "PUBLISHED",
@@ -442,7 +442,7 @@ def seed(conn):
             "id": uuid.uuid4(),
             "owner_type": "CLUB",
             "owner_id": club("Pokemon Lovers Club")["id"],
-            "author": "alice@ucalgary.ca",
+            "author": "alice@ualberta.ca",
             "title": "Members-Only Battle Night",
             "content": "Exclusive battle night for club members only. Bring your strongest teams \u2014 this one\u2019s competitive. Location: ICT 120. RSVP required.",
             "status": "SCHEDULED",
@@ -457,7 +457,7 @@ def seed(conn):
             "id": uuid.uuid4(),
             "owner_type": "CLUB",
             "owner_id": club("Chess Club")["id"],
-            "author": "bob@ucalgary.ca",
+            "author": "bob@ualberta.ca",
             "title": "Inter-Club Chess Tournament \u2014 Results",
             "content": "The tournament was a huge success with 24 participants across 6 clubs. Congratulations to our own Dave Brown for reaching the semi-finals! Full bracket and standings posted on the Discord.",
             "status": "PUBLISHED",
@@ -472,7 +472,7 @@ def seed(conn):
             "id": uuid.uuid4(),
             "owner_type": "CLUB",
             "owner_id": club("Anime Society")["id"],
-            "author": "carol@ucalgary.ca",
+            "author": "carol@ualberta.ca",
             "title": "Screening Night: Spirited Away",
             "content": "Last week\u2019s Miyazaki night was magical! We watched Spirited Away on the big screen with 30+ members attending. Next screening: Princess Mononoke \u2014 April 18th, EEEL 161, 7 PM.",
             "status": "PUBLISHED",
@@ -533,32 +533,32 @@ def seed(conn):
     # -----------------------------------------------------------------------
     reactions = [
         # Fall Welcome Week Recap
-        ("Fall Welcome Week Recap",                        "alice@ucalgary.ca",     "\U0001f44d"),
-        ("Fall Welcome Week Recap",                        "bob@ucalgary.ca",       "\U0001f44d"),
-        ("Fall Welcome Week Recap",                        "carol@ucalgary.ca",     "\u2764\ufe0f"),
-        ("Fall Welcome Week Recap",                        "dave@ucalgary.ca",      "\U0001f389"),
+        ("Fall Welcome Week Recap",                        "alice@ualberta.ca",     "\U0001f44d"),
+        ("Fall Welcome Week Recap",                        "bob@ualberta.ca",       "\U0001f44d"),
+        ("Fall Welcome Week Recap",                        "carol@ualberta.ca",     "\u2764\ufe0f"),
+        ("Fall Welcome Week Recap",                        "dave@ualberta.ca",      "\U0001f389"),
         # Upcoming Club Fair 2025
-        ("Upcoming Club Fair 2025",                        "alice@ucalgary.ca",     "\U0001f389"),
-        ("Upcoming Club Fair 2025",                        "carol@ucalgary.ca",     "\U0001f44d"),
-        ("Upcoming Club Fair 2025",                        "dave@ucalgary.ca",      "\U0001f389"),
-        ("Upcoming Club Fair 2025",                        "eve@ucalgary.ca",       "\U0001f44d"),
+        ("Upcoming Club Fair 2025",                        "alice@ualberta.ca",     "\U0001f389"),
+        ("Upcoming Club Fair 2025",                        "carol@ualberta.ca",     "\U0001f44d"),
+        ("Upcoming Club Fair 2025",                        "dave@ualberta.ca",      "\U0001f389"),
+        ("Upcoming Club Fair 2025",                        "eve@ualberta.ca",       "\U0001f44d"),
         # Trading Session Recap
-        ("Trading Session Recap \u2014 Week 4",            "bob@ucalgary.ca",       "\U0001f44d"),
-        ("Trading Session Recap \u2014 Week 4",            "carol@ucalgary.ca",     "\u2764\ufe0f"),
-        ("Trading Session Recap \u2014 Week 4",            "dave@ucalgary.ca",      "\U0001f389"),
+        ("Trading Session Recap \u2014 Week 4",            "bob@ualberta.ca",       "\U0001f44d"),
+        ("Trading Session Recap \u2014 Week 4",            "carol@ualberta.ca",     "\u2764\ufe0f"),
+        ("Trading Session Recap \u2014 Week 4",            "dave@ualberta.ca",      "\U0001f389"),
         # Monthly Pokemon Tournament
-        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "bob@ucalgary.ca",       "\U0001f389"),
-        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "carol@ucalgary.ca",     "\U0001f44d"),
-        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "dave@ucalgary.ca",      "\U0001f389"),
-        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "president@ucalgary.ca", "\U0001f44d"),
+        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "bob@ualberta.ca",       "\U0001f389"),
+        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "carol@ualberta.ca",     "\U0001f44d"),
+        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "dave@ualberta.ca",      "\U0001f389"),
+        ("Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!", "president@ualberta.ca", "\U0001f44d"),
         # Inter-Club Chess Tournament
-        ("Inter-Club Chess Tournament \u2014 Results",     "alice@ucalgary.ca",     "\U0001f44d"),
-        ("Inter-Club Chess Tournament \u2014 Results",     "carol@ucalgary.ca",     "\U0001f44d"),
-        ("Inter-Club Chess Tournament \u2014 Results",     "president@ucalgary.ca", "\U0001f3c6"),
+        ("Inter-Club Chess Tournament \u2014 Results",     "alice@ualberta.ca",     "\U0001f44d"),
+        ("Inter-Club Chess Tournament \u2014 Results",     "carol@ualberta.ca",     "\U0001f44d"),
+        ("Inter-Club Chess Tournament \u2014 Results",     "president@ualberta.ca", "\U0001f3c6"),
         # Screening Night: Spirited Away
-        ("Screening Night: Spirited Away",                 "alice@ucalgary.ca",     "\u2764\ufe0f"),
-        ("Screening Night: Spirited Away",                 "bob@ucalgary.ca",       "\U0001f44d"),
-        ("Screening Night: Spirited Away",                 "dave@ucalgary.ca",      "\U0001f602"),
+        ("Screening Night: Spirited Away",                 "alice@ualberta.ca",     "\u2764\ufe0f"),
+        ("Screening Night: Spirited Away",                 "bob@ualberta.ca",       "\U0001f44d"),
+        ("Screening Night: Spirited Away",                 "dave@ualberta.ca",      "\U0001f602"),
     ]
     for post_title, email, emoji in reactions:
         p = post_by_title(post_title)
@@ -577,22 +577,22 @@ def seed(conn):
     comment_ids: dict = {}
     top_level_comments = [
         # Fall Welcome Week Recap
-        ("c_welcome_alice", "Fall Welcome Week Recap",                    "alice@ucalgary.ca",  "Great event! Can't wait for more.",                          days_ago(4)),
-        ("c_welcome_bob",   "Fall Welcome Week Recap",                    "bob@ucalgary.ca",    "Agreed! The activities were really well organised.",          days_ago(4)),
+        ("c_welcome_alice", "Fall Welcome Week Recap",                    "alice@ualberta.ca",  "Great event! Can't wait for more.",                          days_ago(4)),
+        ("c_welcome_bob",   "Fall Welcome Week Recap",                    "bob@ualberta.ca",    "Agreed! The activities were really well organised.",          days_ago(4)),
         # Trading Session Recap
-        ("c_trade_bob",     "Trading Session Recap \u2014 Week 4",        "bob@ucalgary.ca",    "Got a shiny Eevee finally! Thanks for the session.",         days_ago(7)),
-        ("c_trade_carol",   "Trading Session Recap \u2014 Week 4",        "carol@ucalgary.ca",  "Looking forward to the next trade night.",                   days_ago(7)),
+        ("c_trade_bob",     "Trading Session Recap \u2014 Week 4",        "bob@ualberta.ca",    "Got a shiny Eevee finally! Thanks for the session.",         days_ago(7)),
+        ("c_trade_carol",   "Trading Session Recap \u2014 Week 4",        "carol@ualberta.ca",  "Looking forward to the next trade night.",                   days_ago(7)),
         # Inter-Club Chess Tournament
-        ("c_chess_alice",   "Inter-Club Chess Tournament \u2014 Results", "alice@ucalgary.ca",  "Well played everyone!",                                      days_ago(9)),
-        ("c_chess_carol",   "Inter-Club Chess Tournament \u2014 Results", "carol@ucalgary.ca",  "The matches were intense, great turnout.",                   days_ago(8)),
+        ("c_chess_alice",   "Inter-Club Chess Tournament \u2014 Results", "alice@ualberta.ca",  "Well played everyone!",                                      days_ago(9)),
+        ("c_chess_carol",   "Inter-Club Chess Tournament \u2014 Results", "carol@ualberta.ca",  "The matches were intense, great turnout.",                   days_ago(8)),
         # Screening Night: Spirited Away
-        ("c_anime_alice",   "Screening Night: Spirited Away",             "alice@ucalgary.ca",  "Spirited Away is a classic, great choice!",                  days_ago(5)),
-        ("c_anime_bob",     "Screening Night: Spirited Away",             "bob@ucalgary.ca",    "The studio quality on the big screen was amazing.",          days_ago(5)),
+        ("c_anime_alice",   "Screening Night: Spirited Away",             "alice@ualberta.ca",  "Spirited Away is a classic, great choice!",                  days_ago(5)),
+        ("c_anime_bob",     "Screening Night: Spirited Away",             "bob@ualberta.ca",    "The studio quality on the big screen was amazing.",          days_ago(5)),
     ]
     replies = [
-        ("Fall Welcome Week Recap",                    "carol@ucalgary.ca", "c_welcome_alice", "I had so much fun too!",               days_ago(3)),
-        ("Trading Session Recap \u2014 Week 4",        "dave@ucalgary.ca",  "c_trade_bob",     "No way! Lucky!",                       days_ago(6)),
-        ("Screening Night: Spirited Away",             "dave@ucalgary.ca",  "c_anime_alice",   "Agreed \u2014 Miyazaki is a genius.",   days_ago(4)),
+        ("Fall Welcome Week Recap",                    "carol@ualberta.ca", "c_welcome_alice", "I had so much fun too!",               days_ago(3)),
+        ("Trading Session Recap \u2014 Week 4",        "dave@ualberta.ca",  "c_trade_bob",     "No way! Lucky!",                       days_ago(6)),
+        ("Screening Night: Spirited Away",             "dave@ualberta.ca",  "c_anime_alice",   "Agreed \u2014 Miyazaki is a genius.",   days_ago(4)),
     ]
     for key, post_title, email, content, created_at in top_level_comments:
         cid = uuid.uuid4()
@@ -639,29 +639,29 @@ def seed(conn):
         ("admin@campusync.com", "Admin Review Meeting", "Online", days_ahead(5), days_ahead(5) + timedelta(hours=1), "Monthly platform review."),
         ("admin@campusync.com", "System Maintenance Window", "Server Room", days_ahead(14), days_ahead(14) + timedelta(hours=3), "Scheduled downtime for upgrades."),
         # president
-        ("president@ucalgary.ca", "UCSU General Assembly", "MacEwan Hall", days_ago(7), days_ago(7) + timedelta(hours=2), "Quarterly general assembly."),
-        ("president@ucalgary.ca", "Welcome Event Planning", "SU Office", days_ahead(3), days_ahead(3) + timedelta(hours=1, minutes=30), "Plan the semester welcome event."),
-        ("president@ucalgary.ca", "Budget Review", "SU Boardroom", days_ahead(10), days_ahead(10) + timedelta(hours=2), "Annual budget review with executives."),
+        ("president@ualberta.ca", "UASU General Assembly", "MacEwan Hall", days_ago(7), days_ago(7) + timedelta(hours=2), "Quarterly general assembly."),
+        ("president@ualberta.ca", "Welcome Event Planning", "SU Office", days_ahead(3), days_ahead(3) + timedelta(hours=1, minutes=30), "Plan the semester welcome event."),
+        ("president@ualberta.ca", "Budget Review", "SU Boardroom", days_ahead(10), days_ahead(10) + timedelta(hours=2), "Annual budget review with executives."),
         # exec
-        ("jordan@ucalgary.ca", "Club Liaison Meeting", "SU Room 201", days_ago(5), days_ago(5) + timedelta(hours=1), "Check in with club presidents."),
-        ("jordan@ucalgary.ca", "Event Coordination", "Online", days_ahead(7), days_ahead(7) + timedelta(hours=1, minutes=30), "Coordinating inter-club events."),
+        ("jordan@ualberta.ca", "Club Liaison Meeting", "SU Room 201", days_ago(5), days_ago(5) + timedelta(hours=1), "Check in with club presidents."),
+        ("jordan@ualberta.ca", "Event Coordination", "Online", days_ahead(7), days_ahead(7) + timedelta(hours=1, minutes=30), "Coordinating inter-club events."),
         # alice
-        ("alice@ucalgary.ca", "Pokemon Lovers Club Meeting", "ICT 102", days_ago(3), days_ago(3) + timedelta(hours=2), "Weekly club meeting and trading session."),
-        ("alice@ucalgary.ca", "SU Member Briefing", "SU Lounge", days_ahead(2), days_ahead(2) + timedelta(hours=1), "SU membership briefing."),
-        ("alice@ucalgary.ca", "Exam Prep Session", "Library", days_ahead(20), days_ahead(20) + timedelta(hours=3), "Group study for finals."),
+        ("alice@ualberta.ca", "Pokemon Lovers Club Meeting", "ICT 102", days_ago(3), days_ago(3) + timedelta(hours=2), "Weekly club meeting and trading session."),
+        ("alice@ualberta.ca", "SU Member Briefing", "SU Lounge", days_ahead(2), days_ahead(2) + timedelta(hours=1), "SU membership briefing."),
+        ("alice@ualberta.ca", "Exam Prep Session", "Library", days_ahead(20), days_ahead(20) + timedelta(hours=3), "Group study for finals."),
         # bob
-        ("bob@ucalgary.ca", "Chess Tournament Prep", "MSC 325", days_ago(14), days_ago(14) + timedelta(hours=2), "Practice rounds before the tournament."),
-        ("bob@ucalgary.ca", "Chess Club Exec Meeting", "ICT 108", days_ahead(4), days_ahead(4) + timedelta(hours=1), "Exec planning for next semester."),
+        ("bob@ualberta.ca", "Chess Tournament Prep", "MSC 325", days_ago(14), days_ago(14) + timedelta(hours=2), "Practice rounds before the tournament."),
+        ("bob@ualberta.ca", "Chess Club Exec Meeting", "ICT 108", days_ahead(4), days_ahead(4) + timedelta(hours=1), "Exec planning for next semester."),
         # carol
-        ("carol@ucalgary.ca", "Anime Society Screening", "EEEL 161", days_ago(2), days_ago(2) + timedelta(hours=3), "Weekly anime screening night."),
-        ("carol@ucalgary.ca", "Club Treasurer Workshop", "SU Office", days_ahead(6), days_ahead(6) + timedelta(hours=1, minutes=30), "Budgeting workshop for club executives."),
-        ("carol@ucalgary.ca", "Trivia Night", "MacHall", days_ahead(12), days_ahead(12) + timedelta(hours=2), "Inter-club trivia night."),
+        ("carol@ualberta.ca", "Anime Society Screening", "EEEL 161", days_ago(2), days_ago(2) + timedelta(hours=3), "Weekly anime screening night."),
+        ("carol@ualberta.ca", "Club Treasurer Workshop", "SU Office", days_ahead(6), days_ahead(6) + timedelta(hours=1, minutes=30), "Budgeting workshop for club executives."),
+        ("carol@ualberta.ca", "Trivia Night", "MacHall", days_ahead(12), days_ahead(12) + timedelta(hours=2), "Inter-club trivia night."),
         # dave
-        ("dave@ucalgary.ca", "Board Games Club Kickoff", "SU Games Room", days_ahead(1), days_ahead(1) + timedelta(hours=3), "First meeting for the new club."),
-        ("dave@ucalgary.ca", "Chess Club Practice", "MSC 325", days_ago(4), days_ago(4) + timedelta(hours=2), "Regular practice session."),
+        ("dave@ualberta.ca", "Board Games Club Kickoff", "SU Games Room", days_ahead(1), days_ahead(1) + timedelta(hours=3), "First meeting for the new club."),
+        ("dave@ualberta.ca", "Chess Club Practice", "MSC 325", days_ago(4), days_ago(4) + timedelta(hours=2), "Regular practice session."),
         # eve
-        ("eve@ucalgary.ca", "Study Group - CPSC 331", "Library Room 4", days_ago(1), days_ago(1) + timedelta(hours=2), "Study session for algorithms midterm."),
-        ("eve@ucalgary.ca", "Hiking Trip Planning", "Online", days_ahead(8), days_ahead(8) + timedelta(hours=1), "Plan the spring hiking trip."),
+        ("eve@ualberta.ca", "Study Group - CPSC 331", "Library Room 4", days_ago(1), days_ago(1) + timedelta(hours=2), "Study session for algorithms midterm."),
+        ("eve@ualberta.ca", "Hiking Trip Planning", "Online", days_ahead(8), days_ahead(8) + timedelta(hours=1), "Plan the spring hiking trip."),
     ]
     for email, title, location, start_at, end_at, description in events:
         cur.execute(

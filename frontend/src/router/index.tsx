@@ -1,8 +1,8 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
-import { ProtectedRoute } from "../components/common/ProtectedRoute";
-import AdminLayout from "../components/layout/AdminLayout";
-import MainAppLayout from "../components/layout/MainAppLayout";
+import { ProtectedRoute } from "@/components/common/ProtectedRoute";
+import AdminLayout from "@/components/layout/AdminLayout";
+import MainAppLayout from "@/components/layout/MainAppLayout";
 
 import Activity from "../pages/admin/Activity";
 import AdminDashboard from "../pages/admin/AdminDashboard";
@@ -13,6 +13,8 @@ import FAQ from "../pages/general/faq";
 import Landing from "../pages/general/landing";
 import Login from "../pages/general/login";
 import Register from "../pages/general/register";
+import UniversityRequest from "../pages/general/UniversityRequest";
+import UniversityPending from "../pages/general/UniversityPending";
 import ClubProfile from "../pages/student/ClubProfile";
 import Explore from "../pages/student/Explore";
 import GlobalCalendar from "../pages/student/GlobalCalendar";
@@ -42,6 +44,19 @@ export const router = createBrowserRouter([
   },
   { path: "/about", element: <About /> },
   { path: "/faq", element: <FAQ /> },
+  // /university-request is intentionally public — the OTP flow creates the account,
+  // so the user doesn’t have a JWT yet when they land here.
+  { path: "/university-request", element: <UniversityRequest /> },
+  {
+    // /university-pending requires auth: the user must be logged in (credentials sent
+    // via email) but their university hasn’t been approved yet.
+    path: "/university-pending",
+    element: (
+      <ProtectedRoute>
+        <UniversityPending />
+      </ProtectedRoute>
+    ),
+  },
   {
     path: "/admin",
     element: (
@@ -50,7 +65,15 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
     children: [
-      { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+      {
+        index: true,
+        element: (
+          <Navigate
+            to="/admin/dashboard"
+            replace
+          />
+        ),
+      },
       { path: "dashboard", element: <AdminDashboard /> },
       { path: "activity", element: <Activity /> },
       { path: "universities", element: <Universities /> },
@@ -80,7 +103,12 @@ export const router = createBrowserRouter([
       { path: "/su/settings", element: <Settings /> },
       {
         path: "*",
-        element: <Navigate to="/student/following" replace />,
+        element: (
+          <Navigate
+            to="/student/following"
+            replace
+          />
+        ),
       },
     ],
   },

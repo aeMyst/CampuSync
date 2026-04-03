@@ -3,8 +3,21 @@ import PendingRequestsTable from "@/components/admin/PendingRequestsTable";
 import StatCard from "@/components/admin/StatCard";
 import { BadgeMinus, Bell, Check, ChevronRight, GraduationCap, Hourglass, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { getUniversities } from "@/api/university/universityApi";
 
 export default function AdminDashboard() {
+  const { data: allUniversities = [] } = useQuery({
+    queryKey: ["universities"],
+    queryFn: () => getUniversities(),
+  });
+  const { data: pendingUniversities = [] } = useQuery({
+    queryKey: ["universities", "PENDING"],
+    queryFn: () => getUniversities("PENDING"),
+  });
+
+  const totalCount = allUniversities.filter((u) => u.approvalStatus === "APPROVED").length;
+  const pendingCount = pendingUniversities.length;
   return (
     <div className="h-full overflow-y-auto p-6 lg:overflow-hidden">
       <div className="grid min-h-min grid-cols-1 gap-6 lg:h-full lg:grid-cols-[1fr_1fr] lg:grid-rows-1 lg:gap-20">
@@ -14,23 +27,17 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
             label="Total Universities"
-            value={
-              // TODO: replace with actual count once connected
-              111
-            }
+            value={totalCount}
             icon={<GraduationCap />}
           />
           <StatCard
             label="Pending Requests"
-            value={
-              // TODO: replace with actual count once connected
-              11
-            }
+            value={pendingCount}
             icon={<Hourglass />}
           />
         </div>
 
-        {/* Pending University Requests table with view all button */}
+            {/* Pending University Requests table with view all button */}
         <div className="flex min-h-0 flex-1 flex-col gap-4">
           <div className="flex shrink-0 items-center justify-between">
             <h1 className="text-2xl font-bold text-gray-900">Pending University Requests</h1>
@@ -43,28 +50,12 @@ export default function AdminDashboard() {
             </Link>
           </div>
           <div className="min-h-0 flex-1 overflow-hidden">
-            {/* TODO: replace with actual pending requests from API once connected */}
             <PendingRequestsTable
-              requests={[
-                { universityName: "University of Calgary", emailDomain: "@ucalgary.ca", requestedDate: "2/25/2026" },
-                { universityName: "University of British Columbia", emailDomain: "@student.ubc.ca", requestedDate: "2/25/2026" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-                { universityName: "University Name", emailDomain: "Email Domain", requestedDate: "Requested Date" },
-              ]}
+              requests={pendingUniversities.map((u) => ({
+                universityName: u.universityName,
+                emailDomain: u.emailDomain,
+                requestedDate: u.id,
+              }))}
             />
           </div>
         </div>

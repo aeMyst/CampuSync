@@ -10,18 +10,13 @@ interface UpcomingEventHighlightProps {
   commentsCount: number;
 }
 
-export default function UpcomingEventHighlight({
-  event,
-  rsvpCount,
-  reactionsCount,
-  commentsCount,
-}: UpcomingEventHighlightProps) {
+export default function UpcomingEventHighlight({ event, rsvpCount, reactionsCount, commentsCount }: UpcomingEventHighlightProps) {
   return (
     <Card className="rounded-lg !bg-coral/70 !py-3 gap-0 overflow-hidden border-coral/30 shadow-none">
       <CardContent className="p-3">
         <div className="flex gap-3">
           <div className="flex-1">
-            <EventCard event={event} showAddToCalendar={false} />
+            <EventCard event={event} />
           </div>
 
           <div className="flex flex-col gap-2 w-36 shrink-0">
@@ -32,9 +27,7 @@ export default function UpcomingEventHighlight({
                 </div>
                 <div>
                   <p className="text-xs font-medium">RSVPs</p>
-                  <span className="text-2xl font-bold leading-none">
-                    {rsvpCount}
-                  </span>
+                  <span className="text-2xl font-bold leading-none">{rsvpCount}</span>
                 </div>
               </CardContent>
             </Card>
@@ -45,9 +38,7 @@ export default function UpcomingEventHighlight({
                 </div>
                 <div>
                   <p className="text-xs font-medium">Reactions</p>
-                  <span className="text-2xl font-bold leading-none">
-                    {reactionsCount}
-                  </span>
+                  <span className="text-2xl font-bold leading-none">{reactionsCount}</span>
                 </div>
               </CardContent>
             </Card>
@@ -58,9 +49,7 @@ export default function UpcomingEventHighlight({
                 </div>
                 <div>
                   <p className="text-xs font-medium">Comments</p>
-                  <span className="text-2xl font-bold leading-none">
-                    {commentsCount}
-                  </span>
+                  <span className="text-2xl font-bold leading-none">{commentsCount}</span>
                 </div>
               </CardContent>
             </Card>

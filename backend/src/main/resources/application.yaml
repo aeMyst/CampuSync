@@ -23,13 +23,25 @@ spring:
       max-file-size: 5MB
       max-request-size: 6MB
 
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
 jwt:
   secret: ${JWT_SECRET}
   expiration-ms: ${JWT_EXPIRATION_MS:86400000}
 
 # CORS is configured in CorsConfig.java (reads CORS_ALLOWED_ORIGINS and merges default local vite origins)
 # moved it out of YAML because list binding from ${CORS_ALLOWED_ORIGINS} led to missing CORS headers when the env looked correct
-# left the code here commented for reference
+# left this commented for reference
 # cors:
 #   allowed-origins: ${CORS_ALLOWED_ORIGINS}
 
@@ -37,3 +49,6 @@ seaweedfs:
   filer:
     url: ${SEAWEEDFS_FILER_URL:http://seaweedfs-filer:8888}
   public-base-url: ${SEAWEEDFS_PUBLIC_BASE_URL:/api/media}
+
+mail:
+  from: ${MAIL_FROM:${MAIL_USERNAME:noreply@campusync.app}}

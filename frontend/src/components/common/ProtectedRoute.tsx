@@ -8,6 +8,7 @@ import type { AuthUserRole } from "@/types/authUser";
 const PATH_LOGIN = "/login";
 const PATH_STUDENT_HOME = "/student/following";
 const PATH_ADMIN_HOME = "/admin/dashboard";
+const PATH_UNIVERSITY_PENDING = "/university-pending";
 
 function destinationForRole(role: AuthUserRole): string {
   return role === "ADMIN" ? PATH_ADMIN_HOME : PATH_STUDENT_HOME;
@@ -20,7 +21,10 @@ function FullPageLoading() {
       role="status"
       aria-live="polite"
     >
-      <Loader2 className="h-10 w-10 animate-spin" aria-hidden />
+      <Loader2
+        className="h-10 w-10 animate-spin"
+        aria-hidden
+      />
       <p className="text-sm font-medium text-muted-foreground">Loading…</p>
     </div>
   );
@@ -41,12 +45,8 @@ export type ProtectedRouteProps = {
   guestOnly?: boolean;
 };
 
-export function ProtectedRoute({
-  children,
-  adminOnly = false,
-  guestOnly = false,
-}: ProtectedRouteProps) {
-  const { user, isAuthenticated, isLoading } = useAuth();
+export function ProtectedRoute({ children, adminOnly = false, guestOnly = false }: ProtectedRouteProps) {
+  const { user, isAuthenticated, isLoading, universityApprovalStatus } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -68,12 +68,30 @@ export function ProtectedRoute({
 
   if (!isAuthenticated) {
     return (
-      <Navigate to={PATH_LOGIN} replace state={{ from: location }} />
+      <Navigate
+        to={PATH_LOGIN}
+        replace
+        state={{ from: location }}
+      />
+    );
+  }
+
+  if (!guestOnly && user?.role !== "ADMIN" && (universityApprovalStatus === "PENDING" || universityApprovalStatus === "DENIED") && location.pathname !== PATH_UNIVERSITY_PENDING) {
+    return (
+      <Navigate
+        to={PATH_UNIVERSITY_PENDING}
+        replace
+      />
     );
   }
 
   if (adminOnly && user?.role !== "ADMIN") {
-    return <Navigate to={PATH_STUDENT_HOME} replace />;
+    return (
+      <Navigate
+        to={PATH_STUDENT_HOME}
+        replace
+      />
+    );
   }
 
   return renderContent(children);
