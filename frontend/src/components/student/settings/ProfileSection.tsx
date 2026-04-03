@@ -13,6 +13,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { SettingsSection } from "@/components/student/settings/SettingsSection";
+import { useAuth } from "@/context/AuthContext";
+
+function isHttpUrl(value: string | null | undefined): value is string {
+  if (!value?.trim()) return false;
+  try {
+    const u = new URL(value);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 function getInitials(name: string) {
   const words = name.trim().split(/\s+/);
@@ -24,21 +35,34 @@ function getInitials(name: string) {
 type FieldErrors = Partial<Record<"firstName" | "lastName", string>>;
 
 export function ProfileSection() {
+  const { user } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // TODO: pull initial values from AuthContext once auth is wired up for settings.
-  const [firstName, setFirstName] = useState("Alex");
-  const [lastName, setLastName] = useState("Johnson");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
 
-  const [draftFirstName, setDraftFirstName] = useState(firstName);
-  const [draftLastName, setDraftLastName] = useState(lastName);
+  const [draftFirstName, setDraftFirstName] = useState("");
+  const [draftLastName, setDraftLastName] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [, setAvatarFile] = useState<File | null>(null);
 
-  const displayName = [firstName, lastName].filter(Boolean).join(" ").trim();
-  const initials = getInitials(displayName);
+  useEffect(() => {
+    if (!user) return;
+    const fn = user.firstName;
+    const ln = user.lastName ?? "";
+    setFirstName(fn);
+    setLastName(ln);
+    setDraftFirstName(fn);
+    setDraftLastName(ln);
+  }, [user]);
+
+  const displayName = user
+    ? [user.firstName, user.lastName].filter(Boolean).join(" ").trim() || user.email
+    : "";
+  const initials = displayName ? getInitials(displayName) : "?";
+
   const draftDisplayForInitials = [draftFirstName, draftLastName]
     .map((s) => s.trim())
     .filter(Boolean)
@@ -99,9 +123,6 @@ export function ProfileSection() {
 
     setFirstName(draftFirstName.trim());
     setLastName(draftLastName.trim());
-    if (avatarFile) {
-      // TODO: PATCH /api/users/me — append avatar file to multipart body or call PUT /api/users/me/avatar
-    }
     setEditOpen(false);
   };
 
@@ -115,12 +136,22 @@ export function ProfileSection() {
       <>
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-center gap-6 sm:gap-8">
-            <div
-              className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-university-accent text-3xl font-semibold tracking-wide text-white shadow-md shadow-university-accent/35 ring-4 ring-university-accent/15"
-              aria-hidden
-            >
-              {initials}
-            </div>
+            {user && isHttpUrl(user.avatarUrl) ? (
+              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full shadow-md shadow-university-accent/35 ring-4 ring-university-accent/15">
+                <img
+                  src={user.avatarUrl}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : (
+              <div
+                className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-university-accent text-3xl font-semibold tracking-wide text-white shadow-md shadow-university-accent/35 ring-4 ring-university-accent/15"
+                aria-hidden
+              >
+                {initials}
+              </div>
+            )}
             <div className="min-w-0">
               <p className="text-lg font-semibold tracking-tight text-black">{displayName}</p>
             </div>
@@ -160,6 +191,12 @@ export function ProfileSection() {
                     {avatarPreviewUrl ? (
                       <img
                         src={avatarPreviewUrl}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    ) : user && isHttpUrl(user.avatarUrl) ? (
+                      <img
+                        src={user.avatarUrl}
                         alt=""
                         className="h-full w-full object-cover"
                       />
