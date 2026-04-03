@@ -40,7 +40,6 @@ export default function TopNav({
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { role: contextRole, setRole, canBeExec, canBeSU } = useRole();
-  const navigate = useNavigate();
   const role = roleProp ?? contextRole;
 
   const userName =
