@@ -1,5 +1,9 @@
-import { Link } from "react-router-dom";
-import { Button } from "../../components/ui/button";
+import { Link, useNavigate } from "react-router-dom";
+
+import {
+    BackNavButton,
+    GlassNavButton,
+} from "../../components/common/GlassNavButton";
 import { Card, CardContent } from "../../components/ui/card";
 import {
     Accordion,
@@ -50,6 +54,8 @@ const faqItems = [
 
 // TODO: make this look better someone pls:)
 export default function FAQ() {
+    const navigate = useNavigate();
+
     return (
         <div className="min-h-screen bg-university-accent px-4 py-5">
             <div className="mx-auto w-full max-w-[1500px]">
@@ -62,22 +68,14 @@ export default function FAQ() {
                         />
                     </Link>
 
-                    <div className="flex gap-4">
-                        <Button
-                            asChild
-                            variant="secondary"
-                            className="h-11 rounded-xl bg-white px-8 text-university-accent hover:bg-[#fff5f5]"
+                    <div className="flex flex-wrap gap-4">
+                        <GlassNavButton to="/about">About Us</GlassNavButton>
+                        <GlassNavButton
+                            to="/faq"
+                            current
                         >
-                            <Link to="/about">About Us</Link>
-                        </Button>
-
-                        <Button
-                            asChild
-                            variant="secondary"
-                            className="h-11 rounded-xl bg-white px-8 text-[#ef6b67] hover:bg-[#fff5f5]"
-                        >
-                            <Link to="/faq">FAQ</Link>
-                        </Button>
+                            FAQ
+                        </GlassNavButton>
                     </div>
                 </div>
 
@@ -110,6 +108,10 @@ export default function FAQ() {
                         </Accordion>
                     </CardContent>
                 </Card>
+
+                <div className="mt-12 flex justify-center pb-6">
+                    <BackNavButton onClick={() => navigate("/")} />
+                </div>
             </div>
         </div>
     );
