@@ -266,8 +266,18 @@ export default function TopNav({
           </DropdownMenu>
       </div>
     </header>
-      {mobileSearchOpen ? (
-        <div className="md:hidden w-full border-t border-university-accent/20 px-6 py-3">
+      <div
+        className={`md:hidden w-full overflow-hidden transition-[max-height] duration-200 ease-in-out ${
+          mobileSearchOpen ? "max-h-32" : "max-h-0"
+        }`}
+      >
+        <div
+          className={`border-t border-university-accent/20 px-6 py-3 transition-[opacity,transform] duration-200 ease-in-out ${
+            mobileSearchOpen
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none -translate-y-2 opacity-0"
+          }`}
+        >
           <div className="relative w-full">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <Input
@@ -277,7 +287,7 @@ export default function TopNav({
             />
           </div>
         </div>
-      ) : null}
+      </div>
     </>
   );
 }
