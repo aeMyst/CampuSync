@@ -1,14 +1,17 @@
 package com.campusync.backend.features.user.api.controller;
 
+import com.campusync.backend.features.user.api.dto.ChangePasswordRequest;
 import com.campusync.backend.features.user.api.dto.GetUserProfileResponse;
 import com.campusync.backend.features.user.api.dto.UpdateProfileRequest;
 import com.campusync.backend.features.user.api.dto.UpdateProfileResponse;
 import com.campusync.backend.features.user.api.dto.UserMembershipsResponse;
+import com.campusync.backend.features.user.application.ChangePasswordService;
 import com.campusync.backend.features.user.application.DeleteUserAvatarService;
 import com.campusync.backend.features.user.application.GetUserMembershipsService;
 import com.campusync.backend.features.user.application.GetUserProfileService;
 import com.campusync.backend.features.user.application.UpdateUserProfileService;
 import com.campusync.backend.features.user.application.UploadUserAvatarService;
+import com.campusync.backend.features.user.exceptions.InvalidCredentialsException;
 import com.campusync.backend.features.user.exceptions.InvalidEmailException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -37,6 +40,7 @@ public class UserController {
 
     private final GetUserProfileService getProfileService;
     private final UpdateUserProfileService updateProfileService;
+    private final ChangePasswordService changePasswordService;
     private final UploadUserAvatarService uploadAvatarService;
     private final DeleteUserAvatarService deleteAvatarService;
     private final GetUserMembershipsService getUserMembershipsService;
@@ -44,12 +48,14 @@ public class UserController {
     public UserController(
             GetUserProfileService getProfileService,
             UpdateUserProfileService updateProfileService,
+            ChangePasswordService changePasswordService,
             UploadUserAvatarService uploadAvatarService,
             DeleteUserAvatarService deleteAvatarService,
             GetUserMembershipsService getUserMembershipsService
     ) {
         this.getProfileService = getProfileService;
         this.updateProfileService = updateProfileService;
+        this.changePasswordService = changePasswordService;
         this.uploadAvatarService = uploadAvatarService;
         this.deleteAvatarService = deleteAvatarService;
         this.getUserMembershipsService = getUserMembershipsService;
@@ -68,6 +74,16 @@ public class UserController {
             @Valid @RequestBody UpdateProfileRequest request
     ) {
         return ResponseEntity.ok(updateProfileService.update(principal.getName(), request));
+    }
+
+    @PatchMapping("/me/password")
+    @Operation(summary = "Change password (current and new)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<Void> changePassword(
+            Principal principal,
+            @Valid @RequestBody ChangePasswordRequest request
+    ) {
+        changePasswordService.changePassword(principal.getName(), request);
+        return ResponseEntity.ok().build();
     }
 
     @PutMapping(value = "/me/avatar", consumes = "multipart/form-data")
@@ -91,6 +107,12 @@ public class UserController {
     @Operation(summary = "Get current user's active club and SU memberships", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<UserMembershipsResponse> getMemberships(Authentication auth) {
         return ResponseEntity.ok(getUserMembershipsService.execute(auth.getName()));
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidCredentials(InvalidCredentialsException exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", exception.getMessage()));
     }
 
     @ExceptionHandler(InvalidEmailException.class)
