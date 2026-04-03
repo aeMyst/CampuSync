@@ -112,8 +112,8 @@ export default function TopNav({
           >
             <Search className="h-6 w-6" />
           </button>
-          <div className="relative">
-          <Collapsible open={roleOpen} onOpenChange={setRoleOpen}>
+          <div className="relative hidden md:block">
+            <Collapsible open={roleOpen} onOpenChange={setRoleOpen}>
             <CollapsibleTrigger asChild>
               <button
                 type="button"
@@ -172,9 +172,9 @@ export default function TopNav({
                 )}
               </div>
             </CollapsibleContent>
-          </Collapsible>
+            </Collapsible>
           </div>
-        <DropdownMenu>
+          <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
@@ -197,6 +197,55 @@ export default function TopNav({
               </div>
             </div>
             <DropdownMenuSeparator className="bg-white/30 my-2" />
+            <div className="md:hidden space-y-2">
+              <div className="px-3 pb-1 pt-0">
+                <p className="text-xs font-medium uppercase tracking-wide text-white/70">
+                  Current role
+                </p>
+                <p className="text-base font-semibold text-white">{role}</p>
+              </div>
+              <DropdownMenuItem
+                className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${
+                  role === "Student"
+                    ? "border-white bg-white/5 font-semibold"
+                    : "border-transparent"
+                }`}
+                onSelect={() => {
+                  handleRoleSelect("Student");
+                }}
+              >
+                <span>Student</span>
+              </DropdownMenuItem>
+              {isExec ? (
+                <DropdownMenuItem
+                  className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${
+                    role === "Executive"
+                      ? "border-white bg-white/5 font-semibold"
+                      : "border-transparent"
+                  }`}
+                  onSelect={() => {
+                    handleRoleSelect("Executive");
+                  }}
+                >
+                  <span>Executive</span>
+                </DropdownMenuItem>
+              ) : null}
+              {isSU ? (
+                <DropdownMenuItem
+                  className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${
+                    role === "Student Union"
+                      ? "border-white bg-white/5 font-semibold"
+                      : "border-transparent"
+                  }`}
+                  onSelect={() => {
+                    handleRoleSelect("Student Union");
+                  }}
+                >
+                  <span>Student Union</span>
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuSeparator className="bg-white/30 my-2" />
+            </div>
             <div className="space-y-2">
               <DropdownMenuItem className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent">
                 <User className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
@@ -214,7 +263,7 @@ export default function TopNav({
               </DropdownMenuItem>
             </div>
           </DropdownMenuContent>
-        </DropdownMenu>
+          </DropdownMenu>
       </div>
     </header>
       {mobileSearchOpen ? (
