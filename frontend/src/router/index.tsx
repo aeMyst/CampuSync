@@ -13,8 +13,8 @@ import FAQ from "../pages/general/faq";
 import Landing from "../pages/general/landing";
 import Login from "../pages/general/login";
 import Register from "../pages/general/register";
-import UniversityRequest from "../pages/general/UniversityRequest";
 import UniversityPending from "../pages/general/UniversityPending";
+import UniversityRequest from "../pages/general/UniversityRequest";
 import ClubProfile from "../pages/student/ClubProfile";
 import Explore from "../pages/student/Explore";
 import GlobalCalendar from "../pages/student/GlobalCalendar";
@@ -98,6 +98,14 @@ export const router = createBrowserRouter([
       },
       { path: "/student/explore", element: <Explore /> },
       { path: "/student/my-clubs", element: <MyClubs /> },
+      {
+        path: "/student/settings",
+        element: (
+          <div className="p-4 text-sm text-muted-foreground">
+            Settings page
+          </div>
+        ),
+      },
       { path: "/student/club/:clubId", element: <ClubProfile /> },
       { path: "/su/dashboard", element: <Dashboard /> },
       { path: "/su/settings", element: <Settings /> },
