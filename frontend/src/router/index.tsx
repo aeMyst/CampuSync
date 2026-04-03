@@ -21,6 +21,7 @@ import GlobalCalendar from "../pages/student/GlobalCalendar";
 import Home from "../pages/student/Home";
 import MyClubs from "../pages/student/MyClubs";
 import PersonalCalendar from "../pages/student/PersonalCalendar";
+import StudentSettings from "../pages/student/Settings";
 import Dashboard from "../pages/su/Dashboard";
 import Settings from "../pages/su/Settings";
 
@@ -98,14 +99,7 @@ export const router = createBrowserRouter([
       },
       { path: "/student/explore", element: <Explore /> },
       { path: "/student/my-clubs", element: <MyClubs /> },
-      {
-        path: "/student/settings",
-        element: (
-          <div className="p-4 text-sm text-muted-foreground">
-            Settings page
-          </div>
-        ),
-      },
+      { path: "/student/settings", element: <StudentSettings /> },
       { path: "/student/club/:clubId", element: <ClubProfile /> },
       { path: "/su/dashboard", element: <Dashboard /> },
       { path: "/su/settings", element: <Settings /> },
