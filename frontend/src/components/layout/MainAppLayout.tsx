@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 
 import Navbar from "@/components/common/NavBar";
 import TopNav, { type UserRole } from "@/components/common/TopNav";
@@ -10,32 +10,25 @@ import { useRole } from "@/context/RoleContext";
 // student / exec / su shell: top nav, sidebar, calendar provider, <Outlet /> for child routes
 export default function MainAppLayout() {
 	const location = useLocation();
-	const navigate = useNavigate();
-	const { role, setRole } = useRole();
+	const { role, setRole, canBeExec, canBeSU } = useRole();
 
 	useEffect(() => {
-		if (location.pathname.startsWith("/su")) {
+		if (location.pathname.startsWith("/su") && canBeSU) {
 			setRole("Student Union");
 			return;
 		}
-		if (location.pathname.startsWith("/exec")) {
+		if (location.pathname.startsWith("/exec") && canBeExec) {
 			setRole("Executive");
 			return;
 		}
 		if (location.pathname.startsWith("/student")) {
 			setRole("Student");
 		}
-	}, [location.pathname, setRole]);
+	}, [location.pathname, setRole, canBeExec, canBeSU]);
 
 	const handleRoleChange = (nextRole: UserRole) => {
-		setRole(nextRole);
-
-		if (nextRole === "Student Union") {
-			navigate("/su/dashboard");
-			return;
-		}
-
-		navigate("/student/following");
+		// Navigation is handled by TopNav; setRole is applied via RoleContext
+		void nextRole;
 	};
 
 	const ActiveNav = role === "Student Union" ? SUNavBar : Navbar;
