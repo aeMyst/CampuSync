@@ -1,34 +1,25 @@
-import { useMemo, useState } from "react";
 import { Lock, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SettingsSection } from "@/components/student/settings/SettingsSection";
+import { MIN_NEW_PASSWORD_LENGTH, usePasswordForm } from "@/hooks/usePasswordForm";
 
 export function AccountSection() {
   // TODO: pull email from AuthContext once auth is wired up for settings.
   const email = "alex.johnson@ucalgary.ca";
 
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmNewPassword, setConfirmNewPassword] = useState("");
-
-  const passwordValid = useMemo(() => {
-    const cur = currentPassword.trim();
-    const next = newPassword.trim();
-    const confirm = confirmNewPassword.trim();
-    if (cur.length === 0 || next.length === 0 || confirm.length === 0) {
-      return false;
-    }
-    return next === confirm;
-  }, [currentPassword, newPassword, confirmNewPassword]);
-
-  const handlePasswordSave = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!passwordValid) return;
-    // TODO: POST change-password / PATCH password via API
-  };
+  const {
+    currentPassword,
+    newPassword,
+    confirmNewPassword,
+    submitError,
+    setCurrentPassword,
+    setNewPassword,
+    setConfirmNewPassword,
+    handleSubmit,
+  } = usePasswordForm();
 
   return (
     <SettingsSection title="Account">
@@ -60,7 +51,7 @@ export function AccountSection() {
 
         <form
           className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent p-4 sm:p-5"
-          onSubmit={handlePasswordSave}
+          onSubmit={handleSubmit}
         >
           <div className="flex gap-3">
             <div
@@ -117,18 +108,28 @@ export function AccountSection() {
                 className="focus-visible:ring-university-accent/30"
               />
             </div>
+            {newPassword.trim().length > 0 &&
+              newPassword.trim().length < MIN_NEW_PASSWORD_LENGTH && (
+                <p className="text-xs text-red-500" role="alert">
+                  Password must be at least {MIN_NEW_PASSWORD_LENGTH} characters.
+                </p>
+              )}
             {confirmNewPassword.length > 0 &&
               newPassword.trim() !== confirmNewPassword.trim() && (
                 <p className="text-xs text-red-500" role="alert">
                   New passwords do not match.
                 </p>
               )}
+            {submitError ? (
+              <p className="text-xs text-red-500" role="alert">
+                {submitError}
+              </p>
+            ) : null}
           </div>
 
           <Button
             type="submit"
-            disabled={!passwordValid}
-            className="mt-1 w-full bg-university-accent font-semibold text-white hover:bg-university-accent/90 disabled:pointer-events-none disabled:opacity-40"
+            className="mt-1 w-full bg-university-accent font-semibold text-white hover:bg-university-accent/90"
           >
             Save
           </Button>
