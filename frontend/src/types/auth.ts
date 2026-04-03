@@ -17,7 +17,37 @@ export interface RegisterUserRequest {
 	password: string;
 }
 
-/** POST /api/auth/register — matches RegisterUserResponse */
+/** POST /api/auth/register — returns verificationId only; no JWT yet */
 export interface RegisterUserResponse {
+	verificationId: string;
+}
+
+/** POST /api/auth/verify-email */
+export interface VerifyRegistrationEmailRequest {
+	verificationId: string;
+	otpCode: string;
+}
+
+/** POST /api/auth/verify-email — matches VerifyRegistrationEmailResponse */
+export interface VerifyRegistrationEmailResponse {
 	token: string;
 }
+
+/** POST /api/auth/resend-otp */
+export interface ResendRegistrationOtpRequest {
+	verificationId: string;
+}
+
+/** POST /api/auth/resend-otp — matches ResendRegistrationOtpResponse */
+export interface ResendRegistrationOtpResponse {
+	verificationId: string;
+	message: string;
+}
+
+/** 403 body returned when an unverified user attempts to log in */
+export interface EmailNotVerifiedError {
+	code: "EMAIL_NOT_VERIFIED";
+	verificationId: string;
+	message: string;
+}
+

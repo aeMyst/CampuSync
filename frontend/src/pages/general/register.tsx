@@ -17,7 +17,6 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { getApiErrorMessage } from "@/lib/apiErrorMessage";
 import { useApprovedUniversities } from "@/hooks/university/useApprovedUniversities";
-import { UserRole } from "@/types/user";
 
 import campusyncLogo from "@/assets/campusync-logo.svg";
 import faqIcon from "@/assets/info.svg";
@@ -91,17 +90,13 @@ export default function Register() {
 
 		setIsSubmitting(true);
 		try {
-			const profile = await register({
+			const { verificationId } = await register({
 				firstName: firstName.trim(),
 				lastName: lastName.trim() || null,
 				email: fullEmail,
 				password,
 			});
-			navigate(
-				profile.role === UserRole.ADMIN
-					? "/admin/dashboard"
-					: "/student/following"
-			);
+			navigate(`/verify-email?id=${verificationId}`);
 		} catch (err) {
 			setSubmitError(getApiErrorMessage(err));
 		} finally {

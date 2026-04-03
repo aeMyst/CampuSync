@@ -55,3 +55,7 @@ databaseChangeLog:
       file: db/changelog/changes/023-university-verifications.yaml
   - include:
       file: db/changelog/changes/023-calendar-event-color.yaml
+  - include:
+      file: db/changelog/changes/024-user-verification-status.yaml
+  - include:
+      file: db/changelog/changes/025-user-email-verifications.yaml

@@ -1,6 +1,7 @@
 package com.campusync.backend.features.university.application;
 
 import com.campusync.backend.common.enums.ApprovalStatus;
+import com.campusync.backend.common.enums.UserVerificationStatus;
 import com.campusync.backend.features.calendar.persistence.Calendar;
 import com.campusync.backend.features.calendar.persistence.CalendarRepository;
 import com.campusync.backend.features.university.api.dto.CreateUniversityResponseDto;
@@ -95,6 +96,9 @@ public class VerifyUniversityEmailService {
                 email,
                 UserRole.USER
         );
+        // The university OTP flow already verified ownership of this email address,
+        // so the account is immediately VERIFIED — no registration OTP needed.
+        newUser.setVerificationStatus(UserVerificationStatus.VERIFIED);
         userRepository.save(newUser);
 
         // Auto-create personal calendar
