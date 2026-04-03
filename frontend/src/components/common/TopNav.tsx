@@ -77,7 +77,7 @@ export default function TopNav({
 
   return (
     <>
-      <header className="flex w-full items-center px-6">
+      <header className="flex min-w-0 w-full items-center px-4 py-2.5 sm:px-8 md:px-6 md:py-0">
         {/* Left: Logo */}
         <div className="flex min-w-0 shrink-0 items-center">
           <Link to="/student/following">
@@ -100,7 +100,7 @@ export default function TopNav({
         </div>
 
         {/* Right: Mobile search + Role Badge + Avatar */}
-        <div className="ml-auto flex min-w-0 shrink-0 items-center gap-3">
+        <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 md:gap-3">
           <button
             type="button"
             className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-university-accent transition-colors hover:bg-university-accent/10 md:hidden"
@@ -178,7 +178,7 @@ export default function TopNav({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="h-12 w-12 rounded-full bg-university-accent cursor-pointer flex items-center justify-center text-white text-sm font-semibold"
+              className="h-12 w-12 shrink-0 rounded-full bg-university-accent cursor-pointer flex items-center justify-center text-white text-sm font-semibold"
             >
               {initials}
             </button>
@@ -267,18 +267,18 @@ export default function TopNav({
       </div>
     </header>
       <div
-        className={`md:hidden w-full overflow-hidden transition-[max-height] duration-200 ease-in-out ${
-          mobileSearchOpen ? "max-h-32" : "max-h-0"
+        className={`md:hidden w-full overflow-hidden transition-[max-height] duration-300 ease-out motion-reduce:transition-none ${
+          mobileSearchOpen ? "max-h-40" : "max-h-0"
         }`}
       >
         <div
-          className={`border-t border-university-accent/20 px-6 py-3 transition-[opacity,transform] duration-200 ease-in-out ${
+          className={`border-t border-university-accent/20 px-4 py-3 sm:px-8 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
             mobileSearchOpen
               ? "translate-y-0 opacity-100"
               : "pointer-events-none -translate-y-2 opacity-0"
           }`}
         >
-          <div className="relative w-full">
+          <div className="relative min-w-0 w-full">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <Input
               type="text"
