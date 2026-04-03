@@ -17,6 +17,7 @@ import Login from "../pages/general/login";
 import Register from "../pages/general/register";
 import UniversityRequest from "../pages/general/UniversityRequest";
 import UniversityPending from "../pages/general/UniversityPending";
+import VerifyEmailPage from "../pages/general/VerifyEmailPage";
 import ClubProfile from "../pages/student/ClubProfile";
 import Explore from "../pages/student/Explore";
 import GlobalCalendar from "../pages/student/GlobalCalendar";
@@ -46,6 +47,8 @@ export const router = createBrowserRouter([
   },
   { path: "/about", element: <About /> },
   { path: "/faq", element: <FAQ /> },
+  // /verify-email is intentionally public — the user has no JWT yet when they land here.
+  { path: "/verify-email", element: <VerifyEmailPage /> },
   // /university-request is intentionally public — the OTP flow creates the account,
   // so the user doesn’t have a JWT yet when they land here.
   { path: "/university-request", element: <UniversityRequest /> },

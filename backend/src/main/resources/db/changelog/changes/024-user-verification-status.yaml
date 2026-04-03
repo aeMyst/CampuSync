@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 024-user-verification-status
+      author: campusync
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: verification_status
+                  type: VARCHAR(20)
+                  defaultValue: 'VERIFIED'
+                  constraints:
+                    nullable: false
