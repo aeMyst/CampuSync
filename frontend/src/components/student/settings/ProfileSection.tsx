@@ -27,10 +27,9 @@ export function ProfileSection() {
   const prevEditOpen = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // TODO: pull initial values and university name from AuthContext once auth is wired up for settings.
+  // TODO: pull initial values from AuthContext once auth is wired up for settings.
   const [firstName, setFirstName] = useState("Alex");
   const [lastName, setLastName] = useState("Johnson");
-  const universityName = "University of Calgary";
 
   const [draftFirstName, setDraftFirstName] = useState(firstName);
   const [draftLastName, setDraftLastName] = useState(lastName);
@@ -125,9 +124,8 @@ export function ProfileSection() {
             >
               {initials}
             </div>
-            <div className="min-w-0 flex flex-col gap-1.5">
+            <div className="min-w-0">
               <p className="text-lg font-semibold tracking-tight text-black">{displayName}</p>
-              <p className="text-base leading-snug text-neutral-600">{universityName}</p>
             </div>
           </div>
           <Button

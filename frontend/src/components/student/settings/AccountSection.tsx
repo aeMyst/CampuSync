@@ -1,4 +1,4 @@
-import { Lock, Mail } from "lucide-react";
+import { GraduationCap, Lock, Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,8 @@ import { SettingsSection } from "@/components/student/settings/SettingsSection";
 import { MIN_NEW_PASSWORD_LENGTH, usePasswordForm } from "@/hooks/usePasswordForm";
 
 export function AccountSection() {
-  // TODO: pull email from AuthContext once auth is wired up for settings.
+  // TODO: pull email and university from AuthContext once auth is wired up for settings.
+  const universityName = "University of Calgary";
   const email = "alex.johnson@ucalgary.ca";
 
   const {
@@ -23,37 +24,62 @@ export function AccountSection() {
 
   return (
     <SettingsSection title="Account">
-      <div className="flex w-full flex-col gap-6 lg:flex-row lg:items-stretch lg:gap-8">
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex gap-4 rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent px-4 py-4 sm:px-5 sm:py-5">
-            <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-university-accent/10 text-university-accent"
-              aria-hidden
-            >
-              <Mail className="h-5 w-5" strokeWidth={2} />
+      <div className="flex w-full flex-col gap-10 lg:flex-row lg:items-stretch lg:gap-12 xl:gap-14">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6 lg:max-w-md xl:max-w-lg">
+          <div className="flex flex-col gap-6 lg:min-h-0 lg:flex-1">
+            <div className="flex flex-col justify-center rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent px-4 py-5 sm:px-5 sm:py-6 lg:min-h-0 lg:flex-1">
+              <div className="flex items-center gap-4">
+                <div
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-university-accent/10 text-university-accent"
+                  aria-hidden
+                >
+                  <GraduationCap className="h-5 w-5" strokeWidth={2} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    University
+                  </p>
+                  <p
+                    id="settings-account-university"
+                    className="mt-1.5 text-lg font-semibold tracking-tight text-black"
+                  >
+                    {universityName}
+                  </p>
+                </div>
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                Email
-              </p>
-              <p
-                id="settings-account-email"
-                className="mt-1.5 break-all text-lg font-semibold tracking-tight text-black"
-              >
-                {email}
-              </p>
+            <div className="flex flex-col justify-center rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent px-4 py-5 sm:px-5 sm:py-6 lg:min-h-0 lg:flex-1">
+              <div className="flex items-center gap-4">
+                <div
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-university-accent/10 text-university-accent"
+                  aria-hidden
+                >
+                  <Mail className="h-5 w-5" strokeWidth={2} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    Email
+                  </p>
+                  <p
+                    id="settings-account-email"
+                    className="mt-1.5 break-all text-lg font-semibold tracking-tight text-black"
+                  >
+                    {email}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-          <p className="max-w-lg text-sm leading-relaxed text-neutral-600">
+          <p className="shrink-0 text-sm leading-relaxed text-neutral-600">
             Your email is managed by your university and cannot be changed.
           </p>
         </div>
 
         <form
-          className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent p-4 sm:p-5"
+          className="flex min-h-0 min-w-0 flex-1 flex-col gap-6 self-stretch rounded-xl border border-university-accent/20 bg-gradient-to-br from-university-accent/[0.06] to-transparent p-4 sm:p-5"
           onSubmit={handleSubmit}
         >
-          <div className="flex gap-3">
+          <div className="flex gap-4">
             <div
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-university-accent/10 text-university-accent"
               aria-hidden
@@ -68,7 +94,7 @@ export function AccountSection() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="settings-current-password">Current password</Label>
               <Input
@@ -129,7 +155,7 @@ export function AccountSection() {
 
           <Button
             type="submit"
-            className="mt-1 w-full bg-university-accent font-semibold text-white hover:bg-university-accent/90"
+            className="w-full bg-university-accent font-semibold text-white hover:bg-university-accent/90"
           >
             Save
           </Button>
