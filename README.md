@@ -81,64 +81,8 @@ All variables are loaded from a `.env` file in the project root. Docker Compose 
 | `JWT_SECRET`                 | Secret key used to sign JWT tokens (min. 32 bytes, base64)      | _(see Password Strategy below)_       |
 | `JWT_EXPIRATION_MS`          | JWT token lifetime in milliseconds                              | `86400000` (24 hours)                 |
 | `CORS_ALLOWED_ORIGINS`       | Comma-separated list of allowed frontend origins                | `http://localhost:5173`               |
-| `MAIL_USERNAME`              | Gmail address used to send transactional emails                 | `you@gmail.com`                       |
-| `MAIL_PASSWORD`              | Gmail App Password (16 characters, no spaces)                   | `abcd efgh ijkl mnop`                 |
-| `MAIL_FROM`                  | Display "from" address (defaults to `MAIL_USERNAME` if blank)   | `you@gmail.com`                       |
 
 > `SPRING_DATASOURCE_URL` uses `db` as the hostname because that is the Docker Compose service name for PostgreSQL. Do not change this unless you rename the service.
-
----
-
-## Gmail SMTP Setup
-
-CampuSync sends transactional emails (OTP verification, account creation, university approval) via Gmail SMTP. Email is **optional** — if `MAIL_USERNAME` is left blank, the application starts normally and logs what it would have sent instead.
-
-### 1. Enable 2-Step Verification on your Google account
-
-Gmail App Passwords require 2-Step Verification to be active:
-
-1. Go to [myaccount.google.com/security](https://myaccount.google.com/security)
-2. Under **"How you sign in to Google"**, enable **2-Step Verification**.
-
-### 2. Generate an App Password
-
-App Passwords let the application authenticate without using your real account password and without needing OAuth:
-
-1. Go to [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
-2. Under **"App name"**, enter something like `CampuSync`.
-3. Click **Create**.
-4. Copy the 16-character password shown (e.g. `abcd efgh ijkl mnop`).
-
-> **Important:** You will only see the App Password once. Save it immediately.
-
-### 3. Add the credentials to your `.env`
-
-```dotenv
-MAIL_USERNAME=you@gmail.com
-MAIL_PASSWORD=abcdefghijklmnop
-MAIL_FROM=you@gmail.com
-```
-
-- `MAIL_PASSWORD` is the App Password, **not** your Gmail login password.
-- `MAIL_FROM` is optional — it defaults to `MAIL_USERNAME` if left blank.
-
-### 4. Rebuild the backend
-
-After editing `.env`, rebuild the backend container so it picks up the new variables:
-
-```bash
-docker compose up -d --build --force-recreate backend
-```
-
-### Disabling email (development)
-
-Leave `MAIL_USERNAME` empty (or omit it entirely) to disable sending. The application will log a warning on startup and skip all email delivery silently:
-
-```dotenv
-MAIL_USERNAME=
-MAIL_PASSWORD=
-MAIL_FROM=
-```
 
 ---
 
@@ -185,11 +129,6 @@ JWT_EXPIRATION_MS=86400000
 
 # CORS
 CORS_ALLOWED_ORIGINS=http://localhost:5173
-
-# Gmail SMTP (leave blank to disable email)
-MAIL_USERNAME=you@gmail.com
-MAIL_PASSWORD=abcd efgh ijkl mnop
-MAIL_FROM=you@gmail.com
 ```
 
 ---
