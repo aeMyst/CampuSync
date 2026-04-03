@@ -1,4 +1,5 @@
 import { Loader2 } from "lucide-react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
@@ -14,7 +15,14 @@ export default function UniversityPending() {
   const { data, isLoading } = useQuery({
     queryKey: ["university", "my-request"],
     queryFn: getMyUniversityRequest,
+    refetchInterval: 10_000,
   });
+
+  useEffect(() => {
+    if (data?.approvalStatus === "APPROVED") {
+      window.location.assign("/student/following");
+    }
+  }, [data?.approvalStatus]);
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[1500px] flex-col items-center justify-center p-4 sm:p-6">
