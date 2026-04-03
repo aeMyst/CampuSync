@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { SettingsSection } from "@/components/student/settings/SettingsSection";
 import { useAuth } from "@/context/AuthContext";
+import { useDeleteAvatar, useUploadAvatar } from "@/hooks/user/useAvatar";
 import { useUpdateProfile } from "@/hooks/user/useUpdateProfile";
 import { getApiErrorMessage } from "@/lib/apiErrorMessage";
 
@@ -41,6 +42,8 @@ type FieldErrors = Partial<Record<"firstName" | "lastName", string>>;
 export function ProfileSection() {
   const { user } = useAuth();
   const updateProfileMutation = useUpdateProfile();
+  const uploadAvatarMutation = useUploadAvatar();
+  const deleteAvatarMutation = useDeleteAvatar();
   const [editOpen, setEditOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -52,7 +55,10 @@ export function ProfileSection() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [saveError, setSaveError] = useState<string | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
-  const [, setAvatarFile] = useState<File | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  /** User chose a new file then removed that selection — on save, delete avatar on the server. */
+  const [avatarClearedAfterSelect, setAvatarClearedAfterSelect] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -83,6 +89,7 @@ export function ProfileSection() {
     setFieldErrors({});
     setSaveError(null);
     setAvatarFile(null);
+    setAvatarClearedAfterSelect(false);
     setAvatarPreviewUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return null;
@@ -105,10 +112,23 @@ export function ProfileSection() {
     const file = e.target.files?.[0];
     if (!file) return;
     setAvatarFile(file);
+    setAvatarClearedAfterSelect(false);
     setAvatarPreviewUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return URL.createObjectURL(file);
     });
+  };
+
+  const handleClearLocalAvatarSelection = () => {
+    if (!avatarPreviewUrl) return;
+    setAvatarFile(null);
+    setAvatarClearedAfterSelect(true);
+    setAvatarPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    const input = fileInputRef.current;
+    if (input) input.value = "";
   };
 
   const validate = (): FieldErrors => {
@@ -129,16 +149,33 @@ export function ProfileSection() {
     if (Object.keys(nextErrors).length > 0) return;
 
     setSaveError(null);
+    setIsSaving(true);
     try {
       await updateProfileMutation.mutateAsync({
         firstName: draftFirstName.trim(),
         lastName: draftLastName.trim(),
       });
+
+      if (avatarFile) {
+        await uploadAvatarMutation.mutateAsync(avatarFile);
+      } else if (avatarClearedAfterSelect) {
+        await deleteAvatarMutation.mutateAsync();
+      }
+
       setFirstName(draftFirstName.trim());
       setLastName(draftLastName.trim());
+      setAvatarFile(null);
+      setAvatarClearedAfterSelect(false);
+      setAvatarPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      if (fileInputRef.current) fileInputRef.current.value = "";
       setEditOpen(false);
     } catch (err) {
       setSaveError(getApiErrorMessage(err));
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -239,15 +276,28 @@ export function ProfileSection() {
                     </button>
                   </div>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="border-university-accent/45 text-university-accent hover:bg-university-accent/10"
-                  onClick={triggerFilePicker}
-                >
-                  Change photo
-                </Button>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="border-university-accent/45 text-university-accent hover:bg-university-accent/10"
+                    onClick={triggerFilePicker}
+                  >
+                    Change photo
+                  </Button>
+                  {avatarPreviewUrl ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="border-red-200 text-red-700 hover:bg-red-50"
+                      onClick={handleClearLocalAvatarSelection}
+                    >
+                      Remove selected photo
+                    </Button>
+                  ) : null}
+                </div>
               </div>
 
               <div className="flex flex-col gap-4">
