@@ -19,4 +19,7 @@ public interface ClubMembershipRepository extends JpaRepository<ClubMembership, 
 
     /** Returns all active club memberships for a given user across all clubs. */
     List<ClubMembership> findByUserIdAndUnjoinAtIsNull(UUID userId);
+
+    /** Returns all active members of a club regardless of role. */
+    List<ClubMembership> findByClubIdAndUnjoinAtIsNull(UUID clubId);
 }
