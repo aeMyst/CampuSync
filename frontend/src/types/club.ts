@@ -62,5 +62,14 @@ export interface DenyClubRequest {
   reason: string;
 }
 
+// 200 response from PATCH /clubs/{id}/deny
+export interface DenyClubResponse {
+  id: string;
+  name: string;
+  studentUnionId: string;
+  status: ApprovalStatus;
+  denyReason: string;
+}
+
   role: ClubMembershipRole;
 }
