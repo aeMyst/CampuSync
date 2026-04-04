@@ -23,6 +23,8 @@ import {
   type ClubFilter,
 } from "@/types/su";
 
+import { getMemberships } from "@/api/user/userApi";
+
 type DashboardTab = "club-approvals" | "announcements";
 
 export default function Dashboard() {
@@ -46,19 +48,56 @@ export default function Dashboard() {
 
   const [activeTab, setActiveTab] = useState<DashboardTab>("club-approvals");
 
-  // TODO: get suId from auth context
-  const suId = "eea7a0d7-d9c7-49ca-b2ec-2492cd34ec3d";
+  // fetching current user id for permissions
+  const [suId, setSuId] = useState<string | null>(null);
+
   useEffect(() => {
     const load = async () => {
-      const [clubData, summaryData, announcementData] = await Promise.all([
-        fetchClubApprovals(),
-        fetchClubSummary(),
-        fetchAnnouncementBuckets(suId),
-      ]);
+      try {
+        const memberships = await getMemberships();
+        const suMembership = memberships.suMemberships[0];
+        if (!suMembership) return;
 
-      setClubs(clubData);
-      setClubSummary(summaryData);
-      setAnnouncements(announcementData);
+        setSuId(suMembership.suId);
+
+        const [clubData, summaryData, announcementData] = await Promise.all([
+          fetchClubApprovals(),
+          fetchClubSummary(),
+          fetchAnnouncementBuckets(suMembership.suId),
+        ]);
+
+        setClubs(clubData);
+        setClubSummary(summaryData);
+        setAnnouncements(announcementData);
+      } catch (err) {
+        console.error("Failed to load dashboard data", err);
+      }
+    };
+
+    void load();
+  }, []);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const memberships = await getMemberships();
+        const suMembership = memberships.suMemberships[0];
+        if (!suMembership) return;
+
+        setSuId(suMembership.suId);
+
+        const [clubData, summaryData, announcementData] = await Promise.all([
+          fetchClubApprovals(),
+          fetchClubSummary(),
+          fetchAnnouncementBuckets(suMembership.suId),
+        ]);
+
+        setClubs(clubData);
+        setClubSummary(summaryData);
+        setAnnouncements(announcementData);
+      } catch (err) {
+        console.error("Failed to load dashboard data", err);
+      }
     };
 
     void load();
@@ -76,6 +115,7 @@ export default function Dashboard() {
   };
 
   const refreshAnnouncementData = async () => {
+    if (!suId) return;
     const announcementData = await fetchAnnouncementBuckets(suId);
     setAnnouncements(announcementData);
   };
@@ -177,6 +217,7 @@ export default function Dashboard() {
           }}
           onPost={(payload) => {
             void (async () => {
+              if (!suId) return;
               await postAnnouncementAsync(suId, payload);
               await refreshAnnouncementData();
             })();
