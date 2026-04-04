@@ -63,3 +63,18 @@ export interface UpdatePostRequest {
   eventDate?: string | null
 }
 
+export interface Comment {
+  id: string
+  postId: string
+  authorId: string
+  authorName: string
+  authorAvatarUrl: string | null
+  parentCommentId: string | null
+  content: string
+  createdAt: string
+}
+
+export interface CreateCommentRequest {
+  content: string
+  parentCommentId?: string | null
+}
