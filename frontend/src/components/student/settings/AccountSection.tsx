@@ -1,9 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
-import { GraduationCap, Loader2, Lock, Mail } from "lucide-react";
-import { useCallback } from "react";
+import { CheckCircle2, GraduationCap, Loader2, Lock, Mail } from "lucide-react";
+import { useCallback, useState } from "react";
 
 import { getApprovedUniversities } from "@/api/university/universityApi";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SettingsSection } from "@/components/student/settings/SettingsSection";
@@ -42,10 +49,14 @@ export function AccountSection() {
 
   const showUniversitySkeleton = Boolean(domain) && universityNameLoading;
 
+  const [passwordSuccessOpen, setPasswordSuccessOpen] = useState(false);
+
   const changePasswordMutation = useChangePassword();
   const onPasswordValidSubmit = useCallback(
-    (payload: PasswordSubmitPayload) =>
-      changePasswordMutation.mutateAsync(payload),
+    async (payload: PasswordSubmitPayload) => {
+      await changePasswordMutation.mutateAsync(payload);
+      setPasswordSuccessOpen(true);
+    },
     [changePasswordMutation],
   );
 
@@ -62,6 +73,7 @@ export function AccountSection() {
 
   return (
     <SettingsSection title="Account">
+      <>
       <div className="flex w-full flex-col gap-10 lg:flex-row lg:items-stretch lg:gap-12 xl:gap-14">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6 lg:max-w-md xl:max-w-lg">
           <div className="flex flex-col gap-6 lg:min-h-0 lg:flex-1">
@@ -207,6 +219,36 @@ export function AccountSection() {
           </Button>
         </form>
       </div>
+
+      <Dialog open={passwordSuccessOpen} onOpenChange={setPasswordSuccessOpen}>
+        <DialogContent className="border-university-accent/20 sm:max-w-md">
+          <DialogHeader className="space-y-3 sm:text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10">
+              <CheckCircle2
+                className="h-6 w-6 text-emerald-600"
+                strokeWidth={2}
+                aria-hidden
+              />
+            </div>
+            <DialogTitle className="text-lg font-semibold text-university-accent">
+              Password updated
+            </DialogTitle>
+            <p className="text-sm font-normal text-neutral-600">
+              Your password was changed successfully. Use your new password next time you sign in.
+            </p>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center">
+            <Button
+              type="button"
+              className="min-w-[8rem] bg-university-accent font-semibold text-white hover:bg-university-accent/90"
+              onClick={() => setPasswordSuccessOpen(false)}
+            >
+              OK
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      </>
     </SettingsSection>
   );
 }
