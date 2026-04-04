@@ -3,16 +3,22 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker"
 import { Textarea } from "@/components/ui/textarea"
+import { useCreatePost, useUpdatePost } from "@/hooks/post/usePostMutations"
+import { useUploadPhoto } from "@/hooks/post/usePostPhotos"
+import { useTags, useAddPostTags } from "@/hooks/tags/useTags"
+import { PostOwnerType, PostRecurrenceType, PostStatus } from "@/types/post"
+import type { Post } from "@/types/post"
 import { Pencil, Plus, Upload, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-
-const AVAILABLE_TAGS = ["STEM", "Arts", "Sports", "Social", "Academic", "Gaming", "Volunteering", "Cultural"]
 
 interface CreateClubPostProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  clubId: string
   clubName: string
   clubImageUrl?: string
+  initialPost?: Post
+  initialPhotoUrl?: string
 }
 
 interface CreateClubPostErrors {
@@ -26,7 +32,8 @@ interface CreateClubPostErrors {
   image?: string
 }
 
-export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: CreateClubPostProps) {
+export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImageUrl, initialPost, initialPhotoUrl }: CreateClubPostProps) {
+  const isEditMode = !!initialPost
   const [eventName, setEventName] = useState("")
   const [startDate, setStartDate] = useState("")
   const [startTime, setStartTime] = useState("")
@@ -36,13 +43,51 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
   const [description, setDescription] = useState("")
   const [isRecurring, setIsRecurring] = useState(true)
   const [recurringUnit, setRecurringUnit] = useState<"Daily" | "Weekly" | "Monthly">("Weekly")
-  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [selectedTagSlugs, setSelectedTagSlugs] = useState<string[]>([])
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false)
+
+  const { data: availableTags = [] } = useTags()
+  const createPostMutation = useCreatePost()
+  const updatePostMutation = useUpdatePost()
+  const uploadPhotoMutation = useUploadPhoto()
+  const addPostTagsMutation = useAddPostTags()
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [isDragActive, setIsDragActive] = useState(false)
   const [errors, setErrors] = useState<CreateClubPostErrors>({})
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
+
+  // Pre-populate form fields when opening in edit mode
+  useEffect(() => {
+    if (!open || !initialPost) return
+    setEventName(initialPost.title)
+    setDescription(initialPost.content)
+    setLocation(initialPost.location ?? "")
+
+    if (initialPost.eventStartAt ?? initialPost.eventDate) {
+      const startDt = new Date((initialPost.eventStartAt ?? initialPost.eventDate)!)
+      setStartDate(startDt.toISOString().slice(0, 10))
+      setStartTime(`${String(startDt.getHours()).padStart(2, "0")}:${String(startDt.getMinutes()).padStart(2, "0")}`)
+    }
+    if (initialPost.eventEndAt) {
+      const endDt = new Date(initialPost.eventEndAt)
+      setEndDate(endDt.toISOString().slice(0, 10))
+      setEndTime(`${String(endDt.getHours()).padStart(2, "0")}:${String(endDt.getMinutes()).padStart(2, "0")}`)
+    }
+    if (initialPost.recurrenceType && initialPost.recurrenceType !== PostRecurrenceType.NONE) {
+      setIsRecurring(true)
+      if (initialPost.recurrenceType === PostRecurrenceType.DAILY) setRecurringUnit("Daily")
+      else if (initialPost.recurrenceType === PostRecurrenceType.WEEKLY) setRecurringUnit("Weekly")
+      else if (initialPost.recurrenceType === PostRecurrenceType.MONTHLY) setRecurringUnit("Monthly")
+    } else {
+      setIsRecurring(false)
+    }
+    // Show existing photo as preview if no new file selected
+    if (initialPhotoUrl && !imageFile) {
+      setImagePreview(initialPhotoUrl)
+    }
+  }, [open])
 
   const setImageFromFile = (file: File | null) => {
     if (imagePreview) URL.revokeObjectURL(imagePreview)
@@ -63,8 +108,8 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
 
   const clubInitials = clubName.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2)
 
-  const toggleTag = (tag: string) =>
-    setSelectedTags((prev) => prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag])
+  const toggleTag = (slug: string) =>
+    setSelectedTagSlugs((prev) => prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug])
 
   const clearError = (field: keyof CreateClubPostErrors) => {
     setErrors((previous) => ({ ...previous, [field]: undefined }))
@@ -79,7 +124,7 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
     if (!endTime) nextErrors.endTime = "End time is required"
     if (!location.trim()) nextErrors.location = "Location is required"
     if (!description.trim()) nextErrors.description = "Description is required"
-    if (!imageFile) nextErrors.image = "Event image is required"
+    if (!imageFile && !imagePreview) nextErrors.image = "Event image is required"
 
     if (startDate && startTime && endDate && endTime) {
       const start = new Date(`${startDate}T${startTime}`)
@@ -117,10 +162,11 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
     setDescription("")
     setIsRecurring(true)
     setRecurringUnit("Weekly")
-    setSelectedTags([])
+    setSelectedTagSlugs([])
     setIsTagPickerOpen(false)
     setImageFromFile(null)
     setErrors({})
+    setSubmitError(null)
   }
 
   const handleDialogOpenChange = (nextOpen: boolean) => {
@@ -128,16 +174,129 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
     if (!nextOpen) resetForm()
   }
 
-  const handlePost = () => {
+  const recurrenceUnitToEnum = (unit: "Daily" | "Weekly" | "Monthly"): PostRecurrenceType => {
+    const map: Record<string, PostRecurrenceType> = {
+      Daily: PostRecurrenceType.DAILY,
+      Weekly: PostRecurrenceType.WEEKLY,
+      Monthly: PostRecurrenceType.MONTHLY,
+    }
+    return map[unit] ?? PostRecurrenceType.WEEKLY
+  }
+
+  const buildPostBody = (eventDate: string | undefined, recurrenceType: PostRecurrenceType) => ({
+    title: eventName,
+    content: description,
+    status: PostStatus.DRAFT,
+    eventStartAt: eventDate ?? null,
+    eventEndAt: endDate && endTime ? `${endDate}T${endTime}:00` : null,
+    location: location.trim() || null,
+    recurrenceType,
+    announceAt: recurrenceType !== PostRecurrenceType.NONE ? (eventDate ?? null) : null,
+  })
+
+  const handlePost = async () => {
     if (!validateForm()) return
-    onOpenChange(false)
-    resetForm()
+    setSubmitError(null)
+
+    const eventDate = startDate && startTime ? `${startDate}T${startTime}:00` : undefined
+    const recurrenceType = isRecurring ? recurrenceUnitToEnum(recurringUnit) : PostRecurrenceType.NONE
+
+    try {
+      if (isEditMode && initialPost) {
+        // Update existing post
+        if (imageFile) {
+          await uploadPhotoMutation.mutateAsync({ postId: initialPost.id, file: imageFile })
+        }
+        await updatePostMutation.mutateAsync({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: clubId,
+          id: initialPost.id,
+          body: { ...buildPostBody(eventDate, recurrenceType), status: PostStatus.PUBLISHED },
+        })
+        if (selectedTagSlugs.length > 0) {
+          await addPostTagsMutation.mutateAsync({ postId: initialPost.id, body: { slugs: selectedTagSlugs } })
+        }
+      } else {
+        // Create new post
+        const post = await createPostMutation.mutateAsync({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: clubId,
+          body: buildPostBody(eventDate, recurrenceType),
+        })
+
+        if (imageFile) {
+          await uploadPhotoMutation.mutateAsync({ postId: post.id, file: imageFile })
+        }
+
+        if (selectedTagSlugs.length > 0) {
+          await addPostTagsMutation.mutateAsync({ postId: post.id, body: { slugs: selectedTagSlugs } })
+        }
+
+        // Publish immediately after creation
+        await updatePostMutation.mutateAsync({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: clubId,
+          id: post.id,
+          body: { status: PostStatus.PUBLISHED },
+        })
+      }
+
+      onOpenChange(false)
+      resetForm()
+    } catch {
+      setSubmitError("Failed to create post. Please try again.")
+    }
+  }
+
+  const handleDraft = async () => {
+    if (!validateForm()) return
+    setSubmitError(null)
+
+    const eventDate = startDate && startTime ? `${startDate}T${startTime}:00` : undefined
+    const recurrenceType = isRecurring ? recurrenceUnitToEnum(recurringUnit) : PostRecurrenceType.NONE
+
+    try {
+      if (isEditMode && initialPost) {
+        // Update existing draft
+        if (imageFile) {
+          await uploadPhotoMutation.mutateAsync({ postId: initialPost.id, file: imageFile })
+        }
+        await updatePostMutation.mutateAsync({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: clubId,
+          id: initialPost.id,
+          body: buildPostBody(eventDate, recurrenceType),
+        })
+        if (selectedTagSlugs.length > 0) {
+          await addPostTagsMutation.mutateAsync({ postId: initialPost.id, body: { slugs: selectedTagSlugs } })
+        }
+      } else {
+        const post = await createPostMutation.mutateAsync({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: clubId,
+          body: buildPostBody(eventDate, recurrenceType),
+        })
+
+        if (imageFile) {
+          await uploadPhotoMutation.mutateAsync({ postId: post.id, file: imageFile })
+        }
+
+        if (selectedTagSlugs.length > 0) {
+          await addPostTagsMutation.mutateAsync({ postId: post.id, body: { slugs: selectedTagSlugs } })
+        }
+      }
+
+      onOpenChange(false)
+      resetForm()
+    } catch {
+      setSubmitError("Failed to save draft. Please try again.")
+    }
   }
 
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogContent className="w-[min(92vw,_900px)] sm:max-w-[900px] max-h-[90vh] overflow-y-auto rounded-xl border-university-accent bg-card p-6 shadow-sm sm:p-8">
-        <DialogTitle className="sr-only">Create club post</DialogTitle>
+        <DialogTitle className="sr-only">{isEditMode ? "Edit event" : "Create club post"}</DialogTitle>
         <div className="mb-4 flex items-center gap-3 pr-8">
           {clubImageUrl
             ? <img src={clubImageUrl} alt={clubName} className="h-12 w-12 rounded-full border object-cover" />
@@ -278,18 +437,18 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
           {errors.description ? <p className="-mt-2 text-xs text-red-500">{errors.description}</p> : null}
           {isTagPickerOpen && (
             <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/30 bg-university-accent/5 p-3">
-              {AVAILABLE_TAGS.map((tag) => (
+              {availableTags.map((tag) => (
                 <button
-                  key={tag}
+                  key={tag.slug}
                   type="button"
-                  onClick={() => toggleTag(tag)}
+                  onClick={() => toggleTag(tag.slug)}
                   className={`rounded-full border px-3 py-1 text-sm transition-colors ${
-                    selectedTags.includes(tag)
+                    selectedTagSlugs.includes(tag.slug)
                       ? "border-university-accent bg-university-accent text-white"
                       : "border-university-accent/40 text-university-accent hover:bg-university-accent/10"
                   }`}
                 >
-                  {tag}
+                  {tag.name}
                 </button>
               ))}
             </div>
@@ -307,22 +466,42 @@ export function CreateClubPost({ open, onOpenChange, clubName, clubImageUrl }: C
               >
                 Tags <Plus className="h-3 w-3" />
               </button>
-              {selectedTags.map((tag) => (
-                <span key={tag} className="flex items-center gap-1 rounded-full bg-university-accent px-3 py-1 text-sm text-white">
-                  {tag}
-                  <button
-                    type="button"
-                    onClick={() => toggleTag(tag)}
-                    aria-label={`Remove ${tag}`}
-                    className="rounded-full p-0.5 hover:bg-white/20"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              ))}
+              {selectedTagSlugs.map((slug) => {
+                const tag = availableTags.find((t) => t.slug === slug)
+                return (
+                  <span key={slug} className="flex items-center gap-1 rounded-full bg-university-accent px-3 py-1 text-sm text-white">
+                    {tag?.name ?? slug}
+                    <button
+                      type="button"
+                      onClick={() => toggleTag(slug)}
+                      aria-label={`Remove ${tag?.name ?? slug}`}
+                      className="rounded-full p-0.5 hover:bg-white/20"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )
+              })}
             </div>
-            <Button onClick={handlePost} className="h-9 rounded-md bg-university-accent px-6 text-sm hover:bg-university-accent/90">Post</Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                onClick={handleDraft}
+                disabled={createPostMutation.isPending || uploadPhotoMutation.isPending || updatePostMutation.isPending}
+                className="h-9 rounded-md border-university-accent/40 px-4 text-sm text-university-accent hover:bg-university-accent/10"
+              >
+                {createPostMutation.isPending && !updatePostMutation.isPending ? "Saving…" : "Save as Draft"}
+              </Button>
+              <Button
+                onClick={handlePost}
+                disabled={createPostMutation.isPending || uploadPhotoMutation.isPending || updatePostMutation.isPending}
+                className="h-9 rounded-md bg-university-accent px-6 text-sm hover:bg-university-accent/90"
+              >
+                {updatePostMutation.isPending ? "Publishing…" : createPostMutation.isPending ? "Creating…" : "Post"}
+              </Button>
+            </div>
           </div>
+          {submitError ? <p className="text-xs text-red-500">{submitError}</p> : null}
         </div>
       </DialogContent>
     </Dialog>

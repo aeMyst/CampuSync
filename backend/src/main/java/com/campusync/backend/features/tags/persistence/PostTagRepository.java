@@ -15,4 +15,8 @@ public interface PostTagRepository extends JpaRepository<PostTag, UUID> {
     @Modifying
     @Query("DELETE FROM PostTag pt WHERE pt.postId = :postId AND pt.tag.id IN :tagIds")
     void deleteByPostIdAndTagIdIn(@Param("postId") UUID postId, @Param("tagIds") List<UUID> tagIds);
+
+    @Modifying
+    @Query("DELETE FROM PostTag pt WHERE pt.postId = :postId")
+    void deleteAllByPostId(@Param("postId") UUID postId);
 }

@@ -63,3 +63,5 @@ databaseChangeLog:
       file: db/changelog/changes/028-post-event-dates.yaml
   - include:
       file: db/changelog/changes/029-post-location.yaml
+  - include:
+      file: db/changelog/changes/030-fix-event-timestamp-types.yaml
