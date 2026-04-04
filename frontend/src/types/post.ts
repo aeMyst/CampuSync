@@ -37,6 +37,8 @@ export interface Post {
   createdAt: string
   updatedAt: string
   eventDate: string | null
+  eventStartAt: string | null
+  eventEndAt: string | null
 }
 
 export interface CreatePostRequest {
@@ -49,6 +51,8 @@ export interface CreatePostRequest {
   recurrenceInterval?: number | null
   recurrenceEndAt?: string | null
   eventDate?: string | null
+  eventStartAt?: string | null
+  eventEndAt?: string | null
 }
 
 export interface UpdatePostRequest {
@@ -61,6 +65,8 @@ export interface UpdatePostRequest {
   recurrenceInterval?: number | null
   recurrenceEndAt?: string | null
   eventDate?: string | null
+  eventStartAt?: string | null
+  eventEndAt?: string | null
 }
 
 export interface Comment {
