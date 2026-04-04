@@ -5,7 +5,9 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
+import PostFeedCard from "@/components/common/club/PostFeedCard";
+import { useClubPosts } from "@/hooks/post/usePosts";
+import { PostStatus } from "@/types/post";
 import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
 import ClubDashboard from "@/components/exec/ClubDashboard";
@@ -68,6 +70,7 @@ function ClubProfile() {
     const clubProfile = clubProfilesById[clubSlug] ?? clubProfilesById["oshawott-lovers"];
     const { clubName, description, memberCount, email, externalLink } = clubProfile;
 
+    const { data: posts = [], isLoading: postsLoading } = useClubPosts(clubSlug, { status: PostStatus.PUBLISHED });
 
     const getInitials = (name: string) => {
         return name
@@ -222,9 +225,15 @@ function ClubProfile() {
                             </Button>
                         </div>
                     ) : null}
-                    {clubEventPosts.map((post) => (
-                        <ClubPost key={post.title} post={post} />
-                    ))}
+                    {postsLoading ? (
+                        <p className="text-sm text-muted-foreground">Loading events...</p>
+                    ) : posts.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">No events yet.</p>
+                    ) : (
+                        posts.map((post) => (
+                            <PostFeedCard key={post.id} post={post} />
+                        ))
+                    )}
                 </div>
             ) : null}
 
@@ -238,6 +247,7 @@ function ClubProfile() {
             <CreateClubPost
                 open={isCreatePostOpen}
                 onOpenChange={setIsCreatePostOpen}
+                clubId={clubId ?? ""}
                 clubName={clubName}
                 clubImageUrl={profileImage ?? undefined}
             />
