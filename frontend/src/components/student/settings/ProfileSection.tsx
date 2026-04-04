@@ -4,13 +4,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -20,8 +14,9 @@ import { useDeleteAvatar, useUploadAvatar } from "@/hooks/user/useAvatar";
 import { useUpdateProfile } from "@/hooks/user/useUpdateProfile";
 import { getApiErrorMessage } from "@/lib/apiErrorMessage";
 
-function isHttpUrl(value: string | null | undefined): value is string {
+function hasAvatarUrl(value: string | null | undefined): value is string {
   if (!value?.trim()) return false;
+  if (value.startsWith("/")) return true;
   try {
     const u = new URL(value);
     return u.protocol === "http:" || u.protocol === "https:";
@@ -70,18 +65,14 @@ export function ProfileSection() {
     setDraftLastName(ln);
   }, [user]);
 
-  const displayName = user
-    ? [user.firstName, user.lastName].filter(Boolean).join(" ").trim() || user.email
-    : "";
+  const displayName = user ? [user.firstName, user.lastName].filter(Boolean).join(" ").trim() || user.email : "";
   const initials = displayName ? getInitials(displayName) : "?";
 
   const draftDisplayForInitials = [draftFirstName, draftLastName]
     .map((s) => s.trim())
     .filter(Boolean)
     .join(" ");
-  const draftInitials = draftDisplayForInitials
-    ? getInitials(draftDisplayForInitials)
-    : "";
+  const draftInitials = draftDisplayForInitials ? getInitials(draftDisplayForInitials) : "";
 
   const resetEditDialogToSavedProfile = () => {
     setDraftFirstName(firstName);
@@ -179,17 +170,14 @@ export function ProfileSection() {
     }
   };
 
-  const err = (key: keyof FieldErrors) =>
-    fieldErrors[key] ? (
-      <p className="mt-1 text-xs text-red-500">{fieldErrors[key]}</p>
-    ) : null;
+  const err = (key: keyof FieldErrors) => (fieldErrors[key] ? <p className="mt-1 text-xs text-red-500">{fieldErrors[key]}</p> : null);
 
   return (
     <SettingsSection title="Profile">
       <>
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-center gap-6 sm:gap-8">
-            {user && isHttpUrl(user.avatarUrl) ? (
+            {user && hasAvatarUrl(user.avatarUrl) ? (
               <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full shadow-md shadow-university-accent/35 ring-4 ring-university-accent/15">
                 <img
                   src={user.avatarUrl}
@@ -234,7 +222,10 @@ export function ProfileSection() {
               <DialogTitle className="text-university-accent">Edit profile</DialogTitle>
             </DialogHeader>
 
-            <form className="flex flex-col gap-6" onSubmit={handleSave}>
+            <form
+              className="flex flex-col gap-6"
+              onSubmit={handleSave}
+            >
               <div className="flex flex-col items-center gap-3">
                 <div className="relative mx-auto flex h-28 w-28 shrink-0">
                   <input
@@ -253,16 +244,14 @@ export function ProfileSection() {
                         alt=""
                         className="h-full w-full object-cover"
                       />
-                    ) : user && isHttpUrl(user.avatarUrl) ? (
+                    ) : user && hasAvatarUrl(user.avatarUrl) ? (
                       <img
                         src={user.avatarUrl}
                         alt=""
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-3xl font-semibold tracking-wide text-white">
-                        {draftInitials || "?"}
-                      </div>
+                      <div className="flex h-full w-full items-center justify-center text-3xl font-semibold tracking-wide text-white">{draftInitials || "?"}</div>
                     )}
                     <button
                       type="button"
@@ -270,9 +259,7 @@ export function ProfileSection() {
                       className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/0 transition-colors hover:bg-black/55 focus-visible:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-university-accent"
                       onClick={triggerFilePicker}
                     >
-                      <span className="px-2 text-center text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
-                        Change Photo
-                      </span>
+                      <span className="px-2 text-center text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">Change Photo</span>
                     </button>
                   </div>
                 </div>
@@ -313,11 +300,7 @@ export function ProfileSection() {
                       setSaveError(null);
                     }}
                     autoComplete="given-name"
-                    className={cn(
-                      fieldErrors.firstName
-                        ? "border-red-400 focus-visible:ring-red-300"
-                        : "focus-visible:ring-university-accent/30",
-                    )}
+                    className={cn(fieldErrors.firstName ? "border-red-400 focus-visible:ring-red-300" : "focus-visible:ring-university-accent/30")}
                   />
                   {err("firstName")}
                 </div>
@@ -333,11 +316,7 @@ export function ProfileSection() {
                       setSaveError(null);
                     }}
                     autoComplete="family-name"
-                    className={cn(
-                      fieldErrors.lastName
-                        ? "border-red-400 focus-visible:ring-red-300"
-                        : "focus-visible:ring-university-accent/30",
-                    )}
+                    className={cn(fieldErrors.lastName ? "border-red-400 focus-visible:ring-red-300" : "focus-visible:ring-university-accent/30")}
                   />
                   {err("lastName")}
                 </div>

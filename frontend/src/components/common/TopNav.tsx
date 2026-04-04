@@ -1,16 +1,6 @@
 import logoSrc from "@/assets/campusync-logo.svg";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useQuery } from "@tanstack/react-query";
 
 import { getApprovedUniversities } from "@/api/university/universityApi";
@@ -27,7 +17,10 @@ export type UserRole = "Student" | "Executive" | "Student Union";
 function emailDomain(email: string): string {
   const at = email.lastIndexOf("@");
   if (at === -1) return "";
-  return email.slice(at + 1).trim().toLowerCase();
+  return email
+    .slice(at + 1)
+    .trim()
+    .toLowerCase();
 }
 
 interface TopNavProps {
@@ -38,12 +31,7 @@ interface TopNavProps {
   onRoleChange?: (role: UserRole) => void;
 }
 
-export default function TopNav({
-  userName: userNameProp,
-  universityName: universityNameProp,
-  role: roleProp,
-  onRoleChange,
-}: TopNavProps) {
+export default function TopNav({ userName: userNameProp, universityName: universityNameProp, role: roleProp, onRoleChange }: TopNavProps) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { role: contextRole, setRole, canBeExec, canBeSU } = useRole();
@@ -58,12 +46,7 @@ export default function TopNav({
   const showUniversitySkeleton = Boolean(domain) && universityNameLoading;
   const role = roleProp ?? contextRole;
 
-  const userName =
-    userNameProp ??
-    (user
-      ? [user.firstName, user.lastName].filter(Boolean).join(" ").trim() ||
-        user.email
-      : "User");
+  const userName = userNameProp ?? (user ? [user.firstName, user.lastName].filter(Boolean).join(" ").trim() || user.email : "User");
 
   const isExec = canBeExec;
   const isSU = canBeSU;
@@ -79,6 +62,7 @@ export default function TopNav({
   };
 
   const initials = getInitials(userName);
+  const avatarUrl = user?.avatarUrl ?? null;
 
   const handleRoleSelect = (nextRole: UserRole) => {
     setRole(nextRole);
@@ -95,7 +79,11 @@ export default function TopNav({
         {/* Left: Logo */}
         <div className="flex min-w-0 shrink-0 items-center">
           <Link to="/student/following">
-            <img src={logoSrc} alt="CampuSync Logo" className="h-22 w-auto" />
+            <img
+              src={logoSrc}
+              alt="CampuSync Logo"
+              className="h-22 w-auto"
+            />
           </Link>
         </div>
 
@@ -127,186 +115,167 @@ export default function TopNav({
             <Search className="h-6 w-6" />
           </button>
           <div className="relative hidden md:block">
-            <Collapsible open={roleOpen} onOpenChange={setRoleOpen}>
-            <CollapsibleTrigger asChild>
-              <button
-                type="button"
-                className={`relative w-36 p-2 text-sm font-medium cursor-pointer border border-university-accent ${
-                  role === "Student"
-                    ? "bg-white text-university-accent"
-                    : "bg-university-accent text-white"
-                } ${roleOpen ? "rounded-t-lg" : "rounded-lg"}`}
-              >
-                <span className="block w-full text-center pr-4">{role}</span>
-                {roleOpen ? (
-                  <ChevronUp className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" />
-                ) : (
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" />
-                )}
-              </button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="absolute top-full right-0 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 overflow-hidden">
-              <div className="w-36 bg-white border-l border-r border-b border-university-accent rounded-b-lg shadow-lg">
+            <Collapsible
+              open={roleOpen}
+              onOpenChange={setRoleOpen}
+            >
+              <CollapsibleTrigger asChild>
                 <button
                   type="button"
-                  onClick={() => {
-                    handleRoleSelect("Student");
-                  }}
-                  className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white ${
-                    role === "Student" ? "font-semibold" : ""
-                  } ${!isExec && !isSU ? "rounded-b-lg" : ""}`}
+                  className={`relative w-36 p-2 text-sm font-medium cursor-pointer border border-university-accent ${role === "Student" ? "bg-white text-university-accent" : "bg-university-accent text-white"} ${roleOpen ? "rounded-t-lg" : "rounded-lg"}`}
                 >
-                  Student
+                  <span className="block w-full text-center pr-4">{role}</span>
+                  {roleOpen ? <ChevronUp className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" /> : <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4" />}
                 </button>
-                {isExec && (
+              </CollapsibleTrigger>
+              <CollapsibleContent className="absolute top-full right-0 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 overflow-hidden">
+                <div className="w-36 bg-white border-l border-r border-b border-university-accent rounded-b-lg shadow-lg">
                   <button
                     type="button"
                     onClick={() => {
-                      handleRoleSelect("Executive");
+                      handleRoleSelect("Student");
                     }}
-                    className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white ${
-                      role === "Executive" ? "font-semibold" : ""
-                    } ${!isSU ? "rounded-b-lg" : ""}`}
+                    className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white ${role === "Student" ? "font-semibold" : ""} ${!isExec && !isSU ? "rounded-b-lg" : ""}`}
                   >
-                    Executive
+                    Student
                   </button>
-                )}
-                {isSU && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleRoleSelect("Student Union");
-                    }}
-                    className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white rounded-b-lg ${
-                      role === "Student Union" ? "font-semibold" : ""
-                    }`}
-                  >
-                    Student Union
-                  </button>
-                )}
-              </div>
-            </CollapsibleContent>
+                  {isExec && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleRoleSelect("Executive");
+                      }}
+                      className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white ${role === "Executive" ? "font-semibold" : ""} ${!isSU ? "rounded-b-lg" : ""}`}
+                    >
+                      Executive
+                    </button>
+                  )}
+                  {isSU && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleRoleSelect("Student Union");
+                      }}
+                      className={`w-full text-left pl-3 py-2 text-sm transition-colors text-university-accent bg-white hover:bg-university-accent hover:text-white rounded-b-lg ${role === "Student Union" ? "font-semibold" : ""}`}
+                    >
+                      Student Union
+                    </button>
+                  )}
+                </div>
+              </CollapsibleContent>
             </Collapsible>
           </div>
           <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="h-12 w-12 shrink-0 rounded-full bg-university-accent cursor-pointer flex items-center justify-center text-white text-sm font-semibold"
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="h-12 w-12 shrink-0 rounded-full bg-university-accent cursor-pointer flex items-center justify-center text-white text-sm font-semibold overflow-hidden"
+              >
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={userName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  initials
+                )}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="bg-university-accent border-none p-3 rounded-2xl shadow-lg"
             >
-              {initials}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="bg-university-accent border-none p-3 rounded-2xl shadow-lg"
-          >
-            <div className="flex items-center gap-3 px-3 py-2">
-              <div className="h-10 w-10 rounded-full bg-university-accent border-2 border-white flex items-center justify-center text-white text-sm font-semibold shrink-0">
-                {initials}
+              <div className="flex items-center gap-3 px-3 py-2">
+                <div className="h-10 w-10 rounded-full bg-university-accent border-2 border-white flex items-center justify-center text-white text-sm font-semibold shrink-0 overflow-hidden">
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={userName}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    initials
+                  )}
+                </div>
+                <div className="text-white">
+                  <p className="font-semibold">{userName}</p>
+                  <p className="text-sm text-white/70">
+                    {universityNameProp ??
+                      (showUniversitySkeleton ? (
+                        <span
+                          className="inline-block h-3.5 w-28 max-w-[12rem] animate-pulse rounded bg-white/25"
+                          aria-hidden
+                        />
+                      ) : (
+                        (resolvedUniversityName ?? "—")
+                      ))}
+                  </p>
+                </div>
               </div>
-              <div className="text-white">
-                <p className="font-semibold">{userName}</p>
-                <p className="text-sm text-white/70">
-                  {universityNameProp ??
-                    (showUniversitySkeleton ? (
-                      <span
-                        className="inline-block h-3.5 w-28 max-w-[12rem] animate-pulse rounded bg-white/25"
-                        aria-hidden
-                      />
-                    ) : (
-                      resolvedUniversityName ?? "—"
-                    ))}
-                </p>
-              </div>
-            </div>
-            <DropdownMenuSeparator className="bg-white/30 my-2" />
-            <div className="md:hidden space-y-2">
-              <div className="px-3 pb-1 pt-0">
-                <p className="text-xs font-medium uppercase tracking-wide text-white/70">
-                  Current role
-                </p>
-                <p className="text-base font-semibold text-white">{role}</p>
-              </div>
-              <DropdownMenuItem
-                className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${
-                  role === "Student"
-                    ? "border-white bg-white/5 font-semibold"
-                    : "border-transparent"
-                }`}
-                onSelect={() => {
-                  handleRoleSelect("Student");
-                }}
-              >
-                <span>Student</span>
-              </DropdownMenuItem>
-              {isExec ? (
-                <DropdownMenuItem
-                  className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${
-                    role === "Executive"
-                      ? "border-white bg-white/5 font-semibold"
-                      : "border-transparent"
-                  }`}
-                  onSelect={() => {
-                    handleRoleSelect("Executive");
-                  }}
-                >
-                  <span>Executive</span>
-                </DropdownMenuItem>
-              ) : null}
-              {isSU ? (
-                <DropdownMenuItem
-                  className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${
-                    role === "Student Union"
-                      ? "border-white bg-white/5 font-semibold"
-                      : "border-transparent"
-                  }`}
-                  onSelect={() => {
-                    handleRoleSelect("Student Union");
-                  }}
-                >
-                  <span>Student Union</span>
-                </DropdownMenuItem>
-              ) : null}
               <DropdownMenuSeparator className="bg-white/30 my-2" />
-            </div>
-            <div className="space-y-2">
-              <DropdownMenuItem
-                className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent"
-                onSelect={() => {
-                  navigate("/student/settings");
-                }}
-              >
-                <User className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
-                <span>Profile</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent"
-                onSelect={(e) => {
-                  e.preventDefault();
-                  logout();
-                }}
-              >
-                <LogOut className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
-                <span>Log Out</span>
-              </DropdownMenuItem>
-            </div>
-          </DropdownMenuContent>
+              <div className="md:hidden space-y-2">
+                <div className="px-3 pb-1 pt-0">
+                  <p className="text-xs font-medium uppercase tracking-wide text-white/70">Current role</p>
+                  <p className="text-base font-semibold text-white">{role}</p>
+                </div>
+                <DropdownMenuItem
+                  className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${role === "Student" ? "border-white bg-white/5 font-semibold" : "border-transparent"}`}
+                  onSelect={() => {
+                    handleRoleSelect("Student");
+                  }}
+                >
+                  <span>Student</span>
+                </DropdownMenuItem>
+                {isExec ? (
+                  <DropdownMenuItem
+                    className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${role === "Executive" ? "border-white bg-white/5 font-semibold" : "border-transparent"}`}
+                    onSelect={() => {
+                      handleRoleSelect("Executive");
+                    }}
+                  >
+                    <span>Executive</span>
+                  </DropdownMenuItem>
+                ) : null}
+                {isSU ? (
+                  <DropdownMenuItem
+                    className={`relative flex w-full cursor-pointer items-center justify-start rounded-sm border-y-0 border-r-0 border-l-4 border-solid px-3 py-2 text-left text-sm text-white outline-none transition-colors hover:bg-white/10 focus:bg-white/10 focus:text-white data-[highlighted]:bg-white/10 data-[highlighted]:text-white ${role === "Student Union" ? "border-white bg-white/5 font-semibold" : "border-transparent"}`}
+                    onSelect={() => {
+                      handleRoleSelect("Student Union");
+                    }}
+                  >
+                    <span>Student Union</span>
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuSeparator className="bg-white/30 my-2" />
+              </div>
+              <div className="space-y-2">
+                <DropdownMenuItem
+                  className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent"
+                  onSelect={() => {
+                    navigate("/student/settings");
+                  }}
+                >
+                  <User className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
+                  <span>Profile</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent"
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    logout();
+                  }}
+                >
+                  <LogOut className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
+                  <span>Log Out</span>
+                </DropdownMenuItem>
+              </div>
+            </DropdownMenuContent>
           </DropdownMenu>
-      </div>
-    </header>
-      <div
-        className={`md:hidden w-full overflow-hidden transition-[max-height] duration-300 ease-out motion-reduce:transition-none ${
-          mobileSearchOpen ? "max-h-40" : "max-h-0"
-        }`}
-      >
-        <div
-          className={`border-t border-university-accent/20 px-4 py-3 sm:px-8 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
-            mobileSearchOpen
-              ? "translate-y-0 opacity-100"
-              : "pointer-events-none -translate-y-2 opacity-0"
-          }`}
-        >
+        </div>
+      </header>
+      <div className={`md:hidden w-full overflow-hidden transition-[max-height] duration-300 ease-out motion-reduce:transition-none ${mobileSearchOpen ? "max-h-40" : "max-h-0"}`}>
+        <div className={`border-t border-university-accent/20 px-4 py-3 sm:px-8 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${mobileSearchOpen ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}>
           <div className="relative min-w-0 w-full">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <Input
