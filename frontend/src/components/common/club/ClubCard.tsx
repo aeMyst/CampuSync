@@ -34,7 +34,7 @@ export function ClubCard({ club }: ClubCardProps) {
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold text-gray-800">{club.name}</p>
         <Badge variant="outline" className="mt-1 border-[var(--color-coral)]/50 text-[var(--color-coral)] text-xs">
-          {roleLabel[club.role]}
+          {club.role ? roleLabel[club.role] : "Member"}
         </Badge>
       </div>
     </div>
