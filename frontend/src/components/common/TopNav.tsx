@@ -70,7 +70,7 @@ export default function TopNav({
     onRoleChange?.(nextRole);
     setRoleOpen(false);
     if (nextRole === "Student") navigate("/student/following");
-    else if (nextRole === "Executive") navigate("/student/my-clubs");
+    else if (nextRole === "Executive") navigate("/exec/dashboard");
     else if (nextRole === "Student Union") navigate("/su/dashboard");
   };
 
