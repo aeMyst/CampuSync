@@ -11,31 +11,23 @@ import { PostStatus } from "@/types/post";
 import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
 import ClubDashboard from "@/components/exec/ClubDashboard";
-import type { Executive } from "@/types/user";
+import { mockExecutives } from "@/components/exec/mockExecutives";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
-import { Check, Link as LinkIcon, Mail, Pencil, Plus, Upload, Users } from "lucide-react";
-import { useRef, useState } from "react";
+import { useClub } from "@/hooks/club/useClub";
+import { useUserMemberships } from "@/hooks/user/useUserMemberships";
+import { useUpdateClubLinks } from "@/hooks/club/useClubMutations";
+import { Check, Link as LinkIcon, Pencil, Plus, Upload, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-
-type ClubProfileMock = {
-    clubName: string;
-    description: string;
-    memberCount: number;
-    email: string;
-    externalLink: string;
-};
-
-// TODO: fetch club data using GET /api/clubs/${clubId} once API is connected
-// TODO: display club name, description, status from ClubResponseDto
-// TODO: handle loading and error states
 
 function ClubProfile() {
     const { clubId } = useParams<{ clubId: string }>();
-    const clubSlug = clubId ?? "oshawott-lovers";
 
-    // TODO: replace follow state with actual API call once backend is connected
+    const { data: club, isLoading, isError } = useClub(clubId);
+    const { data: memberships } = useUserMemberships();
+
     const [isFollowing, setIsFollowing] = useState(false);
     const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives" | "Members">("Executives");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -44,12 +36,22 @@ function ClubProfile() {
     // Get role from shared context (set via TopNav role badge)
     const { isExecMode } = useRole();
 
-    // TODO: replace with actual club membership check from AuthContext
-    // check that user has "Club_Exec" role in memberships[clubId]
-    const isExecOfThisClub = true;
+    // Check that the current user is an exec or president of this specific club
+    const isExecOfThisClub =
+        memberships?.clubMemberships.some(
+            (m) =>
+                m.clubId === clubId &&
+                (m.role === "CLUB_EXEC" || m.role === "CLUB_PRESIDENT"),
+        ) ?? false;
 
-    // TODO: revisit this logic if membership structure changes
     const showExecView = isExecMode && isExecOfThisClub;
+
+    // When exec mode is confirmed (after memberships load), jump to the Dashboard tab
+    useEffect(() => {
+        if (showExecView) {
+            setActiveTab("Dashboard");
+        }
+    }, [showExecView]);
 
     const tabs = showExecView
         ? (["Dashboard", "Events", "Executives", "Members"] as const)
@@ -57,20 +59,8 @@ function ClubProfile() {
 
     const bannerImage = null;
     const profileImage = null;
-    const clubProfilesById: Record<string, ClubProfileMock> = {
-        "oshawott-lovers": {
-            clubName: "Oshawott Lovers",
-            description:
-                "the best pokemon ever. join us for more oshawott fun and meet other oshawott lovers. we love oshawott. we love oshawott. we love oshawott.",
-            memberCount: 999,
-            email: "oshawottclub@gmail.com",
-            externalLink: "https://linktr.ee/wicys.uofc?utm_source=ig&utm_medium=social&utm_content=link_in_bio",
-        },
-    };
-    const clubProfile = clubProfilesById[clubSlug] ?? clubProfilesById["oshawott-lovers"];
-    const { clubName, description, memberCount, email, externalLink } = clubProfile;
 
-    const { data: posts = [], isLoading: postsLoading } = useClubPosts(clubSlug, { status: PostStatus.PUBLISHED });
+    const { data: posts = [], isLoading: postsLoading } = useClubPosts(clubId ?? "", { status: PostStatus.PUBLISHED });
 
     const getInitials = (name: string) => {
         return name
@@ -82,7 +72,8 @@ function ClubProfile() {
     };
 
     // helper function to get the domain of a URL so that URLs are not too long
-    const getDomain = (url: string) => {
+    const getDomain = (url: string | null | undefined) => {
+        if (!url) return null;
         try {
             const parsed = new URL(url);
             const hostname = parsed.hostname.replace("www.", "");
@@ -93,9 +84,22 @@ function ClubProfile() {
         }
     };
 
+    if (isLoading) {
+        return <div className="p-8 text-center text-gray-500">Loading club...</div>;
+    }
+
+    if (isError || !club) {
+        return <div className="p-8 text-center text-red-500">Failed to load club.</div>;
+    }
+
+    const clubName = club.name;
+    const description = club.description;
+    const externalUrl = club.externalUrl;
+    const discordUrl = club.discordUrl;
+    const instagramUrl = club.instagramUrl;
+
     return (
         <div className="w-full">
-            {/* TODO: replace with actual club banner image from API response once connected */}
             <div
                 className="h-32 md:h-40 bg-university-accent bg-cover bg-center rounded-t-lg"
                 style={bannerImage ? { backgroundImage: `url(${bannerImage})` } : undefined}
@@ -105,7 +109,6 @@ function ClubProfile() {
             <div className="bg-white border border-gray-200 rounded-b-lg shadow-md">
                 {/* Profile Picture + Club Name + Follow Button Row */}
                 <div className="flex items-center -mt-12 sm:-mt-14 md:-mt-16 px-4 sm:px-6 md:px-8">
-                    {/* TODO: replace with actual club profile picture from API response once connected */}
                     {profileImage ? (
                         <img
                             src={profileImage}
@@ -151,38 +154,56 @@ function ClubProfile() {
                 {/* Club Info Section */}
                 <div className="px-4 sm:px-6 md:px-8 pt-4">
                     {/* Description */}
-                    <p className="text-base text-gray-900 leading-relaxed">
-                        {description}
-                    </p>
+                    {description && (
+                        <p className="text-base text-gray-900 leading-relaxed">
+                            {description}
+                        </p>
+                    )}
 
-                    {/* Member Count + Social Links */}
+                    {/* Social Links */}
                     <div className="mt-7 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
                         <button
                             type="button"
-                            onClick={() => setActiveTab("Members")}
+                            onClick={() => setActiveTab("Executives")}
                             className="flex items-center gap-2 hover:text-university-accent transition-colors"
                             aria-label="View executives"
                         >
                             <Users className="w-4 h-4" />
-                            <span className="font-bold">{memberCount}</span>
                             <span>Members</span>
                         </button>
-                        <a
-                            href={externalLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
-                        >
-                            <LinkIcon className="w-4 h-4" />
-                            <span>{getDomain(externalLink)}</span>
-                        </a>
-                        <a
-                            href={`mailto:${email}`}
-                            className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
-                        >
-                            <Mail className="w-4 h-4" />
-                            <span>{email}</span>
-                        </a>
+                        {externalUrl && (
+                            <a
+                                href={externalUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
+                            >
+                                <LinkIcon className="w-4 h-4" />
+                                <span>{getDomain(externalUrl)}</span>
+                            </a>
+                        )}
+                        {discordUrl && (
+                            <a
+                                href={discordUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
+                            >
+                                <LinkIcon className="w-4 h-4" />
+                                <span>{getDomain(discordUrl)}</span>
+                            </a>
+                        )}
+                        {instagramUrl && (
+                            <a
+                                href={instagramUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
+                            >
+                                <LinkIcon className="w-4 h-4" />
+                                <span>{getDomain(instagramUrl)}</span>
+                            </a>
+                        )}
                     </div>
                 </div>
 
@@ -207,7 +228,7 @@ function ClubProfile() {
 
             {activeTab === "Dashboard" ? (
                 <div className="mt-6">
-                    <ClubDashboard clubId={clubSlug} />
+                    <ClubDashboard clubId={club.id} />
                 </div>
             ) : null}
 
@@ -239,15 +260,7 @@ function ClubProfile() {
 
             {activeTab === "Executives" ? (
                 <div className="mt-6">
-                    {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_PRESIDENT | CLUB_EXEC */}
-                    <ExecutiveCardList executives={[] as Executive[]} isEditMode={showExecView} />
-                </div>
-            ) : null}
-
-            {activeTab === "Members" ? (
-                <div className="mt-6">
-                    {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_MEMBER */}
-                    <ExecutiveCardList executives={[] as Executive[]} isEditMode={false} listLayout={true} showSearch={showExecView} />
+                    <ExecutiveCardList executives={mockExecutives} isEditMode={showExecView} />
                 </div>
             ) : null}
 
@@ -255,7 +268,7 @@ function ClubProfile() {
             <CreateClubPost
                 open={isCreatePostOpen}
                 onOpenChange={setIsCreatePostOpen}
-                clubId={clubId ?? ""}
+                clubId={club.id}
                 clubName={clubName}
                 clubImageUrl={profileImage ?? undefined}
             />
@@ -263,10 +276,12 @@ function ClubProfile() {
             <EditClubModal
                 isOpen={isEditModalOpen}
                 onClose={() => setIsEditModalOpen(false)}
+                clubId={club.id}
                 clubName={clubName}
-                currentDescription={description}
-                currentEmail={email}
-                currentLink={externalLink}
+                currentDescription={description ?? ""}
+                currentDiscordUrl={discordUrl ?? ""}
+                currentInstagramUrl={instagramUrl ?? ""}
+                currentExternalUrl={externalUrl ?? ""}
                 getInitials={getInitials}
             />
         </div>
@@ -276,31 +291,33 @@ function ClubProfile() {
 interface EditClubModalProps {
     isOpen: boolean;
     onClose: () => void;
+    clubId: string;
     clubName: string;
     currentDescription: string;
-    currentEmail: string;
-    currentLink: string;
+    currentDiscordUrl: string;
+    currentInstagramUrl: string;
+    currentExternalUrl: string;
     getInitials: (name: string) => string;
 }
 
 function EditClubModal({
     isOpen,
     onClose,
+    clubId,
     clubName,
     currentDescription,
-    currentEmail,
-    currentLink,
+    currentDiscordUrl,
+    currentInstagramUrl,
+    currentExternalUrl,
     getInitials,
 }: EditClubModalProps) {
-    // TODO: replace placeholder with actual club description from API
     const [editDescription, setEditDescription] = useState(currentDescription);
-    // TODO: replace placeholder with actual club link from API
-    const [editLink, setEditLink] = useState(currentLink);
-    // TODO: replace placeholder with actual club email from API
-    const [editEmail, setEditEmail] = useState(currentEmail);
+    const [editDiscordUrl, setEditDiscordUrl] = useState(currentDiscordUrl);
+    const [editInstagramUrl, setEditInstagramUrl] = useState(currentInstagramUrl);
+    const [editExternalUrl, setEditExternalUrl] = useState(currentExternalUrl);
 
-    // TODO: on save, call PUT /api/clubs/${clubId} with updated fields
-    // once endpoint is implemented in the backend
+    const updateLinks = useUpdateClubLinks(clubId);
+
     const profileInputRef = useRef<HTMLInputElement>(null);
     const bannerInputRef = useRef<HTMLInputElement>(null);
 
@@ -308,20 +325,21 @@ function EditClubModal({
         "flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md border-2 border-university-accent text-university-accent text-sm font-medium hover:bg-university-accent/10 transition-colors";
 
     const handleSave = () => {
-        console.log({
-            description: editDescription,
-            link: editLink,
-            email: editEmail,
-            profileFile: profileInputRef.current?.files?.[0] ?? null,
-            bannerFile: bannerInputRef.current?.files?.[0] ?? null,
-        });
-        onClose();
+        updateLinks.mutate(
+            {
+                discordUrl: editDiscordUrl || undefined,
+                instagramUrl: editInstagramUrl || undefined,
+                externalUrl: editExternalUrl || undefined,
+            },
+            { onSuccess: onClose },
+        );
     };
 
     const handleCancel = () => {
         setEditDescription(currentDescription);
-        setEditLink(currentLink);
-        setEditEmail(currentEmail);
+        setEditDiscordUrl(currentDiscordUrl);
+        setEditInstagramUrl(currentInstagramUrl);
+        setEditExternalUrl(currentExternalUrl);
         onClose();
     };
 
@@ -400,25 +418,36 @@ function EditClubModal({
                         />
                     </div>
 
-                    {/* External Link */}
+                    {/* Discord URL */}
                     <div className="space-y-2">
-                        <label className="text-sm font-bold text-gray-700">External Link</label>
+                        <label className="text-sm font-bold text-gray-700">Discord URL</label>
                         <Input
-                            value={editLink}
-                            onChange={(e) => setEditLink(e.target.value)}
-                            placeholder="https://example.com"
+                            value={editDiscordUrl}
+                            onChange={(e) => setEditDiscordUrl(e.target.value)}
+                            placeholder="https://discord.gg/..."
                             type="url"
                         />
                     </div>
 
-                    {/* Email */}
+                    {/* Instagram URL */}
                     <div className="space-y-2">
-                        <label className="text-sm font-bold text-gray-700">Contact Email</label>
+                        <label className="text-sm font-bold text-gray-700">Instagram URL</label>
                         <Input
-                            value={editEmail}
-                            onChange={(e) => setEditEmail(e.target.value)}
-                            placeholder="club@ucalgary.ca"
-                            type="email"
+                            value={editInstagramUrl}
+                            onChange={(e) => setEditInstagramUrl(e.target.value)}
+                            placeholder="https://instagram.com/..."
+                            type="url"
+                        />
+                    </div>
+
+                    {/* External Link */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-bold text-gray-700">External Link</label>
+                        <Input
+                            value={editExternalUrl}
+                            onChange={(e) => setEditExternalUrl(e.target.value)}
+                            placeholder="https://example.com"
+                            type="url"
                         />
                     </div>
 
