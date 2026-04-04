@@ -71,5 +71,18 @@ export interface DenyClubResponse {
   denyReason: string;
 }
 
+// POST /clubs/{id}/transfer-president body
+export interface TransferPresidentRequest {
+  newPresidentUserId: string;
+}
+
+// 200 response from POST /clubs/{id}/transfer-president
+export interface TransferPresidentResponse {
+  membershipId: string;
+  clubId: string;
+  userId: string;
+  role: ClubMembershipRole;
+}
+
   role: ClubMembershipRole;
 }
