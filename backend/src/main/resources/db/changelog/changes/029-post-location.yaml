@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 029-post-location
+      author: peter
+      changes:
+        - addColumn:
+            tableName: posts
+            columns:
+              - column:
+                  name: location
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: true

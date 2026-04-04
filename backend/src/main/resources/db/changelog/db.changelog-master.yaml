@@ -61,3 +61,5 @@ databaseChangeLog:
       file: db/changelog/changes/027-user-verification-status.yaml
   - include:
       file: db/changelog/changes/028-post-event-dates.yaml
+  - include:
+      file: db/changelog/changes/029-post-location.yaml
