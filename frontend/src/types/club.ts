@@ -84,5 +84,11 @@ export interface TransferPresidentResponse {
   role: ClubMembershipRole;
 }
 
+// POST /clubs/{id}/members body
+export interface AddClubMemberRequest {
+  userId: string;
+  role: ClubMembershipRole;
+}
+
   role: ClubMembershipRole;
 }
