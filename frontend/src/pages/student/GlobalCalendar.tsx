@@ -58,7 +58,8 @@ function GlobalCalendar() {
     .sort((a, b) => a.start.getTime() - b.start.getTime());
 
   const handleSelectEvent = (event: CalendarEvent) => {
-    setSelectedEvent(event as GlobalEvent);
+    const full = coloredEvents.find((e) => e.id === event.id);
+    setSelectedEvent((full ?? event) as GlobalEvent);
   };
 
   const handleAddToCalendar = (event: GlobalEvent) => {

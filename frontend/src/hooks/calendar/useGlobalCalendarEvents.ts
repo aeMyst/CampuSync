@@ -17,7 +17,6 @@ export function useGlobalCalendarEvents() {
           postId: string;
           ownerId: string;
           ownerType: string;
-          ownerName: string;
           content: string;
           location: string | null;
         } => ({

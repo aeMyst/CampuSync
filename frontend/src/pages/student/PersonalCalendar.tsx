@@ -18,7 +18,7 @@ import {
 } from "@/hooks/calendar/useCalendarMutations";
 import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
 
-// Club events shown in personal calendar use neon green (same as global calendar)
+// Club events shown in personal calendar use neon green
 const COLOR_CLUB_EVENT = "#39FF14";
 
 function buildRrule(recurringType: "Daily" | "Weekly" | "Monthly"): string {
