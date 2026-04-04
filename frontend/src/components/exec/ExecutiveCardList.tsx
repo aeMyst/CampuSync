@@ -17,6 +17,8 @@ interface ExecutiveCardListProps {
   executives: Executive[]
   isEditMode?: boolean
   currentUserRole?: string
+  listLayout?: boolean
+  showSearch?: boolean
 }
 
 export function ExecutiveCardList({
