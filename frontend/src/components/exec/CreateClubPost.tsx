@@ -122,7 +122,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     if (!endTime) nextErrors.endTime = "End time is required"
     if (!location.trim()) nextErrors.location = "Location is required"
     if (!description.trim()) nextErrors.description = "Description is required"
-    if (!imageFile) nextErrors.image = "Event image is required"
+    if (!imageFile && !imagePreview) nextErrors.image = "Event image is required"
 
     if (startDate && startTime && endDate && endTime) {
       const start = new Date(`${startDate}T${startTime}`)
