@@ -5,9 +5,11 @@ import {
   Clock3,
   MapPin,
   MessageSquare,
+  Plus,
   UserRoundCheck,
   UserRoundPlus,
 } from "lucide-react"
+import EmojiPicker, { type EmojiClickData, Theme } from "emoji-picker-react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -119,6 +121,7 @@ function ClubPost({
   onCommentDelete,
 }: ClubPostProps) {
   const replyInputRef = useRef<HTMLInputElement>(null)
+  const pickerContainerRef = useRef<HTMLDivElement>(null)
   const [comments, setComments] = useState(post.comments)
   const [commentInput, setCommentInput] = useState("")
   const [replyInput, setReplyInput] = useState("")
@@ -130,9 +133,11 @@ function ClubPost({
   const [isAddedToCalendar, setIsAddedToCalendar] = useState(
     post.isAddedToCalendar ?? false
   )
+  const [reactions, setReactions] = useState<ClubPostReaction[]>(post.reactions)
   const [selectedReactions, setSelectedReactions] = useState<string[]>(
     post.selectedReactions ?? []
   )
+  const [isPickerOpen, setIsPickerOpen] = useState(false)
   const [showAllComments, setShowAllComments] = useState(false)
   const [collapsedReplyThreads, setCollapsedReplyThreads] = useState<string[]>([])
 
@@ -284,6 +289,30 @@ function ClubPost({
     replyInputRef.current?.focus()
   }, [replyingTo])
 
+  useEffect(() => {
+    if (!isPickerOpen) return
+    const handleClickOutside = (event: MouseEvent) => {
+      if (pickerContainerRef.current && !pickerContainerRef.current.contains(event.target as Node)) {
+        setIsPickerOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [isPickerOpen])
+
+  const handleEmojiPick = (emojiData: EmojiClickData) => {
+    setIsPickerOpen(false)
+    const emoji = emojiData.emoji
+    const exists = reactions.some((r) => r.emoji === emoji)
+    if (exists) {
+      handleReactionToggle(emoji)
+    } else {
+      setReactions((prev) => [...prev, { emoji, count: 0 }])
+      setSelectedReactions((prev) => [...prev, emoji])
+      onReactionChange?.(emoji, true)
+    }
+  }
+
   const renderCommentNode = (comment: ClubPostComment, depth = 0) => {
     const childReplies = getRepliesForComment(comment.id)
 
@@ -431,10 +460,10 @@ function ClubPost({
         <p className="text-sm leading-6 text-foreground/90">{post.description}</p>
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-wrap gap-2">
-            {post.reactions.map((reaction) => (
+          <div className="relative flex flex-wrap gap-2">
+            {reactions.map((reaction) => (
               <Button
-                key={`${reaction.emoji}-${reaction.count}`}
+                key={reaction.emoji}
                 type="button"
                 size="sm"
                 variant="outline"
@@ -453,6 +482,27 @@ function ClubPost({
                 </span>
               </Button>
             ))}
+            <div ref={pickerContainerRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setIsPickerOpen((v) => !v)}
+                aria-label="Add reaction"
+                className="flex items-center justify-center rounded-full border border-university-accent/40 bg-university-accent/10 px-2.5 py-1.5 text-university-accent transition-colors hover:bg-university-accent/20"
+              >
+                <Plus className="size-4" />
+              </button>
+              {isPickerOpen && (
+                <div className="absolute bottom-full left-0 z-50 mb-2">
+                  <EmojiPicker
+                    reactionsDefaultOpen
+                    allowExpandReactions
+                    theme={Theme.AUTO}
+                    onReactionClick={handleEmojiPick}
+                    onEmojiClick={handleEmojiPick}
+                  />
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
