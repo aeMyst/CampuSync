@@ -3,48 +3,47 @@ import { Outlet, useLocation } from "react-router-dom";
 
 import Navbar from "@/components/common/NavBar";
 import TopNav, { type UserRole } from "@/components/common/TopNav";
-import SUNavBar from "@/components/su/NavBar";
 import { PersonalCalendarProvider } from "@/context/PersonalCalendarContext";
 import { useRole } from "@/context/RoleContext";
 
 // student / exec / su shell: top nav, sidebar, calendar provider, <Outlet /> for child routes
 export default function MainAppLayout() {
-	const location = useLocation();
-	const { role, setRole, canBeExec, canBeSU } = useRole();
+  const location = useLocation();
+  const { role, setRole, canBeExec, canBeSU } = useRole();
 
-	useEffect(() => {
-		if (location.pathname.startsWith("/su") && canBeSU) {
-			setRole("Student Union");
-			return;
-		}
-		if (location.pathname.startsWith("/exec") && canBeExec) {
-			setRole("Executive");
-			return;
-		}
-		if (location.pathname.startsWith("/student")) {
-			setRole("Student");
-		}
-	}, [location.pathname, setRole, canBeExec, canBeSU]);
+  useEffect(() => {
+    if (location.pathname.startsWith("/su") && canBeSU) {
+      setRole("Student Union");
+      return;
+    }
+    if (location.pathname.startsWith("/exec") && canBeExec) {
+      setRole("Executive");
+      return;
+    }
+    if (location.pathname.startsWith("/student")) {
+      setRole("Student");
+    }
+  }, [location.pathname, setRole, canBeExec, canBeSU]);
 
-	const handleRoleChange = (nextRole: UserRole) => {
-		// Navigation is handled by TopNav; setRole is applied via RoleContext
-		void nextRole;
-	};
+  const handleRoleChange = (nextRole: UserRole) => {
+    // Navigation is handled by TopNav; setRole is applied via RoleContext
+    void nextRole;
+  };
 
-	const ActiveNav = role === "Student Union" ? SUNavBar : Navbar;
+  const ActiveNav = Navbar;
 
-	return (
-		<div className="flex h-screen flex-col">
-			<TopNav role={role} onRoleChange={handleRoleChange} />
+  return (
+    <div className="flex h-screen flex-col">
+      <TopNav role={role} onRoleChange={handleRoleChange} />
 
-			<div className="flex flex-1 overflow-hidden">
-				<ActiveNav />
-				<PersonalCalendarProvider>
-					<main className="flex-1 overflow-y-scroll overflow-x-hidden px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
-						<Outlet />
-					</main>
-				</PersonalCalendarProvider>
-			</div>
-		</div>
-	);
+      <div className="flex flex-1 overflow-hidden">
+        <ActiveNav />
+        <PersonalCalendarProvider>
+          <main className="flex-1 overflow-y-scroll overflow-x-hidden px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+            <Outlet />
+          </main>
+        </PersonalCalendarProvider>
+      </div>
+    </div>
+  );
 }
