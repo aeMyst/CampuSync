@@ -9,8 +9,12 @@ import type {
   CreateClubResponse,
   DenyClubRequest,
   DenyClubResponse,
+  RemoveClubMemberResponse,
   TransferPresidentRequest,
   TransferPresidentResponse,
+  UpdateClubLinksRequest,
+} from "@/types/club";
+
 export async function getClubs(params?: {
   studentUnionId?: string;
   status?: ApprovalStatus;
@@ -58,3 +62,18 @@ export async function addClubMember(
   return data;
 }
 
+export async function removeClubMember(
+  id: string,
+  userId: string,
+): Promise<RemoveClubMemberResponse> {
+  const { data } = await api.delete<RemoveClubMemberResponse>(`/clubs/${id}/members/${userId}`);
+  return data;
+}
+
+export async function updateClubLinks(
+  id: string,
+  body: UpdateClubLinksRequest,
+): Promise<Club> {
+  const { data } = await api.patch<Club>(`/clubs/${id}/links`, body);
+  return data;
+}
