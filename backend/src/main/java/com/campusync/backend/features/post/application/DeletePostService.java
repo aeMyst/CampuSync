@@ -6,13 +6,16 @@ import com.campusync.backend.features.club.persistence.ClubMembershipRole;
 import com.campusync.backend.features.post.exceptions.PostNotFoundException;
 import com.campusync.backend.features.post.exceptions.PostNotEditableException;
 import com.campusync.backend.features.post.persistence.Post;
+import com.campusync.backend.features.post.persistence.PostCommentRepository;
 import com.campusync.backend.features.post.persistence.PostOwnerType;
 import com.campusync.backend.features.post.persistence.PostPhoto;
 import com.campusync.backend.features.post.persistence.PostPhotoRepository;
+import com.campusync.backend.features.post.persistence.PostReactionRepository;
 import com.campusync.backend.features.post.persistence.PostRepository;
 import com.campusync.backend.features.post.persistence.PostStatus;
 import com.campusync.backend.features.su.persistence.SuMembershipRepository;
 import com.campusync.backend.features.su.persistence.SuMembershipRole;
+import com.campusync.backend.features.tags.persistence.PostTagRepository;
 import com.campusync.backend.features.user.persistence.User;
 import com.campusync.backend.features.user.persistence.UserRepository;
 import com.campusync.backend.features.user.persistence.UserRole;
@@ -35,6 +38,9 @@ public class DeletePostService {
 
     private final PostRepository postRepository;
     private final PostPhotoRepository postPhotoRepository;
+    private final PostCommentRepository postCommentRepository;
+    private final PostReactionRepository postReactionRepository;
+    private final PostTagRepository postTagRepository;
     private final UserRepository userRepository;
     private final SuMembershipRepository suMembershipRepository;
     private final ClubMembershipRepository clubMembershipRepository;
@@ -43,6 +49,9 @@ public class DeletePostService {
     public DeletePostService(
             PostRepository postRepository,
             PostPhotoRepository postPhotoRepository,
+            PostCommentRepository postCommentRepository,
+            PostReactionRepository postReactionRepository,
+            PostTagRepository postTagRepository,
             UserRepository userRepository,
             SuMembershipRepository suMembershipRepository,
             ClubMembershipRepository clubMembershipRepository,
@@ -50,6 +59,9 @@ public class DeletePostService {
     ) {
         this.postRepository = postRepository;
         this.postPhotoRepository = postPhotoRepository;
+        this.postCommentRepository = postCommentRepository;
+        this.postReactionRepository = postReactionRepository;
+        this.postTagRepository = postTagRepository;
         this.userRepository = userRepository;
         this.suMembershipRepository = suMembershipRepository;
         this.clubMembershipRepository = clubMembershipRepository;
@@ -78,6 +90,11 @@ public class DeletePostService {
             seaweedFsClient.delete(photo.getStoragePath());
         }
         postPhotoRepository.deleteAllByPostId(postId);
+
+        // Cascade: delete tags, reactions, and comments for the post.
+        postTagRepository.deleteAllByPostId(postId);
+        postReactionRepository.deleteAllByPostId(postId);
+        postCommentRepository.deleteAllByPostId(postId);
 
         postRepository.delete(post);
     }
