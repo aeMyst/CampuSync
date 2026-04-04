@@ -1,6 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { approveClub, createClub, denyClub, transferPresident } from "@/api/club/clubApi";
-import type { CreateClubRequest, DenyClubRequest, TransferPresidentRequest } from "@/types/club";
+import { addClubMember, approveClub, createClub, denyClub, transferPresident } from "@/api/club/clubApi";
+import type {
+  AddClubMemberRequest,
+  CreateClubRequest,
+  DenyClubRequest,
+  TransferPresidentRequest,
+} from "@/types/club";
 
 export function useCreateClub() {
   const queryClient = useQueryClient();
@@ -30,6 +35,14 @@ export function useTransferPresident(clubId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: TransferPresidentRequest) => transferPresident(clubId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
+  });
+}
+
+export function useAddClubMember(clubId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AddClubMemberRequest) => addClubMember(clubId, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
   });
 }
