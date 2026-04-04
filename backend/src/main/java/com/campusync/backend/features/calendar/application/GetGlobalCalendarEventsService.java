@@ -34,10 +34,11 @@ public class GetGlobalCalendarEventsService {
                 post.getOwnerType(),
                 post.getTitle(),
                 post.getContent(),
+                post.getLocation(),
                 post.getEventStartAt(),
                 post.getEventEndAt() != null
                         ? post.getEventEndAt()
-                        : post.getEventStartAt().plusHours(1) // fallback if no end set
+                        : post.getEventStartAt().plusHours(1)
         );
     }
 }

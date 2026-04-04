@@ -40,7 +40,6 @@ public class Post {
     @Column(name = "status", nullable = false)
     private PostStatus status;
 
-    /** JSON array of link strings stored as plain text. */
     @Column(name = "links", columnDefinition = "TEXT")
     private String links;
 
@@ -54,11 +53,9 @@ public class Post {
     @Column(name = "recurrence_end_at")
     private LocalDateTime recurrenceEndAt;
 
-    /** Links all occurrences in a recurring series back to the original post's id. */
     @Column(name = "parent_post_id")
     private UUID parentPostId;
 
-    /** Optional date/time when the event described by this post takes place. */
     @Column(name = "event_date")
     private LocalDateTime eventDate;
 
@@ -67,6 +64,9 @@ public class Post {
 
     @Column(name = "event_end_at")
     private LocalDateTime eventEndAt;
+
+    @Column(name = "location", length = 512)
+    private String location;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -142,4 +142,6 @@ public class Post {
     public void setEventStartAt(LocalDateTime eventStartAt) { this.eventStartAt = eventStartAt; }
     public LocalDateTime getEventEndAt() { return eventEndAt; }
     public void setEventEndAt(LocalDateTime eventEndAt) { this.eventEndAt = eventEndAt; }
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
 }

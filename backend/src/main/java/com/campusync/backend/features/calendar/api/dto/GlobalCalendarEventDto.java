@@ -14,6 +14,7 @@ public record GlobalCalendarEventDto(
         PostOwnerType ownerType,
         String title,
         String content,
+        String location,
         LocalDateTime eventStartAt,
         LocalDateTime eventEndAt
 ) {}

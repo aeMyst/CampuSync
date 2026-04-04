@@ -9,7 +9,11 @@ import { useCreateEvent } from "@/hooks/calendar/useCalendarMutations";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
 import type { CreateEventRequest } from "@/types/calendar";
 
-type GlobalEvent = CalendarEvent & { content: string; ownerType: string };
+type GlobalEvent = CalendarEvent & {
+  content: string;
+  ownerType: string;
+  location: string | null;
+};
 
 function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -25,6 +29,10 @@ function GlobalCalendar() {
   const eventsForDay = globalEvents.filter(
     (e) => e.start.toDateString() === selectedDate.toDateString(),
   );
+
+  const upcomingEvents = globalEvents
+    .filter((e) => e.start >= new Date())
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
 
   const handleSelectEvent = (event: CalendarEvent) => {
     setSelectedEvent(event as GlobalEvent);
@@ -45,6 +53,7 @@ function GlobalCalendar() {
     const request: CreateEventRequest = {
       title: event.title,
       description: event.content,
+      location: event.location ?? undefined,
       startAt: event.start.toISOString(),
       endAt: event.end.toISOString(),
       isRecurring: false,
@@ -53,10 +62,6 @@ function GlobalCalendar() {
     setConflictEvent(null);
     setConfirmEvent(null);
   };
-
-  const upcomingEvents = globalEvents
-    .filter((e) => e.start >= new Date())
-    .sort((a, b) => a.start.getTime() - b.start.getTime());
 
   return (
     <div className="p-4 space-y-4">
@@ -82,6 +87,10 @@ function GlobalCalendar() {
             </div>
             <p className="text-sm text-gray-600">
               {selectedEvent.start.toLocaleString()} – {selectedEvent.end.toLocaleString()}
+            </p>
+            <p className="text-sm text-gray-500 flex items-center gap-1">
+              <span>📍</span>
+              <span>{selectedEvent.location ?? "Unknown"}</span>
             </p>
             {selectedEvent.content && (
               <p className="text-sm text-gray-500">{selectedEvent.content}</p>
@@ -159,6 +168,10 @@ function GlobalCalendar() {
                 minute: "2-digit",
               })}
             </p>
+            <p className="text-xs text-gray-500 flex items-center gap-1">
+              <span>📍</span>
+              <span>{confirmEvent.location ?? "Unknown"}</span>
+            </p>
             <div className="flex gap-2">
               <button
                 onClick={() => setConfirmEvent(null)}
@@ -231,11 +244,11 @@ function GlobalCalendar() {
             <p className="text-sm text-gray-500">No upcoming events.</p>
           ) : (
             <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="overflow-y-auto max-h-[600px] divide-y divide-gray-100">
+              <div className="overflow-y-auto max-h-[600px] p-3 space-y-3">
                 {upcomingEvents.map((e) => (
                   <div
                     key={e.id}
-                    className="p-3 cursor-pointer hover:bg-gray-50 transition-colors border-l-4"
+                    className="p-3 cursor-pointer hover:bg-gray-50 transition-colors border-l-4 rounded-lg border border-gray-100 shadow-sm"
                     style={{ borderLeftColor: "#EF6F6C" }}
                     onClick={() => setSelectedEvent(e as GlobalEvent)}
                   >
@@ -263,6 +276,10 @@ function GlobalCalendar() {
                         hour: "2-digit",
                         minute: "2-digit",
                       })}
+                    </p>
+                    <p className="text-xs text-gray-500 mb-1 flex items-center gap-1">
+                      <span>📍</span>
+                      <span>{(e as GlobalEvent).location ?? "Unknown"}</span>
                     </p>
                     {(e as GlobalEvent).content && (
                       <p className="text-xs text-gray-400 whitespace-normal break-words">

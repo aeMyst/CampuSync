@@ -35,7 +35,8 @@ final class PostMapper {
                 post.getUpdatedAt(),
                 post.getEventDate(),
                 post.getEventStartAt(),
-                post.getEventEndAt()
+                post.getEventEndAt(),
+                post.getLocation()
         );
     }
 

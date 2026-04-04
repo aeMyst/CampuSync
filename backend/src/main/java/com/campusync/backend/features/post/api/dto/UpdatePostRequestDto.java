@@ -15,10 +15,10 @@ public record UpdatePostRequestDto(
         PostRecurrenceType recurrenceType,
         Integer recurrenceInterval,
         LocalDateTime recurrenceEndAt,
-        /** Optional legacy single date/time of the event this post announces. Omit to leave unchanged. */
         LocalDateTime eventDate,
         /** Start date/time of the event — used by the global calendar. Omit to leave unchanged. */
         LocalDateTime eventStartAt,
         /** End date/time of the event — used by the global calendar. Omit to leave unchanged. */
-        LocalDateTime eventEndAt
+        LocalDateTime eventEndAt,
+        String location
 ) {}
