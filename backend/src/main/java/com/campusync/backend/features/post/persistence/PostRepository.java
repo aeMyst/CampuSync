@@ -14,4 +14,7 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
 
     /** Used by the scheduler to find all posts ready to be published. */
     List<Post> findAllByStatusAndAnnounceAtBefore(PostStatus status, LocalDateTime dateTime);
+
+    // Used by the global calendar — all published posts that have event dates set
+    List<Post> findAllByStatusAndEventStartAtIsNotNull(PostStatus status);
 }
