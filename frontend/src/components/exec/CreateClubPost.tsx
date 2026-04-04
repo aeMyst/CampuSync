@@ -5,6 +5,7 @@ import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-
 import { Textarea } from "@/components/ui/textarea"
 import { useCreatePost, useUpdatePost } from "@/hooks/post/usePostMutations"
 import { useUploadPhoto } from "@/hooks/post/usePostPhotos"
+import { useTags, useAddPostTags } from "@/hooks/tags/useTags"
 import { PostOwnerType, PostRecurrenceType, PostStatus } from "@/types/post"
 import type { Post } from "@/types/post"
 import { Pencil, Plus, Upload, X } from "lucide-react"
@@ -42,13 +43,14 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
   const [description, setDescription] = useState("")
   const [isRecurring, setIsRecurring] = useState(true)
   const [recurringUnit, setRecurringUnit] = useState<"Daily" | "Weekly" | "Monthly">("Weekly")
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([])
+  const [selectedTagSlugs, setSelectedTagSlugs] = useState<string[]>([])
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false)
 
-  const AVAILABLE_TAGS = ["STEM", "Arts", "Sports", "Social", "Academic", "Gaming", "Volunteering", "Cultural"]
+  const { data: availableTags = [] } = useTags()
   const createPostMutation = useCreatePost()
   const updatePostMutation = useUpdatePost()
   const uploadPhotoMutation = useUploadPhoto()
+  const addPostTagsMutation = useAddPostTags()
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [isDragActive, setIsDragActive] = useState(false)
@@ -106,8 +108,8 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
 
   const clubInitials = clubName.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2)
 
-  const toggleTag = (tagId: string) =>
-    setSelectedTagIds((prev) => prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId])
+  const toggleTag = (slug: string) =>
+    setSelectedTagSlugs((prev) => prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug])
 
   const clearError = (field: keyof CreateClubPostErrors) => {
     setErrors((previous) => ({ ...previous, [field]: undefined }))
@@ -160,7 +162,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     setDescription("")
     setIsRecurring(true)
     setRecurringUnit("Weekly")
-    setSelectedTagIds([])
+    setSelectedTagSlugs([])
     setIsTagPickerOpen(false)
     setImageFromFile(null)
     setErrors({})
@@ -211,6 +213,9 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
           id: initialPost.id,
           body: { ...buildPostBody(eventDate, recurrenceType), status: PostStatus.PUBLISHED },
         })
+        if (selectedTagSlugs.length > 0) {
+          await addPostTagsMutation.mutateAsync({ postId: initialPost.id, body: { slugs: selectedTagSlugs } })
+        }
       } else {
         // Create new post
         const post = await createPostMutation.mutateAsync({
@@ -221,6 +226,10 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
 
         if (imageFile) {
           await uploadPhotoMutation.mutateAsync({ postId: post.id, file: imageFile })
+        }
+
+        if (selectedTagSlugs.length > 0) {
+          await addPostTagsMutation.mutateAsync({ postId: post.id, body: { slugs: selectedTagSlugs } })
         }
 
         // Publish immediately after creation
@@ -258,6 +267,9 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
           id: initialPost.id,
           body: buildPostBody(eventDate, recurrenceType),
         })
+        if (selectedTagSlugs.length > 0) {
+          await addPostTagsMutation.mutateAsync({ postId: initialPost.id, body: { slugs: selectedTagSlugs } })
+        }
       } else {
         const post = await createPostMutation.mutateAsync({
           ownerType: PostOwnerType.CLUB,
@@ -267,6 +279,10 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
 
         if (imageFile) {
           await uploadPhotoMutation.mutateAsync({ postId: post.id, file: imageFile })
+        }
+
+        if (selectedTagSlugs.length > 0) {
+          await addPostTagsMutation.mutateAsync({ postId: post.id, body: { slugs: selectedTagSlugs } })
         }
       }
 
@@ -421,18 +437,18 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
           {errors.description ? <p className="-mt-2 text-xs text-red-500">{errors.description}</p> : null}
           {isTagPickerOpen && (
             <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/30 bg-university-accent/5 p-3">
-              {AVAILABLE_TAGS.map((tag) => (
+              {availableTags.map((tag) => (
                 <button
-                  key={tag}
+                  key={tag.slug}
                   type="button"
-                  onClick={() => toggleTag(tag)}
+                  onClick={() => toggleTag(tag.slug)}
                   className={`rounded-full border px-3 py-1 text-sm transition-colors ${
-                    selectedTagIds.includes(tag)
+                    selectedTagSlugs.includes(tag.slug)
                       ? "border-university-accent bg-university-accent text-white"
                       : "border-university-accent/40 text-university-accent hover:bg-university-accent/10"
                   }`}
                 >
-                  {tag}
+                  {tag.name}
                 </button>
               ))}
             </div>
@@ -450,19 +466,22 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
               >
                 Tags <Plus className="h-3 w-3" />
               </button>
-              {selectedTagIds.map((tag) => (
-                <span key={tag} className="flex items-center gap-1 rounded-full bg-university-accent px-3 py-1 text-sm text-white">
-                  {tag}
-                  <button
-                    type="button"
-                    onClick={() => toggleTag(tag)}
-                    aria-label={`Remove ${tag}`}
-                    className="rounded-full p-0.5 hover:bg-white/20"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              ))}
+              {selectedTagSlugs.map((slug) => {
+                const tag = availableTags.find((t) => t.slug === slug)
+                return (
+                  <span key={slug} className="flex items-center gap-1 rounded-full bg-university-accent px-3 py-1 text-sm text-white">
+                    {tag?.name ?? slug}
+                    <button
+                      type="button"
+                      onClick={() => toggleTag(slug)}
+                      aria-label={`Remove ${tag?.name ?? slug}`}
+                      className="rounded-full p-0.5 hover:bg-white/20"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )
+              })}
             </div>
             <div className="flex items-center gap-2">
               <Button

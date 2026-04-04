@@ -5,6 +5,7 @@ import { useComments, useCreateComment, useDeleteComment } from "@/hooks/post/us
 import { useDeletePost } from "@/hooks/post/usePostMutations"
 import { usePostPhotos } from "@/hooks/post/usePostPhotos"
 import { useAddReaction, useReactions, useRemoveReaction } from "@/hooks/post/useReactions"
+import { usePostTags } from "@/hooks/tags/useTags"
 import ConfirmationModal from "@/components/ui/confirmation-modal"
 import { PostStatus } from "@/types/post"
 import type { Post } from "@/types/post"
@@ -46,6 +47,7 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
   const { data: photos = [] } = usePostPhotos(post.id)
   const { data: reactionData = [] } = useReactions(post.id)
   const { data: commentData = [] } = useComments(post.id)
+  const { data: postTagsData } = usePostTags(post.id)
 
   const addReactionMutation = useAddReaction()
   const removeReactionMutation = useRemoveReaction()
@@ -128,6 +130,7 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
           selectedReactions,
           currentUserAvatarFallback: "ME",
           isDraft,
+          tags: postTagsData?.tags,
         }}
         onReactionChange={isDraft ? undefined : handleReactionChange}
         onCommentSubmit={isDraft ? undefined : handleCommentSubmit}

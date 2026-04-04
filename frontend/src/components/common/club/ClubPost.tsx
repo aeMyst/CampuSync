@@ -61,6 +61,7 @@ export type ClubPostData = {
   currentUserAvatarUrl?: string
   currentUserAvatarFallback: string
   isDraft?: boolean
+  tags?: { name: string; slug: string }[]
 }
 
 type ClubPostProps = {
@@ -447,12 +448,23 @@ function ClubPost({
     <Card className="w-full gap-4 border-university-accent/20 py-5">
       <CardHeader className="gap-3 pb-0">
         <div className="flex items-start justify-between gap-2">
-          <Badge
-            variant="outline"
-            className={`w-fit rounded-full text-[11px] uppercase tracking-wide ${statusBadgeClass}`}
-          >
-            {statusLabel}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant="outline"
+              className={`w-fit rounded-full text-[11px] uppercase tracking-wide ${statusBadgeClass}`}
+            >
+              {statusLabel}
+            </Badge>
+            {post.tags?.map((tag) => (
+              <Badge
+                key={tag.slug}
+                variant="outline"
+                className="rounded-full border-university-accent/40 bg-university-accent/10 text-[11px] tracking-wide font-medium text-university-accent"
+              >
+                {tag.name}
+              </Badge>
+            ))}
+          </div>
           {isDraft && (onEditDraft || onDeleteDraft) ? (
             <div className="flex items-center gap-1.5">
               {onEditDraft ? (
