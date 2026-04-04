@@ -13,3 +13,7 @@ export async function createComment(
   const { data } = await api.post<Comment>(`/posts/${postId}/comments`, body)
   return data
 }
+
+export async function deleteComment(postId: string, commentId: string): Promise<void> {
+  await api.delete(`/posts/${postId}/comments/${commentId}`)
+}
