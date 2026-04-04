@@ -78,25 +78,22 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     setErrors((previous) => ({ ...previous, [field]: undefined }))
   }
 
-  const validateForm = (isDraft = false) => {
+  const validateForm = () => {
     const nextErrors: CreateClubPostErrors = {}
     if (!eventName.trim()) nextErrors.eventName = "Event name is required"
+    if (!startDate) nextErrors.startDate = "Start date is required"
+    if (!startTime) nextErrors.startTime = "Start time is required"
+    if (!endDate) nextErrors.endDate = "End date is required"
+    if (!endTime) nextErrors.endTime = "End time is required"
+    if (!location.trim()) nextErrors.location = "Location is required"
+    if (!description.trim()) nextErrors.description = "Description is required"
+    if (!imageFile) nextErrors.image = "Event image is required"
 
-    if (!isDraft) {
-      if (!startDate) nextErrors.startDate = "Start date is required"
-      if (!startTime) nextErrors.startTime = "Start time is required"
-      if (!endDate) nextErrors.endDate = "End date is required"
-      if (!endTime) nextErrors.endTime = "End time is required"
-      if (!location.trim()) nextErrors.location = "Location is required"
-      if (!description.trim()) nextErrors.description = "Description is required"
-      if (!imageFile) nextErrors.image = "Event image is required"
-
-      if (startDate && startTime && endDate && endTime) {
-        const start = new Date(`${startDate}T${startTime}`)
-        const end = new Date(`${endDate}T${endTime}`)
-        if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && end <= start) {
-          nextErrors.endTime = "End must be after start"
-        }
+    if (startDate && startTime && endDate && endTime) {
+      const start = new Date(`${startDate}T${startTime}`)
+      const end = new Date(`${endDate}T${endTime}`)
+      if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && end <= start) {
+        nextErrors.endTime = "End must be after start"
       }
     }
 
@@ -192,13 +189,11 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
   }
 
   const handleDraft = async () => {
-    if (!validateForm(true)) return
+    if (!validateForm()) return
     setSubmitError(null)
 
     const eventDate = startDate && startTime ? `${startDate}T${startTime}:00` : undefined
-    // For drafts, only include recurrence if dates are actually filled in;
-    // otherwise the backend rejects the request because announceAt is required when recurrenceType != NONE
-    const recurrenceType = isRecurring && eventDate ? recurrenceUnitToEnum(recurringUnit) : PostRecurrenceType.NONE
+    const recurrenceType = isRecurring ? recurrenceUnitToEnum(recurringUnit) : PostRecurrenceType.NONE
 
     try {
       const post = await createPostMutation.mutateAsync({
