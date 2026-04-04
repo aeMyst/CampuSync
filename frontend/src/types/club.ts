@@ -9,6 +9,15 @@ export type ClubMembershipRole =
   | (typeof ClubMembershipRole)[keyof typeof ClubMembershipRole]
   | "FOLLOWING";
 
+// Backend enum: PENDING, APPROVED, DENIED
+export const ApprovalStatus = {
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  DENIED: "DENIED",
+} as const;
+export type ApprovalStatus = (typeof ApprovalStatus)[keyof typeof ApprovalStatus];
+
+// Matches ClubResponseDto
 export interface Club {
   id: string;
   name: string;
