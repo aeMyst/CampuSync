@@ -1,6 +1,6 @@
 import ClubPost from "@/components/common/club/ClubPost"
 import { usePostPhotos } from "@/hooks/post/usePostPhotos"
-import { useReactions } from "@/hooks/post/useReactions"
+import { useAddReaction, useReactions, useRemoveReaction } from "@/hooks/post/useReactions"
 import type { Post } from "@/types/post"
 
 interface PostFeedCardProps {
@@ -34,6 +34,9 @@ export default function PostFeedCard({ post }: PostFeedCardProps) {
   const { data: photos = [] } = usePostPhotos(post.id)
   const { data: reactionData = [] } = useReactions(post.id)
 
+  const addReactionMutation = useAddReaction()
+  const removeReactionMutation = useRemoveReaction()
+
   const eventDate = post.eventDate ? new Date(post.eventDate) : null
   const dateLabel = (eventDate ?? new Date(post.createdAt)).toLocaleDateString("en-US", {
     weekday: "long",
@@ -46,6 +49,14 @@ export default function PostFeedCard({ post }: PostFeedCardProps) {
 
   const reactions = reactionData.map((r) => ({ emoji: r.emoji, count: r.count }))
   const selectedReactions = reactionData.filter((r) => r.didReact).map((r) => r.emoji)
+
+  const handleReactionChange = (emoji: string, isSelected: boolean) => {
+    if (isSelected) {
+      addReactionMutation.mutate({ postId: post.id, body: { emoji } })
+    } else {
+      removeReactionMutation.mutate({ postId: post.id, emoji })
+    }
+  }
 
   return (
     <ClubPost
@@ -62,7 +73,7 @@ export default function PostFeedCard({ post }: PostFeedCardProps) {
         selectedReactions,
         currentUserAvatarFallback: "ME",
       }}
-      onReactionChange={() => {}}
+      onReactionChange={handleReactionChange}
       onCommentSubmit={() => {}}
       onCommentDelete={() => {}}
     />
