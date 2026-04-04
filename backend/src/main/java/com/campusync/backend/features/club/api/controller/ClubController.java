@@ -4,6 +4,7 @@ import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.features.club.api.dto.AddClubMemberRequestDto;
 import com.campusync.backend.features.club.api.dto.AddClubMemberResponseDto;
 import com.campusync.backend.features.club.api.dto.ApproveClubResponseDto;
+import com.campusync.backend.features.club.api.dto.ClubMemberResponseDto;
 import com.campusync.backend.features.club.api.dto.ClubResponseDto;
 import com.campusync.backend.features.club.api.dto.CreateClubRequestDto;
 import com.campusync.backend.features.club.api.dto.CreateClubResponseDto;
@@ -12,12 +13,13 @@ import com.campusync.backend.features.club.api.dto.DenyClubResponseDto;
 import com.campusync.backend.features.club.api.dto.RemoveClubMemberResponseDto;
 import com.campusync.backend.features.club.api.dto.TransferPresidentRequestDto;
 import com.campusync.backend.features.club.api.dto.TransferPresidentResponseDto;
+import com.campusync.backend.features.club.api.dto.UpdateClubLinksRequestDto;
 import com.campusync.backend.features.club.application.AddClubMemberService;
 import com.campusync.backend.features.club.application.ApproveClubService;
 import com.campusync.backend.features.club.application.CreateClubService;
 import com.campusync.backend.features.club.application.DenyClubService;
+import com.campusync.backend.features.club.application.GetClubMembersService;
 import com.campusync.backend.features.club.application.GetClubService;
-import com.campusync.backend.features.club.api.dto.UpdateClubLinksRequestDto;
 import com.campusync.backend.features.club.application.RemoveClubMemberService;
 import com.campusync.backend.features.club.application.TransferPresidentService;
 import com.campusync.backend.features.club.application.UpdateClubLinksService;
@@ -39,7 +41,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** REST endpoints for Club management. */
 @RestController
 @RequestMapping("/api/clubs")
 public class ClubController {
@@ -49,6 +50,7 @@ public class ClubController {
     private final DenyClubService denyClubService;
     private final TransferPresidentService transferPresidentService;
     private final GetClubService getClubService;
+    private final GetClubMembersService getClubMembersService;
     private final AddClubMemberService addClubMemberService;
     private final RemoveClubMemberService removeClubMemberService;
     private final UpdateClubLinksService updateClubLinksService;
@@ -59,6 +61,7 @@ public class ClubController {
             DenyClubService denyClubService,
             TransferPresidentService transferPresidentService,
             GetClubService getClubService,
+            GetClubMembersService getClubMembersService,
             AddClubMemberService addClubMemberService,
             RemoveClubMemberService removeClubMemberService,
             UpdateClubLinksService updateClubLinksService
@@ -68,6 +71,7 @@ public class ClubController {
         this.denyClubService = denyClubService;
         this.transferPresidentService = transferPresidentService;
         this.getClubService = getClubService;
+        this.getClubMembersService = getClubMembersService;
         this.addClubMemberService = addClubMemberService;
         this.removeClubMemberService = removeClubMemberService;
         this.updateClubLinksService = updateClubLinksService;
@@ -79,8 +83,8 @@ public class ClubController {
             @Valid @RequestBody CreateClubRequestDto request,
             Principal principal
     ) {
-        CreateClubResponseDto response = createClubService.create(request, principal.getName());
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(createClubService.create(request, principal.getName()));
     }
 
     @PatchMapping("/{id}/approve")
@@ -89,8 +93,7 @@ public class ClubController {
             @PathVariable UUID id,
             Principal principal
     ) {
-        ApproveClubResponseDto response = approveClubService.approve(id, principal.getName());
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(approveClubService.approve(id, principal.getName()));
     }
 
     @PatchMapping("/{id}/deny")
@@ -100,19 +103,17 @@ public class ClubController {
             @Valid @RequestBody DenyClubRequestDto request,
             Principal principal
     ) {
-        DenyClubResponseDto response = denyClubService.deny(id, principal.getName(), request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(denyClubService.deny(id, principal.getName(), request));
     }
 
     @PostMapping("/{id}/transfer-president")
-    @Operation(summary = "Transfer club president role (Club President, SU Exec/President, or ADMIN)", security = @SecurityRequirement(name = "bearerAuth"))
+    @Operation(summary = "Transfer club president role", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<TransferPresidentResponseDto> transferPresident(
             @PathVariable UUID id,
             @Valid @RequestBody TransferPresidentRequestDto request,
             Principal principal
     ) {
-        TransferPresidentResponseDto response = transferPresidentService.transfer(id, principal.getName(), request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(transferPresidentService.transfer(id, principal.getName(), request));
     }
 
     @PostMapping("/{id}/members")
@@ -122,8 +123,8 @@ public class ClubController {
             @Valid @RequestBody AddClubMemberRequestDto request,
             Principal principal
     ) {
-        AddClubMemberResponseDto response = addClubMemberService.add(id, request, principal.getName());
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(addClubMemberService.add(id, request, principal.getName()));
     }
 
     @DeleteMapping("/{id}/members/{userId}")
@@ -133,8 +134,13 @@ public class ClubController {
             @PathVariable UUID userId,
             Principal principal
     ) {
-        RemoveClubMemberResponseDto response = removeClubMemberService.remove(id, userId, principal.getName());
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(removeClubMemberService.remove(id, userId, principal.getName()));
+    }
+
+    @GetMapping("/{id}/getmembers")
+    @Operation(summary = "Get all active members of a club with their roles", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<List<ClubMemberResponseDto>> getMembers(@PathVariable UUID id) {
+        return ResponseEntity.ok(getClubMembersService.getMembers(id));
     }
 
     @GetMapping
@@ -143,25 +149,22 @@ public class ClubController {
             @RequestParam(required = false) UUID studentUnionId,
             @RequestParam(required = false) ApprovalStatus status
     ) {
-        List<ClubResponseDto> response = getClubService.getAll(studentUnionId, status);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(getClubService.getAll(studentUnionId, status));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get a single club by ID", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<ClubResponseDto> getById(@PathVariable UUID id) {
-        ClubResponseDto response = getClubService.getById(id);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(getClubService.getById(id));
     }
 
     @PatchMapping("/{id}/links")
-    @Operation(summary = "Update social/external links for a club (Club Exec/President or ADMIN)", security = @SecurityRequirement(name = "bearerAuth"))
+    @Operation(summary = "Update social/external links for a club", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<ClubResponseDto> updateLinks(
             @PathVariable UUID id,
             @RequestBody UpdateClubLinksRequestDto request,
             Principal principal
     ) {
-        ClubResponseDto response = updateClubLinksService.updateLinks(id, principal.getName(), request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(updateClubLinksService.updateLinks(id, principal.getName(), request));
     }
 }
