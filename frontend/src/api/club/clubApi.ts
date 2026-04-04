@@ -7,6 +7,8 @@ import type {
   Club,
   CreateClubRequest,
   CreateClubResponse,
+  DenyClubRequest,
+  DenyClubResponse,
 export async function getClubs(params?: {
   studentUnionId?: string;
   status?: ApprovalStatus;
@@ -27,6 +29,11 @@ export async function createClub(body: CreateClubRequest): Promise<CreateClubRes
 
 export async function approveClub(id: string): Promise<ApproveClubResponse> {
   const { data } = await api.patch<ApproveClubResponse>(`/clubs/${id}/approve`);
+  return data;
+}
+
+export async function denyClub(id: string, body: DenyClubRequest): Promise<DenyClubResponse> {
+  const { data } = await api.patch<DenyClubResponse>(`/clubs/${id}/deny`, body);
   return data;
 }
 
