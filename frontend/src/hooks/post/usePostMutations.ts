@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { createPost, updatePost } from "@/api/post/postApi"
+import { createPost, updatePost, deletePost } from "@/api/post/postApi"
 import type { Post, CreatePostRequest, UpdatePostRequest, PostOwnerType } from "@/types/post"
 
 export function useCreatePost() {
@@ -30,4 +30,17 @@ export function useUpdatePost() {
   })
 }
 
+export function useDeletePost() {
+  const queryClient = useQueryClient()
+  return useMutation<
+    void,
+    Error,
+    { ownerType: PostOwnerType; ownerId: string; id: string }
+  >({
+    mutationFn: deletePost,
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["posts", variables.ownerType.toLowerCase(), variables.ownerId] })
+    },
+  })
+}
 
