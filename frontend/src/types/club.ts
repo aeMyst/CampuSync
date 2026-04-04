@@ -48,5 +48,19 @@ export interface CreateClubResponse {
   name: string;
   status: ApprovalStatus;
 }
+
+// 200 response from PATCH /clubs/{id}/approve
+export interface ApproveClubResponse {
+  id: string;
+  name: string;
+  studentUnionId: string;
+  status: ApprovalStatus;
+}
+
+// PATCH /clubs/{id}/deny body
+export interface DenyClubRequest {
+  reason: string;
+}
+
   role: ClubMembershipRole;
 }
