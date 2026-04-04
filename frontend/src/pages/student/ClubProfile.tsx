@@ -102,7 +102,7 @@ function ClubProfile() {
     const clubEventPostsById: Record<string, ClubPostData[]> = {
         "oshawott-lovers": staticEventPosts,
     };
-    const clubEventPosts = clubEventPostsById[clubSlug] ?? clubEventPostsById["oshawott-lovers"];
+    const clubEventPosts = clubEventPostsById[clubId ?? ""] ?? staticEventPosts;
 
     const getInitials = (name: string) => {
         return name
