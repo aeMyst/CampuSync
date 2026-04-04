@@ -1,6 +1,5 @@
 import { Link, Navigate } from "react-router-dom";
 
-import ClubDashboard from "@/components/exec/ClubDashboard";
 import { getExecClubs, useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { Loader2 } from "lucide-react";
 
@@ -26,7 +25,7 @@ export default function ExecDashboard() {
   }
 
   if (execClubs.length === 1) {
-    return <ClubDashboard clubId={execClubs[0].clubId} />;
+    return <Navigate to={`/exec/club/${execClubs[0].clubId}`} replace />;
   }
 
   return (
