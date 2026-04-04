@@ -244,6 +244,20 @@ export const postAnnouncement = (input: AnnouncementDraftInput) => {
   ];
 };
 
+const mapApprovalStatus = (
+  status: string,
+): "approved" | "pending" | "rejected" => {
+  switch (status?.toUpperCase()) {
+    case "APPROVED":
+      return "approved";
+    case "DENIED":
+    case "REJECTED":
+      return "rejected";
+    default:
+      return "pending";
+  }
+};
+
 export const fetchClubApprovals = async (): Promise<ClubApprovalItem[]> => {
   try {
     const response = await api.get<ClubApprovalItem[]>(
@@ -257,7 +271,7 @@ export const fetchClubApprovals = async (): Promise<ClubApprovalItem[]> => {
         description: club.description ?? "",
         categories: club.categories ?? [],
         socialLinks: club.socialLinks ?? [],
-        approvalStatus: club.approvalStatus?.toLowerCase() ?? "pending",
+        approvalStatus: mapApprovalStatus(club.approvalStatus),
         lifecycleStatus: club.lifecycleStatus?.toLowerCase() ?? "active",
       }));
     }
