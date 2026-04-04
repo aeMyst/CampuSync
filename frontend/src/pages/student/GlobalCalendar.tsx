@@ -1,15 +1,27 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
 } from "@/components/common/calendar/InteractiveCalendar";
+import EventCard from "@/components/common/calendar/EventCard";
 import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvents";
 import { useCalendarEvents } from "@/hooks/calendar/useCalendarEvents";
 import { useCreateEvent } from "@/hooks/calendar/useCalendarMutations";
+import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
 import type { CreateEventRequest } from "@/types/calendar";
+import "@/fade.css";
 
-type GlobalEvent = CalendarEvent & { content: string; ownerType: string };
+type GlobalEvent = CalendarEvent & {
+  content: string;
+  ownerType: string;
+  ownerId: string;
+  ownerName: string;
+  location: string | null;
+};
+
+const COLOR_MEMBER     = "#39FF14";
+const COLOR_NON_MEMBER = "#FFD700";
 
 function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -20,14 +32,37 @@ function GlobalCalendar() {
 
   const { data: globalEvents = [], isLoading, isError } = useGlobalCalendarEvents();
   const { data: personalEvents = [] } = useCalendarEvents();
+  const { data: memberships } = useUserMemberships();
   const createEvent = useCreateEvent();
 
-  const eventsForDay = globalEvents.filter(
+  const myClubIds = useMemo(
+    () => new Set((memberships?.clubMemberships ?? []).map((c) => c.clubId)),
+    [memberships],
+  );
+
+  const coloredEvents = useMemo(
+    () =>
+      globalEvents.map((e) => ({
+        ...e,
+        color: myClubIds.has((e as GlobalEvent).ownerId)
+          ? COLOR_MEMBER
+          : COLOR_NON_MEMBER,
+      })),
+    [globalEvents, myClubIds],
+  );
+
+  const eventsForDay = coloredEvents.filter(
     (e) => e.start.toDateString() === selectedDate.toDateString(),
   );
 
+  const now = new Date();
+  const upcomingEvents = coloredEvents
+    .filter((e) => e.start >= now)
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
+
   const handleSelectEvent = (event: CalendarEvent) => {
-    setSelectedEvent(event as GlobalEvent);
+    const full = coloredEvents.find((e) => e.id === event.id);
+    setSelectedEvent((full ?? event) as GlobalEvent);
   };
 
   const handleAddToCalendar = (event: GlobalEvent) => {
@@ -45,6 +80,7 @@ function GlobalCalendar() {
     const request: CreateEventRequest = {
       title: event.title,
       description: event.content,
+      location: event.location ?? undefined,
       startAt: event.start.toISOString(),
       endAt: event.end.toISOString(),
       isRecurring: false,
@@ -53,10 +89,6 @@ function GlobalCalendar() {
     setConflictEvent(null);
     setConfirmEvent(null);
   };
-
-  const upcomingEvents = globalEvents
-    .filter((e) => e.start >= new Date())
-    .sort((a, b) => a.start.getTime() - b.start.getTime());
 
   return (
     <div className="p-4 space-y-4">
@@ -70,6 +102,24 @@ function GlobalCalendar() {
         )}
       </div>
 
+      {/* Legend */}
+      <div className="flex items-center gap-4 text-xs text-gray-500">
+        <div className="flex items-center gap-1.5">
+          <span
+            className="w-3 h-3 rounded-full inline-block"
+            style={{ backgroundColor: COLOR_MEMBER }}
+          />
+          Your clubs
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span
+            className="w-3 h-3 rounded-full inline-block"
+            style={{ backgroundColor: COLOR_NON_MEMBER }}
+          />
+          Other clubs & SUs
+        </div>
+      </div>
+
       {/* Event detail popup */}
       {selectedEvent && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
@@ -77,11 +127,15 @@ function GlobalCalendar() {
             <div className="flex items-start justify-between gap-2">
               <h2 className="text-lg font-bold">{selectedEvent.title}</h2>
               <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
-                {selectedEvent.ownerType === "CLUB" ? "Club" : "SU"}
+                {selectedEvent.ownerName}
               </span>
             </div>
             <p className="text-sm text-gray-600">
               {selectedEvent.start.toLocaleString()} – {selectedEvent.end.toLocaleString()}
+            </p>
+            <p className="text-sm text-gray-500 flex items-center gap-1">
+              <span>📍</span>
+              <span>{selectedEvent.location ?? "Unknown"}</span>
             </p>
             {selectedEvent.content && (
               <p className="text-sm text-gray-500">{selectedEvent.content}</p>
@@ -142,6 +196,10 @@ function GlobalCalendar() {
               Add <span className="font-medium">{confirmEvent.title}</span> to
               your personal calendar?
             </p>
+            <p className="text-xs text-gray-400 flex items-center gap-1">
+              <span>🏛</span>
+              <span>{confirmEvent.ownerName}</span>
+            </p>
             <p className="text-xs text-gray-400">
               {confirmEvent.start.toLocaleDateString(undefined, {
                 month: "long",
@@ -158,6 +216,10 @@ function GlobalCalendar() {
                 hour: "2-digit",
                 minute: "2-digit",
               })}
+            </p>
+            <p className="text-xs text-gray-500 flex items-center gap-1">
+              <span>📍</span>
+              <span>{confirmEvent.location ?? "Unknown"}</span>
             </p>
             <div className="flex gap-2">
               <button
@@ -184,8 +246,8 @@ function GlobalCalendar() {
           <InteractiveCalendar
             value={selectedDate}
             onChange={setSelectedDate}
-            markedDates={globalEvents.map((e) => e.start)}
-            events={globalEvents}
+            markedDates={coloredEvents.map((e) => e.start)}
+            events={coloredEvents}
             onSelectEvent={handleSelectEvent}
             view={view}
             onViewChange={setView}
@@ -222,58 +284,35 @@ function GlobalCalendar() {
           </div>
         </div>
 
-        {/* Sidebar — upcoming global events */}
+        {/* Sidebar — identical structure to PersonalCalendar */}
         <div className="w-full lg:w-72 lg:flex-shrink-0 flex flex-col">
-          <h2 className="font-semibold mb-3">Upcoming Events</h2>
-          {isLoading ? (
-            <p className="text-sm text-gray-400 animate-pulse">Loading…</p>
-          ) : upcomingEvents.length === 0 ? (
-            <p className="text-sm text-gray-500">No upcoming events.</p>
-          ) : (
-            <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="overflow-y-auto max-h-[600px] divide-y divide-gray-100">
-                {upcomingEvents.map((e) => (
-                  <div
-                    key={e.id}
-                    className="p-3 cursor-pointer hover:bg-gray-50 transition-colors border-l-4"
-                    style={{ borderLeftColor: "#EF6F6C" }}
-                    onClick={() => setSelectedEvent(e as GlobalEvent)}
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-1">
-                      <p className="text-sm font-semibold text-gray-800 leading-tight">
-                        {e.title}
-                      </p>
-                      <span className="text-xs text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
-                        {(e as GlobalEvent).ownerType === "CLUB" ? "Club" : "SU"}
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-500 mb-1">
-                      {e.start.toLocaleDateString(undefined, {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                      })}
-                      {" · "}
-                      {e.start.toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                      {" – "}
-                      {e.end.toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </p>
-                    {(e as GlobalEvent).content && (
-                      <p className="text-xs text-gray-400 whitespace-normal break-words">
-                        {(e as GlobalEvent).content}
-                      </p>
-                    )}
+          <div className="flex flex-col h-64 lg:h-[600px]">
+            <div className="flex items-center justify-between mb-2 flex-shrink-0">
+              <h2 className="font-semibold">Upcoming Events</h2>
+              <span className="text-xs text-gray-400">
+                {upcomingEvents.length} event{upcomingEvents.length !== 1 ? "s" : ""}
+              </span>
+            </div>
+            <div className="scroll-fade-container flex-1 min-h-0">
+              <div className="h-full overflow-y-auto pr-1">
+                {isLoading ? (
+                  <p className="text-sm text-gray-400 animate-pulse">Loading…</p>
+                ) : upcomingEvents.length === 0 ? (
+                  <p className="text-sm text-gray-500">No upcoming events.</p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                    {upcomingEvents.map((e) => (
+                      <EventCard
+                        key={e.id}
+                        event={e}
+                        onClick={() => handleSelectEvent(e)}
+                      />
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
     </div>

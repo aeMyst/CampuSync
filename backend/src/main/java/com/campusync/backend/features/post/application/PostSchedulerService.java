@@ -67,9 +67,6 @@ public class PostSchedulerService {
             return;
         }
 
-        // All occurrences in a series share the same parentPostId, which is the id of the
-        // first post in the series.  If the published post already has a parentPostId, inherit
-        // it; otherwise this post IS the original, so use its own id.
         UUID parentPostId = published.getParentPostId() != null
                 ? published.getParentPostId()
                 : published.getId();

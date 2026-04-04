@@ -8,6 +8,6 @@ databaseChangeLog:
             columns:
               - column:
                   name: location
-                  type: VARCHAR(64)
+                  type: VARCHAR(512)
                   constraints:
                     nullable: true
