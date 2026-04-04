@@ -16,3 +16,8 @@ export async function uploadPostPhoto(postId: string, file: File): Promise<PostP
 export async function deletePostPhoto(postId: string, photoId: string): Promise<void> {
   await api.delete(`/posts/${postId}/photos/${photoId}`)
 }
+
+export async function reorderPostPhotos(postId: string, photoIds: string[]): Promise<PostPhoto[]> {
+  const { data } = await api.put<PostPhoto[]>(`/posts/${postId}/photos/reorder`, photoIds)
+  return data
+}
