@@ -17,7 +17,7 @@ import { useClub } from "@/hooks/club/useClub";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { useUpdateClubLinks } from "@/hooks/club/useClubMutations";
 import { Check, Link as LinkIcon, Pencil, Plus, Upload, Users } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
 function ClubProfile() {
@@ -43,6 +43,13 @@ function ClubProfile() {
         ) ?? false;
 
     const showExecView = isExecMode && isExecOfThisClub;
+
+    // When exec mode is confirmed (after memberships load), jump to the Dashboard tab
+    useEffect(() => {
+        if (showExecView) {
+            setActiveTab("Dashboard");
+        }
+    }, [showExecView]);
 
     const tabs = showExecView
         ? (["Dashboard", "Events", "Executives"] as const)
