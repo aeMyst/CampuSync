@@ -11,35 +11,51 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useQuery } from "@tanstack/react-query";
+
+import { getApprovedUniversities } from "@/api/university/universityApi";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
 import { useRole } from "@/context/RoleContext";
+import { useUniversityName } from "@/hooks/university/useUniversityName";
 import { ChevronDown, ChevronUp, LogOut, Search, User } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 export type UserRole = "Student" | "Executive" | "Student Union";
 
-// TODO: replace these props with real user data from AuthContext once auth is set up
+function emailDomain(email: string): string {
+  const at = email.lastIndexOf("@");
+  if (at === -1) return "";
+  return email.slice(at + 1).trim().toLowerCase();
+}
+
 interface TopNavProps {
   userName?: string;
   universityName?: string;
   avatarUrl?: string;
-  // TODO: replace with role state from AuthContext once auth is set up
   role?: UserRole;
-  // TODO: replace with role change handler from AuthContext once auth is set up
   onRoleChange?: (role: UserRole) => void;
 }
 
 export default function TopNav({
   userName: userNameProp,
-  universityName = "University of Calgary",
+  universityName: universityNameProp,
   role: roleProp,
   onRoleChange,
 }: TopNavProps) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { role: contextRole, setRole, canBeExec, canBeSU } = useRole();
+  const resolvedUniversityName = useUniversityName();
+  const domain = user?.email ? emailDomain(user.email) : "";
+  const { isPending: universityNameLoading } = useQuery({
+    queryKey: ["universities", "approved"],
+    queryFn: getApprovedUniversities,
+    enabled: Boolean(domain),
+    staleTime: 5 * 60_000,
+  });
+  const showUniversitySkeleton = Boolean(domain) && universityNameLoading;
   const role = roleProp ?? contextRole;
 
   const userName =
@@ -55,7 +71,6 @@ export default function TopNav({
   const [roleOpen, setRoleOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
-  // TODO: replace initials with actual avatar image once auth is setup, use avatarUrl from AuthContext, fall back to initials if no photo is set
   const getInitials = (name: string) => {
     const words = name.trim().split(/\s+/);
     const first = words[0]?.[0] ?? "";
@@ -192,7 +207,17 @@ export default function TopNav({
               </div>
               <div className="text-white">
                 <p className="font-semibold">{userName}</p>
-                <p className="text-sm text-white/70">{universityName}</p>
+                <p className="text-sm text-white/70">
+                  {universityNameProp ??
+                    (showUniversitySkeleton ? (
+                      <span
+                        className="inline-block h-3.5 w-28 max-w-[12rem] animate-pulse rounded bg-white/25"
+                        aria-hidden
+                      />
+                    ) : (
+                      resolvedUniversityName ?? "—"
+                    ))}
+                </p>
               </div>
             </div>
             <DropdownMenuSeparator className="bg-white/30 my-2" />
