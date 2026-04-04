@@ -13,3 +13,7 @@ export async function addReaction(
   const { data } = await api.post<ReactionSummary[]>(`/posts/${postId}/reactions`, body)
   return data
 }
+
+export async function removeReaction(postId: string, emoji: string): Promise<void> {
+  await api.delete(`/posts/${postId}/reactions`, { params: { emoji } })
+}
