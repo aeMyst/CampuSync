@@ -85,7 +85,7 @@ public class CreatePostService {
                 request.recurrenceInterval(),
                 request.recurrenceEndAt(),
                 null,
-                request.eventDate()
+                null  // eventDate is deprecated; use eventStartAt / eventEndAt
         );
 
         post.setEventStartAt(request.eventStartAt());
