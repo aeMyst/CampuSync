@@ -5,6 +5,7 @@ import InteractiveCalendar, {
 } from "@/components/common/calendar/InteractiveCalendar";
 import EventCard from "@/components/common/calendar/EventCard";
 import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvents";
+import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
 import { useCalendarEvents } from "@/hooks/calendar/useCalendarEvents";
 import { useCreateEvent } from "@/hooks/calendar/useCalendarMutations";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
@@ -12,12 +13,12 @@ import { findOverlappingEvents } from "@/utils/calendarUtils";
 import type { CreateEventRequest } from "@/types/calendar";
 import "@/fade.css";
 
-type GlobalEvent = CalendarEvent & {
+type GlobalEvent = GlobalCalendarEventExtended & {
   content: string;
   ownerType: string;
   ownerId: string;
   ownerName: string;
-  location: string | null;
+  rawLocation: string | null;
 };
 
 const COLOR_MEMBER     = "#39FF14";
@@ -44,7 +45,7 @@ function GlobalCalendar() {
     () =>
       globalEvents.map((e) => ({
         ...e,
-        color: myClubIds.has((e as GlobalEvent).ownerId)
+        color: myClubIds.has((e as GlobalCalendarEventExtended).ownerId)
           ? COLOR_MEMBER
           : COLOR_NON_MEMBER,
       })),
@@ -80,7 +81,7 @@ function GlobalCalendar() {
     const request: CreateEventRequest = {
       title: event.title,
       description: event.content,
-      location: event.location ?? undefined,
+      location: event.rawLocation ?? undefined,
       startAt: event.start.toISOString(),
       endAt: event.end.toISOString(),
       isRecurring: false,
@@ -135,7 +136,7 @@ function GlobalCalendar() {
             </p>
             <p className="text-sm text-gray-500 flex items-center gap-1">
               <span>📍</span>
-              <span>{selectedEvent.location ?? "Unknown"}</span>
+              <span>{selectedEvent.rawLocation ?? "Unknown"}</span>
             </p>
             {selectedEvent.content && (
               <p className="text-sm text-gray-500">{selectedEvent.content}</p>
@@ -219,7 +220,7 @@ function GlobalCalendar() {
             </p>
             <p className="text-xs text-gray-500 flex items-center gap-1">
               <span>📍</span>
-              <span>{confirmEvent.location ?? "Unknown"}</span>
+              <span>{confirmEvent.rawLocation ?? "Unknown"}</span>
             </p>
             <div className="flex gap-2">
               <button
@@ -284,7 +285,7 @@ function GlobalCalendar() {
           </div>
         </div>
 
-        {/* Sidebar — identical structure to PersonalCalendar */}
+        {/* Sidebar */}
         <div className="w-full lg:w-72 lg:flex-shrink-0 flex flex-col">
           <div className="flex flex-col h-64 lg:h-[600px]">
             <div className="flex items-center justify-between mb-2 flex-shrink-0">

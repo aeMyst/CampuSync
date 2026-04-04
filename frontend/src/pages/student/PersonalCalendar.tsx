@@ -9,6 +9,7 @@ import UploadSchedule from "@/components/common/calendar/UploadSchedule";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
 import { useCalendarEvents } from "@/hooks/calendar/useCalendarEvents";
 import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvents";
+import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import {
   useCreateEvent,
@@ -86,22 +87,14 @@ function PersonalCalendar() {
 
   const clubEvents = useMemo((): EnrichedEvent[] => {
     return globalEvents
-      .filter((e) => {
-        const ge = e as CalendarEvent & { ownerId: string };
-        return myClubIds.has(ge.ownerId);
-      })
+      .filter((e) => myClubIds.has((e as GlobalCalendarEventExtended).ownerId))
       .map((e) => {
-        const ge = e as CalendarEvent & {
-          ownerId: string;
-          ownerName: string;
-          content: string;
-          location: string | null;
-        };
+        const ge = e as GlobalCalendarEventExtended;
         return {
           id: `club-${ge.id}`,
           title: ge.title,
           desc: ge.content,
-          location: ge.location ?? undefined,
+          location: ge.rawLocation ?? undefined,
           start: ge.start,
           end: ge.end,
           color: COLOR_CLUB_EVENT,
