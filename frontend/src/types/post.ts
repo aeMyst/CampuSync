@@ -78,3 +78,14 @@ export interface CreateCommentRequest {
   content: string
   parentCommentId?: string | null
 }
+
+export interface ReactionSummary {
+  emoji: string
+  count: number
+  didReact: boolean
+}
+
+export interface AddReactionRequest {
+  emoji: string
+}
+
