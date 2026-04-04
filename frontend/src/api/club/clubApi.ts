@@ -8,3 +8,9 @@ export async function getClubs(params?: {
   const { data } = await api.get<Club[]>("/clubs", { params });
   return data;
 }
+
+export async function getClub(id: string): Promise<Club> {
+  const { data } = await api.get<Club>(`/clubs/${id}`);
+  return data;
+}
+
