@@ -1,4 +1,5 @@
-import ClubPost from "@/components/common/club/ClubPost"
+import ClubPost, { type ClubPostComment } from "@/components/common/club/ClubPost"
+import { useComments, useCreateComment, useDeleteComment } from "@/hooks/post/useComments"
 import { usePostPhotos } from "@/hooks/post/usePostPhotos"
 import { useAddReaction, useReactions, useRemoveReaction } from "@/hooks/post/useReactions"
 import type { Post } from "@/types/post"
@@ -33,9 +34,12 @@ function getPostAgeLabel(createdAt: string): string {
 export default function PostFeedCard({ post }: PostFeedCardProps) {
   const { data: photos = [] } = usePostPhotos(post.id)
   const { data: reactionData = [] } = useReactions(post.id)
+  const { data: commentData = [] } = useComments(post.id)
 
   const addReactionMutation = useAddReaction()
   const removeReactionMutation = useRemoveReaction()
+  const createCommentMutation = useCreateComment()
+  const deleteCommentMutation = useDeleteComment()
 
   const eventDate = post.eventDate ? new Date(post.eventDate) : null
   const dateLabel = (eventDate ?? new Date(post.createdAt)).toLocaleDateString("en-US", {
@@ -50,12 +54,40 @@ export default function PostFeedCard({ post }: PostFeedCardProps) {
   const reactions = reactionData.map((r) => ({ emoji: r.emoji, count: r.count }))
   const selectedReactions = reactionData.filter((r) => r.didReact).map((r) => r.emoji)
 
+  const comments: ClubPostComment[] = commentData.map((c) => ({
+    id: c.id,
+    authorName: c.authorName,
+    authorAvatarUrl: c.authorAvatarUrl ?? undefined,
+    authorFallback: c.authorName
+      .split(" ")
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2),
+    content: c.content,
+    parentCommentId: c.parentCommentId ?? undefined,
+  }))
+
   const handleReactionChange = (emoji: string, isSelected: boolean) => {
     if (isSelected) {
       addReactionMutation.mutate({ postId: post.id, body: { emoji } })
     } else {
       removeReactionMutation.mutate({ postId: post.id, emoji })
     }
+  }
+
+  const handleCommentSubmit = (comment: ClubPostComment) => {
+    createCommentMutation.mutate({
+      postId: post.id,
+      body: {
+        content: comment.content,
+        parentCommentId: comment.parentCommentId ?? null,
+      },
+    })
+  }
+
+  const handleCommentDelete = (commentId: string) => {
+    deleteCommentMutation.mutate({ postId: post.id, commentId })
   }
 
   return (
@@ -68,14 +100,14 @@ export default function PostFeedCard({ post }: PostFeedCardProps) {
         imageAlt: `${post.title} event image`,
         description: post.content,
         reactions,
-        comments: [],
+        comments,
         postAgeLabel: getPostAgeLabel(post.createdAt),
         selectedReactions,
         currentUserAvatarFallback: "ME",
       }}
       onReactionChange={handleReactionChange}
-      onCommentSubmit={() => {}}
-      onCommentDelete={() => {}}
+      onCommentSubmit={handleCommentSubmit}
+      onCommentDelete={handleCommentDelete}
     />
   )
 }
