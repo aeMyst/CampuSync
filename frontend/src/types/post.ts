@@ -39,6 +39,7 @@ export interface Post {
   eventDate: string | null
   eventStartAt: string | null
   eventEndAt: string | null
+  location: string | null
 }
 
 export interface CreatePostRequest {
@@ -53,6 +54,7 @@ export interface CreatePostRequest {
   eventDate?: string | null
   eventStartAt?: string | null
   eventEndAt?: string | null
+  location?: string | null
 }
 
 export interface UpdatePostRequest {
@@ -67,6 +69,7 @@ export interface UpdatePostRequest {
   eventDate?: string | null
   eventStartAt?: string | null
   eventEndAt?: string | null
+  location?: string | null
 }
 
 export interface Comment {

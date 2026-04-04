@@ -113,6 +113,7 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
           dateLabel,
           timeLabel,
           endDateLabel,
+          locationLabel: post.location ?? undefined,
           imageUrl,
           imageAlt: `${post.title} event image`,
           description: post.content,

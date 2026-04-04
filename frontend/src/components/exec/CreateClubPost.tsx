@@ -61,6 +61,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     if (!open || !initialPost) return
     setEventName(initialPost.title)
     setDescription(initialPost.content)
+    setLocation(initialPost.location ?? "")
 
     if (initialPost.eventDate) {
       const startDt = new Date(initialPost.eventDate)
@@ -187,6 +188,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     eventDate: eventDate ?? null,
     eventStartAt: eventDate ?? null,
     eventEndAt: endDate && endTime ? `${endDate}T${endTime}:00` : null,
+    location: location.trim() || null,
     recurrenceType,
     announceAt: recurrenceType !== PostRecurrenceType.NONE ? (eventDate ?? null) : null,
   })
