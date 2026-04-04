@@ -37,3 +37,13 @@ export async function updatePost(params: {
   const { data } = await api.put<Post>(`/${getOwnerPrefix(ownerType)}/${ownerId}/posts/${id}`, body)
   return data
 }
+
+export async function deletePost(params: {
+  ownerType: PostOwnerType
+  ownerId: string
+  id: string
+}): Promise<void> {
+  const { ownerType, ownerId, id } = params
+  await api.delete(`/${getOwnerPrefix(ownerType)}/${ownerId}/posts/${id}`)
+}
+
