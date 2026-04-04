@@ -88,6 +88,10 @@ public class CreatePostService {
                 request.eventDate()
         );
 
+        post.setEventStartAt(request.eventStartAt());
+        post.setEventEndAt(request.eventEndAt());
+        post.setLocation(request.location());
+
         postRepository.save(post);
         return PostMapper.toDto(post);
     }
