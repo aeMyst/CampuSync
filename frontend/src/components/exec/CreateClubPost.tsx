@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useCreatePost, useUpdatePost } from "@/hooks/post/usePostMutations"
 import { useUploadPhoto } from "@/hooks/post/usePostPhotos"
 import { PostOwnerType, PostRecurrenceType, PostStatus } from "@/types/post"
+import type { Post } from "@/types/post"
 import { Pencil, Plus, Upload, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
@@ -15,6 +16,8 @@ interface CreateClubPostProps {
   clubId: string
   clubName: string
   clubImageUrl?: string
+  initialPost?: Post
+  initialPhotoUrl?: string
 }
 
 interface CreateClubPostErrors {
@@ -28,7 +31,8 @@ interface CreateClubPostErrors {
   image?: string
 }
 
-export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImageUrl }: CreateClubPostProps) {
+export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImageUrl, initialPost, initialPhotoUrl }: CreateClubPostProps) {
+  const isEditMode = !!initialPost
   const [eventName, setEventName] = useState("")
   const [startDate, setStartDate] = useState("")
   const [startTime, setStartTime] = useState("")
@@ -51,6 +55,36 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
   const [errors, setErrors] = useState<CreateClubPostErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
+
+  // Pre-populate form fields when opening in edit mode
+  useEffect(() => {
+    if (!open || !initialPost) return
+    setEventName(initialPost.title)
+    setDescription(initialPost.content)
+
+    if (initialPost.eventDate) {
+      const startDt = new Date(initialPost.eventDate)
+      setStartDate(startDt.toISOString().slice(0, 10))
+      setStartTime(`${String(startDt.getHours()).padStart(2, "0")}:${String(startDt.getMinutes()).padStart(2, "0")}`)
+    }
+    if (initialPost.eventEndAt) {
+      const endDt = new Date(initialPost.eventEndAt)
+      setEndDate(endDt.toISOString().slice(0, 10))
+      setEndTime(`${String(endDt.getHours()).padStart(2, "0")}:${String(endDt.getMinutes()).padStart(2, "0")}`)
+    }
+    if (initialPost.recurrenceType && initialPost.recurrenceType !== PostRecurrenceType.NONE) {
+      setIsRecurring(true)
+      if (initialPost.recurrenceType === PostRecurrenceType.DAILY) setRecurringUnit("Daily")
+      else if (initialPost.recurrenceType === PostRecurrenceType.WEEKLY) setRecurringUnit("Weekly")
+      else if (initialPost.recurrenceType === PostRecurrenceType.MONTHLY) setRecurringUnit("Monthly")
+    } else {
+      setIsRecurring(false)
+    }
+    // Show existing photo as preview if no new file selected
+    if (initialPhotoUrl && !imageFile) {
+      setImagePreview(initialPhotoUrl)
+    }
+  }, [open])
 
   const setImageFromFile = (file: File | null) => {
     if (imagePreview) URL.revokeObjectURL(imagePreview)
@@ -151,6 +185,8 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     content: description,
     status: PostStatus.DRAFT,
     eventDate: eventDate ?? null,
+    eventStartAt: eventDate ?? null,
+    eventEndAt: endDate && endTime ? `${endDate}T${endTime}:00` : null,
     recurrenceType,
     announceAt: recurrenceType !== PostRecurrenceType.NONE ? (eventDate ?? null) : null,
   })
@@ -163,23 +199,37 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     const recurrenceType = isRecurring ? recurrenceUnitToEnum(recurringUnit) : PostRecurrenceType.NONE
 
     try {
-      const post = await createPostMutation.mutateAsync({
-        ownerType: PostOwnerType.CLUB,
-        ownerId: clubId,
-        body: buildPostBody(eventDate, recurrenceType),
-      })
+      if (isEditMode && initialPost) {
+        // Update existing post
+        if (imageFile) {
+          await uploadPhotoMutation.mutateAsync({ postId: initialPost.id, file: imageFile })
+        }
+        await updatePostMutation.mutateAsync({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: clubId,
+          id: initialPost.id,
+          body: { ...buildPostBody(eventDate, recurrenceType), status: PostStatus.PUBLISHED },
+        })
+      } else {
+        // Create new post
+        const post = await createPostMutation.mutateAsync({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: clubId,
+          body: buildPostBody(eventDate, recurrenceType),
+        })
 
-      if (imageFile) {
-        await uploadPhotoMutation.mutateAsync({ postId: post.id, file: imageFile })
+        if (imageFile) {
+          await uploadPhotoMutation.mutateAsync({ postId: post.id, file: imageFile })
+        }
+
+        // Publish immediately after creation
+        await updatePostMutation.mutateAsync({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: clubId,
+          id: post.id,
+          body: { status: PostStatus.PUBLISHED },
+        })
       }
-
-      // Publish immediately after creation
-      await updatePostMutation.mutateAsync({
-        ownerType: PostOwnerType.CLUB,
-        ownerId: clubId,
-        id: post.id,
-        body: { status: PostStatus.PUBLISHED },
-      })
 
       onOpenChange(false)
       resetForm()
@@ -196,14 +246,27 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     const recurrenceType = isRecurring ? recurrenceUnitToEnum(recurringUnit) : PostRecurrenceType.NONE
 
     try {
-      const post = await createPostMutation.mutateAsync({
-        ownerType: PostOwnerType.CLUB,
-        ownerId: clubId,
-        body: buildPostBody(eventDate, recurrenceType),
-      })
+      if (isEditMode && initialPost) {
+        // Update existing draft
+        if (imageFile) {
+          await uploadPhotoMutation.mutateAsync({ postId: initialPost.id, file: imageFile })
+        }
+        await updatePostMutation.mutateAsync({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: clubId,
+          id: initialPost.id,
+          body: buildPostBody(eventDate, recurrenceType),
+        })
+      } else {
+        const post = await createPostMutation.mutateAsync({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: clubId,
+          body: buildPostBody(eventDate, recurrenceType),
+        })
 
-      if (imageFile) {
-        await uploadPhotoMutation.mutateAsync({ postId: post.id, file: imageFile })
+        if (imageFile) {
+          await uploadPhotoMutation.mutateAsync({ postId: post.id, file: imageFile })
+        }
       }
 
       onOpenChange(false)
@@ -216,7 +279,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogContent className="w-[min(92vw,_900px)] sm:max-w-[900px] max-h-[90vh] overflow-y-auto rounded-xl border-university-accent bg-card p-6 shadow-sm sm:p-8">
-        <DialogTitle className="sr-only">Create club post</DialogTitle>
+        <DialogTitle className="sr-only">{isEditMode ? "Edit event" : "Create club post"}</DialogTitle>
         <div className="mb-4 flex items-center gap-3 pr-8">
           {clubImageUrl
             ? <img src={clubImageUrl} alt={clubName} className="h-12 w-12 rounded-full border object-cover" />
