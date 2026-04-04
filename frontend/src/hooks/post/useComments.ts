@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { getComments, createComment } from "@/api/post/commentApi"
+import { getComments, createComment, deleteComment } from "@/api/post/commentApi"
 import type { Comment, CreateCommentRequest } from "@/types/post"
 
 export function useComments(postId: string) {
@@ -18,6 +18,20 @@ export function useCreateComment() {
     { postId: string; body: CreateCommentRequest }
   >({
     mutationFn: ({ postId, body }) => createComment(postId, body),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["comments", variables.postId] })
+    },
+  })
+}
+
+export function useDeleteComment() {
+  const queryClient = useQueryClient()
+  return useMutation<
+    void,
+    Error,
+    { postId: string; commentId: string }
+  >({
+    mutationFn: ({ postId, commentId }) => deleteComment(postId, commentId),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["comments", variables.postId] })
     },
