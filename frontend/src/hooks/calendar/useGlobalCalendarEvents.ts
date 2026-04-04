@@ -15,21 +15,25 @@ export function useGlobalCalendarEvents() {
       return raw.map(
         (e): CalendarEvent & {
           postId: string;
+          ownerId: string;
           ownerType: string;
+          ownerName: string;
           content: string;
           location: string | null;
         } => ({
           id: e.postId,
           postId: e.postId,
+          ownerId: e.ownerId,
+          ownerType: e.ownerType,
+          ownerName: e.ownerName,
           title: e.title,
           content: e.content,
           location: e.location,
-          ownerType: e.ownerType,
           start: new Date(e.eventStartAt),
           end: new Date(e.eventEndAt),
         }),
       );
     },
-    staleTime: 1000 * 60 * 5,   // request every 5 mins
+    staleTime: 1000 * 60 * 5,
   });
 }

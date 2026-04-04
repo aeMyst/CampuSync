@@ -2,11 +2,12 @@ export interface GlobalCalendarEvent {
   postId: string;
   ownerId: string;
   ownerType: "CLUB" | "SU";
+  ownerName: string;
   title: string;
   content: string;
   location: string | null;
-  eventStartAt: string; // ISO-8601
-  eventEndAt: string;   // ISO-8601
+  eventStartAt: string;
+  eventEndAt: string;
 }
 
-export type GlobalCalendarEventsResponse = GlobalCalendarEvent[];
+export type GlobalCalendarEventsResponse = GlobalCalendarEvent[]

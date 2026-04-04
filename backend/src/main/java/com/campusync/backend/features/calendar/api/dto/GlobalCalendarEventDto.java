@@ -12,6 +12,7 @@ public record GlobalCalendarEventDto(
         UUID postId,
         UUID ownerId,
         PostOwnerType ownerType,
+        String ownerName,
         String title,
         String content,
         String location,
