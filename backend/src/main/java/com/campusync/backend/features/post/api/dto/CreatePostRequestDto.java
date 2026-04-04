@@ -23,12 +23,10 @@ public record CreatePostRequestDto(
         PostRecurrenceType recurrenceType,
         Integer recurrenceInterval,
         LocalDateTime recurrenceEndAt,
-        /** Optional legacy single date/time of the event this post announces. */
         LocalDateTime eventDate,
         /** Start date/time of the event — used by the global calendar. */
         LocalDateTime eventStartAt,
         /** End date/time of the event — used by the global calendar. */
         LocalDateTime eventEndAt,
-        /** Optional location of the event. */
         String location
 ) {}

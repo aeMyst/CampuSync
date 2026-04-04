@@ -87,6 +87,9 @@ public class CreatePostService {
                 null,
                 null  // eventDate is deprecated; use eventStartAt / eventEndAt
         );
+        post.setEventStartAt(request.eventStartAt());
+        post.setEventEndAt(request.eventEndAt());
+        post.setLocation(request.location());
 
         post.setEventStartAt(request.eventStartAt());
         post.setEventEndAt(request.eventEndAt());

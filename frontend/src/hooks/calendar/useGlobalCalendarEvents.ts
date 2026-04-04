@@ -12,16 +12,27 @@ export function useGlobalCalendarEvents() {
     queryFn: async () => {
       const raw = await getGlobalCalendarEvents();
 
-      return raw.map((e): CalendarEvent & { postId: string; ownerType: string; content: string } => ({
-        id: e.postId,
-        postId: e.postId,
-        title: e.title,
-        content: e.content,
-        ownerType: e.ownerType,
-        start: new Date(e.eventStartAt),
-        end: new Date(e.eventEndAt),
-      }));
+      return raw.map(
+        (e): CalendarEvent & {
+          postId: string;
+          ownerId: string;
+          ownerType: string;
+          content: string;
+          location: string | null;
+        } => ({
+          id: e.postId,
+          postId: e.postId,
+          ownerId: e.ownerId,
+          ownerType: e.ownerType,
+          ownerName: e.ownerName,
+          title: e.title,
+          content: e.content,
+          location: e.location,
+          start: new Date(e.eventStartAt),
+          end: new Date(e.eventEndAt),
+        }),
+      );
     },
-    staleTime: 1000 * 60 * 5, // 5 min — global events change less frequently
+    staleTime: 1000 * 60 * 5,
   });
 }
