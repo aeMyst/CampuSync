@@ -78,22 +78,25 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     setErrors((previous) => ({ ...previous, [field]: undefined }))
   }
 
-  const validateForm = () => {
+  const validateForm = (isDraft = false) => {
     const nextErrors: CreateClubPostErrors = {}
     if (!eventName.trim()) nextErrors.eventName = "Event name is required"
-    if (!startDate) nextErrors.startDate = "Start date is required"
-    if (!startTime) nextErrors.startTime = "Start time is required"
-    if (!endDate) nextErrors.endDate = "End date is required"
-    if (!endTime) nextErrors.endTime = "End time is required"
-    if (!location.trim()) nextErrors.location = "Location is required"
-    if (!description.trim()) nextErrors.description = "Description is required"
-    if (!imageFile) nextErrors.image = "Event image is required"
 
-    if (startDate && startTime && endDate && endTime) {
-      const start = new Date(`${startDate}T${startTime}`)
-      const end = new Date(`${endDate}T${endTime}`)
-      if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && end <= start) {
-        nextErrors.endTime = "End must be after start"
+    if (!isDraft) {
+      if (!startDate) nextErrors.startDate = "Start date is required"
+      if (!startTime) nextErrors.startTime = "Start time is required"
+      if (!endDate) nextErrors.endDate = "End date is required"
+      if (!endTime) nextErrors.endTime = "End time is required"
+      if (!location.trim()) nextErrors.location = "Location is required"
+      if (!description.trim()) nextErrors.description = "Description is required"
+      if (!imageFile) nextErrors.image = "Event image is required"
+
+      if (startDate && startTime && endDate && endTime) {
+        const start = new Date(`${startDate}T${startTime}`)
+        const end = new Date(`${endDate}T${endTime}`)
+        if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && end <= start) {
+          nextErrors.endTime = "End must be after start"
+        }
       }
     }
 
@@ -146,6 +149,15 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     return map[unit] ?? PostRecurrenceType.WEEKLY
   }
 
+  const buildPostBody = (eventDate: string | undefined, recurrenceType: PostRecurrenceType) => ({
+    title: eventName,
+    content: description,
+    status: PostStatus.DRAFT,
+    eventDate: eventDate ?? null,
+    recurrenceType,
+    announceAt: recurrenceType !== PostRecurrenceType.NONE ? (eventDate ?? null) : null,
+  })
+
   const handlePost = async () => {
     if (!validateForm()) return
     setSubmitError(null)
@@ -154,19 +166,10 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     const recurrenceType = isRecurring ? recurrenceUnitToEnum(recurringUnit) : PostRecurrenceType.NONE
 
     try {
-      // Backend only accepts DRAFT or SCHEDULED on creation
       const post = await createPostMutation.mutateAsync({
         ownerType: PostOwnerType.CLUB,
         ownerId: clubId,
-        body: {
-          title: eventName,
-          content: description,
-          status: PostStatus.DRAFT,
-          eventDate: eventDate ?? null,
-          recurrenceType,
-          // announceAt is required by the backend when recurrenceType != NONE
-          announceAt: recurrenceType !== PostRecurrenceType.NONE ? (eventDate ?? null) : null,
-        },
+        body: buildPostBody(eventDate, recurrenceType),
       })
 
       if (imageFile) {
@@ -185,6 +188,33 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
       resetForm()
     } catch {
       setSubmitError("Failed to create post. Please try again.")
+    }
+  }
+
+  const handleDraft = async () => {
+    if (!validateForm(true)) return
+    setSubmitError(null)
+
+    const eventDate = startDate && startTime ? `${startDate}T${startTime}:00` : undefined
+    // For drafts, only include recurrence if dates are actually filled in;
+    // otherwise the backend rejects the request because announceAt is required when recurrenceType != NONE
+    const recurrenceType = isRecurring && eventDate ? recurrenceUnitToEnum(recurringUnit) : PostRecurrenceType.NONE
+
+    try {
+      const post = await createPostMutation.mutateAsync({
+        ownerType: PostOwnerType.CLUB,
+        ownerId: clubId,
+        body: buildPostBody(eventDate, recurrenceType),
+      })
+
+      if (imageFile) {
+        await uploadPhotoMutation.mutateAsync({ postId: post.id, file: imageFile })
+      }
+
+      onOpenChange(false)
+      resetForm()
+    } catch {
+      setSubmitError("Failed to save draft. Please try again.")
     }
   }
 
@@ -375,13 +405,23 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                 </span>
               ))}
             </div>
-            <Button
-              onClick={handlePost}
-              disabled={createPostMutation.isPending || uploadPhotoMutation.isPending || updatePostMutation.isPending}
-              className="h-9 rounded-md bg-university-accent px-6 text-sm hover:bg-university-accent/90"
-            >
-              {createPostMutation.isPending || uploadPhotoMutation.isPending || updatePostMutation.isPending ? "Posting…" : "Post"}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                onClick={handleDraft}
+                disabled={createPostMutation.isPending || uploadPhotoMutation.isPending || updatePostMutation.isPending}
+                className="h-9 rounded-md border-university-accent/40 px-4 text-sm text-university-accent hover:bg-university-accent/10"
+              >
+                {createPostMutation.isPending && !updatePostMutation.isPending ? "Saving…" : "Save as Draft"}
+              </Button>
+              <Button
+                onClick={handlePost}
+                disabled={createPostMutation.isPending || uploadPhotoMutation.isPending || updatePostMutation.isPending}
+                className="h-9 rounded-md bg-university-accent px-6 text-sm hover:bg-university-accent/90"
+              >
+                {updatePostMutation.isPending ? "Publishing…" : createPostMutation.isPending ? "Creating…" : "Post"}
+              </Button>
+            </div>
           </div>
           {submitError ? <p className="text-xs text-red-500">{submitError}</p> : null}
         </div>
