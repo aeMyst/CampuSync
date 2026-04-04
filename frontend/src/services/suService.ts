@@ -270,8 +270,31 @@ export const fetchClubApprovals = async (): Promise<ClubApprovalItem[]> => {
         acronym: club.acronym ?? "",
         description: club.description ?? "",
         categories: club.categories ?? [],
-        socialLinks: club.socialLinks ?? [],
-        approvalStatus: mapApprovalStatus(club.approvalStatus),
+        socialLinks:
+          club.socialLinks ??
+          [
+            club.discordUrl && {
+              id: "discord",
+              label: "Discord",
+              value: club.discordUrl,
+            },
+            club.instagramUrl && {
+              id: "instagram",
+              label: "Instagram",
+              value: club.instagramUrl,
+            },
+            club.linkedinUrl && {
+              id: "linkedin",
+              label: "LinkedIn",
+              value: club.linkedinUrl,
+            },
+            club.externalUrl && {
+              id: "external",
+              label: "Website",
+              value: club.externalUrl,
+            },
+          ].filter(Boolean),
+        approvalStatus: mapApprovalStatus(club.status),
         lifecycleStatus: club.lifecycleStatus?.toLowerCase() ?? "active",
       }));
     }
