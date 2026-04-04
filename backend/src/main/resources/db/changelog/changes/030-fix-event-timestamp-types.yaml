@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 030-fix-event-timestamp-types
+      author: system
+      changes:
+        - modifyDataType:
+            tableName: posts
+            columnName: event_start_at
+            newDataType: TIMESTAMP
+        - modifyDataType:
+            tableName: posts
+            columnName: event_end_at
+            newDataType: TIMESTAMP

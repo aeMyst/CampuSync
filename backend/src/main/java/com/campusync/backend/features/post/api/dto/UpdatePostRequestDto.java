@@ -20,5 +20,7 @@ public record UpdatePostRequestDto(
         /** Start date/time of the event — used by the global calendar. Omit to leave unchanged. */
         LocalDateTime eventStartAt,
         /** End date/time of the event — used by the global calendar. Omit to leave unchanged. */
-        LocalDateTime eventEndAt
+        LocalDateTime eventEndAt,
+        /** Optional location of the event. Omit to leave unchanged. */
+        String location
 ) {}

@@ -106,6 +106,7 @@ public class PostSchedulerService {
 
         next.setEventStartAt(nextEventStartAt);
         next.setEventEndAt(nextEventEndAt);
+        next.setLocation(published.getLocation());
 
         postRepository.save(next);
         log.debug("Spawned next occurrence {} for series {}", next.getId(), published.getId());
