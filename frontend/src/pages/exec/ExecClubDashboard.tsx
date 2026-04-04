@@ -1,6 +1,6 @@
 import { Navigate, useParams } from "react-router-dom";
 
-import ClubDashboard from "@/components/exec/ClubDashboard";
+import ClubProfile from "@/pages/student/ClubProfile";
 
 export default function ExecClubDashboard() {
   const { clubId } = useParams<{ clubId: string }>();
@@ -9,5 +9,5 @@ export default function ExecClubDashboard() {
     return <Navigate to="/student/following" replace />;
   }
 
-  return <ClubDashboard clubId={clubId} />;
+  return <ClubProfile />;
 }
