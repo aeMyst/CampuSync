@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import AnnouncementForm from "@/components/su/AnnouncementForm";
 import AnnouncementPreview from "@/components/su/AnnouncementPreview";
-import ClubApprovalForm, { type ClubApprovalFormPayload } from "@/components/su/ClubApprovalForm";
+import ClubApprovalForm, {
+  type ClubApprovalFormPayload,
+} from "@/components/su/ClubApprovalForm";
 import ClubApprovalCards from "@/components/su/ClubApprovalCards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,23 +32,28 @@ export default function Dashboard() {
     pendingRequests: 0,
   });
   const [clubFilter, setClubFilter] = useState<ClubFilter>("all");
-  const [selectedClub, setSelectedClub] = useState<ClubApprovalItem | null>(null);
+  const [selectedClub, setSelectedClub] = useState<ClubApprovalItem | null>(
+    null,
+  );
 
   const [announcements, setAnnouncements] = useState<AnnouncementBuckets>({
     current: [],
     past: [],
   });
   const [isAnnouncementFormOpen, setIsAnnouncementFormOpen] = useState(false);
-  const [selectedAnnouncement, setSelectedAnnouncement] = useState<AnnouncementItem | null>(null);
+  const [selectedAnnouncement, setSelectedAnnouncement] =
+    useState<AnnouncementItem | null>(null);
 
   const [activeTab, setActiveTab] = useState<DashboardTab>("club-approvals");
 
+  // TODO: get suId from auth context
+  const suId = "eea7a0d7-d9c7-49ca-b2ec-2492cd34ec3d";
   useEffect(() => {
     const load = async () => {
       const [clubData, summaryData, announcementData] = await Promise.all([
         fetchClubApprovals(),
         fetchClubSummary(),
-        fetchAnnouncementBuckets(),
+        fetchAnnouncementBuckets(suId),
       ]);
 
       setClubs(clubData);
@@ -69,13 +76,13 @@ export default function Dashboard() {
   };
 
   const refreshAnnouncementData = async () => {
-    const announcementData = await fetchAnnouncementBuckets();
+    const announcementData = await fetchAnnouncementBuckets(suId);
     setAnnouncements(announcementData);
   };
 
   const handleApprovalAction = (
     nextStatus: "approved" | "pending" | "rejected",
-    payload: ClubApprovalFormPayload
+    payload: ClubApprovalFormPayload,
   ) => {
     void (async () => {
       await setClubApprovalStatus(payload.id, nextStatus);
@@ -86,13 +93,20 @@ export default function Dashboard() {
   return (
     <div className="p-4 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-university-accent">Student Union Dashboard</h1>
-        <p className="mt-2 text-gray-600">Manage announcements, club approvals, and campus-wide activity from one place.</p>
+        <h1 className="text-3xl font-bold text-university-accent">
+          Student Union Dashboard
+        </h1>
+        <p className="mt-2 text-gray-600">
+          Manage announcements, club approvals, and campus-wide activity from
+          one place.
+        </p>
       </div>
 
       <Card className="border-university-accent/15">
         <CardHeader className="space-y-4">
-          <CardTitle className="text-xl text-university-accent">Management</CardTitle>
+          <CardTitle className="text-xl text-university-accent">
+            Management
+          </CardTitle>
           <div className="flex gap-2">
             <Button
               type="button"
@@ -163,7 +177,7 @@ export default function Dashboard() {
           }}
           onPost={(payload) => {
             void (async () => {
-              await postAnnouncementAsync(payload);
+              await postAnnouncementAsync(suId, payload);
               await refreshAnnouncementData();
             })();
           }}

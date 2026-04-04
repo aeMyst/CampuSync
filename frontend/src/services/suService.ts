@@ -186,13 +186,13 @@ const bucketAnnouncements = (
   return { current, past };
 };
 
-const mapNextStatusToBackendStatus = (
-  status: "approved" | "pending" | "rejected",
-) => {
-  if (status === "approved") return "APPROVED";
-  if (status === "rejected") return "REJECTED";
-  return "PENDING";
-};
+// const mapNextStatusToBackendStatus = (
+//   status: "approved" | "pending" | "rejected",
+// ) => {
+//   if (status === "approved") return "APPROVED";
+//   if (status === "rejected") return "REJECTED";
+//   return "PENDING";
+// };
 
 export const getAnnouncementBuckets = (): AnnouncementBuckets => {
   return bucketAnnouncements(announcementsStore);
@@ -269,19 +269,19 @@ export const fetchClubApprovals = async (): Promise<ClubApprovalItem[]> => {
 };
 
 export const fetchClubSummary = async (): Promise<ClubApprovalSummary> => {
-  try {
-    const response = await api.get<ClubApprovalSummary>(
-      SU_ENDPOINTS.clubSummary,
-    );
-    if (
-      response.data?.totalClubs !== undefined &&
-      response.data?.pendingRequests !== undefined
-    ) {
-      return response.data;
-    }
-  } catch {
-    // backend not ready yet, continue with local computed summary
-  }
+  // try {
+  //   const response = await api.get<ClubApprovalSummary>(
+  //     SU_ENDPOINTS.clubSummary,
+  //   );
+  //   if (
+  //     response.data?.totalClubs !== undefined &&
+  //     response.data?.pendingRequests !== undefined
+  //   ) {
+  //     return response.data;
+  //   }
+  // } catch {
+  //   // backend not ready yet, continue with local computed summary
+  // }
 
   return getClubSummary();
 };
