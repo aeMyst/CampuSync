@@ -9,3 +9,11 @@ export function useClubPosts(clubId: string, params?: { status?: PostStatus }) {
     enabled: !!clubId,
   })
 }
+
+export function useSuPosts(suId: string, params?: { status?: PostStatus }) {
+  return useQuery({
+    queryKey: ["posts", "su", suId, params],
+    queryFn: () => getPosts({ ownerType: PostOwnerType.SU, ownerId: suId, ...params }),
+    enabled: !!suId,
+  })
+}
