@@ -5,3 +5,10 @@ export async function getPostPhotos(postId: string): Promise<PostPhoto[]> {
   const { data } = await api.get<PostPhoto[]>(`/posts/${postId}/photos`)
   return data
 }
+
+export async function uploadPostPhoto(postId: string, file: File): Promise<PostPhoto> {
+  const formData = new FormData()
+  formData.append("file", file)
+  const { data } = await api.post<PostPhoto>(`/posts/${postId}/photos`, formData)
+  return data
+}
