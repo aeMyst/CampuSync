@@ -459,7 +459,7 @@ function ClubPost({
               <Badge
                 key={tag.slug}
                 variant="outline"
-                className="rounded-full border-university-accent/40 bg-university-accent/10 text-[11px] font-medium text-university-accent"
+                className="rounded-full border-university-accent/40 bg-university-accent/10 text-[11px] tracking-wide font-medium text-university-accent"
               >
                 {tag.name}
               </Badge>
