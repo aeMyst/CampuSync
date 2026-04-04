@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react"
 import {
   CalendarDays,
   CalendarPlus,
-  Clock3,
   MapPin,
   MessageSquare,
   Pencil,
@@ -485,14 +484,9 @@ function ClubPost({
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-4" />
               {post.dateLabel}
+              {post.timeLabel ? ` · ${post.timeLabel}` : null}
+              {post.timeLabel && post.endDateLabel ? ` – ${post.endDateLabel}` : null}
             </span>
-            {post.timeLabel ? (
-              <span className="inline-flex items-center gap-1.5">
-                <Clock3 className="size-4" />
-                {post.timeLabel}
-                {post.endDateLabel ? ` – ${post.endDateLabel}` : null}
-              </span>
-            ) : null}
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-4" />
               {locationLabel}

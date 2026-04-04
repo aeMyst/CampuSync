@@ -63,7 +63,12 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
     year: "numeric",
   })
   const timeLabel = startDate ? formatEventTime((post.eventStartAt ?? post.eventDate)!) : ""
-  const endDateLabel = post.eventEndAt ? formatEventTime(post.eventEndAt) : undefined
+  const endDate = post.eventEndAt ? new Date(post.eventEndAt) : null
+  const endDateLabel = endDate
+    ? endDate.toDateString() !== startDate?.toDateString()
+      ? `${endDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })} ${formatEventTime(post.eventEndAt!)}`
+      : formatEventTime(post.eventEndAt!)
+    : undefined
   const imageUrl = photos[0]?.url ?? "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image"
 
   const reactions = reactionData.map((r) => ({ emoji: r.emoji, count: r.count }))
