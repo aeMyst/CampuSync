@@ -16,4 +16,7 @@ public interface PostCommentRepository extends JpaRepository<PostComment, UUID> 
      * FK constraint violations on {@code parent_comment_id}.
      */
     void deleteAllByParentCommentId(UUID parentCommentId);
+
+    /** Deletes all comments for a given post. */
+    void deleteAllByPostId(UUID postId);
 }
