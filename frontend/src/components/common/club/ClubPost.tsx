@@ -503,8 +503,8 @@ function ClubPost({
         />
         <p className="text-sm leading-6 text-foreground/90">{post.description}</p>
 
-        <div className={`flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between${isDraft ? " pointer-events-none opacity-50" : ""}`}>
-          <div className="relative flex flex-wrap gap-2">
+        <div className={`flex flex-wrap items-end gap-3${isDraft ? " pointer-events-none opacity-50" : ""}`}>
+          <div className="flex flex-wrap gap-2">
             {reactions.map((reaction) => (
               <Button
                 key={reaction.emoji}
@@ -551,7 +551,7 @@ function ClubPost({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <Button
               type="button"
               disabled={isDraft}
