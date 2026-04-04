@@ -90,5 +90,16 @@ export interface AddClubMemberRequest {
   role: ClubMembershipRole;
 }
 
+// 201 response from POST /clubs/{id}/members
+export interface AddClubMemberResponse {
+  clubId: string;
+  userId: string;
   role: ClubMembershipRole;
 }
+
+// 200 response from DELETE /clubs/{id}/members/{userId}
+export interface RemoveClubMemberResponse {
+  clubId: string;
+  userId: string;
+}
+
