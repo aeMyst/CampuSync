@@ -68,58 +68,6 @@ function ClubProfile() {
     const clubProfile = clubProfilesById[clubSlug] ?? clubProfilesById["oshawott-lovers"];
     const { clubName, description, memberCount, email, externalLink } = clubProfile;
 
-    const todayLabel = new Intl.DateTimeFormat("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-    }).format(new Date());
-
-    const staticEventPosts: ClubPostData[] = [
-        {
-            title: "Oshawott Meet and Greet",
-            dateLabel: "Friday, March 1, 2024",
-            timeLabel: "1:00PM - 3:00PM",
-            locationLabel: "MacHall Ballroom",
-            imageUrl: "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image",
-            imageAlt: "Oshawott themed event poster",
-            description: "Come join us for our meet and greet. There will be food, games, and lots of Oshawott-themed fun.",
-            reactions: [{ emoji: "💛", count: 11 }, { emoji: "💙", count: 14 }, { emoji: "🔥", count: 7 }],
-            comments: [{ id: "comment-1", authorName: "Piplup", authorFallback: "PP", content: "So excited!!" }],
-            postAgeLabel: "2 days ago",
-            currentUserAvatarFallback: "ME",
-        },
-        {
-            title: "Oshawott Drop-in",
-            dateLabel: todayLabel,
-            timeLabel: "12:00AM - 11:59PM",
-            locationLabel: "MacHall Ballroom",
-            imageUrl: "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image",
-            imageAlt: "Oshawott themed event poster",
-            description: "Come join us for our meet and greet. There will be food, games, and lots of Oshawott-themed fun.",
-            reactions: [{ emoji: "💛", count: 11 }, { emoji: "💙", count: 14 }, { emoji: "🔥", count: 7 }],
-            comments: [],
-            postAgeLabel: "Happening now",
-            currentUserAvatarFallback: "ME",
-        },
-        {
-            title: "Oshawott Finals Party",
-            dateLabel: "Friday, December 19, 2027",
-            timeLabel: "6:00PM - 9:00PM",
-            locationLabel: "MacHall Ballroom",
-            imageUrl: "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image",
-            imageAlt: "Oshawott themed event poster",
-            description: "Come join us for our meet and greet. There will be food, games, and lots of Oshawott-themed fun.",
-            reactions: [{ emoji: "💛", count: 11 }, { emoji: "💙", count: 14 }, { emoji: "🔥", count: 7 }],
-            comments: [],
-            postAgeLabel: "Starts next month",
-            currentUserAvatarFallback: "ME",
-        },
-    ];
-    const clubEventPostsById: Record<string, ClubPostData[]> = {
-        "oshawott-lovers": staticEventPosts,
-    };
-    const clubEventPosts = clubEventPostsById[clubSlug] ?? clubEventPostsById["oshawott-lovers"];
 
     const getInitials = (name: string) => {
         return name
