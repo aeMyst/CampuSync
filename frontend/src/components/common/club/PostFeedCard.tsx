@@ -55,14 +55,14 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
 
   const isDraft = post.status === PostStatus.DRAFT
 
-  const eventDate = post.eventDate ? new Date(post.eventDate) : null
-  const dateLabel = (eventDate ?? new Date(post.createdAt)).toLocaleDateString("en-US", {
+  const startDate = post.eventStartAt ? new Date(post.eventStartAt) : post.eventDate ? new Date(post.eventDate) : null
+  const dateLabel = (startDate ?? new Date(post.createdAt)).toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
   })
-  const timeLabel = eventDate ? formatEventTime(post.eventDate!) : ""
+  const timeLabel = startDate ? formatEventTime((post.eventStartAt ?? post.eventDate)!) : ""
   const endDateLabel = post.eventEndAt ? formatEventTime(post.eventEndAt) : undefined
   const imageUrl = photos[0]?.url ?? "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image"
 

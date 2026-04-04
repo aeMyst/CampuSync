@@ -63,8 +63,8 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     setDescription(initialPost.content)
     setLocation(initialPost.location ?? "")
 
-    if (initialPost.eventDate) {
-      const startDt = new Date(initialPost.eventDate)
+    if (initialPost.eventStartAt ?? initialPost.eventDate) {
+      const startDt = new Date((initialPost.eventStartAt ?? initialPost.eventDate)!)
       setStartDate(startDt.toISOString().slice(0, 10))
       setStartTime(`${String(startDt.getHours()).padStart(2, "0")}:${String(startDt.getMinutes()).padStart(2, "0")}`)
     }
@@ -185,7 +185,6 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     title: eventName,
     content: description,
     status: PostStatus.DRAFT,
-    eventDate: eventDate ?? null,
     eventStartAt: eventDate ?? null,
     eventEndAt: endDate && endTime ? `${endDate}T${endTime}:00` : null,
     location: location.trim() || null,
