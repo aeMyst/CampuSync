@@ -240,19 +240,9 @@ function ClubProfile() {
 
             {activeTab === "Events" ? (
                 <div className="mt-6 space-y-4">
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                         {showExecView && (
-                            <Button
-                                type="button"
-                                onClick={() => setIsCreatePostOpen(true)}
-                                className="h-9 rounded-md border border-university-accent/50 bg-university-accent/10 px-4 text-sm text-university-accent hover:bg-university-accent/20"
-                            >
-                                <Plus className="mr-1 h-4 w-4" />
-                                Create Post
-                            </Button>
-                        )}
-                        {showExecView && (
-                            <>
+                            <div className="flex items-center gap-2 flex-wrap">
                                 <button
                                     type="button"
                                     onClick={() => setPostStatusFilter(undefined)}
@@ -278,7 +268,17 @@ function ClubProfile() {
                                         {status.charAt(0) + status.slice(1).toLowerCase()}
                                     </button>
                                 ))}
-                            </>
+                            </div>
+                        )}
+                        {showExecView && (
+                            <Button
+                                type="button"
+                                onClick={() => setIsCreatePostOpen(true)}
+                                className="h-9 rounded-md border border-university-accent/50 bg-university-accent/10 px-4 text-sm text-university-accent hover:bg-university-accent/20"
+                            >
+                                <Plus className="mr-1 h-4 w-4" />
+                                Create Post
+                            </Button>
                         )}
                     </div>
                     {postsLoading ? (
