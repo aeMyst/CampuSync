@@ -103,3 +103,10 @@ export interface RemoveClubMemberResponse {
   userId: string;
 }
 
+// PATCH /clubs/{id}/links body
+export interface UpdateClubLinksRequest {
+  discordUrl?: string;
+  linkedinUrl?: string;
+  instagramUrl?: string;
+  externalUrl?: string;
+}
