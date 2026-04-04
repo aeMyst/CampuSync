@@ -34,5 +34,19 @@ export interface Club {
   logoUrl?: string;
   role?: ClubMembershipRole;
 }
+
+// POST /clubs
+export interface CreateClubRequest {
+  name: string;
+  description?: string;
+  studentUnionId: string;
+}
+
+// 201 response from POST /clubs
+export interface CreateClubResponse {
+  id: string;
+  name: string;
+  status: ApprovalStatus;
+}
   role: ClubMembershipRole;
 }
