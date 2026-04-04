@@ -10,7 +10,6 @@ import java.util.List;
 /** Converts a {@link Post} entity to a {@link PostResponseDto}. */
 final class PostMapper {
 
-    // ObjectMapper is thread-safe after construction — a single shared instance is fine.
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private PostMapper() {
@@ -34,7 +33,9 @@ final class PostMapper {
                 post.getParentPostId(),
                 post.getCreatedAt(),
                 post.getUpdatedAt(),
-                post.getEventDate()
+                post.getEventDate(),
+                post.getEventStartAt(),
+                post.getEventEndAt()
         );
     }
 

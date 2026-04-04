@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
-      id: 024-user-verification-status
-      author: campusync
+      id: 027-user-verification-status
+      author: ryan
       changes:
         - addColumn:
             tableName: users

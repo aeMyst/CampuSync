@@ -19,14 +19,14 @@ public record CreatePostRequestDto(
         @NotBlank String content,
         LocalDateTime announceAt,
         List<String> links,
-        /** Only DRAFT or SCHEDULED are accepted on creation. */
         @NotNull PostStatus status,
         PostRecurrenceType recurrenceType,
-        /** How many units of {@code recurrenceType} between occurrences. Must be ≥ 1 if supplied. */
         Integer recurrenceInterval,
-        /** The scheduler will not spawn new occurrences after this date. */
         LocalDateTime recurrenceEndAt,
-        /** Optional date/time of the event this post announces. */
-        LocalDateTime eventDate
-) {
-}
+        /** Optional legacy single date/time of the event this post announces. */
+        LocalDateTime eventDate,
+        /** Start date/time of the event — used by the global calendar. */
+        LocalDateTime eventStartAt,
+        /** End date/time of the event — used by the global calendar. */
+        LocalDateTime eventEndAt
+) {}

@@ -63,7 +63,7 @@ public class PostSchedulerService {
 
         LocalDateTime endAt = published.getRecurrenceEndAt();
         if (endAt != null && nextAnnounceAt.isAfter(endAt)) {
-            log.debug("Recurring series for post {} has ended — not spawning next occurrence", published.getId());
+            log.debug("Recurring series for post {} has ended", published.getId());
             return;
         }
 
@@ -73,6 +73,19 @@ public class PostSchedulerService {
         UUID parentPostId = published.getParentPostId() != null
                 ? published.getParentPostId()
                 : published.getId();
+
+        // Shift event start/end by the same interval as announceAt
+        LocalDateTime nextEventStartAt = null;
+        LocalDateTime nextEventEndAt = null;
+
+        if (published.getEventStartAt() != null) {
+            long diffSeconds = java.time.Duration.between(
+                    published.getAnnounceAt(), nextAnnounceAt).getSeconds();
+            nextEventStartAt = published.getEventStartAt().plusSeconds(diffSeconds);
+            if (published.getEventEndAt() != null) {
+                nextEventEndAt = published.getEventEndAt().plusSeconds(diffSeconds);
+            }
+        }
 
         Post next = new Post(
                 UUID.randomUUID(),
@@ -91,9 +104,11 @@ public class PostSchedulerService {
                 published.getEventDate()
         );
 
+        next.setEventStartAt(nextEventStartAt);
+        next.setEventEndAt(nextEventEndAt);
+
         postRepository.save(next);
-        log.debug("Spawned next occurrence {} (parent={}) for series {} scheduled at {}",
-                next.getId(), parentPostId, published.getId(), nextAnnounceAt);
+        log.debug("Spawned next occurrence {} for series {}", next.getId(), published.getId());
     }
 
     private LocalDateTime calculateNext(LocalDateTime base, PostRecurrenceType type, Integer interval) {
