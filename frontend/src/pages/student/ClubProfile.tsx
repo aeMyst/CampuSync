@@ -11,8 +11,7 @@ import { PostStatus } from "@/types/post";
 import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
 import ClubDashboard from "@/components/exec/ClubDashboard";
-import { mockExecutives } from "@/components/exec/mockExecutives";
-import type { Executive } from "@/types/user";
+
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
@@ -33,6 +32,7 @@ function ClubProfile() {
     const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives" | "Members">("Executives");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
+    const [postStatusFilter, setPostStatusFilter] = useState<PostStatus | undefined>(undefined);
 
     // Get role from shared context (set via TopNav role badge)
     const { isExecMode } = useRole();
@@ -51,6 +51,9 @@ function ClubProfile() {
     useEffect(() => {
         if (showExecView) {
             setActiveTab("Dashboard");
+        } else {
+            // Reset status filter when leaving exec mode
+            setPostStatusFilter(undefined);
         }
     }, [showExecView]);
 
@@ -61,7 +64,9 @@ function ClubProfile() {
     const bannerImage = null;
     const profileImage = null;
 
-    const { data: posts = [], isLoading: postsLoading } = useClubPosts(clubId ?? "", { status: PostStatus.PUBLISHED });
+    const { data: posts = [], isLoading: postsLoading } = useClubPosts(clubId ?? "", {
+        status: showExecView ? postStatusFilter : PostStatus.PUBLISHED,
+    });
 
     const getInitials = (name: string) => {
         return name
@@ -235,25 +240,54 @@ function ClubProfile() {
 
             {activeTab === "Events" ? (
                 <div className="mt-6 space-y-4">
-                    {showExecView ? (
-                        <div className="flex justify-end">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        {showExecView && (
                             <Button
                                 type="button"
                                 onClick={() => setIsCreatePostOpen(true)}
-                                className="h-10 rounded-md border border-university-accent/50 bg-university-accent/10 px-4 text-sm text-university-accent hover:bg-university-accent/20"
+                                className="h-9 rounded-md border border-university-accent/50 bg-university-accent/10 px-4 text-sm text-university-accent hover:bg-university-accent/20"
                             >
                                 <Plus className="mr-1 h-4 w-4" />
                                 Create Post
                             </Button>
-                        </div>
-                    ) : null}
+                        )}
+                        {showExecView && (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() => setPostStatusFilter(undefined)}
+                                    className={`h-9 px-3 text-xs font-medium rounded-md transition-colors ${
+                                        postStatusFilter === undefined
+                                            ? "bg-university-accent text-white"
+                                            : "border border-university-accent/40 text-university-accent hover:bg-university-accent/10"
+                                    }`}
+                                >
+                                    All
+                                </button>
+                                {([PostStatus.PUBLISHED, PostStatus.DRAFT, PostStatus.SCHEDULED, PostStatus.EXPIRED] as const).map((status) => (
+                                    <button
+                                        key={status}
+                                        type="button"
+                                        onClick={() => setPostStatusFilter(status)}
+                                        className={`h-9 px-3 text-xs font-medium rounded-md transition-colors ${
+                                            postStatusFilter === status
+                                                ? "bg-university-accent text-white"
+                                                : "border border-university-accent/40 text-university-accent hover:bg-university-accent/10"
+                                        }`}
+                                    >
+                                        {status.charAt(0) + status.slice(1).toLowerCase()}
+                                    </button>
+                                ))}
+                            </>
+                        )}
+                    </div>
                     {postsLoading ? (
                         <p className="text-sm text-muted-foreground">Loading events...</p>
                     ) : posts.length === 0 ? (
                         <p className="text-sm text-muted-foreground">No events yet.</p>
                     ) : (
                         posts.map((post) => (
-                            <PostFeedCard key={post.id} post={post} />
+                            <PostFeedCard key={post.id} post={post} isExecMember={isExecOfThisClub} />
                         ))
                     )}
                 </div>
@@ -261,7 +295,8 @@ function ClubProfile() {
 
             {activeTab === "Executives" ? (
                 <div className="mt-6">
-                    <ExecutiveCardList executives={mockExecutives} isEditMode={showExecView} />
+                            {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_PRESIDENT | CLUB_EXEC */}
+                    <ExecutiveCardList executives={[]} isEditMode={showExecView} />
                 </div>
             ) : null}
             
@@ -269,7 +304,7 @@ function ClubProfile() {
             {activeTab === "Members" ? (
                 <div className="mt-6">
                     {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_MEMBER */}
-                    <ExecutiveCardList executives={[] as Executive[]} isEditMode={false} listLayout={true} showSearch={showExecView} />
+                    <ExecutiveCardList executives={[]} isEditMode={false} listLayout={true} showSearch={showExecView} />
                 </div>
             ) : null}
 
