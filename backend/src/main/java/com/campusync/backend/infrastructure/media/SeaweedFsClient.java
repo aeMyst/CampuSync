@@ -1,6 +1,6 @@
 package com.campusync.backend.infrastructure.media;
 
-import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -30,17 +30,21 @@ public class SeaweedFsClient {
     }
 
     // Content-Type is preserved from the filer response; falls back to octet-stream if absent.
+    // Bytes are read inside the exchange lambda so the connection is still open when we read them.
     public ResponseEntity<Resource> get(String path) {
         return restClient.get()
                 .uri(path)
                 .exchange((request, response) -> {
+                    if (!response.getStatusCode().is2xxSuccessful()) {
+                        return ResponseEntity.status(response.getStatusCode()).<Resource>build();
+                    }
                     HttpHeaders headers = response.getHeaders();
                     String ct = headers.getFirst(HttpHeaders.CONTENT_TYPE);
                     if (ct == null) ct = "application/octet-stream";
-                    Resource body = new InputStreamResource(response.getBody());
+                    byte[] bytes = response.getBody().readAllBytes();
                     return ResponseEntity.ok()
                             .header(HttpHeaders.CONTENT_TYPE, ct)
-                            .body(body);
+                            .body(new ByteArrayResource(bytes));
                 });
     }
 
