@@ -1,8 +1,19 @@
 import { useCallback, useState } from "react";
 import type { FormEvent } from "react";
 
+import { getApiErrorMessage } from "@/lib/apiErrorMessage";
+
 /** New password must be at least this many characters (after trim). */
 export const MIN_NEW_PASSWORD_LENGTH = 8;
+
+export type PasswordSubmitPayload = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+export type UsePasswordFormOptions = {
+  onValidSubmit?: (payload: PasswordSubmitPayload) => Promise<void>;
+};
 
 export type UsePasswordFormResult = {
   currentPassword: string;
@@ -45,11 +56,24 @@ function validatePasswordForm(
     };
   }
 
-  // Whether `cur` matches the account password must be verified by the API (server-side only).
   return { ok: true, currentTrimmed: cur, newTrimmed: next };
 }
 
-export function usePasswordForm(): UsePasswordFormResult {
+function resetPasswordFields(
+  setCurrent: (v: string) => void,
+  setNew: (v: string) => void,
+  setConfirm: (v: string) => void,
+) {
+  setCurrent("");
+  setNew("");
+  setConfirm("");
+}
+
+export function usePasswordForm(
+  options?: UsePasswordFormOptions,
+): UsePasswordFormResult {
+  const onValidSubmit = options?.onValidSubmit;
+
   const [currentPassword, setCurrentPasswordState] = useState("");
   const [newPassword, setNewPasswordState] = useState("");
   const [confirmNewPassword, setConfirmNewPasswordState] = useState("");
@@ -84,7 +108,7 @@ export function usePasswordForm(): UsePasswordFormResult {
   );
 
   const handleSubmit = useCallback(
-    (event: FormEvent) => {
+    async (event: FormEvent) => {
       event.preventDefault();
       const result = validatePasswordForm(
         currentPassword,
@@ -98,13 +122,30 @@ export function usePasswordForm(): UsePasswordFormResult {
 
       setSubmitError(null);
 
-      // TODO: POST change-password with { currentPassword: result.currentTrimmed, newPassword: result.newTrimmed }; on wrong current password set submitError and return; on success clear fields (move reset below into the success path).
+      if (onValidSubmit) {
+        try {
+          await onValidSubmit({
+            currentPassword: result.currentTrimmed,
+            newPassword: result.newTrimmed,
+          });
+          resetPasswordFields(
+            setCurrentPasswordState,
+            setNewPasswordState,
+            setConfirmNewPasswordState,
+          );
+        } catch (err) {
+          setSubmitError(getApiErrorMessage(err));
+        }
+        return;
+      }
 
-      setCurrentPasswordState("");
-      setNewPasswordState("");
-      setConfirmNewPasswordState("");
+      resetPasswordFields(
+        setCurrentPasswordState,
+        setNewPasswordState,
+        setConfirmNewPasswordState,
+      );
     },
-    [currentPassword, newPassword, confirmNewPassword],
+    [currentPassword, newPassword, confirmNewPassword, onValidSubmit],
   );
 
   return {

@@ -43,6 +43,12 @@ export interface UpdateProfileRequest {
 	email?: string | null
 }
 
+/** PATCH /api/users/me/password */
+export interface ChangePasswordRequest {
+	currentPassword: string
+	newPassword: string
+}
+
 /** PUT /api/users/me/avatar — backend returns a map with avatarUrl */
 export interface UploadAvatarResponse {
 	avatarUrl: string

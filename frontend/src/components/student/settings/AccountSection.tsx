@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { GraduationCap, Lock, Mail } from "lucide-react";
+import { GraduationCap, Loader2, Lock, Mail } from "lucide-react";
+import { useCallback } from "react";
 
 import { getApprovedUniversities } from "@/api/university/universityApi";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { SettingsSection } from "@/components/student/settings/SettingsSection";
 import { useAuth } from "@/context/AuthContext";
 import { useUniversityName } from "@/hooks/university/useUniversityName";
+import { useChangePassword } from "@/hooks/user/useChangePassword";
+import type { PasswordSubmitPayload } from "@/hooks/usePasswordForm";
 import { MIN_NEW_PASSWORD_LENGTH, usePasswordForm } from "@/hooks/usePasswordForm";
 
 function emailDomain(email: string): string {
@@ -39,6 +42,13 @@ export function AccountSection() {
 
   const showUniversitySkeleton = Boolean(domain) && universityNameLoading;
 
+  const changePasswordMutation = useChangePassword();
+  const onPasswordValidSubmit = useCallback(
+    (payload: PasswordSubmitPayload) =>
+      changePasswordMutation.mutateAsync(payload),
+    [changePasswordMutation],
+  );
+
   const {
     currentPassword,
     newPassword,
@@ -48,7 +58,7 @@ export function AccountSection() {
     setNewPassword,
     setConfirmNewPassword,
     handleSubmit,
-  } = usePasswordForm();
+  } = usePasswordForm({ onValidSubmit: onPasswordValidSubmit });
 
   return (
     <SettingsSection title="Account">
@@ -173,18 +183,27 @@ export function AccountSection() {
                   New passwords do not match.
                 </p>
               )}
-            {submitError ? (
-              <p className="text-xs text-red-500" role="alert">
-                {submitError}
-              </p>
-            ) : null}
           </div>
+
+          {submitError ? (
+            <p className="text-sm text-red-600" role="alert">
+              {submitError}
+            </p>
+          ) : null}
 
           <Button
             type="submit"
-            className="w-full bg-university-accent font-semibold text-white hover:bg-university-accent/90"
+            disabled={changePasswordMutation.isPending}
+            className="flex w-full items-center justify-center gap-2 bg-university-accent font-semibold text-white hover:bg-university-accent/90 disabled:opacity-70"
           >
-            Save
+            {changePasswordMutation.isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
+                <span>Saving…</span>
+              </>
+            ) : (
+              "Save"
+            )}
           </Button>
         </form>
       </div>
