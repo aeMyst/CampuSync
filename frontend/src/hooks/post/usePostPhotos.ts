@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { getPostPhotos, uploadPostPhoto, deletePostPhoto } from "@/api/post/photoApi"
+import { getPostPhotos, uploadPostPhoto, deletePostPhoto, reorderPostPhotos } from "@/api/post/photoApi"
 import type { PostPhoto } from "@/types/post"
 
 export function usePostPhotos(postId: string) {
@@ -32,6 +32,20 @@ export function useDeletePhoto() {
     { postId: string; photoId: string }
   >({
     mutationFn: ({ postId, photoId }) => deletePostPhoto(postId, photoId),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["postPhotos", variables.postId] })
+    },
+  })
+}
+
+export function useReorderPhotos() {
+  const queryClient = useQueryClient()
+  return useMutation<
+    PostPhoto[],
+    Error,
+    { postId: string; photoIds: string[] }
+  >({
+    mutationFn: ({ postId, photoIds }) => reorderPostPhotos(postId, photoIds),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["postPhotos", variables.postId] })
     },
