@@ -1,3 +1,6 @@
+import ClubPost from "@/components/common/club/ClubPost"
+import { usePostPhotos } from "@/hooks/post/usePostPhotos"
+import { useReactions } from "@/hooks/post/useReactions"
 import type { Post } from "@/types/post"
 
 interface PostFeedCardProps {
@@ -25,4 +28,43 @@ function getPostAgeLabel(createdAt: string): string {
   if (diffDays < 30) return `${diffDays} day${diffDays === 1 ? "" : "s"} ago`
   const diffMonths = Math.floor(diffDays / 30)
   return `${diffMonths} month${diffMonths === 1 ? "" : "s"} ago`
+}
+
+export default function PostFeedCard({ post }: PostFeedCardProps) {
+  const { data: photos = [] } = usePostPhotos(post.id)
+  const { data: reactionData = [] } = useReactions(post.id)
+
+  const eventDate = post.eventDate ? new Date(post.eventDate) : null
+  const dateLabel = (eventDate ?? new Date(post.createdAt)).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  })
+  const timeLabel = eventDate ? formatEventTime(post.eventDate!) : ""
+  const imageUrl = photos[0]?.url ?? "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image"
+
+  const reactions = reactionData.map((r) => ({ emoji: r.emoji, count: r.count }))
+  const selectedReactions = reactionData.filter((r) => r.didReact).map((r) => r.emoji)
+
+  return (
+    <ClubPost
+      post={{
+        title: post.title,
+        dateLabel,
+        timeLabel,
+        imageUrl,
+        imageAlt: `${post.title} event image`,
+        description: post.content,
+        reactions,
+        comments: [],
+        postAgeLabel: getPostAgeLabel(post.createdAt),
+        selectedReactions,
+        currentUserAvatarFallback: "ME",
+      }}
+      onReactionChange={() => {}}
+      onCommentSubmit={() => {}}
+      onCommentDelete={() => {}}
+    />
+  )
 }
