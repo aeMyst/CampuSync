@@ -19,3 +19,23 @@ export const PostRecurrenceType = {
   MONTHLY: "MONTHLY",
 } as const
 export type PostRecurrenceType = (typeof PostRecurrenceType)[keyof typeof PostRecurrenceType]
+
+export interface Post {
+  id: string
+  ownerType: PostOwnerType
+  ownerId: string
+  authorId: string
+  title: string
+  content: string
+  announceAt: string | null
+  status: PostStatus
+  links: string[] | null
+  recurrenceType: PostRecurrenceType | null
+  recurrenceInterval: number | null
+  recurrenceEndAt: string | null
+  parentPostId: string | null
+  createdAt: string
+  updatedAt: string
+  eventDate: string | null
+}
+
