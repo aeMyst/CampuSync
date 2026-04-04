@@ -89,3 +89,10 @@ export interface AddReactionRequest {
   emoji: string
 }
 
+export interface PostPhoto {
+  id: string
+  postId: string
+  url: string
+  sequence: number
+  createdAt: string
+}
