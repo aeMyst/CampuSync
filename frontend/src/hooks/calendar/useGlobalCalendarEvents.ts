@@ -17,6 +17,7 @@ export function useGlobalCalendarEvents() {
           postId: string;
           ownerId: string;
           ownerType: string;
+          ownerName: string;
           content: string;
           location: string | null;
         } => ({
@@ -27,7 +28,7 @@ export function useGlobalCalendarEvents() {
           ownerName: e.ownerName,
           title: e.title,
           content: e.content,
-          location: e.location,
+          location: e.location ?? undefined,
           start: new Date(e.eventStartAt),
           end: new Date(e.eventEndAt),
         }),
