@@ -1,10 +1,10 @@
 databaseChangeLog:
   - changeSet:
-      id: 023-university-verifications
-      author: campusync
+      id: 026-user-email-verifications
+      author: ryan
       changes:
         - createTable:
-            tableName: university_verifications
+            tableName: user_email_verifications
             columns:
               - column:
                   name: id
@@ -13,17 +13,14 @@ databaseChangeLog:
                     primaryKey: true
                     nullable: false
               - column:
-                  name: university_name
-                  type: VARCHAR(255)
+                  name: user_id
+                  type: UUID
                   constraints:
                     nullable: false
+                    foreignKeyName: fk_user_email_verifications_user
+                    references: users(user_id)
               - column:
-                  name: university_email
-                  type: VARCHAR(255)
-                  constraints:
-                    nullable: false
-              - column:
-                  name: email_domain
+                  name: email
                   type: VARCHAR(255)
                   constraints:
                     nullable: false
