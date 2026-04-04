@@ -1,5 +1,5 @@
 import api from "@/api/client"
-import type { Post, CreatePostRequest, PostOwnerType, PostStatus } from "@/types/post"
+import type { Post, CreatePostRequest, UpdatePostRequest, PostOwnerType, PostStatus } from "@/types/post"
 
 function getOwnerPrefix(ownerType: PostOwnerType): string {
   return ownerType === "CLUB" ? "clubs" : "su"
@@ -27,3 +27,13 @@ export async function createPost(params: {
   return data
 }
 
+export async function updatePost(params: {
+  ownerType: PostOwnerType
+  ownerId: string
+  id: string
+  body: UpdatePostRequest
+}): Promise<Post> {
+  const { ownerType, ownerId, id, body } = params
+  const { data } = await api.put<Post>(`/${getOwnerPrefix(ownerType)}/${ownerId}/posts/${id}`, body)
+  return data
+}
