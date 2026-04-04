@@ -28,5 +28,7 @@ public record CreatePostRequestDto(
         /** Start date/time of the event — used by the global calendar. */
         LocalDateTime eventStartAt,
         /** End date/time of the event — used by the global calendar. */
-        LocalDateTime eventEndAt
+        LocalDateTime eventEndAt,
+        /** Optional location of the event. */
+        String location
 ) {}

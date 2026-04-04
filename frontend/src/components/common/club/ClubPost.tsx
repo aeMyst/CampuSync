@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react"
 import {
   CalendarDays,
   CalendarPlus,
-  Clock3,
   MapPin,
   MessageSquare,
+  Pencil,
   Plus,
+  Trash2,
   UserRoundCheck,
   UserRoundPlus,
 } from "lucide-react"
@@ -42,6 +43,7 @@ export type ClubPostData = {
   title: string
   dateLabel: string
   timeLabel: string
+  endDateLabel?: string
   locationLabel?: string
   imageUrl: string
   imageAlt: string
@@ -58,6 +60,7 @@ export type ClubPostData = {
   selectedReactions?: string[]
   currentUserAvatarUrl?: string
   currentUserAvatarFallback: string
+  isDraft?: boolean
 }
 
 type ClubPostProps = {
@@ -67,7 +70,10 @@ type ClubPostProps = {
   onReactionChange?: (emoji: string, isSelected: boolean) => void
   onCommentSubmit?: (comment: ClubPostComment) => void
   onCommentDelete?: (commentId: string) => void
+  onEditDraft?: () => void
+  onDeleteDraft?: () => void
 }
+
 
 const parseTimeLabel = (timeLabel: string) => {
   const match = timeLabel.trim().toUpperCase().match(/^(\d{1,2})(?::(\d{2}))?(AM|PM)$/)
@@ -119,6 +125,8 @@ function ClubPost({
   onReactionChange,
   onCommentSubmit,
   onCommentDelete,
+  onEditDraft,
+  onDeleteDraft,
 }: ClubPostProps) {
   const replyInputRef = useRef<HTMLInputElement>(null)
   const pickerContainerRef = useRef<HTMLDivElement>(null)
@@ -142,11 +150,13 @@ function ClubPost({
   const [collapsedReplyThreads, setCollapsedReplyThreads] = useState<string[]>([])
 
   const commentCount = comments.length
-  const statusLabel = getEventStatusLabel(post.dateLabel, post.timeLabel)
+  const isDraft = post.isDraft ?? false
+  const statusLabel = isDraft ? "Draft" : getEventStatusLabel(post.dateLabel, post.timeLabel)
   const statusBadgeClassMap: Record<string, string> = {
     "Upcoming Event": "border-university-accent bg-university-accent text-white",
     "Ongoing Event": "border-[var(--color-mint)] bg-[var(--color-mint)] text-white",
     "Past Event": "border-muted-foreground/30 bg-muted text-muted-foreground",
+    "Draft": "border-muted-foreground/40 bg-muted text-muted-foreground",
   }
   const statusBadgeClass =
     statusBadgeClassMap[statusLabel] ?? statusBadgeClassMap["Upcoming Event"]
@@ -348,16 +358,26 @@ function ClubPost({
             ) : null}
             <button
               type="button"
-              onClick={() => handleReplyToComment(comment)}
-              className="pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
+              onClick={() => !isDraft && handleReplyToComment(comment)}
+              disabled={isDraft}
+              className={`pt-1 text-xs font-medium transition-colors ${
+                isDraft
+                  ? "cursor-not-allowed text-muted-foreground/40"
+                  : "text-muted-foreground hover:text-university-accent"
+              }`}
             >
               Reply
             </button>
             {isOwnComment(comment) ? (
               <button
                 type="button"
-                onClick={() => handleDeleteComment(comment.id)}
-                className="ml-3 pt-1 text-xs font-medium text-muted-foreground transition-colors hover:text-university-accent"
+                onClick={() => !isDraft && handleDeleteComment(comment.id)}
+                disabled={isDraft}
+                className={`ml-3 pt-1 text-xs font-medium transition-colors ${
+                  isDraft
+                    ? "cursor-not-allowed text-muted-foreground/40"
+                    : "text-muted-foreground hover:text-university-accent"
+                }`}
               >
                 Delete
               </button>
@@ -426,22 +446,46 @@ function ClubPost({
   return (
     <Card className="w-full gap-4 border-university-accent/20 py-5">
       <CardHeader className="gap-3 pb-0">
-        <Badge
-          variant="outline"
-          className={`w-fit rounded-full text-[11px] uppercase tracking-wide ${statusBadgeClass}`}
-        >
-          {statusLabel}
-        </Badge>
+        <div className="flex items-start justify-between gap-2">
+          <Badge
+            variant="outline"
+            className={`w-fit rounded-full text-[11px] uppercase tracking-wide ${statusBadgeClass}`}
+          >
+            {statusLabel}
+          </Badge>
+          {isDraft && (onEditDraft || onDeleteDraft) ? (
+            <div className="flex items-center gap-1.5">
+              {onEditDraft ? (
+                <button
+                  type="button"
+                  onClick={onEditDraft}
+                  aria-label="Edit draft"
+                  className="flex items-center justify-center rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <Pencil className="size-4" />
+                </button>
+              ) : null}
+              {onDeleteDraft ? (
+                <button
+                  type="button"
+                  onClick={onDeleteDraft}
+                  aria-label="Delete draft"
+                  className="flex items-center justify-center rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
         <div className="space-y-1">
           <CardTitle className="text-2xl font-bold">{post.title}</CardTitle>
           <CardDescription className="flex flex-wrap items-center gap-4 text-sm">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-4" />
               {post.dateLabel}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock3 className="size-4" />
-              {post.timeLabel}
+              {post.timeLabel ? ` · ${post.timeLabel}` : null}
+              {post.timeLabel && post.endDateLabel ? ` – ${post.endDateLabel}` : null}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-4" />
@@ -459,14 +503,15 @@ function ClubPost({
         />
         <p className="text-sm leading-6 text-foreground/90">{post.description}</p>
 
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="relative flex flex-wrap gap-2">
+        <div className={`flex flex-wrap items-end gap-3${isDraft ? " pointer-events-none opacity-50" : ""}`}>
+          <div className="flex flex-wrap gap-2">
             {reactions.map((reaction) => (
               <Button
                 key={reaction.emoji}
                 type="button"
                 size="sm"
                 variant="outline"
+                disabled={isDraft}
                 aria-pressed={selectedReactions.includes(reaction.emoji)}
                 onClick={() => handleReactionToggle(reaction.emoji)}
                 className={
@@ -485,7 +530,8 @@ function ClubPost({
             <div ref={pickerContainerRef} className="relative">
               <button
                 type="button"
-                onClick={() => setIsPickerOpen((v) => !v)}
+                disabled={isDraft}
+                onClick={() => !isDraft && setIsPickerOpen((v) => !v)}
                 aria-label="Add reaction"
                 className="flex items-center justify-center rounded-full border border-university-accent/40 bg-university-accent/10 px-2.5 py-1.5 text-university-accent transition-colors hover:bg-university-accent/20"
               >
@@ -505,9 +551,10 @@ function ClubPost({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <Button
               type="button"
+              disabled={isDraft}
               aria-pressed={isRsvped}
               onClick={handleRsvpToggle}
               className={
@@ -525,6 +572,7 @@ function ClubPost({
             </Button>
             <Button
               type="button"
+              disabled={isDraft}
               aria-pressed={isAddedToCalendar}
               onClick={handleCalendarToggle}
               className={
@@ -572,39 +620,43 @@ function ClubPost({
             </button>
           ) : null}
 
-          <div className="flex items-center gap-3 pt-1">
-            <Avatar className="size-10 border border-university-accent/30">
-              <AvatarImage
-                src={post.currentUserAvatarUrl}
-                alt="Current user profile picture"
+          {!isDraft ? (
+            <div className="flex items-center gap-3 pt-1">
+              <Avatar className="size-10 border border-university-accent/30">
+                <AvatarImage
+                  src={post.currentUserAvatarUrl}
+                  alt="Current user profile picture"
+                />
+                <AvatarFallback className="bg-university-accent/10 text-xs font-semibold text-university-accent">
+                  {post.currentUserAvatarFallback}
+                </AvatarFallback>
+              </Avatar>
+              <Input
+                value={commentInput}
+                onChange={(event) => setCommentInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault()
+                    handleSubmitComment()
+                  }
+                }}
+                placeholder="Add a comment..."
+                aria-label="Add a comment"
+                className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
               />
-              <AvatarFallback className="bg-university-accent/10 text-xs font-semibold text-university-accent">
-                {post.currentUserAvatarFallback}
-              </AvatarFallback>
-            </Avatar>
-            <Input
-              value={commentInput}
-              onChange={(event) => setCommentInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault()
-                  handleSubmitComment()
-                }
-              }}
-              placeholder="Add a comment..."
-              aria-label="Add a comment"
-              className="focus-visible:border-university-accent focus-visible:ring-university-accent/20"
-            />
-            <Button
-              type="button"
-              size="sm"
-              disabled={isCommentEmpty}
-              onClick={handleSubmitComment}
-              className="bg-university-accent text-white hover:bg-university-accent/90"
-            >
-              Post
-            </Button>
-          </div>
+              <Button
+                type="button"
+                size="sm"
+                disabled={isCommentEmpty}
+                onClick={handleSubmitComment}
+                className="bg-university-accent text-white hover:bg-university-accent/90"
+              >
+                Post
+              </Button>
+            </div>
+          ) : (
+            <p className="text-sm italic text-muted-foreground">Comments are disabled for draft events.</p>
+          )}
         </div>
       </CardContent>
     </Card>

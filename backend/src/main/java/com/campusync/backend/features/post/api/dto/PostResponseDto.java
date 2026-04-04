@@ -29,5 +29,6 @@ public record PostResponseDto(
         LocalDateTime updatedAt,
         LocalDateTime eventDate,
         LocalDateTime eventStartAt,
-        LocalDateTime eventEndAt
+        LocalDateTime eventEndAt,
+        String location
 ) {}

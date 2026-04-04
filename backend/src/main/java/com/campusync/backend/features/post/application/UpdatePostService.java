@@ -87,6 +87,7 @@ public class UpdatePostService {
         if (request.eventDate() != null) post.setEventDate(request.eventDate());
         if (request.eventStartAt() != null) post.setEventStartAt(request.eventStartAt());
         if (request.eventEndAt() != null) post.setEventEndAt(request.eventEndAt());
+        if (request.location() != null) post.setLocation(request.location());
         post.setUpdatedAt(LocalDateTime.now());
     }
 

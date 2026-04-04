@@ -68,6 +68,9 @@ public class Post {
     @Column(name = "event_end_at")
     private LocalDateTime eventEndAt;
 
+    @Column(name = "location", length = 64)
+    private String location;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -142,4 +145,6 @@ public class Post {
     public void setEventStartAt(LocalDateTime eventStartAt) { this.eventStartAt = eventStartAt; }
     public LocalDateTime getEventEndAt() { return eventEndAt; }
     public void setEventEndAt(LocalDateTime eventEndAt) { this.eventEndAt = eventEndAt; }
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
 }
