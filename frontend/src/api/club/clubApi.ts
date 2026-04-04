@@ -50,3 +50,11 @@ export async function transferPresident(
   return data;
 }
 
+export async function addClubMember(
+  id: string,
+  body: AddClubMemberRequest,
+): Promise<AddClubMemberResponse> {
+  const { data } = await api.post<AddClubMemberResponse>(`/clubs/${id}/members`, body);
+  return data;
+}
+
