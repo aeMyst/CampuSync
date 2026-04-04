@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { createPost } from "@/api/post/postApi"
-import type { Post, CreatePostRequest, PostOwnerType } from "@/types/post"
+import { createPost, updatePost } from "@/api/post/postApi"
+import type { Post, CreatePostRequest, UpdatePostRequest, PostOwnerType } from "@/types/post"
 
 export function useCreatePost() {
   const queryClient = useQueryClient()
@@ -15,4 +15,19 @@ export function useCreatePost() {
     },
   })
 }
+
+export function useUpdatePost() {
+  const queryClient = useQueryClient()
+  return useMutation<
+    Post,
+    Error,
+    { ownerType: PostOwnerType; ownerId: string; id: string; body: UpdatePostRequest }
+  >({
+    mutationFn: updatePost,
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["posts", variables.ownerType.toLowerCase(), variables.ownerId] })
+    },
+  })
+}
+
 
