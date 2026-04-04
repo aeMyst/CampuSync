@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Upload, Users, AlertCircle } from "lucide-react";
+import { useCreateClub } from "@/hooks/club/useClubMutations";
+import { useClubs } from "@/hooks/club/useClubs";
 
 const CATEGORIES = ["Gaming", "Anime", "Chess", "Social", "Study", "Events", "Sports"];
 const URL_RE = /^https?:\/\/.+/;
@@ -29,6 +31,10 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
   const [isPresident, setIsPresident] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [showErrorPopup, setShowErrorPopup] = useState(false);
+
+  const createClub = useCreateClub();
+  const { data: existingClubs } = useClubs({ status: "APPROVED" });
+  const studentUnionId = existingClubs?.[0]?.studentUnionId;
 
   const toggleCategory = (cat: string) => {
     setSelectedCategories((prev) =>
@@ -59,8 +65,23 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
       setShowErrorPopup(true);
       return;
     }
-    // TODO: POST /api/clubs with form data
-    onOpenChange(false);
+    if (!studentUnionId) {
+      setErrors({ name: "Could not determine student union. Please try again." });
+      setShowErrorPopup(true);
+      return;
+    }
+    createClub.mutate(
+      { name: name.trim(), description: description.trim(), studentUnionId },
+      {
+        onSuccess: () => {
+          onOpenChange(false);
+          setName(""); setAcronym(""); setDescription("");
+          setSelectedCategories([]); setDiscord(""); setInstagram("");
+          setExternalUrl(""); setLogoName(null); setIsPresident(false);
+          setErrors({});
+        },
+      },
+    );
   };
 
   const err = (key: keyof Errors) =>
