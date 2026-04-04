@@ -1,5 +1,9 @@
 import api from "@/api/client";
+import type {
+  AddClubMemberRequest,
+  AddClubMemberResponse,
   ApprovalStatus,
+  ApproveClubResponse,
   Club,
   CreateClubRequest,
   CreateClubResponse,
@@ -18,6 +22,11 @@ export async function getClub(id: string): Promise<Club> {
 
 export async function createClub(body: CreateClubRequest): Promise<CreateClubResponse> {
   const { data } = await api.post<CreateClubResponse>("/clubs", body);
+  return data;
+}
+
+export async function approveClub(id: string): Promise<ApproveClubResponse> {
+  const { data } = await api.patch<ApproveClubResponse>(`/clubs/${id}/approve`);
   return data;
 }
 
