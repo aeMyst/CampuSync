@@ -17,8 +17,8 @@ import {
   useDeleteSeries,
 } from "@/hooks/calendar/useCalendarMutations";
 import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
+import "@/fade.css";
 
-// Club events shown in personal calendar use neon green
 const COLOR_CLUB_EVENT = "#39FF14";
 
 function buildRrule(recurringType: "Daily" | "Weekly" | "Monthly"): string {
@@ -55,7 +55,6 @@ function toUpdateRequest(event: CalendarEvent): UpdateEventRequest {
   };
 }
 
-// Tag club events so the popup knows they are read-only
 type EnrichedEvent = CalendarEvent & { isClubEvent?: boolean; ownerName?: string };
 
 function PersonalCalendar() {
@@ -80,21 +79,24 @@ function PersonalCalendar() {
   const deleteEvent = useDeleteEvent();
   const deleteSeries = useDeleteSeries();
 
-  // Build Set of clubIds the user belongs to
   const myClubIds = useMemo(
     () => new Set((memberships?.clubMemberships ?? []).map((c) => c.clubId)),
     [memberships],
   );
 
-  // Filter global events to only clubs the user belongs to and convert to CalendarEvent shape
   const clubEvents = useMemo((): EnrichedEvent[] => {
     return globalEvents
       .filter((e) => {
-        const ge = e as CalendarEvent & { ownerId: string; ownerName: string };
+        const ge = e as CalendarEvent & { ownerId: string };
         return myClubIds.has(ge.ownerId);
       })
       .map((e) => {
-        const ge = e as CalendarEvent & { ownerId: string; ownerName: string; content: string; location: string | null };
+        const ge = e as CalendarEvent & {
+          ownerId: string;
+          ownerName: string;
+          content: string;
+          location: string | null;
+        };
         return {
           id: `club-${ge.id}`,
           title: ge.title,
@@ -109,7 +111,6 @@ function PersonalCalendar() {
       });
   }, [globalEvents, myClubIds]);
 
-  // Merge personal events with club events for display
   const allEvents = useMemo(
     () => [...personalEvents, ...clubEvents],
     [personalEvents, clubEvents],
@@ -128,7 +129,8 @@ function PersonalCalendar() {
   );
 
   const handleSelectEvent = (event: CalendarEvent) => {
-    setSelectedCalendarEvent(event as EnrichedEvent);
+    const full = allEvents.find((e) => e.id === event.id);
+    setSelectedCalendarEvent((full ?? event) as EnrichedEvent);
   };
 
   const handleEditEvent = (event: CalendarEvent) => {
@@ -309,7 +311,7 @@ function PersonalCalendar() {
               <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg">
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <h2 className="text-lg font-bold">{selectedCalendarEvent.title}</h2>
-                  {selectedCalendarEvent.isClubEvent && (
+                  {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.ownerName && (
                     <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
                       {selectedCalendarEvent.ownerName}
                     </span>
@@ -419,22 +421,24 @@ function PersonalCalendar() {
                   {upcomingEvents.length} event{upcomingEvents.length !== 1 ? "s" : ""}
                 </span>
               </div>
-              <div className="flex-1 overflow-y-auto pr-1">
-                {isLoading ? (
-                  <p className="text-sm text-gray-400 animate-pulse">Loading…</p>
-                ) : upcomingEvents.length === 0 ? (
-                  <p className="text-sm text-gray-500">No events in the next 7 days.</p>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-                    {upcomingEvents.map((e) => (
-                      <EventCard
-                        key={e.id}
-                        event={e}
-                        onClick={() => handleSelectEvent(e)}
-                      />
-                    ))}
-                  </div>
-                )}
+              <div className="scroll-fade-container flex-1 min-h-0">
+                <div className="h-full overflow-y-auto pr-1">
+                  {isLoading ? (
+                    <p className="text-sm text-gray-400 animate-pulse">Loading…</p>
+                  ) : upcomingEvents.length === 0 ? (
+                    <p className="text-sm text-gray-500">No events in the next 7 days.</p>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                      {upcomingEvents.map((e) => (
+                        <EventCard
+                          key={e.id}
+                          event={e}
+                          onClick={() => handleSelectEvent(e)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}

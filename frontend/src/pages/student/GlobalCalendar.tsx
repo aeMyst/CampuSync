@@ -3,12 +3,14 @@ import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
 } from "@/components/common/calendar/InteractiveCalendar";
+import EventCard from "@/components/common/calendar/EventCard";
 import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvents";
 import { useCalendarEvents } from "@/hooks/calendar/useCalendarEvents";
 import { useCreateEvent } from "@/hooks/calendar/useCalendarMutations";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
 import type { CreateEventRequest } from "@/types/calendar";
+import "@/fade.css";
 
 type GlobalEvent = CalendarEvent & {
   content: string;
@@ -18,8 +20,8 @@ type GlobalEvent = CalendarEvent & {
   location: string | null;
 };
 
-const COLOR_MEMBER     = "#39FF14"; // if user is apart of the club, display neon green
-const COLOR_NON_MEMBER = "#FFD700"; // else, neon yellow
+const COLOR_MEMBER     = "#39FF14";
+const COLOR_NON_MEMBER = "#FFD700";
 
 function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -53,8 +55,9 @@ function GlobalCalendar() {
     (e) => e.start.toDateString() === selectedDate.toDateString(),
   );
 
+  const now = new Date();
   const upcomingEvents = coloredEvents
-    .filter((e) => e.start >= new Date())
+    .filter((e) => e.start >= now)
     .sort((a, b) => a.start.getTime() - b.start.getTime());
 
   const handleSelectEvent = (event: CalendarEvent) => {
@@ -281,62 +284,35 @@ function GlobalCalendar() {
           </div>
         </div>
 
-        {/* Sidebar — upcoming global events */}
+        {/* Sidebar — identical structure to PersonalCalendar */}
         <div className="w-full lg:w-72 lg:flex-shrink-0 flex flex-col">
-          <h2 className="font-semibold mb-3">Upcoming Events</h2>
-          {isLoading ? (
-            <p className="text-sm text-gray-400 animate-pulse">Loading…</p>
-          ) : upcomingEvents.length === 0 ? (
-            <p className="text-sm text-gray-500">No upcoming events.</p>
-          ) : (
-            <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="overflow-y-auto max-h-[600px] p-3 space-y-3">
-                {upcomingEvents.map((e) => (
-                  <div
-                    key={e.id}
-                    className="p-3 cursor-pointer hover:bg-gray-50 transition-colors border-l-4 rounded-lg border border-gray-100 shadow-sm"
-                    style={{ borderLeftColor: e.color ?? COLOR_NON_MEMBER }}
-                    onClick={() => setSelectedEvent(e as GlobalEvent)}
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-1">
-                      <p className="text-sm font-semibold text-gray-800 leading-tight">
-                        {e.title}
-                      </p>
-                      <span className="text-xs text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
-                        {(e as GlobalEvent).ownerName}
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-500 mb-1">
-                      {e.start.toLocaleDateString(undefined, {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                      })}
-                      {" · "}
-                      {e.start.toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                      {" – "}
-                      {e.end.toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </p>
-                    <p className="text-xs text-gray-500 mb-1 flex items-center gap-1">
-                      <span>📍</span>
-                      <span>{(e as GlobalEvent).location ?? "Unknown"}</span>
-                    </p>
-                    {(e as GlobalEvent).content && (
-                      <p className="text-xs text-gray-400 whitespace-normal break-words">
-                        {(e as GlobalEvent).content}
-                      </p>
-                    )}
+          <div className="flex flex-col h-64 lg:h-[600px]">
+            <div className="flex items-center justify-between mb-2 flex-shrink-0">
+              <h2 className="font-semibold">Upcoming Events</h2>
+              <span className="text-xs text-gray-400">
+                {upcomingEvents.length} event{upcomingEvents.length !== 1 ? "s" : ""}
+              </span>
+            </div>
+            <div className="scroll-fade-container flex-1 min-h-0">
+              <div className="h-full overflow-y-auto pr-1">
+                {isLoading ? (
+                  <p className="text-sm text-gray-400 animate-pulse">Loading…</p>
+                ) : upcomingEvents.length === 0 ? (
+                  <p className="text-sm text-gray-500">No upcoming events.</p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                    {upcomingEvents.map((e) => (
+                      <EventCard
+                        key={e.id}
+                        event={e}
+                        onClick={() => handleSelectEvent(e)}
+                      />
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
     </div>
