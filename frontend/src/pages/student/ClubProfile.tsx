@@ -246,10 +246,10 @@ function ClubProfile() {
                                 <button
                                     type="button"
                                     onClick={() => setPostStatusFilter(undefined)}
-                                    className={`h-9 px-3 text-xs font-medium rounded-md transition-colors ${
+                                    className={`h-9 rounded-md px-4 text-sm font-medium transition-colors ${
                                         postStatusFilter === undefined
                                             ? "bg-university-accent text-white"
-                                            : "border border-university-accent/40 text-university-accent hover:bg-university-accent/10"
+                                            : "border border-university-accent/50 bg-university-accent/10 text-university-accent hover:bg-university-accent/20"
                                     }`}
                                 >
                                     All
@@ -259,10 +259,10 @@ function ClubProfile() {
                                         key={status}
                                         type="button"
                                         onClick={() => setPostStatusFilter(status)}
-                                        className={`h-9 px-3 text-xs font-medium rounded-md transition-colors ${
+                                        className={`h-9 rounded-md px-4 text-sm font-medium transition-colors ${
                                             postStatusFilter === status
                                                 ? "bg-university-accent text-white"
-                                                : "border border-university-accent/40 text-university-accent hover:bg-university-accent/10"
+                                                : "border border-university-accent/50 bg-university-accent/10 text-university-accent hover:bg-university-accent/20"
                                         }`}
                                     >
                                         {status.charAt(0) + status.slice(1).toLowerCase()}
