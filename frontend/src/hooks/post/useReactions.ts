@@ -1,5 +1,6 @@
-import { useQuery} from "@tanstack/react-query"
-import { getReactions } from "@/api/post/reactionApi"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { getReactions, addReaction } from "@/api/post/reactionApi"
+import type { ReactionSummary, AddReactionRequest } from "@/types/post"
 
 export function useReactions(postId: string) {
   return useQuery({
@@ -8,3 +9,18 @@ export function useReactions(postId: string) {
     enabled: !!postId,
   })
 }
+
+export function useAddReaction() {
+  const queryClient = useQueryClient()
+  return useMutation<
+    ReactionSummary[],
+    Error,
+    { postId: string; body: AddReactionRequest }
+  >({
+    mutationFn: ({ postId, body }) => addReaction(postId, body),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["reactions", variables.postId] })
+    },
+  })
+}
+
