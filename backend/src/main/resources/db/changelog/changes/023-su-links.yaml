@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
-      id: 022-su-links
-      author: campusync
+      id: 023-su-links
+      author: ryan
       changes:
         - addColumn:
             tableName: student_unions

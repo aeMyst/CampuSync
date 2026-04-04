@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 023-calendar-event-color
+      id: 024-calendar-event-color
       author: peter
       changes:
         - addColumn:

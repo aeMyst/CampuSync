@@ -50,12 +50,12 @@ databaseChangeLog:
   - include:
       file: db/changelog/changes/022-post-event-date.yaml
   - include:
-      file: db/changelog/changes/022-su-links.yaml
+      file: db/changelog/changes/023-su-links.yaml
   - include:
-      file: db/changelog/changes/023-university-verifications.yaml
+      file: db/changelog/changes/024-calendar-event-color.yaml
   - include:
-      file: db/changelog/changes/023-calendar-event-color.yaml
+      file: db/changelog/changes/025-university-verifications.yaml
   - include:
-      file: db/changelog/changes/024-user-verification-status.yaml
+      file: db/changelog/changes/026-user-email-verifications.yaml
   - include:
-      file: db/changelog/changes/025-user-email-verifications.yaml
+      file: db/changelog/changes/027-user-verification-status.yaml
