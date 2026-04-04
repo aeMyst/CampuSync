@@ -21,7 +21,18 @@ export type ApprovalStatus = (typeof ApprovalStatus)[keyof typeof ApprovalStatus
 export interface Club {
   id: string;
   name: string;
+  description: string | null;
+  studentUnionId: string;
+  status: ApprovalStatus;
+  requestedUserId: string;
+  denyReason: string | null;
+  discordUrl: string | null;
+  linkedinUrl: string | null;
+  instagramUrl: string | null;
+  externalUrl: string | null;
+  // Optional frontend-only extras kept for ClubCard backward compatibility
   logoUrl?: string;
-  memberCount?: number;
+  role?: ClubMembershipRole;
+}
   role: ClubMembershipRole;
 }
