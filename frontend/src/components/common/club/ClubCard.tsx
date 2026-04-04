@@ -22,8 +22,11 @@ export function ClubCard({ club }: ClubCardProps) {
     .join("")
     .toUpperCase();
 
+  const isExec = club.role === "CLUB_PRESIDENT" || club.role === "CLUB_EXEC";
+  const clubPath = isExec ? `/exec/club/${club.id}` : `/student/club/${club.id}`;
+
   return (
-    <Link to={`/student/club/${club.id}`} className="block">
+    <Link to={clubPath} className="block">
     <div className="flex items-center gap-4 rounded-xl border border-[var(--color-coral)]/30 bg-white p-4 hover:shadow-md hover:border-[var(--color-coral)]/60 transition-all">
       <Avatar className="h-12 w-12 shrink-0">
         <AvatarImage src={club.logoUrl} alt={club.name} />
