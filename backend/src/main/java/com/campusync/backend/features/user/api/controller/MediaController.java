@@ -50,7 +50,7 @@ public class MediaController {
         ResponseEntity<Resource> upstream = seaweedFsClient.get(avatarPath);
         return ResponseEntity.status(upstream.getStatusCode())
                 .headers(upstream.getHeaders())
-                .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic())
+                .cacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePublic().immutable())
                 .body(upstream.getBody());
     }
 
