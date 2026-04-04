@@ -14,6 +14,8 @@ import com.campusync.backend.features.club.api.dto.RemoveClubMemberResponseDto;
 import com.campusync.backend.features.club.api.dto.TransferPresidentRequestDto;
 import com.campusync.backend.features.club.api.dto.TransferPresidentResponseDto;
 import com.campusync.backend.features.club.api.dto.UpdateClubLinksRequestDto;
+import com.campusync.backend.features.club.api.dto.UpdateClubMemberRoleRequestDto;
+import com.campusync.backend.features.club.api.dto.UpdateClubMemberRoleResponseDto;
 import com.campusync.backend.features.club.application.AddClubMemberService;
 import com.campusync.backend.features.club.application.ApproveClubService;
 import com.campusync.backend.features.club.application.CreateClubService;
@@ -23,6 +25,7 @@ import com.campusync.backend.features.club.application.GetClubService;
 import com.campusync.backend.features.club.application.RemoveClubMemberService;
 import com.campusync.backend.features.club.application.TransferPresidentService;
 import com.campusync.backend.features.club.application.UpdateClubLinksService;
+import com.campusync.backend.features.club.application.UpdateClubMemberRoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -54,6 +57,7 @@ public class ClubController {
     private final AddClubMemberService addClubMemberService;
     private final RemoveClubMemberService removeClubMemberService;
     private final UpdateClubLinksService updateClubLinksService;
+    private final UpdateClubMemberRoleService updateClubMemberRoleService;
 
     public ClubController(
             CreateClubService createClubService,
@@ -64,7 +68,8 @@ public class ClubController {
             GetClubMembersService getClubMembersService,
             AddClubMemberService addClubMemberService,
             RemoveClubMemberService removeClubMemberService,
-            UpdateClubLinksService updateClubLinksService
+            UpdateClubLinksService updateClubLinksService,
+            UpdateClubMemberRoleService updateClubMemberRoleService
     ) {
         this.createClubService = createClubService;
         this.approveClubService = approveClubService;
@@ -75,6 +80,7 @@ public class ClubController {
         this.addClubMemberService = addClubMemberService;
         this.removeClubMemberService = removeClubMemberService;
         this.updateClubLinksService = updateClubLinksService;
+        this.updateClubMemberRoleService = updateClubMemberRoleService;
     }
 
     @PostMapping
@@ -127,6 +133,19 @@ public class ClubController {
                 .body(addClubMemberService.add(id, request, principal.getName()));
     }
 
+    @PatchMapping("/{id}/members/{userId}")
+    @Operation(summary = "Update a club member's role (Club Exec/President or ADMIN)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<UpdateClubMemberRoleResponseDto> updateMemberRole(
+            @PathVariable UUID id,
+            @PathVariable UUID userId,
+            @Valid @RequestBody UpdateClubMemberRoleRequestDto request,
+            Principal principal
+    ) {
+        return ResponseEntity.ok(
+                updateClubMemberRoleService.updateRole(id, userId, request, principal.getName())
+        );
+    }
+
     @DeleteMapping("/{id}/members/{userId}")
     @Operation(summary = "Remove a member from a club (Club Exec/President or ADMIN)", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<RemoveClubMemberResponseDto> removeMember(
@@ -137,7 +156,7 @@ public class ClubController {
         return ResponseEntity.ok(removeClubMemberService.remove(id, userId, principal.getName()));
     }
 
-    @GetMapping("/{id}/getmembers")
+    @GetMapping("/{id}/allmembers")
     @Operation(summary = "Get all active members of a club with their roles", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<List<ClubMemberResponseDto>> getMembers(@PathVariable UUID id) {
         return ResponseEntity.ok(getClubMembersService.getMembers(id));
