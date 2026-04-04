@@ -1,11 +1,19 @@
+import { useState } from "react"
 import ClubPost, { type ClubPostComment } from "@/components/common/club/ClubPost"
+import { CreateClubPost } from "@/components/exec/CreateClubPost"
 import { useComments, useCreateComment, useDeleteComment } from "@/hooks/post/useComments"
+import { useDeletePost } from "@/hooks/post/usePostMutations"
 import { usePostPhotos } from "@/hooks/post/usePostPhotos"
 import { useAddReaction, useReactions, useRemoveReaction } from "@/hooks/post/useReactions"
+import ConfirmationModal from "@/components/ui/confirmation-modal"
+import { PostStatus } from "@/types/post"
 import type { Post } from "@/types/post"
 
 interface PostFeedCardProps {
   post: Post
+  isExecMember?: boolean
+  clubName?: string
+  clubImageUrl?: string
 }
 
 function formatEventTime(dateStr: string): string {
@@ -31,7 +39,10 @@ function getPostAgeLabel(createdAt: string): string {
   return `${diffMonths} month${diffMonths === 1 ? "" : "s"} ago`
 }
 
-export default function PostFeedCard({ post }: PostFeedCardProps) {
+export default function PostFeedCard({ post, isExecMember, clubName, clubImageUrl }: PostFeedCardProps) {
+  const [isEditOpen, setIsEditOpen] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+
   const { data: photos = [] } = usePostPhotos(post.id)
   const { data: reactionData = [] } = useReactions(post.id)
   const { data: commentData = [] } = useComments(post.id)
@@ -40,6 +51,9 @@ export default function PostFeedCard({ post }: PostFeedCardProps) {
   const removeReactionMutation = useRemoveReaction()
   const createCommentMutation = useCreateComment()
   const deleteCommentMutation = useDeleteComment()
+  const deletePostMutation = useDeletePost()
+
+  const isDraft = post.status === PostStatus.DRAFT
 
   const eventDate = post.eventDate ? new Date(post.eventDate) : null
   const dateLabel = (eventDate ?? new Date(post.createdAt)).toLocaleDateString("en-US", {
@@ -49,6 +63,7 @@ export default function PostFeedCard({ post }: PostFeedCardProps) {
     year: "numeric",
   })
   const timeLabel = eventDate ? formatEventTime(post.eventDate!) : ""
+  const endDateLabel = post.eventEndAt ? formatEventTime(post.eventEndAt) : undefined
   const imageUrl = photos[0]?.url ?? "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image"
 
   const reactions = reactionData.map((r) => ({ emoji: r.emoji, count: r.count }))
@@ -91,23 +106,61 @@ export default function PostFeedCard({ post }: PostFeedCardProps) {
   }
 
   return (
-    <ClubPost
-      post={{
-        title: post.title,
-        dateLabel,
-        timeLabel,
-        imageUrl,
-        imageAlt: `${post.title} event image`,
-        description: post.content,
-        reactions,
-        comments,
-        postAgeLabel: getPostAgeLabel(post.createdAt),
-        selectedReactions,
-        currentUserAvatarFallback: "ME",
-      }}
-      onReactionChange={handleReactionChange}
-      onCommentSubmit={handleCommentSubmit}
-      onCommentDelete={handleCommentDelete}
-    />
+    <>
+      <ClubPost
+        post={{
+          title: post.title,
+          dateLabel,
+          timeLabel,
+          endDateLabel,
+          imageUrl,
+          imageAlt: `${post.title} event image`,
+          description: post.content,
+          reactions,
+          comments,
+          postAgeLabel: getPostAgeLabel(post.createdAt),
+          selectedReactions,
+          currentUserAvatarFallback: "ME",
+          isDraft,
+        }}
+        onReactionChange={isDraft ? undefined : handleReactionChange}
+        onCommentSubmit={isDraft ? undefined : handleCommentSubmit}
+        onCommentDelete={isDraft ? undefined : handleCommentDelete}
+        onEditDraft={isExecMember && isDraft ? () => setIsEditOpen(true) : undefined}
+        onDeleteDraft={isExecMember && isDraft ? () => setConfirmDelete(true) : undefined}
+      />
+
+      {isExecMember && isDraft ? (
+        <>
+          <CreateClubPost
+            open={isEditOpen}
+            onOpenChange={setIsEditOpen}
+            clubId={post.ownerId}
+            clubName={clubName ?? ""}
+            clubImageUrl={clubImageUrl}
+            initialPost={post}
+            initialPhotoUrl={photos[0]?.url}
+          />
+
+          <ConfirmationModal
+            open={confirmDelete}
+            title="Delete draft event?"
+            message="This draft will be permanently deleted and cannot be recovered."
+            confirmLabel="Delete"
+            cancelLabel="Cancel"
+            variant="danger"
+            onConfirm={() => {
+              deletePostMutation.mutate({
+                ownerType: post.ownerType,
+                ownerId: post.ownerId,
+                id: post.id,
+              })
+              setConfirmDelete(false)
+            }}
+            onCancel={() => setConfirmDelete(false)}
+          />
+        </>
+      ) : null}
+    </>
   )
 }
