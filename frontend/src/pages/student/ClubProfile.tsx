@@ -5,11 +5,14 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import ClubPost, { type ClubPostData } from "@/components/common/club/ClubPost";
+import PostFeedCard from "@/components/common/club/PostFeedCard";
+import { useClubPosts } from "@/hooks/post/usePosts";
+import { PostStatus } from "@/types/post";
 import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
 import ClubDashboard from "@/components/exec/ClubDashboard";
 import { mockExecutives } from "@/components/exec/mockExecutives";
+import type { Executive } from "@/types/user";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
@@ -27,7 +30,7 @@ function ClubProfile() {
     const { data: memberships } = useUserMemberships();
 
     const [isFollowing, setIsFollowing] = useState(false);
-    const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives">("Executives");
+    const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives" | "Members">("Executives");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
 
@@ -52,64 +55,13 @@ function ClubProfile() {
     }, [showExecView]);
 
     const tabs = showExecView
-        ? (["Dashboard", "Events", "Executives"] as const)
-        : (["Events", "Executives"] as const);
+        ? (["Dashboard", "Events", "Executives", "Members"] as const)
+        : (["Events", "Executives", "Members"] as const);
 
     const bannerImage = null;
     const profileImage = null;
 
-    const todayLabel = new Intl.DateTimeFormat("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-    }).format(new Date());
-
-    const staticEventPosts: ClubPostData[] = [
-        {
-            title: "Oshawott Meet and Greet",
-            dateLabel: "Friday, March 1, 2024",
-            timeLabel: "1:00PM - 3:00PM",
-            locationLabel: "MacHall Ballroom",
-            imageUrl: "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image",
-            imageAlt: "Oshawott themed event poster",
-            description: "Come join us for our meet and greet. There will be food, games, and lots of Oshawott-themed fun.",
-            reactions: [],
-            comments: [{ id: "comment-1", authorName: "Piplup", authorFallback: "PP", content: "So excited!!" }],
-            postAgeLabel: "2 days ago",
-            currentUserAvatarFallback: "ME",
-        },
-        {
-            title: "Oshawott Drop-in",
-            dateLabel: todayLabel,
-            timeLabel: "12:00AM - 11:59PM",
-            locationLabel: "MacHall Ballroom",
-            imageUrl: "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image",
-            imageAlt: "Oshawott themed event poster",
-            description: "Come join us for our meet and greet. There will be food, games, and lots of Oshawott-themed fun.",
-            reactions: [],
-            comments: [],
-            postAgeLabel: "Happening now",
-            currentUserAvatarFallback: "ME",
-        },
-        {
-            title: "Oshawott Finals Party",
-            dateLabel: "Friday, December 19, 2027",
-            timeLabel: "6:00PM - 9:00PM",
-            locationLabel: "MacHall Ballroom",
-            imageUrl: "https://placehold.co/1200x520/C8C9E8/1D1E2C?text=Event+Image",
-            imageAlt: "Oshawott themed event poster",
-            description: "Come join us for our meet and greet. There will be food, games, and lots of Oshawott-themed fun.",
-            reactions: [],
-            comments: [],
-            postAgeLabel: "Starts next month",
-            currentUserAvatarFallback: "ME",
-        },
-    ];
-    const clubEventPostsById: Record<string, ClubPostData[]> = {
-        "oshawott-lovers": staticEventPosts,
-    };
-    const clubEventPosts = clubEventPostsById[clubId ?? ""] ?? staticEventPosts;
+    const { data: posts = [], isLoading: postsLoading } = useClubPosts(clubId ?? "", { status: PostStatus.PUBLISHED });
 
     const getInitials = (name: string) => {
         return name
@@ -213,7 +165,7 @@ function ClubProfile() {
                     <div className="mt-7 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
                         <button
                             type="button"
-                            onClick={() => setActiveTab("Executives")}
+                            onClick={() => setActiveTab("Members")}
                             className="flex items-center gap-2 hover:text-university-accent transition-colors"
                             aria-label="View executives"
                         >
@@ -295,10 +247,15 @@ function ClubProfile() {
                             </Button>
                         </div>
                     ) : null}
-                    {/* TODO: replace with real posts from useClubPosts(clubId) once post feature is integrated */}
-                    {clubEventPosts.map((post) => (
-                        <ClubPost key={post.title} post={post} />
-                    ))}
+                    {postsLoading ? (
+                        <p className="text-sm text-muted-foreground">Loading events...</p>
+                    ) : posts.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">No events yet.</p>
+                    ) : (
+                        posts.map((post) => (
+                            <PostFeedCard key={post.id} post={post} />
+                        ))
+                    )}
                 </div>
             ) : null}
 
@@ -307,11 +264,20 @@ function ClubProfile() {
                     <ExecutiveCardList executives={mockExecutives} isEditMode={showExecView} />
                 </div>
             ) : null}
+            
+
+            {activeTab === "Members" ? (
+                <div className="mt-6">
+                    {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_MEMBER */}
+                    <ExecutiveCardList executives={[] as Executive[]} isEditMode={false} listLayout={true} showSearch={showExecView} />
+                </div>
+            ) : null}
 
             {/* Edit Club Profile Modal */}
             <CreateClubPost
                 open={isCreatePostOpen}
                 onOpenChange={setIsCreatePostOpen}
+                clubId={club.id}
                 clubName={clubName}
                 clubImageUrl={profileImage ?? undefined}
             />
