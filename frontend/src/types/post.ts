@@ -39,3 +39,27 @@ export interface Post {
   eventDate: string | null
 }
 
+export interface CreatePostRequest {
+  title: string
+  content: string
+  status: PostStatus
+  announceAt?: string | null
+  links?: string[] | null
+  recurrenceType?: PostRecurrenceType | null
+  recurrenceInterval?: number | null
+  recurrenceEndAt?: string | null
+  eventDate?: string | null
+}
+
+export interface UpdatePostRequest {
+  title?: string | null
+  content?: string | null
+  announceAt?: string | null
+  links?: string[] | null
+  status?: PostStatus | null
+  recurrenceType?: PostRecurrenceType | null
+  recurrenceInterval?: number | null
+  recurrenceEndAt?: string | null
+  eventDate?: string | null
+}
+
