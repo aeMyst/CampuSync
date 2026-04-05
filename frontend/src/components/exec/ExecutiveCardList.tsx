@@ -30,6 +30,7 @@ export function ExecutiveCardList({
   const [managedExecutives, setManagedExecutives] = useState(executives)
   const [isAddOpen, setIsAddOpen] = useState(false)
   const [executivePendingDelete, setExecutivePendingDelete] = useState<Executive | null>(null)
+  const [pendingRoleChange, setPendingRoleChange] = useState<{ executive: Executive; newPosition: ExecutivePosition } | null>(null)
   const [newExecutiveEmail, setNewExecutiveEmail] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
 
@@ -88,6 +89,17 @@ export function ExecutiveCardList({
       current.filter((executive) => executive.id !== executivePendingDelete.id)
     )
     setExecutivePendingDelete(null)
+  }
+
+  const handleConfirmRoleChange = () => {
+    if (!pendingRoleChange) return
+    const { executive, newPosition } = pendingRoleChange
+    updateExecutive(executive.id, (current) => ({
+      ...current,
+      position: newPosition,
+      role: newPosition === "President" ? "CLUB_PRESIDENT" : "CLUB_EXEC",
+    }))
+    setPendingRoleChange(null)
   }
 
   const panelClassName = isEditMode
@@ -164,6 +176,19 @@ export function ExecutiveCardList({
         onConfirm={handleConfirmDelete}
       />
 
+      <ConfirmationModal
+        open={Boolean(pendingRoleChange)}
+        title="Change role?"
+        message={pendingRoleChange
+          ? `Change ${pendingRoleChange.executive.name}'s role to ${pendingRoleChange.newPosition}?`
+          : ""}
+        confirmLabel="Change Role"
+        cancelLabel="Cancel"
+        variant="default"
+        onCancel={() => setPendingRoleChange(null)}
+        onConfirm={handleConfirmRoleChange}
+      />
+
       {listLayout ? (
         <>
           {showSearch && (
@@ -198,13 +223,7 @@ export function ExecutiveCardList({
                 listLayout={true}
                 onRemove={() => setExecutivePendingDelete(executive)}
                 assignedPosition={getAssignedPosition(executive.role)}
-                onPositionChange={(position) =>
-                  updateExecutive(executive.id, (current) => ({
-                    ...current,
-                    position,
-                    role: position === "President" ? "CLUB_PRESIDENT" : "CLUB_EXEC",
-                  }))
-                }
+                onPositionChange={(position) => setPendingRoleChange({ executive, newPosition: position })}
               />
         ))}
           </div>
@@ -230,13 +249,7 @@ export function ExecutiveCardList({
                 listLayout={false}
                 onRemove={() => setExecutivePendingDelete(executive)}
                 assignedPosition={getAssignedPosition(executive.role)}
-                onPositionChange={(position) =>
-                  updateExecutive(executive.id, (current) => ({
-                    ...current,
-                    position,
-                    role: position === "President" ? "CLUB_PRESIDENT" : "CLUB_EXEC",
-                  }))
-                }
+                onPositionChange={(position) => setPendingRoleChange({ executive, newPosition: position })}
               />
             ))}
           </div>
