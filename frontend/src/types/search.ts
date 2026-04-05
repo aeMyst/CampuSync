@@ -1,7 +1,7 @@
-import type { ClubResponseDto } from "@/types/club";
+import type { Club } from "@/types/club";
 import type { Post } from "@/types/post";
 
 export interface SearchResult {
-  clubs: ClubResponseDto[];
+  clubs: Club[];
   posts: Post[];
 }
