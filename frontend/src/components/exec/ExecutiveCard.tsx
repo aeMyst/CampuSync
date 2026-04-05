@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { Executive } from "@/types/user"
-import { AlertTriangle, Check, ChevronDown, X } from "lucide-react"
+import { ChevronDown, X } from "lucide-react"
 
 interface ExecutiveCardProps {
   executive: Executive
@@ -16,44 +16,21 @@ interface ExecutiveCardProps {
   listLayout?: boolean
   assignedPosition?: ExecutivePosition
   onPositionChange?: (position: ExecutivePosition) => void
-  onPermissionToggle?: (key: "canCreatePosts" | "canEditPosts") => void
   onRemove?: () => void
 }
 
 export const executivePositionMeta = {
-  "Assign Role": {
-    label: "Assign Role",
-    className: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-  },
-  "VP Marketing": {
-    label: "VP Marketing",
-    className: "bg-pink-100 text-pink-700 hover:bg-pink-100",
-  },
-  "Tech Lead": {
-    label: "Tech Lead",
-    className: "bg-emerald-100 text-emerald-700 hover:bg-emerald-100",
-  },
-  "Events Lead": {
-    label: "Events Lead",
-    className: "bg-indigo-100 text-indigo-700 hover:bg-indigo-100",
-  },
-  "Finance Lead": {
-    label: "Finance Lead",
+  "President": {
+    label: "President",
     className: "bg-amber-100 text-amber-700 hover:bg-amber-100",
   },
-  "Outreach Lead": {
-    label: "Outreach Lead",
-    className: "bg-sky-100 text-sky-700 hover:bg-sky-100",
+  "Executive Member": {
+    label: "Executive Member",
+    className: "bg-university-accent/10 text-university-accent hover:bg-university-accent/15",
   },
 } as const
 
 export type ExecutivePosition = keyof typeof executivePositionMeta
-
-const getInitialPosition = (position: string): ExecutivePosition => {
-  return position in executivePositionMeta
-    ? (position as ExecutivePosition)
-    : "Assign Role"
-}
 
 export function ExecutiveCard({
   executive,
@@ -61,7 +38,6 @@ export function ExecutiveCard({
   listLayout = false,
   assignedPosition,
   onPositionChange,
-  onPermissionToggle,
   onRemove,
 }: ExecutiveCardProps) {
   const actionButtonClassName = "h-10 rounded-xl px-4 text-sm shadow-none"
@@ -70,15 +46,10 @@ export function ExecutiveCard({
     .map((n) => n[0])
     .join("")
     .toUpperCase()
-  const initialPosition = executive.role === "CLUB_EXEC"
-    ? getInitialPosition(executive.position)
-    : "Assign Role"
-  const currentPosition = assignedPosition ?? initialPosition
-  const permissions = executive.permissions ?? { canCreatePosts: false, canEditPosts: false }
+  const defaultPosition: ExecutivePosition = executive.role === "CLUB_PRESIDENT" ? "President" : "Executive Member"
+  const currentPosition = assignedPosition ?? defaultPosition
   const activePosition = executivePositionMeta[currentPosition]
-  const displayPosition = executive.role === "CLUB_MEMBER"
-    ? "Member"
-    : currentPosition === "Assign Role" ? "Executive Member" : currentPosition
+  const displayPosition = executive.role === "CLUB_MEMBER" ? "Member" : currentPosition
 
   if (!isEditMode && listLayout) {
     return (
@@ -130,73 +101,17 @@ export function ExecutiveCard({
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" className={`${actionButtonClassName} border-university-accent/20 bg-white text-gray-700 hover:bg-university-accent/5`}>
-                  Permissions
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {currentPosition === "Assign Role" ? (
-                  <div className="flex max-w-56 items-start gap-2 px-3 py-2 text-sm text-amber-700">
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-                    <p>Assign a role before giving permissions.</p>
-                  </div>
-                ) : (
-                  <>
-                    <DropdownMenuItem
-                      className="gap-3 pl-2"
-                      onSelect={(event) => {
-                        event.preventDefault()
-                        onPermissionToggle?.("canCreatePosts")
-                      }}
-                    >
-                      <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-university-accent/40 bg-university-accent/5">
-                        {permissions.canCreatePosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
-                      </span>
-                      Create Posts
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="gap-3 pl-2"
-                      onSelect={(event) => {
-                        event.preventDefault()
-                        onPermissionToggle?.("canEditPosts")
-                      }}
-                    >
-                      <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-university-accent/40 bg-university-accent/5">
-                        {permissions.canEditPosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
-                      </span>
-                      Edit Posts
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
                 <Button className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className}`}>
                   <span className="truncate">{activePosition.label}</span>
                   <ChevronDown className="h-3.5 w-3.5 shrink-0" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => onPositionChange?.("Assign Role")}>
-                  Assign Role
+                <DropdownMenuItem onClick={() => onPositionChange?.("President")}>
+                  President
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onPositionChange?.("VP Marketing")}>
-                  VP Marketing
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onPositionChange?.("Tech Lead")}>
-                  Tech Lead
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onPositionChange?.("Events Lead")}>
-                  Events Lead
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onPositionChange?.("Finance Lead")}>
-                  Finance Lead
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onPositionChange?.("Outreach Lead")}>
-                  Outreach Lead
+                <DropdownMenuItem onClick={() => onPositionChange?.("Executive Member")}>
+                  Executive Member
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
