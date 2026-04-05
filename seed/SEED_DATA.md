@@ -53,13 +53,13 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 
 ## Clubs
 
-| Name                | Status     | Requested By        | Deny Reason               |
-| ------------------- | ---------- | ------------------- | ------------------------- |
-| Pokemon Lovers Club | `APPROVED` | `alice@ualberta.ca` | —                         |
-| Chess Club          | `APPROVED` | `bob@ualberta.ca`   | —                         |
-| Anime Society       | `APPROVED` | `carol@ualberta.ca` | —                         |
-| Board Games Club    | `PENDING`  | `dave@ualberta.ca`  | —                         |
-| Hiking Club         | `DENIED`   | `eve@ualberta.ca`   | Insufficient member count |
+| Name                | Acronym | Status     | Requested By        | Deny Reason               | Logo |
+| ------------------- | ------- | ---------- | ------------------- | ------------------------- | ---- |
+| Pokemon Lovers Club | `PLC`   | `APPROVED` | `alice@ualberta.ca` | —                         | —    |
+| Chess Club          | `CC`    | `APPROVED` | `bob@ualberta.ca`   | —                         | —    |
+| Anime Society       | `AS`    | `APPROVED` | `carol@ualberta.ca` | —                         | —    |
+| Board Games Club    | `BGC`   | `PENDING`  | `dave@ualberta.ca`  | —                         | —    |
+| Hiking Club         | `HC`    | `DENIED`   | `eve@ualberta.ca`   | Insufficient member count | —    |
 
 ### Club Memberships
 
@@ -82,6 +82,16 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 | Pokemon Lovers Club | `https://discord.gg/pokemon-uofa` | `https://instagram.com/pokemonuofa`      |
 | Chess Club          | `https://discord.gg/chess-uofa`   | —                                        |
 | Anime Society       | `https://discord.gg/anime-uofa`   | `https://instagram.com/animesocietyuofa` |
+
+### Club Categories (Tags)
+
+Only `APPROVED` clubs have categories seeded.
+
+| Club                | Categories        |
+| ------------------- | ----------------- |
+| Pokemon Lovers Club | Gaming, Social    |
+| Chess Club          | Chess, Social     |
+| Anime Society       | Anime, Social     |
 
 ### SU Social Links
 

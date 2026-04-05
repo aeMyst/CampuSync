@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 032-club-tags
+      author: pg3
+      changes:
+        - createTable:
+            tableName: club_tags
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: club_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_club_tags_club
+                    references: clubs(id)
+              - column:
+                  name: tag_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_club_tags_tag
+                    references: tags(id)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: club_tags
+            columnNames: club_id, tag_id
+            constraintName: uq_club_tag

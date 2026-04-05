@@ -1,6 +1,8 @@
 package com.campusync.backend.features.user.api.controller;
 
 import com.campusync.backend.infrastructure.media.SeaweedFsClient;
+import com.campusync.backend.features.club.exceptions.ClubNotFoundException;
+import com.campusync.backend.features.club.persistence.ClubRepository;
 import com.campusync.backend.features.post.exceptions.PostPhotoNotFoundException;
 import com.campusync.backend.features.post.persistence.PostPhotoRepository;
 import com.campusync.backend.features.user.persistence.User;
@@ -24,15 +26,18 @@ public class MediaController {
 
     private final UserRepository userRepository;
     private final PostPhotoRepository postPhotoRepository;
+    private final ClubRepository clubRepository;
     private final SeaweedFsClient seaweedFsClient;
 
     public MediaController(
             UserRepository userRepository,
             PostPhotoRepository postPhotoRepository,
+            ClubRepository clubRepository,
             SeaweedFsClient seaweedFsClient
     ) {
         this.userRepository = userRepository;
         this.postPhotoRepository = postPhotoRepository;
+        this.clubRepository = clubRepository;
         this.seaweedFsClient = seaweedFsClient;
     }
 
@@ -64,6 +69,24 @@ public class MediaController {
                 .orElseThrow(() -> new PostPhotoNotFoundException(photoId));
 
         ResponseEntity<Resource> upstream = seaweedFsClient.get(photo.getStoragePath());
+        return ResponseEntity.status(upstream.getStatusCode())
+                .headers(upstream.getHeaders())
+                .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic())
+                .body(upstream.getBody());
+    }
+
+    @GetMapping("/clubs/{clubId}/logo")
+    @Operation(summary = "Serve a club logo image (public)", security = {})
+    public ResponseEntity<Resource> clubLogo(@PathVariable UUID clubId) {
+        var club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new ClubNotFoundException(clubId));
+
+        String logoPath = club.getLogoPath();
+        if (logoPath == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        ResponseEntity<Resource> upstream = seaweedFsClient.get(logoPath);
         return ResponseEntity.status(upstream.getStatusCode())
                 .headers(upstream.getHeaders())
                 .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic())

@@ -1,8 +1,10 @@
-import { Calendar, ChevronRight, Globe, LayoutDashboard, MapPin, Search, Settings, X, Users } from "lucide-react";
+import { Calendar, ChevronRight, Clock, Globe, LayoutDashboard, MapPin, Search, Settings, X, Users } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useRole } from "@/context/RoleContext";
+import { useAuth } from "@/context/AuthContext";
 import { getExecClubs, useUserMemberships } from "@/hooks/user/useUserMemberships";
+import { useClubs } from "@/hooks/club/useClubs";
 import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvents";
 import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
 import PostModal from "@/components/common/post/PostModal";
@@ -25,14 +27,23 @@ const Navbar: React.FC = () => {
 
   const location = useLocation();
   const { canBeExec, canBeSU } = useRole();
+  const { user } = useAuth();
   const { data: memberships } = useUserMemberships();
+  const { data: allPendingClubs = [] } = useClubs({ status: "PENDING" });
   const { data: globalEvents = [] } = useGlobalCalendarEvents();
 
-  const execClubs = memberships ? getExecClubs(memberships).map((m) => ({
-    id: m.clubId,
-    name: m.clubName,
-    role: m.role === "CLUB_PRESIDENT" ? "President" : "Executive",
-  })) : [];
+  const pendingClubs = allPendingClubs.filter(
+    (c) => c.requestedUserId === user?.userId,
+  );
+  const pendingClubIds = new Set(pendingClubs.map((c) => c.id));
+
+  const execClubs = memberships ? getExecClubs(memberships)
+    .filter((m) => !pendingClubIds.has(m.clubId))
+    .map((m) => ({
+      id: m.clubId,
+      name: m.clubName,
+      role: m.role === "CLUB_PRESIDENT" ? "President" : "Executive",
+    })) : [];
 
   const closeMenu = () => setIsMenuOpen(false);
 
@@ -219,8 +230,8 @@ const Navbar: React.FC = () => {
       {/* Divider */}
       <div className="mx-4 border-t border-white border-opacity-20" />
 
-      {/* Executive Member Section */}
-      {canBeExec && (
+      {/* Executive Member Section (includes pending club requests) */}
+      {(canBeExec || pendingClubs.length > 0) && (
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-white text-opacity-80 px-4 uppercase tracking-wide">
             Executive Member
@@ -239,6 +250,18 @@ const Navbar: React.FC = () => {
                   {club.role}
                 </div>
               </Link>
+            ))}
+            {pendingClubs.map((club) => (
+              <div
+                key={club.id}
+                className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 h-20 flex flex-col justify-between"
+              >
+                <div className="flex items-center gap-1.5 text-amber-700 text-sm font-medium truncate">
+                  <Clock size={13} className="shrink-0" />
+                  <span className="truncate">{club.name}</span>
+                </div>
+                <div className="text-amber-600 text-xs">Pending SU approval</div>
+              </div>
             ))}
           </div>
         </div>

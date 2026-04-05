@@ -6,6 +6,7 @@ import java.util.UUID;
 public record CreateClubResponseDto(
         UUID id,
         String name,
+        String acronym,
         ApprovalStatus status
 ) {
 }

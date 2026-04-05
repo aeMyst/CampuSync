@@ -62,6 +62,10 @@ public class CreateClubService {
                 ApprovalStatus.PENDING,
                 caller.getUserId()
         );
+        club.setAcronym(request.acronym());
+        club.setDiscordUrl(request.discordUrl());
+        club.setInstagramUrl(request.instagramUrl());
+        club.setExternalUrl(request.externalUrl());
         Club saved = clubRepository.save(club);
 
         // The requesting user is immediately granted the CLUB_PRESIDENT role
@@ -74,6 +78,6 @@ public class CreateClubService {
         );
         clubMembershipRepository.save(presidentMembership);
 
-        return new CreateClubResponseDto(saved.getId(), saved.getName(), saved.getStatus());
+        return new CreateClubResponseDto(saved.getId(), saved.getName(), saved.getAcronym(), saved.getStatus());
     }
 }

@@ -146,6 +146,7 @@ def seed(conn):
             post_photos,
             posts,
             tags,
+            club_tags,
             user_calendar_event,
             user_calendar,
             club_memberships,
@@ -240,6 +241,7 @@ def seed(conn):
         {
             "id": uuid.uuid4(),
             "name": "Pokemon Lovers Club",
+            "acronym": "PLC",
             "description": "A club for Pokemon fans to battle, trade, and discuss everything Pokemon.",
             "status": "APPROVED",
             "requested_by": "alice@ualberta.ca",
@@ -248,10 +250,13 @@ def seed(conn):
             "instagram_url": "https://instagram.com/pokemonuofa",
             "linkedin_url": None,
             "external_url": None,
+            "logo_url": None,
+            "logo_path": None,
         },
         {
             "id": uuid.uuid4(),
             "name": "Chess Club",
+            "acronym": "CC",
             "description": "Competitive and casual chess for all skill levels.",
             "status": "APPROVED",
             "requested_by": "bob@ualberta.ca",
@@ -260,10 +265,13 @@ def seed(conn):
             "instagram_url": None,
             "linkedin_url": None,
             "external_url": None,
+            "logo_url": None,
+            "logo_path": None,
         },
         {
             "id": uuid.uuid4(),
             "name": "Anime Society",
+            "acronym": "AS",
             "description": "Weekly screenings and discussions of Japanese animation.",
             "status": "APPROVED",
             "requested_by": "carol@ualberta.ca",
@@ -272,10 +280,13 @@ def seed(conn):
             "instagram_url": "https://instagram.com/animesocietyuofa",
             "linkedin_url": None,
             "external_url": None,
+            "logo_url": None,
+            "logo_path": None,
         },
         {
             "id": uuid.uuid4(),
             "name": "Board Games Club",
+            "acronym": "BGC",
             "description": "Board game nights every Friday.",
             "status": "PENDING",
             "requested_by": "dave@ualberta.ca",
@@ -284,10 +295,13 @@ def seed(conn):
             "instagram_url": None,
             "linkedin_url": None,
             "external_url": None,
+            "logo_url": None,
+            "logo_path": None,
         },
         {
             "id": uuid.uuid4(),
             "name": "Hiking Club",
+            "acronym": "HC",
             "description": "Weekend hikes around Edmonton and the Rockies.",
             "status": "DENIED",
             "requested_by": "eve@ualberta.ca",
@@ -296,18 +310,21 @@ def seed(conn):
             "instagram_url": None,
             "linkedin_url": None,
             "external_url": None,
+            "logo_url": None,
+            "logo_path": None,
         },
     ]
     for c in clubs_data:
         cur.execute(
             """
-            INSERT INTO clubs (id, name, description, student_union_id, status, requested_user_id, deny_reason,
-                               discord_url, instagram_url, linkedin_url, external_url)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO clubs (id, name, acronym, description, student_union_id, status, requested_user_id, deny_reason,
+                               discord_url, instagram_url, linkedin_url, external_url, logo_url, logo_path)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 str(c["id"]),
                 c["name"],
+                c["acronym"],
                 c["description"],
                 str(su_id),
                 c["status"],
@@ -317,6 +334,8 @@ def seed(conn):
                 c["instagram_url"],
                 c["linkedin_url"],
                 c["external_url"],
+                c["logo_url"],
+                c["logo_path"],
             ),
         )
     print(f"Inserted {len(clubs_data)} clubs.")
@@ -361,6 +380,27 @@ def seed(conn):
             (str(t["id"]), t["name"], t["slug"]),
         )
     print(f"Inserted {len(TAGS)} tags.")
+
+    # -----------------------------------------------------------------------
+    # Club Tags (categories for approved clubs) — must be after tags
+    # -----------------------------------------------------------------------
+    club_tags_data = [
+        # Pokemon Lovers Club
+        (club("Pokemon Lovers Club")["id"], tag("gaming")["id"]),
+        (club("Pokemon Lovers Club")["id"], tag("social")["id"]),
+        # Chess Club
+        (club("Chess Club")["id"], tag("chess")["id"]),
+        (club("Chess Club")["id"], tag("social")["id"]),
+        # Anime Society
+        (club("Anime Society")["id"], tag("anime")["id"]),
+        (club("Anime Society")["id"], tag("social")["id"]),
+    ]
+    for cid, tid in club_tags_data:
+        cur.execute(
+            "INSERT INTO club_tags (id, club_id, tag_id, created_at) VALUES (%s, %s, %s, %s)",
+            (str(uuid.uuid4()), str(cid), str(tid), days_ago(30)),
+        )
+    print(f"Inserted {len(club_tags_data)} club tags.")
 
     # -----------------------------------------------------------------------
     # Posts

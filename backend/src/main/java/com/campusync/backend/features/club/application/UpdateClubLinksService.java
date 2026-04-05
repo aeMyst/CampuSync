@@ -62,6 +62,7 @@ public class UpdateClubLinksService {
         return new ClubResponseDto(
                 saved.getId(),
                 saved.getName(),
+                saved.getAcronym(),
                 saved.getDescription(),
                 saved.getStudentUnionId(),
                 saved.getStatus(),
@@ -70,7 +71,8 @@ public class UpdateClubLinksService {
                 saved.getDiscordUrl(),
                 saved.getLinkedinUrl(),
                 saved.getInstagramUrl(),
-                saved.getExternalUrl()
+                saved.getExternalUrl(),
+                saved.getLogoUrl()
         );
     }
 
