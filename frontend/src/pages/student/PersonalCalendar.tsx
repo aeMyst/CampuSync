@@ -18,6 +18,7 @@ import {
   useDeleteSeries,
 } from "@/hooks/calendar/useCalendarMutations";
 import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
+import PostModal from "@/components/common/post/PostModal";
 import "@/fade.css";
 
 const COLOR_CLUB_EVENT = "#39FF14";
@@ -56,7 +57,11 @@ function toUpdateRequest(event: CalendarEvent): UpdateEventRequest {
   };
 }
 
-type EnrichedEvent = CalendarEvent & { isClubEvent?: boolean; ownerName?: string };
+type EnrichedEvent = CalendarEvent & {
+  isClubEvent?: boolean;
+  ownerName?: string;
+  postId?: string;
+};
 
 function PersonalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -68,6 +73,8 @@ function PersonalCalendar() {
   const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>([]);
   const [sideTab, setSideTab] = useState<"Events" | "Add" | "Upload">("Events");
   const [deleteTarget, setDeleteTarget] = useState<CalendarEvent | null>(null);
+  const [postModalId, setPostModalId] = useState<string | null>(null);
+  const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
 
   const addFormRef = useRef<HTMLDivElement>(null);
 
@@ -100,6 +107,7 @@ function PersonalCalendar() {
           color: COLOR_CLUB_EVENT,
           isClubEvent: true,
           ownerName: ge.ownerName,
+          postId: String(ge.postId),
         } satisfies EnrichedEvent;
       });
   }, [globalEvents, myClubIds]);
@@ -305,7 +313,7 @@ function PersonalCalendar() {
                 <div className="space-y-1 mb-2">
                   <h2 className="text-lg font-bold">{selectedCalendarEvent.title}</h2>
                   {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.ownerName && (
-                    <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white bg-[#39FF14]">
+                    <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white bg-green-500">
                       {selectedCalendarEvent.ownerName}
                     </span>
                   )}
@@ -320,7 +328,7 @@ function PersonalCalendar() {
                   </p>
                 )}
                 {selectedCalendarEvent.desc && (
-                  <p className="mt-2 text-sm">{selectedCalendarEvent.desc}</p>
+                  <p className="mt-2 text-sm line-clamp-3">{selectedCalendarEvent.desc}</p>
                 )}
                 {selectedCalendarEvent.seriesId && (
                   <p className="mt-1 text-xs text-university-accent">↻ Recurring event</p>
@@ -330,30 +338,45 @@ function PersonalCalendar() {
                     This is a club event — it cannot be edited or deleted here.
                   </p>
                 )}
-                <div className="mt-4 flex gap-2">
-                  <button
-                    onClick={() => setSelectedCalendarEvent(null)}
-                    className="px-3 py-1 bg-gray-100 text-black text-sm rounded cursor-pointer"
-                  >
-                    Close
-                  </button>
-                  {!selectedCalendarEvent.isClubEvent && (
-                    <>
-                      <button
-                        onClick={() => handleEditEvent(selectedCalendarEvent)}
-                        className="px-3 py-1 bg-university-accent text-white text-sm rounded cursor-pointer"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDeleteEvent(selectedCalendarEvent)}
-                        disabled={deleteEvent.isPending || deleteSeries.isPending}
-                        className="px-3 py-1 bg-red-400 text-white text-sm rounded cursor-pointer disabled:opacity-60"
-                      >
-                        Delete
-                      </button>
-                    </>
+                <div className="mt-4 flex flex-col gap-2">
+                  {/* See Post button — only for club events */}
+                  {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.postId && (
+                    <button
+                      onClick={() => {
+                        setPostModalId(selectedCalendarEvent.postId!);
+                        setPostModalOwnerName(selectedCalendarEvent.ownerName);
+                        setSelectedCalendarEvent(null);
+                      }}
+                      className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer hover:bg-university-accent/90"
+                    >
+                      See Post
+                    </button>
                   )}
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setSelectedCalendarEvent(null)}
+                      className="px-3 py-1 bg-gray-100 text-black text-sm rounded cursor-pointer"
+                    >
+                      Close
+                    </button>
+                    {!selectedCalendarEvent.isClubEvent && (
+                      <>
+                        <button
+                          onClick={() => handleEditEvent(selectedCalendarEvent)}
+                          className="px-3 py-1 bg-university-accent text-white text-sm rounded cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteEvent(selectedCalendarEvent)}
+                          disabled={deleteEvent.isPending || deleteSeries.isPending}
+                          className="px-3 py-1 bg-red-400 text-white text-sm rounded cursor-pointer disabled:opacity-60"
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -452,6 +475,16 @@ function PersonalCalendar() {
           {sideTab === "Upload" && <UploadSchedule />}
         </div>
       </div>
+
+      {/* Post modal */}
+      <PostModal
+        postId={postModalId}
+        ownerName={postModalOwnerName}
+        onClose={() => {
+          setPostModalId(null);
+          setPostModalOwnerName(undefined);
+        }}
+      />
     </div>
   );
 }
