@@ -4,6 +4,8 @@ import { Link, useLocation } from "react-router-dom";
 import { useRole } from "@/context/RoleContext";
 import { getExecClubs, useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvents";
+import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
+import PostModal from "@/components/common/post/PostModal";
 
 interface NavItem {
   label: string;
@@ -18,6 +20,9 @@ interface NavSection {
 
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [postModalId, setPostModalId] = useState<string | null>(null);
+  const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
+
   const location = useLocation();
   const { canBeExec, canBeSU } = useRole();
   const { data: memberships } = useUserMemberships();
@@ -42,7 +47,6 @@ const Navbar: React.FC = () => {
     return `${baseClass} ${activeClass}`;
   };
 
-  // Get the 3 closest upcoming events from global calendar
   const upcomingEvents = useMemo(() => {
     const now = new Date();
     return globalEvents
@@ -51,7 +55,6 @@ const Navbar: React.FC = () => {
       .slice(0, 3);
   }, [globalEvents]);
 
-  // Group events by relative date label
   const groupedEvents = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -158,30 +161,37 @@ const Navbar: React.FC = () => {
                 <h4 className="text-xs font-medium text-gray-400 uppercase tracking-wide">
                   {dateLabel}
                 </h4>
-                {events.map((event) => (
-                  <Link
-                    key={event.id}
-                    to="/student/global-calendar"
-                    onClick={closeMenu}
-                    className="block cursor-pointer transition-all duration-200 ease-out hover:opacity-90 hover:translate-x-1 hover:bg-gray-50 -mx-2 px-2 py-1 rounded-lg"
-                  >
-                    <div className="text-university-accent text-sm font-bold">
-                      {event.start.toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </div>
-                    <div className="text-gray-700 text-xs font-medium truncate">
-                      {event.title}
-                    </div>
-                    {event.ownerName && (
-                      <div className="text-gray-400 text-xs flex items-center gap-1">
-                        <span className="w-1 h-1 bg-gray-400 rounded-full" />
-                        <span>{event.ownerName}</span>
+                {events.map((event) => {
+                  const ge = event as GlobalCalendarEventExtended;
+                  return (
+                    <button
+                      key={event.id}
+                      type="button"
+                      onClick={() => {
+                        setPostModalId(String(ge.postId));
+                        setPostModalOwnerName(ge.ownerName);
+                        closeMenu();
+                      }}
+                      className="w-full text-left cursor-pointer transition-all duration-200 ease-out hover:opacity-90 hover:translate-x-1 hover:bg-gray-50 -mx-2 px-2 py-1 rounded-lg"
+                    >
+                      <div className="text-university-accent text-sm font-bold">
+                        {event.start.toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </div>
-                    )}
-                  </Link>
-                ))}
+                      <div className="text-gray-700 text-xs font-medium truncate">
+                        {event.title}
+                      </div>
+                      {ge.ownerName && (
+                        <div className="text-gray-400 text-xs flex items-center gap-1">
+                          <span className="w-1 h-1 bg-gray-400 rounded-full" />
+                          <span>{ge.ownerName}</span>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             ))}
           </div>
@@ -304,6 +314,15 @@ const Navbar: React.FC = () => {
       >
         {navContent}
       </nav>
+
+      <PostModal
+        postId={postModalId}
+        ownerName={postModalOwnerName}
+        onClose={() => {
+          setPostModalId(null);
+          setPostModalOwnerName(undefined);
+        }}
+      />
     </>
   );
 };

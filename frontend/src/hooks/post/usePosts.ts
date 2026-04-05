@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { getPosts } from "@/api/post/postApi"
+import { getPosts, getPostById } from "@/api/post/postApi"
 import { PostOwnerType, PostStatus } from "@/types/post"
 
 export function useClubPosts(clubId: string, params?: { status?: PostStatus }) {
@@ -16,4 +16,13 @@ export function useSuPosts(suId: string, params?: { status?: PostStatus }) {
     queryFn: () => getPosts({ ownerType: PostOwnerType.SU, ownerId: suId, ...params }),
     enabled: !!suId,
   })
+}
+
+export function usePost(postId: string | null) {
+  return useQuery({
+    queryKey: ["post", postId],
+    queryFn: () => getPostById(postId!),
+    enabled: !!postId,
+    staleTime: 1000 * 60 * 2,
+  });
 }

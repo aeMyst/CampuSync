@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { X } from "lucide-react";
 import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
@@ -11,6 +12,7 @@ import { useCreateEvent } from "@/hooks/calendar/useCalendarMutations";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
 import type { CreateEventRequest } from "@/types/calendar";
+import PostModal from "@/components/common/post/PostModal";
 import "@/fade.css";
 
 type GlobalEvent = GlobalCalendarEventExtended & {
@@ -29,11 +31,7 @@ function isAlreadyInPersonal(
   personalEvents: CalendarEvent[],
   myClubIds: Set<string>,
 ): boolean {
-  // Club events always appear in personal calendar automatically
-  if (myClubIds.has(event.ownerId)) {
-    return true;
-  }
-  // Check if manually added by matching title and start time
+  if (myClubIds.has(event.ownerId)) return true;
   return personalEvents.some(
     (p) =>
       p.title === event.title &&
@@ -47,6 +45,8 @@ function GlobalCalendar() {
   const [selectedEvent, setSelectedEvent] = useState<GlobalEvent | null>(null);
   const [conflictEvent, setConflictEvent] = useState<GlobalEvent | null>(null);
   const [confirmEvent, setConfirmEvent] = useState<GlobalEvent | null>(null);
+  const [postModalId, setPostModalId] = useState<string | null>(null);
+  const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
 
   const { data: globalEvents = [], isLoading, isError } = useGlobalCalendarEvents();
   const { data: personalEvents = [] } = useCalendarEvents();
@@ -108,6 +108,12 @@ function GlobalCalendar() {
     setConfirmEvent(null);
   };
 
+  const handleSeePost = (event: GlobalEvent) => {
+    setSelectedEvent(null);
+    setPostModalId(String(event.postId));
+    setPostModalOwnerName(event.ownerName);
+  };
+
   return (
     <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
@@ -136,13 +142,22 @@ function GlobalCalendar() {
       {selectedEvent && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
-            <div className="space-y-1 mb-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-1">
                 <h2 className="text-lg font-bold">{selectedEvent.title}</h2>
                 <span
-                    className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white"
-                    style={{ backgroundColor: selectedEvent.color ?? "#EF6F6C" }}>
-                    {selectedEvent.ownerName}
+                  className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white"
+                  style={{ backgroundColor: selectedEvent.color ?? "#EF6F6C" }}
+                >
+                  {selectedEvent.ownerName}
                 </span>
+              </div>
+              <button
+                onClick={() => setSelectedEvent(null)}
+                className="p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
+              >
+                <X size={16} className="text-gray-500" />
+              </button>
             </div>
             <p className="text-sm text-gray-600">
               {selectedEvent.start.toLocaleString()} – {selectedEvent.end.toLocaleString()}
@@ -152,28 +167,30 @@ function GlobalCalendar() {
               <span>{selectedEvent.rawLocation ?? "Unknown"}</span>
             </p>
             {selectedEvent.content && (
-              <p className="text-sm text-gray-500">{selectedEvent.content}</p>
+              <p className="text-sm text-gray-500 line-clamp-3">{selectedEvent.content}</p>
             )}
-            <div className="flex gap-2 pt-1">
+            <div className="flex flex-col gap-2 pt-1">
               <button
-                onClick={() => setSelectedEvent(null)}
-                className="flex-1 py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
+                onClick={() => handleSeePost(selectedEvent)}
+                className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer hover:bg-university-accent/90"
               >
-                Close
+                See Post
               </button>
-              {isAlreadyInPersonal(selectedEvent, personalEvents, myClubIds) ? (
-                <div className="flex-1 py-2 bg-gray-100 text-gray-400 text-sm rounded-lg text-center">
-                  ✓ Already in your calendar
-                </div>
-              ) : (
-                <button
-                  onClick={() => handleAddToCalendar(selectedEvent)}
-                  disabled={createEvent.isPending}
-                  className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
-                >
-                  Add to My Calendar
-                </button>
-              )}
+              <div className="flex gap-2">
+                {isAlreadyInPersonal(selectedEvent, personalEvents, myClubIds) ? (
+                  <div className="flex-1 py-2 bg-gray-100 text-gray-400 text-sm rounded-lg text-center">
+                    ✓ Already in calendar
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => handleAddToCalendar(selectedEvent)}
+                    disabled={createEvent.isPending}
+                    className="flex-1 py-2 bg-gray-800 text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
+                  >
+                    Add to Calendar
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -183,18 +200,20 @@ function GlobalCalendar() {
       {conflictEvent && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
-            <h2 className="text-lg font-bold text-red-500">⚠ Scheduling Conflict</h2>
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="text-lg font-bold text-red-500">⚠ Scheduling Conflict</h2>
+              <button
+                onClick={() => setConflictEvent(null)}
+                className="p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
+              >
+                <X size={16} className="text-gray-500" />
+              </button>
+            </div>
             <p className="text-sm text-gray-600">
               <span className="font-medium">{conflictEvent.title}</span> overlaps
               with an existing event on your calendar.
             </p>
             <div className="flex gap-2">
-              <button
-                onClick={() => setConflictEvent(null)}
-                className="flex-1 py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
-              >
-                Cancel
-              </button>
               <button
                 onClick={() => commitAddToCalendar(conflictEvent)}
                 disabled={createEvent.isPending}
@@ -211,7 +230,15 @@ function GlobalCalendar() {
       {confirmEvent && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
-            <h2 className="text-lg font-bold">Add to My Calendar?</h2>
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="text-lg font-bold">Add to My Calendar?</h2>
+              <button
+                onClick={() => setConfirmEvent(null)}
+                className="p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
+              >
+                <X size={16} className="text-gray-500" />
+              </button>
+            </div>
             <p className="text-sm text-gray-600">
               Add <span className="font-medium">{confirmEvent.title}</span> to
               your personal calendar?
@@ -242,12 +269,6 @@ function GlobalCalendar() {
               <span>{confirmEvent.rawLocation ?? "Unknown"}</span>
             </p>
             <div className="flex gap-2">
-              <button
-                onClick={() => setConfirmEvent(null)}
-                className="flex-1 py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
-              >
-                Cancel
-              </button>
               <button
                 onClick={() => commitAddToCalendar(confirmEvent)}
                 disabled={createEvent.isPending}
@@ -335,6 +356,15 @@ function GlobalCalendar() {
           </div>
         </div>
       </div>
+
+      <PostModal
+        postId={postModalId}
+        ownerName={postModalOwnerName}
+        onClose={() => {
+          setPostModalId(null);
+          setPostModalOwnerName(undefined);
+        }}
+      />
     </div>
   );
 }
