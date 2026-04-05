@@ -112,7 +112,7 @@ export async function getClubTags(clubId: string): Promise<PostTagsResponse> {
   return data;
 }
 
-export async function getClubById(clubId: string): Promise<ClubResponseDto> {
-  const { data } = await api.get<ClubResponseDto>(`/clubs/${clubId}`);
+export async function getClubById(clubId: string): Promise<Club> {
+  const { data } = await api.get<Club>(`/clubs/${clubId}`);
   return data;
 }
