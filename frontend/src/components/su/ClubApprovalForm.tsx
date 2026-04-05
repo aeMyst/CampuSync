@@ -123,7 +123,7 @@ export default function ClubApprovalForm({
             <Button
               type="button"
               variant="outline"
-              className="border-red-500 text-red-500 hover:bg-red-500/10 hover:text-red-500"
+              className="bg-red-100 text-red-700 border-red-300 hover:bg-red-100 hover:text-red-700"
               onClick={() => setIsDeclineConfirmOpen(true)}
             >
               Reject
