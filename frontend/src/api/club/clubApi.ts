@@ -17,6 +17,7 @@ import type {
   UpdateClubMemberRoleRequest,
   UpdateClubMemberRoleResponse,
 } from "@/types/club";
+import type { PostTagsResponse } from "@/types/tags";
 
 export async function getClubs(params?: {
   studentUnionId?: string;
@@ -92,5 +93,21 @@ export async function updateClubMemberRole(
 
 export async function getClubMembers(id: string): Promise<ClubMemberResponse[]> {
   const { data } = await api.get<ClubMemberResponse[]>(`/clubs/${id}/allmembers`);
+  return data;
+}
+
+export async function uploadClubLogo(clubId: string, file: File): Promise<void> {
+  const formData = new FormData();
+  formData.append("file", file);
+  await api.post(`/clubs/${clubId}/logo`, formData);
+}
+
+export async function addClubTags(clubId: string, slugs: string[]): Promise<PostTagsResponse> {
+  const { data } = await api.post<PostTagsResponse>(`/clubs/${clubId}/tags`, { slugs });
+  return data;
+}
+
+export async function getClubTags(clubId: string): Promise<PostTagsResponse> {
+  const { data } = await api.get<PostTagsResponse>(`/clubs/${clubId}/tags`);
   return data;
 }

@@ -26,6 +26,7 @@ import com.campusync.backend.features.club.application.RemoveClubMemberService;
 import com.campusync.backend.features.club.application.TransferPresidentService;
 import com.campusync.backend.features.club.application.UpdateClubLinksService;
 import com.campusync.backend.features.club.application.UpdateClubMemberRoleService;
+import com.campusync.backend.features.club.application.UploadClubLogoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -43,6 +44,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/clubs")
@@ -58,6 +60,7 @@ public class ClubController {
     private final RemoveClubMemberService removeClubMemberService;
     private final UpdateClubLinksService updateClubLinksService;
     private final UpdateClubMemberRoleService updateClubMemberRoleService;
+    private final UploadClubLogoService uploadClubLogoService;
 
     public ClubController(
             CreateClubService createClubService,
@@ -69,7 +72,8 @@ public class ClubController {
             AddClubMemberService addClubMemberService,
             RemoveClubMemberService removeClubMemberService,
             UpdateClubLinksService updateClubLinksService,
-            UpdateClubMemberRoleService updateClubMemberRoleService
+            UpdateClubMemberRoleService updateClubMemberRoleService,
+            UploadClubLogoService uploadClubLogoService
     ) {
         this.createClubService = createClubService;
         this.approveClubService = approveClubService;
@@ -81,6 +85,7 @@ public class ClubController {
         this.removeClubMemberService = removeClubMemberService;
         this.updateClubLinksService = updateClubLinksService;
         this.updateClubMemberRoleService = updateClubMemberRoleService;
+        this.uploadClubLogoService = uploadClubLogoService;
     }
 
     @PostMapping
@@ -185,5 +190,15 @@ public class ClubController {
             Principal principal
     ) {
         return ResponseEntity.ok(updateClubLinksService.updateLinks(id, principal.getName(), request));
+    }
+
+    @PostMapping("/{id}/logo")
+    @Operation(summary = "Upload or replace the club logo", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<Void> uploadLogo(
+            @PathVariable UUID id,
+            @RequestParam("file") MultipartFile file
+    ) {
+        uploadClubLogoService.upload(id, file);
+        return ResponseEntity.noContent().build();
     }
 }
