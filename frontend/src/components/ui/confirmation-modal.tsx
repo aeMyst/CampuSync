@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { X } from "lucide-react";
 
 interface ConfirmationModalProps {
   open: boolean;
@@ -32,7 +33,7 @@ export default function ConfirmationModal({
   const cancelClass =
     variant === "danger"
       ? "border-gray-300 text-gray-700 hover:bg-gray-100"
-      : "border-university-accent text-university-accent";
+      : "bg-university-accent text-white border-university-accent hover:bg-university-accent/90";
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
@@ -41,7 +42,17 @@ export default function ConfirmationModal({
         onClick={(event) => event.stopPropagation()}
       >
         <CardHeader>
-          <CardTitle className={`text-xl ${titleClass}`}>{title}</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className={`text-xl ${titleClass}`}>{title}</CardTitle>
+            <button
+              type="button"
+              className="rounded-sm text-gray-400 hover:text-gray-600"
+              onClick={onCancel}
+              aria-label="Close"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-gray-700">{message}</p>

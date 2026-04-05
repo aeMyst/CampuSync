@@ -14,6 +14,8 @@ import type {
   TransferPresidentRequest,
   TransferPresidentResponse,
   UpdateClubLinksRequest,
+  UpdateClubMemberRoleRequest,
+  UpdateClubMemberRoleResponse,
 } from "@/types/club";
 
 export async function getClubs(params?: {
@@ -76,6 +78,15 @@ export async function updateClubLinks(
   body: UpdateClubLinksRequest,
 ): Promise<Club> {
   const { data } = await api.patch<Club>(`/clubs/${id}/links`, body);
+  return data;
+}
+
+export async function updateClubMemberRole(
+  clubId: string,
+  userId: string,
+  body: UpdateClubMemberRoleRequest,
+): Promise<UpdateClubMemberRoleResponse> {
+  const { data } = await api.patch<UpdateClubMemberRoleResponse>(`/clubs/${clubId}/members/${userId}`, body);
   return data;
 }
 
