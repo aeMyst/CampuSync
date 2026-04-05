@@ -161,13 +161,13 @@ function Explore() {
   }, [allClubs, search, sortBy]);
 
   return (
+    <>
     <div className="p-6 max-w-6xl">
+
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-gray-900">Explore</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Discover clubs and events happening across campus
-        </p>
+        <p className="text-sm text-gray-500 mt-1">Discover clubs and events happening across campus</p>
         <div className="flex gap-2 mt-4">
           <input
             type="text"
@@ -181,7 +181,70 @@ function Explore() {
           </button>
         </div>
       </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-xl w-fit">
+        {(["clubs", "events"] as const).map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`px-5 py-1.5 rounded-lg text-sm font-medium transition-all capitalize ${
+              activeTab === tab
+                ? "bg-white text-university-accent border border-gray-200 shadow-sm"
+                : "text-gray-500"
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === "clubs" && (
+        <>
+          {/* Categories */}
+          <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">
+            Browse by category
+          </p>
+          <div className="grid grid-cols-4 gap-2 mb-6 sm:grid-cols-8">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategoryId(cat.id)}
+                className={`p-3 rounded-xl border text-left transition-all ${
+                  selectedCategoryId === cat.id
+                    ? "bg-university-accent border-university-accent text-white"
+                    : "bg-white border-gray-200 hover:border-university-accent"
+                }`}
+              >
+                <div className={`text-xs font-medium truncate ${selectedCategoryId === cat.id ? "text-white" : "text-gray-800"}`}>
+                  {cat.label}
+                </div>
+                <div className={`text-xs mt-0.5 ${selectedCategoryId === cat.id ? "text-white/70" : "text-gray-400"}`}>
+                  {cat.id === "all" ? `${allClubs.length} clubs` : "0 clubs"}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Active filters */}
+          {(selectedCategoryId !== "all" || search) && (
+            <div className="flex gap-2 flex-wrap mb-4">
+              {selectedCategoryId !== "all" && (
+                <span className="flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-university-accent/10 text-university-accent border border-university-accent/20">
+                  {CATEGORIES.find((c) => c.id === selectedCategoryId)?.label}
+                  <button onClick={() => setSelectedCategoryId("all")} className="hover:opacity-70 text-sm leading-none">×</button>
+                </span>
+              )}
+              {search && (
+                <span className="flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-university-accent/10 text-university-accent border border-university-accent/20">
+                  "{search}"
+                  <button onClick={() => setSearch("")} className="hover:opacity-70 text-sm leading-none">×</button>
+                </span>
+              )}
+            </div>
+          )}
     </div>
+    </>
   );
 }
 
