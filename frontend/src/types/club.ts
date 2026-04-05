@@ -103,6 +103,16 @@ export interface RemoveClubMemberResponse {
   userId: string;
 }
 
+// GET /clubs/{id}/allmembers — matches ClubMemberResponseDto
+export interface ClubMemberResponse {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  avatarUrl: string | null;
+  role: Exclude<ClubMembershipRole, "FOLLOWING">;
+}
+
 // PATCH /clubs/{id}/links body
 export interface UpdateClubLinksRequest {
   discordUrl?: string;
