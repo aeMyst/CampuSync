@@ -7,6 +7,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { Executive } from "@/types/user"
 import { ChevronDown, X } from "lucide-react"
 import { useAuth } from "@/context/AuthContext"
@@ -46,7 +47,15 @@ export function ExecutiveCard({
   const actionButtonClassName = "h-10 rounded-xl px-4 text-sm shadow-none"
   const { user } = useAuth()
   const isSelf = user?.userId === executive.id
-  const isLockedDropdown = isSelf || (executive.role === "CLUB_PRESIDENT" && currentUserRole !== "CLUB_PRESIDENT")
+  const isPresidentCard = executive.role === "CLUB_PRESIDENT"
+  const callerIsExec = currentUserRole === "CLUB_EXEC"
+  const isLockedDropdown = isSelf || (isPresidentCard && currentUserRole !== "CLUB_PRESIDENT")
+
+  const dropdownTooltip = isSelf
+    ? "You cannot change your own role"
+    : isPresidentCard && callerIsExec
+      ? "Only a president can change another president's role"
+      : null
   const initials = executive.name
     .split(" ")
     .map((n) => n[0])
@@ -105,26 +114,44 @@ export function ExecutiveCard({
 
         {isEditMode ? (
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild disabled={isLockedDropdown}>
-                <Button className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className} ${isLockedDropdown ? "opacity-50 cursor-not-allowed" : ""}`}>
-                  <span className="truncate">{activePosition.label}</span>
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {currentUserRole === "CLUB_PRESIDENT" && (
-                  <DropdownMenuItem onClick={() => onPositionChange?.("President")}>
-                    President
+            {isLockedDropdown && dropdownTooltip ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex">
+                    <Button
+                      className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className} opacity-50 cursor-not-allowed pointer-events-none`}
+                      tabIndex={-1}
+                      aria-disabled
+                    >
+                      <span className="truncate">{activePosition.label}</span>
+                      <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{dropdownTooltip}</TooltipContent>
+              </Tooltip>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className}`}>
+                    <span className="truncate">{activePosition.label}</span>
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {currentUserRole === "CLUB_PRESIDENT" && (
+                    <DropdownMenuItem onClick={() => onPositionChange?.("President")}>
+                      President
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={() => onPositionChange?.("Executive Member")}>
+                    Executive Member
                   </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={() => onPositionChange?.("Executive Member")}>
-                  Executive Member
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
 
-            {executive.role !== "CLUB_PRESIDENT" && (
+            {!isPresidentCard && (
               <Button variant="ghost" className="h-10 w-10 rounded-xl p-0 text-gray-400 hover:bg-university-accent/5 hover:text-university-accent" onClick={onRemove}>
                 <X className="w-4 h-4" />
               </Button>
