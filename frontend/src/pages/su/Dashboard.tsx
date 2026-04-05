@@ -24,6 +24,7 @@ import {
 } from "@/types/su";
 
 import { getMemberships } from "@/api/user/userApi";
+import { getClubTags } from "@/api/club/clubApi";
 
 type DashboardTab = "club-approvals" | "announcements";
 
@@ -50,32 +51,6 @@ export default function Dashboard() {
 
   // fetching current user id for permissions
   const [suId, setSuId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const memberships = await getMemberships();
-        const suMembership = memberships.suMemberships[0];
-        if (!suMembership) return;
-
-        setSuId(suMembership.suId);
-
-        const [clubData, summaryData, announcementData] = await Promise.all([
-          fetchClubApprovals(),
-          fetchClubSummary(),
-          fetchAnnouncementBuckets(suMembership.suId),
-        ]);
-
-        setClubs(clubData);
-        setClubSummary(summaryData);
-        setAnnouncements(announcementData);
-      } catch (err) {
-        console.error("Failed to load dashboard data", err);
-      }
-    };
-
-    void load();
-  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -181,7 +156,14 @@ export default function Dashboard() {
               summary={clubSummary}
               activeFilter={clubFilter}
               onFilterChange={setClubFilter}
-              onOpenClub={setSelectedClub}
+              onOpenClub={async (club) => {
+              try {
+                const { tags } = await getClubTags(club.id);
+                setSelectedClub({ ...club, categories: tags.map((t) => t.name) });
+              } catch {
+                setSelectedClub(club);
+              }
+            }}
             />
           ) : (
             <AnnouncementPreview
