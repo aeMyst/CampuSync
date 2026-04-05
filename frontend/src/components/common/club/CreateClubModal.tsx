@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Upload, Users, AlertCircle } from "lucide-react";
+import { Upload, Users, AlertCircle, Loader2, CheckCircle2 } from "lucide-react";
 import { useCreateClub, useUploadClubLogo, useAddClubTags } from "@/hooks/club/useClubMutations";
 import { useClubs } from "@/hooks/club/useClubs";
 
@@ -32,6 +32,7 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
   const [isPresident, setIsPresident] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const createClub = useCreateClub();
@@ -83,8 +84,10 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
     }
 
     setIsSubmitting(true);
+    const minDelay = new Promise<void>((res) => setTimeout(res, 1200));
     try {
-      const created = await createClub.mutateAsync({
+      const [created] = await Promise.all([
+        createClub.mutateAsync({
         name: name.trim(),
         acronym: acronym.trim() || undefined,
         description: description.trim(),
@@ -92,7 +95,9 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
         discordUrl: discord.trim() || undefined,
         instagramUrl: instagram.trim() || undefined,
         externalUrl: externalUrl.trim() || undefined,
-      });
+      }),
+        minDelay,
+      ]);
 
       if (logoFile) {
         await uploadLogo.mutateAsync({ clubId: created.id, file: logoFile });
@@ -103,8 +108,7 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
         await addTags.mutateAsync({ clubId: created.id, slugs });
       }
 
-      onOpenChange(false);
-      resetForm();
+      setShowSuccess(true);
     } catch (err) {
       console.error("Create club failed:", err);
       setErrors({ submit: "Something went wrong. Please try again." });
@@ -112,6 +116,12 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSuccessClose = () => {
+    setShowSuccess(false);
+    onOpenChange(false);
+    resetForm();
   };
 
   const err = (key: keyof Errors) =>
@@ -128,7 +138,17 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-5 mt-2">
+        <div className="relative flex flex-col gap-5 mt-2">
+
+          {/* Submitting overlay */}
+          {isSubmitting && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl">
+              <Loader2 size={44} className="animate-spin text-[var(--color-coral)]" />
+              <p className="text-sm font-semibold text-[var(--color-coral)]">Registering your club…</p>
+            </div>
+          )}
+
+          <div className={`flex flex-col gap-5 transition-opacity duration-200 ${isSubmitting ? "opacity-30 pointer-events-none select-none" : ""}`}>
           {/* Name + Acronym */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
@@ -229,7 +249,24 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
               {isSubmitting ? "Registering..." : "Register"}
             </Button>
           </div>
+          </div>
         </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Success confirmation modal */}
+    <Dialog open={showSuccess} onOpenChange={handleSuccessClose}>
+      <DialogContent className="max-w-sm p-6 text-center">
+        <div className="flex flex-col items-center gap-3 py-2">
+          <CheckCircle2 size={52} className="text-[var(--color-coral)]" />
+          <DialogTitle className="text-lg font-bold text-gray-800">Request Sent!</DialogTitle>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Your club registration request has been submitted. An admin will review it shortly.
+          </p>
+        </div>
+        <Button onClick={handleSuccessClose} className="mt-4 w-full bg-[var(--color-coral)] text-white hover:bg-[var(--color-coral)]/90">
+          Got it
+        </Button>
       </DialogContent>
     </Dialog>
 
