@@ -1,4 +1,5 @@
 import { useState, useRef, useMemo } from "react";
+import { X } from "lucide-react";
 import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
@@ -18,6 +19,7 @@ import {
   useDeleteSeries,
 } from "@/hooks/calendar/useCalendarMutations";
 import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
+import PostModal from "@/components/common/post/PostModal";
 import "@/fade.css";
 
 const COLOR_CLUB_EVENT = "#39FF14";
@@ -56,7 +58,11 @@ function toUpdateRequest(event: CalendarEvent): UpdateEventRequest {
   };
 }
 
-type EnrichedEvent = CalendarEvent & { isClubEvent?: boolean; ownerName?: string };
+type EnrichedEvent = CalendarEvent & {
+  isClubEvent?: boolean;
+  ownerName?: string;
+  postId?: string;
+};
 
 function PersonalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -68,6 +74,8 @@ function PersonalCalendar() {
   const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>([]);
   const [sideTab, setSideTab] = useState<"Events" | "Add" | "Upload">("Events");
   const [deleteTarget, setDeleteTarget] = useState<CalendarEvent | null>(null);
+  const [postModalId, setPostModalId] = useState<string | null>(null);
+  const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
 
   const addFormRef = useRef<HTMLDivElement>(null);
 
@@ -100,6 +108,7 @@ function PersonalCalendar() {
           color: COLOR_CLUB_EVENT,
           isClubEvent: true,
           ownerName: ge.ownerName,
+          postId: String(ge.postId),
         } satisfies EnrichedEvent;
       });
   }, [globalEvents, myClubIds]);
@@ -210,7 +219,15 @@ function PersonalCalendar() {
       {pendingEvent && overlappingEvents.length > 0 && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
-            <h2 className="text-lg font-bold text-red-500">⚠ Scheduling Conflict</h2>
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="text-lg font-bold text-red-500">⚠ Scheduling Conflict</h2>
+              <button
+                onClick={() => { setPendingEvent(null); setOverlappingEvents([]); }}
+                className="p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
+              >
+                <X size={16} className="text-gray-500" />
+              </button>
+            </div>
             <p className="text-sm text-gray-600">
               <span className="font-medium">{pendingEvent.title}</span> overlaps with:
             </p>
@@ -235,12 +252,6 @@ function PersonalCalendar() {
             </p>
             <div className="flex gap-2">
               <button
-                onClick={() => { setPendingEvent(null); setOverlappingEvents([]); }}
-                className="flex-1 py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
-              >
-                Go Back
-              </button>
-              <button
                 onClick={() => commitEvent(pendingEvent)}
                 className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg cursor-pointer"
               >
@@ -255,7 +266,15 @@ function PersonalCalendar() {
       {deleteTarget && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
-            <h2 className="text-lg font-bold text-gray-800">Delete Recurring Event</h2>
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="text-lg font-bold text-gray-800">Delete Recurring Event</h2>
+              <button
+                onClick={() => setDeleteTarget(null)}
+                className="p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
+              >
+                <X size={16} className="text-gray-500" />
+              </button>
+            </div>
             <p className="text-sm text-gray-600">
               <span className="font-medium">{deleteTarget.title}</span> is part of a
               recurring series. What would you like to delete?
@@ -274,12 +293,6 @@ function PersonalCalendar() {
                 className="w-full py-2 bg-red-400 text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
               >
                 Delete All Events in Series
-              </button>
-              <button
-                onClick={() => setDeleteTarget(null)}
-                className="w-full py-2 bg-gray-100 text-sm rounded-lg cursor-pointer"
-              >
-                Cancel
               </button>
             </div>
           </div>
@@ -302,13 +315,21 @@ function PersonalCalendar() {
           {selectedCalendarEvent && (
             <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
               <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg">
-                <div className="space-y-1 mb-2">
-                  <h2 className="text-lg font-bold">{selectedCalendarEvent.title}</h2>
-                  {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.ownerName && (
-                    <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white bg-[#39FF14]">
-                      {selectedCalendarEvent.ownerName}
-                    </span>
-                  )}
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="space-y-1">
+                    <h2 className="text-lg font-bold">{selectedCalendarEvent.title}</h2>
+                    {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.ownerName && (
+                      <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white bg-green-500">
+                        {selectedCalendarEvent.ownerName}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => setSelectedCalendarEvent(null)}
+                    className="p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
+                  >
+                    <X size={16} className="text-gray-500" />
+                  </button>
                 </div>
                 <p className="text-sm text-gray-600">
                   {selectedCalendarEvent.start.toLocaleString()} -{" "}
@@ -320,7 +341,7 @@ function PersonalCalendar() {
                   </p>
                 )}
                 {selectedCalendarEvent.desc && (
-                  <p className="mt-2 text-sm">{selectedCalendarEvent.desc}</p>
+                  <p className="mt-2 text-sm line-clamp-3">{selectedCalendarEvent.desc}</p>
                 )}
                 {selectedCalendarEvent.seriesId && (
                   <p className="mt-1 text-xs text-university-accent">↻ Recurring event</p>
@@ -330,29 +351,35 @@ function PersonalCalendar() {
                     This is a club event — it cannot be edited or deleted here.
                   </p>
                 )}
-                <div className="mt-4 flex gap-2">
-                  <button
-                    onClick={() => setSelectedCalendarEvent(null)}
-                    className="px-3 py-1 bg-gray-100 text-black text-sm rounded cursor-pointer"
-                  >
-                    Close
-                  </button>
+                <div className="mt-4 flex flex-col gap-2">
+                  {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.postId && (
+                    <button
+                      onClick={() => {
+                        setPostModalId(selectedCalendarEvent.postId!);
+                        setPostModalOwnerName(selectedCalendarEvent.ownerName);
+                        setSelectedCalendarEvent(null);
+                      }}
+                      className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer hover:bg-university-accent/90"
+                    >
+                      See Post
+                    </button>
+                  )}
                   {!selectedCalendarEvent.isClubEvent && (
-                    <>
+                    <div className="flex gap-2">
                       <button
                         onClick={() => handleEditEvent(selectedCalendarEvent)}
-                        className="px-3 py-1 bg-university-accent text-white text-sm rounded cursor-pointer"
+                        className="flex-1 px-3 py-1 bg-university-accent text-white text-sm rounded cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDeleteEvent(selectedCalendarEvent)}
                         disabled={deleteEvent.isPending || deleteSeries.isPending}
-                        className="px-3 py-1 bg-red-400 text-white text-sm rounded cursor-pointer disabled:opacity-60"
+                        className="flex-1 px-3 py-1 bg-red-400 text-white text-sm rounded cursor-pointer disabled:opacity-60"
                       >
                         Delete
                       </button>
-                    </>
+                    </div>
                   )}
                 </div>
               </div>
@@ -452,6 +479,15 @@ function PersonalCalendar() {
           {sideTab === "Upload" && <UploadSchedule />}
         </div>
       </div>
+
+      <PostModal
+        postId={postModalId}
+        ownerName={postModalOwnerName}
+        onClose={() => {
+          setPostModalId(null);
+          setPostModalOwnerName(undefined);
+        }}
+      />
     </div>
   );
 }

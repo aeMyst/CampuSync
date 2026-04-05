@@ -11,7 +11,6 @@ import { PostStatus } from "@/types/post";
 import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { ExecutiveCardList } from "@/components/exec/ExecutiveCardList";
 import ClubDashboard from "@/components/exec/ClubDashboard";
-
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
@@ -58,10 +57,8 @@ function ClubProfile() {
     const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
     const [postStatusFilter, setPostStatusFilter] = useState<PostStatus | undefined>(undefined);
 
-    // Get role from shared context (set via TopNav role badge)
     const { isExecMode } = useRole();
 
-    // Check that the current user is an exec or president of this specific club
     const isExecOfThisClub =
         memberships?.clubMemberships.some(
             (m) =>
@@ -71,12 +68,10 @@ function ClubProfile() {
 
     const showExecView = isExecMode && isExecOfThisClub;
 
-    // When exec mode is confirmed (after memberships load), jump to the Dashboard tab
     useEffect(() => {
         if (showExecView) {
             setActiveTab("Dashboard");
         } else {
-            // Reset status filter when leaving exec mode
             setPostStatusFilter(undefined);
         }
     }, [showExecView]);
@@ -93,15 +88,9 @@ function ClubProfile() {
     });
 
     const getInitials = (name: string) => {
-        return name
-            .split(" ")
-            .map((word) => word[0])
-            .join("")
-            .toUpperCase()
-            .slice(0, 2);
+        return name.split(" ").map((word) => word[0]).join("").toUpperCase().slice(0, 2);
     };
 
-    // helper function to get the domain of a URL so that URLs are not too long
     const getDomain = (url: string | null | undefined) => {
         if (!url) return null;
         try {
@@ -140,39 +129,24 @@ function ClubProfile() {
                 {/* Profile Picture + Club Name + Follow Button Row */}
                 <div className="flex items-center -mt-12 sm:-mt-14 md:-mt-16 px-4 sm:px-6 md:px-8">
                     {profileImage ? (
-                        <img
-                            src={profileImage}
-                            alt={clubName}
-                            className="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded-full border-4 border-white object-cover shadow-md"
-                        />
+                        <img src={profileImage} alt={clubName} className="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded-full border-4 border-white object-cover shadow-md" />
                     ) : (
                         <div className="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded-full border-4 border-white bg-university-accent flex items-center justify-center text-white text-2xl md:text-4xl font-semibold shadow-md">
                             {getInitials(clubName)}
                         </div>
                     )}
 
-                    {/* Club Name + Follow Button + Edit Button */}
                     <div className="flex flex-1 items-center justify-between ml-4 md:ml-6 mt-14 md:mt-18">
-                        <h1 className="text-xl md:text-2xl font-bold text-gray-900">
-                            {clubName}
-                        </h1>
+                        <h1 className="text-xl md:text-2xl font-bold text-gray-900">{clubName}</h1>
                         <div className="flex items-center gap-2">
                             {showExecView && (
-                                <button
-                                    onClick={() => setIsEditModalOpen(true)}
-                                    className="p-2 rounded-full border-2 border-university-accent text-university-accent hover:bg-university-accent/10 transition-colors"
-                                    aria-label="Edit club profile"
-                                >
+                                <button onClick={() => setIsEditModalOpen(true)} className="p-2 rounded-full border-2 border-university-accent text-university-accent hover:bg-university-accent/10 transition-colors" aria-label="Edit club profile">
                                     <Pencil className="w-4 h-4" />
                                 </button>
                             )}
                             <button
                                 onClick={() => setIsFollowing(!isFollowing)}
-                                className={`inline-flex items-center gap-1.5 px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${
-                                    isFollowing
-                                        ? "bg-university-accent text-white hover:bg-university-accent/90"
-                                        : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"
-                                }`}
+                                className={`inline-flex items-center gap-1.5 px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${isFollowing ? "bg-university-accent text-white hover:bg-university-accent/90" : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"}`}
                             >
                                 {isFollowing ? <Check className="w-4 h-4" /> : null}
                                 {isFollowing ? "Following" : "Follow"}
@@ -183,53 +157,29 @@ function ClubProfile() {
 
                 {/* Club Info Section */}
                 <div className="px-4 sm:px-6 md:px-8 pt-4">
-                    {/* Description */}
                     {description && (
-                        <p className="text-base text-gray-900 leading-relaxed">
-                            {description}
-                        </p>
+                        <p className="text-base text-gray-900 leading-relaxed">{description}</p>
                     )}
 
-                    {/* Social Links */}
                     <div className="mt-7 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab("Members")}
-                            className="flex items-center gap-2 hover:text-university-accent transition-colors"
-                            aria-label="View executives"
-                        >
+                        <button type="button" onClick={() => setActiveTab("Members")} className="flex items-center gap-2 hover:text-university-accent transition-colors" aria-label="View members">
                             <Users className="w-4 h-4" />
                             <span>Members</span>
                         </button>
                         {externalUrl && (
-                            <a
-                                href={externalUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
-                            >
+                            <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-university-accent transition-colors">
                                 <LinkIcon className="w-4 h-4" />
                                 <span>{getDomain(externalUrl)}</span>
                             </a>
                         )}
                         {discordUrl && (
-                            <a
-                                href={discordUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
-                            >
+                            <a href={discordUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-university-accent transition-colors">
                                 <LinkIcon className="w-4 h-4" />
                                 <span>{getDomain(discordUrl)}</span>
                             </a>
                         )}
                         {instagramUrl && (
-                            <a
-                                href={instagramUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 hover:text-university-accent transition-colors"
-                            >
+                            <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-university-accent transition-colors">
                                 <LinkIcon className="w-4 h-4" />
                                 <span>{getDomain(instagramUrl)}</span>
                             </a>
@@ -237,18 +187,13 @@ function ClubProfile() {
                     </div>
                 </div>
 
-                {/* TODO: render Events or Executives content below based on active tab */}
                 {/* Tab Switcher */}
                 <div className="flex gap-2 px-4 sm:px-6 md:px-8 pt-6">
                     {tabs.map((tab) => (
                         <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
-                            className={`px-3 py-2 text-base rounded-t-md transition-colors hover:bg-university-accent/10 ${
-                                activeTab === tab
-                                    ? "text-university-accent border-b-3 border-university-accent"
-                                    : "text-gray-500"
-                            }`}
+                            className={`px-3 py-2 text-base rounded-t-md transition-colors hover:bg-university-accent/10 ${activeTab === tab ? "text-university-accent border-b-3 border-university-accent" : "text-gray-500"}`}
                         >
                             {tab}
                         </button>
@@ -262,6 +207,7 @@ function ClubProfile() {
                 </div>
             ) : null}
 
+            {/* ── Events tab — Instagram-style grid ─────────────── */}
             {activeTab === "Events" ? (
                 <div className="mt-6 space-y-4">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -270,11 +216,7 @@ function ClubProfile() {
                                 <button
                                     type="button"
                                     onClick={() => setPostStatusFilter(undefined)}
-                                    className={`h-9 rounded-md px-4 text-sm font-medium transition-colors ${
-                                        postStatusFilter === undefined
-                                            ? "bg-university-accent text-white"
-                                            : "border border-university-accent/50 bg-university-accent/10 text-university-accent hover:bg-university-accent/20"
-                                    }`}
+                                    className={`h-9 rounded-md px-4 text-sm font-medium transition-colors ${postStatusFilter === undefined ? "bg-university-accent text-white" : "border border-university-accent/50 bg-university-accent/10 text-university-accent hover:bg-university-accent/20"}`}
                                 >
                                     All
                                 </button>
@@ -283,11 +225,7 @@ function ClubProfile() {
                                         key={status}
                                         type="button"
                                         onClick={() => setPostStatusFilter(status)}
-                                        className={`h-9 rounded-md px-4 text-sm font-medium transition-colors ${
-                                            postStatusFilter === status
-                                                ? "bg-university-accent text-white"
-                                                : "border border-university-accent/50 bg-university-accent/10 text-university-accent hover:bg-university-accent/20"
-                                        }`}
+                                        className={`h-9 rounded-md px-4 text-sm font-medium transition-colors ${postStatusFilter === status ? "bg-university-accent text-white" : "border border-university-accent/50 bg-university-accent/10 text-university-accent hover:bg-university-accent/20"}`}
                                     >
                                         {status.charAt(0) + status.slice(1).toLowerCase()}
                                     </button>
@@ -295,24 +233,35 @@ function ClubProfile() {
                             </div>
                         )}
                         {showExecView && (
-                            <Button
-                                type="button"
-                                onClick={() => setIsCreatePostOpen(true)}
-                                className="h-9 rounded-md border border-university-accent/50 bg-university-accent/10 px-4 text-sm text-university-accent hover:bg-university-accent/20"
-                            >
+                            <Button type="button" onClick={() => setIsCreatePostOpen(true)} className="h-9 rounded-md border border-university-accent/50 bg-university-accent/10 px-4 text-sm text-university-accent hover:bg-university-accent/20">
                                 <Plus className="mr-1 h-4 w-4" />
                                 Create Post
                             </Button>
                         )}
                     </div>
+
                     {postsLoading ? (
-                        <p className="text-sm text-muted-foreground">Loading events...</p>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                            {Array.from({ length: 8 }).map((_, i) => (
+                                <div key={i} className="aspect-square rounded-xl bg-gray-200 animate-pulse" />
+                            ))}
+                        </div>
                     ) : posts.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">No events yet.</p>
+                        <div className="flex flex-col items-center justify-center py-16 text-gray-400 gap-3">
+                            <span className="text-5xl">📭</span>
+                            <p className="text-sm">No posts yet.</p>
+                        </div>
                     ) : (
-                        posts.map((post) => (
-                            <PostFeedCard key={post.id} post={post} isExecMember={isExecOfThisClub} />
-                        ))
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                            {posts.map((post) => (
+                                <PostFeedCard
+                                    key={post.id}
+                                    post={post}
+                                    isExecMember={isExecOfThisClub}
+                                    clubName={clubName}
+                                />
+                            ))}
+                        </div>
                     )}
                 </div>
             ) : null}
@@ -322,7 +271,6 @@ function ClubProfile() {
                     <ExecutiveCardList executives={executives} isEditMode={showExecView} />
                 </div>
             ) : null}
-            
 
             {activeTab === "Members" ? (
                 <div className="mt-6">
@@ -330,7 +278,6 @@ function ClubProfile() {
                 </div>
             ) : null}
 
-            {/* Edit Club Profile Modal */}
             <CreateClubPost
                 open={isCreatePostOpen}
                 onOpenChange={setIsCreatePostOpen}
@@ -383,20 +330,14 @@ function EditClubModal({
     const [editExternalUrl, setEditExternalUrl] = useState(currentExternalUrl);
 
     const updateLinks = useUpdateClubLinks(clubId);
-
     const profileInputRef = useRef<HTMLInputElement>(null);
     const bannerInputRef = useRef<HTMLInputElement>(null);
 
-    const uploadBtnClass =
-        "flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md border-2 border-university-accent text-university-accent text-sm font-medium hover:bg-university-accent/10 transition-colors";
+    const uploadBtnClass = "flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md border-2 border-university-accent text-university-accent text-sm font-medium hover:bg-university-accent/10 transition-colors";
 
     const handleSave = () => {
         updateLinks.mutate(
-            {
-                discordUrl: editDiscordUrl || undefined,
-                instagramUrl: editInstagramUrl || undefined,
-                externalUrl: editExternalUrl || undefined,
-            },
+            { discordUrl: editDiscordUrl || undefined, instagramUrl: editInstagramUrl || undefined, externalUrl: editExternalUrl || undefined },
             { onSuccess: onClose },
         );
     };
@@ -417,28 +358,16 @@ function EditClubModal({
                 </DialogHeader>
 
                 <div className="space-y-6 pt-2">
-                    {/* Banner + Profile Picture */}
                     <div className="space-y-3">
                         <label className="text-sm font-bold text-gray-700">Banner & Profile Picture</label>
                         <div className="relative mb-8">
-                            {/* Banner */}
-                            <div
-                                onClick={() => bannerInputRef.current?.click()}
-                                className="h-24 rounded-lg bg-university-accent bg-cover bg-center cursor-pointer group overflow-hidden"
-                            >
+                            <div onClick={() => bannerInputRef.current?.click()} className="h-24 rounded-lg bg-university-accent bg-cover bg-center cursor-pointer group overflow-hidden">
                                 <div className="h-full flex flex-col items-center justify-center gap-1 bg-black/0 group-hover:bg-black/30 transition-colors">
                                     <Upload className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    <span className="text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                                        Change Banner
-                                    </span>
+                                    <span className="text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">Change Banner</span>
                                 </div>
                             </div>
-
-                            {/* Profile Picture */}
-                            <div
-                                onClick={() => profileInputRef.current?.click()}
-                                className="absolute -bottom-8 left-10 w-20 h-20 rounded-full border-4 border-white cursor-pointer group overflow-hidden"
-                            >
+                            <div onClick={() => profileInputRef.current?.click()} className="absolute -bottom-8 left-10 w-20 h-20 rounded-full border-4 border-white cursor-pointer group overflow-hidden">
                                 <div className="w-full h-full bg-university-accent flex items-center justify-center text-white text-lg font-semibold">
                                     {getInitials(clubName)}
                                 </div>
@@ -448,21 +377,12 @@ function EditClubModal({
                             </div>
                         </div>
 
-                        {/* Upload Buttons */}
                         <div className="flex justify-center gap-2 pt-2">
-                            <button
-                                type="button"
-                                onClick={() => bannerInputRef.current?.click()}
-                                className={uploadBtnClass}
-                            >
+                            <button type="button" onClick={() => bannerInputRef.current?.click()} className={uploadBtnClass}>
                                 <Upload className="w-4 h-4" />
                                 Upload Banner
                             </button>
-                            <button
-                                type="button"
-                                onClick={() => profileInputRef.current?.click()}
-                                className={uploadBtnClass}
-                            >
+                            <button type="button" onClick={() => profileInputRef.current?.click()} className={uploadBtnClass}>
                                 <Upload className="w-4 h-4" />
                                 Upload Profile Picture
                             </button>
@@ -472,65 +392,31 @@ function EditClubModal({
                         <input ref={profileInputRef} type="file" accept="image/*" className="hidden" />
                     </div>
 
-                    {/* Description */}
                     <div className="space-y-2">
                         <label className="text-sm font-bold text-gray-700">Description</label>
-                        <Textarea
-                            value={editDescription}
-                            onChange={(e) => setEditDescription(e.target.value)}
-                            placeholder="Describe your club..."
-                            rows={4}
-                            className="resize-none"
-                        />
+                        <Textarea value={editDescription} onChange={(e) => setEditDescription(e.target.value)} placeholder="Describe your club..." rows={4} className="resize-none" />
                     </div>
 
-                    {/* Discord URL */}
                     <div className="space-y-2">
                         <label className="text-sm font-bold text-gray-700">Discord URL</label>
-                        <Input
-                            value={editDiscordUrl}
-                            onChange={(e) => setEditDiscordUrl(e.target.value)}
-                            placeholder="https://discord.gg/..."
-                            type="url"
-                        />
+                        <Input value={editDiscordUrl} onChange={(e) => setEditDiscordUrl(e.target.value)} placeholder="https://discord.gg/..." type="url" />
                     </div>
 
-                    {/* Instagram URL */}
                     <div className="space-y-2">
                         <label className="text-sm font-bold text-gray-700">Instagram URL</label>
-                        <Input
-                            value={editInstagramUrl}
-                            onChange={(e) => setEditInstagramUrl(e.target.value)}
-                            placeholder="https://instagram.com/..."
-                            type="url"
-                        />
+                        <Input value={editInstagramUrl} onChange={(e) => setEditInstagramUrl(e.target.value)} placeholder="https://instagram.com/..." type="url" />
                     </div>
 
-                    {/* External Link */}
                     <div className="space-y-2">
                         <label className="text-sm font-bold text-gray-700">External Link</label>
-                        <Input
-                            value={editExternalUrl}
-                            onChange={(e) => setEditExternalUrl(e.target.value)}
-                            placeholder="https://example.com"
-                            type="url"
-                        />
+                        <Input value={editExternalUrl} onChange={(e) => setEditExternalUrl(e.target.value)} placeholder="https://example.com" type="url" />
                     </div>
 
-                    {/* Action Buttons */}
                     <div className="flex justify-end gap-3 pt-2">
-                        <button
-                            type="button"
-                            onClick={handleCancel}
-                            className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
-                        >
+                        <button type="button" onClick={handleCancel} className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors">
                             Cancel
                         </button>
-                        <button
-                            type="button"
-                            onClick={handleSave}
-                            className="px-4 py-2 rounded-md bg-university-accent text-white hover:bg-university-accent/90 transition-colors"
-                        >
+                        <button type="button" onClick={handleSave} className="px-4 py-2 rounded-md bg-university-accent text-white hover:bg-university-accent/90 transition-colors">
                             Save
                         </button>
                     </div>

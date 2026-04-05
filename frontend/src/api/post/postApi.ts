@@ -47,3 +47,7 @@ export async function deletePost(params: {
   await api.delete(`/${getOwnerPrefix(ownerType)}/${ownerId}/posts/${id}`)
 }
 
+export async function getPostById(postId: string): Promise<Post> {
+  const { data } = await api.get<Post>(`/posts/${postId}`);
+  return data;
+}
