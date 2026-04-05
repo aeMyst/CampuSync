@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   addClubMember,
+  addClubTags,
   approveClub,
   createClub,
   denyClub,
@@ -8,6 +9,7 @@ import {
   transferPresident,
   updateClubLinks,
   updateClubMemberRole,
+  uploadClubLogo,
 } from "@/api/club/clubApi";
 import type {
   AddClubMemberRequest,
@@ -80,5 +82,25 @@ export function useUpdateClubMemberRole(clubId: string) {
     mutationFn: ({ userId, body }: { userId: string; body: UpdateClubMemberRoleRequest }) =>
       updateClubMemberRole(clubId, userId, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] }),
+  });
+}
+
+export function useUploadClubLogo() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ clubId, file }: { clubId: string; file: File }) =>
+      uploadClubLogo(clubId, file),
+    onSuccess: (_data, { clubId }) =>
+      queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
+  });
+}
+
+export function useAddClubTags() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ clubId, slugs }: { clubId: string; slugs: string[] }) =>
+      addClubTags(clubId, slugs),
+    onSuccess: (_data, { clubId }) =>
+      queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
   });
 }
