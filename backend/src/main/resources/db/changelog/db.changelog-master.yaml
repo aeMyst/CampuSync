@@ -65,3 +65,9 @@ databaseChangeLog:
       file: db/changelog/changes/029-post-location.yaml
   - include:
       file: db/changelog/changes/030-fix-event-timestamp-types.yaml
+  - include:
+      file: db/changelog/changes/031-club-acronym.yaml
+  - include:
+      file: db/changelog/changes/032-club-tags.yaml
+  - include:
+      file: db/changelog/changes/033-club-logo.yaml
