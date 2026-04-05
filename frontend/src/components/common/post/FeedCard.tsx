@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Calendar, ExternalLink, MapPin, MessageSquare, Plus } from "lucide-react";
 import EmojiPicker, { type EmojiClickData, Theme } from "emoji-picker-react";
@@ -129,9 +130,9 @@ export default function FeedCard({ post }: FeedCardProps) {
     <>
       <div className="bg-white border-b border-gray-200 w-full pb-4 mb-2">
 
-        {/* ── Header ─────────────────────────────────────────── */}
+        {/* Header */}
         <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2.5">
+          <Link to={`/student/club/${post.ownerId}`} className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-gray-200 ring-2 ring-university-accent/30">
               {club?.logoUrl ? (
                 <img src={club.logoUrl} alt={clubName} className="w-full h-full object-cover" />
@@ -145,7 +146,7 @@ export default function FeedCard({ post }: FeedCardProps) {
               <p className="text-sm font-semibold text-gray-900 leading-tight">{clubName}</p>
               <p className="text-xs text-gray-400">{getPostAge(post.createdAt)}</p>
             </div>
-          </div>
+          </Link>
 
           {/* Event status badge */}
           {eventStatus && (
@@ -155,7 +156,7 @@ export default function FeedCard({ post }: FeedCardProps) {
           )}
         </div>
 
-        {/* ── Photo ──────────────────────────────────────────── */}
+        {/* Photo */}
         <div className="w-full aspect-square bg-black flex items-center justify-center">
           {coverPhoto ? (
             <img src={coverPhoto} alt={post.title} className="w-full h-full object-cover" />
@@ -166,7 +167,7 @@ export default function FeedCard({ post }: FeedCardProps) {
           )}
         </div>
 
-        {/* ── Reactions ──────────────────────────────────────── */}
+        {/* Reactions */}
         <div className="pt-4 pb-2">
           <div className="flex items-center gap-2 flex-wrap">
             {reactions.filter((r) => r.count > 0).map((r) => (
@@ -213,7 +214,7 @@ export default function FeedCard({ post }: FeedCardProps) {
           </div>
         </div>
 
-        {/* ── Post content ───────────────────────────────────── */}
+        {/* Post content */}
         <div className="px-4 pb-1 space-y-1.5">
           <p className="text-sm font-bold text-gray-900">{post.title}</p>
 
@@ -269,7 +270,7 @@ export default function FeedCard({ post }: FeedCardProps) {
 
           <button
             onClick={() => setModalOpen(true)}
-            className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-university-accent transition-colors cursor-pointer pt-0.5"
+            className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-university-accent transition-colors cursor-pointer pt-0.5"
           >
             <MessageSquare size={12} />
             {comments.length > 0
