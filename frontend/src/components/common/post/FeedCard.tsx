@@ -34,6 +34,43 @@ function getPostAge(createdAt: string): string {
   return `${Math.floor(diffDays / 30)}mo`;
 }
 
+function getEventStatus(eventStartAt: string, eventEndAt: string | null): {
+  label: string;
+  className: string;
+} {
+  const now = new Date();
+  const start = new Date(eventStartAt);
+  const end = eventEndAt ? new Date(eventEndAt) : null;
+
+  if (now >= start && (!end || now <= end)) {
+    return {
+      label: "Happening Now",
+      className: "bg-university-accent/25 text-university-accent border border-university-accent/10",
+    };
+  }
+
+  if (end ? now > end : now > start) {
+    return {
+      label: "Past Event",
+      className: "bg-university-accent/25 text-university-accent border border-university-accent/10",
+    };
+  }
+
+  const nowDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  const diffDays = Math.round((startDay.getTime() - nowDay.getTime()) / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return { label: "Today", className: "bg-university-accent/25 text-university-accent border border-university-accent" };
+  if (diffDays === 1) return { label: "Tomorrow", className: "bg-university-accent/25 text-university-accent border border-university-accent" };
+  if (diffDays <= 7) return { label: `In ${diffDays} days`, className: "bg-university-accent/25 text-university-accent border border-university-accent" };
+  if (diffDays <= 30) return { label: `In ${Math.ceil(diffDays / 7)} week${Math.ceil(diffDays / 7) > 1 ? "s" : ""}`, className: "bg-university-accent/25 text-university-accent border border-university-accent" };
+
+  return {
+    label: start.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+    className: "bg-university-accent/25 text-university-accent border border-university-accent/10",
+  };
+}
+
 export default function FeedCard({ post }: FeedCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -58,6 +95,10 @@ export default function FeedCard({ post }: FeedCardProps) {
 
   const coverPhoto = photos[0]?.url ?? null;
   const clubName = club?.name ?? "Club";
+
+  const eventStatus = post.eventStartAt
+    ? getEventStatus(post.eventStartAt, post.eventEndAt)
+    : null;
 
   useEffect(() => {
     if (!isPickerOpen) return;
@@ -89,7 +130,7 @@ export default function FeedCard({ post }: FeedCardProps) {
       <div className="bg-white border-b border-gray-200 w-full pb-4 mb-2">
 
         {/* ── Header ─────────────────────────────────────────── */}
-        <div className="flex items-center px-4 py-3">
+        <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-gray-200 ring-2 ring-university-accent/30">
               {club?.logoUrl ? (
@@ -105,6 +146,13 @@ export default function FeedCard({ post }: FeedCardProps) {
               <p className="text-xs text-gray-400">{getPostAge(post.createdAt)}</p>
             </div>
           </div>
+
+          {/* Event status badge */}
+          {eventStatus && (
+            <span className={`text-xs font-semibold px-3 py-1 rounded-full ${eventStatus.className}`}>
+              {eventStatus.label}
+            </span>
+          )}
         </div>
 
         {/* ── Photo ──────────────────────────────────────────── */}
@@ -203,6 +251,7 @@ export default function FeedCard({ post }: FeedCardProps) {
 
           {post.content && (
             <p className="text-sm text-gray-700 leading-relaxed">
+              <span className="font-semibold text-gray-900">{clubName} </span>
               <span className="line-clamp-2">{post.content}</span>
             </p>
           )}
