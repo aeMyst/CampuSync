@@ -120,3 +120,15 @@ export interface UpdateClubLinksRequest {
   instagramUrl?: string;
   externalUrl?: string;
 }
+
+// PATCH /clubs/{id}/members/{userId} body
+export interface UpdateClubMemberRoleRequest {
+  role: Exclude<ClubMembershipRole, "FOLLOWING">;
+}
+
+// 200 response from PATCH /clubs/{id}/members/{userId}
+export interface UpdateClubMemberRoleResponse {
+  clubId: string;
+  userId: string;
+  role: Exclude<ClubMembershipRole, "FOLLOWING">;
+}
