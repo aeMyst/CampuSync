@@ -11,77 +11,176 @@ import { getPosts } from "@/api/post/postApi";
 import { PostOwnerType, PostStatus } from "@/types/post";
 
 const sampleCategories = [
-  { id: "stem", title: "STEM", colorClass: "from-[var(--color-mint)] to-[var(--color-forest)]" },
-  { id: "arts", title: "Arts", colorClass: "from-[var(--color-light-coral)] to-[var(--color-coral)]" },
-  { id: "sports", title: "Sports", colorClass: "from-[var(--color-sand)] to-[var(--color-amber)]" },
-  { id: "tech", title: "Tech", colorClass: "from-[var(--color-coral)] to-[var(--color-sand)]" },
-  { id: "culture", title: "Culture", colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]" },
-  { id: "community", title: "Community", colorClass: "from-[var(--color-amber)] to-[var(--color-coral)]" },
-  { id: "hobby", title: "Social & Hobby", colorClass: "from-[var(--color-mint)] to-[var(--color-sand)]" },
-  { id: "all", title: "All Clubs", colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]" },
+  {
+    id: "stem",
+    title: "STEM",
+    colorClass: "from-[var(--color-mint)] to-[var(--color-forest)]",
+  },
+  {
+    id: "arts",
+    title: "Arts",
+    colorClass: "from-[var(--color-light-coral)] to-[var(--color-coral)]",
+  },
+  {
+    id: "sports",
+    title: "Sports",
+    colorClass: "from-[var(--color-sand)] to-[var(--color-amber)]",
+  },
+  {
+    id: "tech",
+    title: "Tech",
+    colorClass: "from-[var(--color-coral)] to-[var(--color-sand)]",
+  },
+  {
+    id: "culture",
+    title: "Culture",
+    colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]",
+  },
+  {
+    id: "community",
+    title: "Community",
+    colorClass: "from-[var(--color-amber)] to-[var(--color-coral)]",
+  },
+  {
+    id: "hobby",
+    title: "Social & Hobby",
+    colorClass: "from-[var(--color-mint)] to-[var(--color-sand)]",
+  },
+  {
+    id: "all",
+    title: "All Clubs",
+    colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]",
+  },
 ];
+
+const CATEGORIES = [
+  { id: "all", label: "All Clubs" },
+  { id: "stem", label: "STEM" },
+  { id: "arts", label: "Arts" },
+  { id: "sports", label: "Sports" },
+  { id: "gaming", label: "Gaming" },
+  { id: "social", label: "Social" },
+  { id: "culture", label: "Culture" },
+  { id: "volunteer", label: "Volunteer" },
+];
+
+const AVATAR_COLORS = [
+  { bg: "bg-purple-100", text: "text-purple-700" },
+  { bg: "bg-teal-100", text: "text-teal-700" },
+  { bg: "bg-blue-100", text: "text-blue-700" },
+  { bg: "bg-pink-100", text: "text-pink-700" },
+  { bg: "bg-amber-100", text: "text-amber-700" },
+  { bg: "bg-green-100", text: "text-green-700" },
+];
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
 
 function Explore() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>("all");
+  // const [appliedSearch, setAppliedSearch] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
+    "all",
+  );
+  const [sortBy, setSortBy] = useState<"name" | "members">("name");
+  const [activeTab, setActiveTab] = useState<"clubs" | "events">("clubs");
 
   const { data: allClubs = [] } = useClubs({ status: "APPROVED" });
 
   const clubPostQueries = useQueries({
     queries: allClubs.map((club) => ({
       queryKey: ["posts", "club", club.id, { status: PostStatus.PUBLISHED }],
-      queryFn: () => getPosts({ ownerType: PostOwnerType.CLUB, ownerId: club.id, status: PostStatus.PUBLISHED }),
+      queryFn: () =>
+        getPosts({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: club.id,
+          status: PostStatus.PUBLISHED,
+        }),
       enabled: allClubs.length > 0,
     })),
   });
 
-  const exploreClubs = useMemo(
-    () => allClubs.map((c) => ({ id: c.id, name: c.name, description: c.description ?? undefined })),
-    [allClubs],
-  );
+  // const exploreClubs = useMemo(
+  //   () => allClubs.map((c) => ({ id: c.id, name: c.name, description: c.description ?? undefined })),
+  //   [allClubs],
+  // );
 
-  const exploreEvents = useMemo(() => {
+  // const exploreEvents = useMemo(() => {
+  //   const now = new Date();
+  //   return clubPostQueries
+  //     .flatMap((q) => q.data ?? [])
+  //     .filter((post) => post.eventDate != null && new Date(post.eventDate) > now)
+  //     .sort((a, b) => new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime())
+  //     .map((post) => ({
+  //       id: post.id,
+  //       title: post.title,
+  //       date: new Date(post.eventDate!).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+  //     }));
+  // }, [clubPostQueries]);
+
+  const upcomingEvents = useMemo(() => {
     const now = new Date();
     return clubPostQueries
       .flatMap((q) => q.data ?? [])
-      .filter((post) => post.eventDate != null && new Date(post.eventDate) > now)
-      .sort((a, b) => new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime())
+      .filter(
+        (post) => post.eventDate != null && new Date(post.eventDate) > now,
+      )
+      .sort(
+        (a, b) =>
+          new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime(),
+      )
       .map((post) => ({
         id: post.id,
         title: post.title,
-        date: new Date(post.eventDate!).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+        date: new Date(post.eventDate!).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+        }),
       }));
   }, [clubPostQueries]);
 
+  const filteredClubs = useMemo(() => {
+    let result = [...allClubs];
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      result = result.filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          (c.description ?? "").toLowerCase().includes(q),
+      );
+    }
+    if (sortBy === "name") result.sort((a, b) => a.name.localeCompare(b.name));
+    return result;
+  }, [allClubs, search, sortBy]);
+
   return (
-    <div className="p-8">
-      <ExploreHeader title="Explore Clubs and Events">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <ExploreFilter
+    <div className="p-6 max-w-6xl">
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold text-gray-900">Explore</h1>
+        <p className="text-sm text-gray-500 mt-1">
+          Discover clubs and events happening across campus
+        </p>
+        <div className="flex gap-2 mt-4">
+          <input
+            type="text"
             value={search}
-            onChange={setSearch}
-            onFilterClick={() => setAppliedSearch(search)}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search clubs, events, or keywords..."
+            className="flex-1 h-10 px-4 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-university-accent"
           />
+          <button className="h-10 px-5 rounded-xl bg-university-accent text-white text-sm font-medium">
+            Search
+          </button>
         </div>
-
-        <p className="mt-2 text-sm text-muted-foreground">Browse and discover clubs by category.</p>
-
-        <div className="mt-8 space-y-8">
-          <ExploreCategoryGrid
-            categories={sampleCategories}
-            selectedCategoryId={selectedCategoryId}
-            onSelect={setSelectedCategoryId}
-          />
-          <ExploreClubGrid
-            clubs={exploreClubs}
-            filter={appliedSearch}
-            onSelect={(id) => navigate(`/student/club/${id}`)}
-          />
-          <ExploreEventGrid events={exploreEvents} filter={appliedSearch} />
-        </div>
-      </ExploreHeader>
+      </div>
     </div>
   );
 }
