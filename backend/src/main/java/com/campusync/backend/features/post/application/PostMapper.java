@@ -8,14 +8,14 @@ import java.util.Collections;
 import java.util.List;
 
 /** Converts a {@link Post} entity to a {@link PostResponseDto}. */
-final class PostMapper {
+public final class PostMapper {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private PostMapper() {
     }
 
-    static PostResponseDto toDto(Post post) {
+    public static PostResponseDto toDto(Post post) {
         List<String> links = deserializeLinks(post.getLinks());
         return new PostResponseDto(
                 post.getId(),
