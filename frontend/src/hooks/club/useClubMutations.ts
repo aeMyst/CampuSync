@@ -7,6 +7,7 @@ import {
   removeClubMember,
   transferPresident,
   updateClubLinks,
+  updateClubMemberRole,
 } from "@/api/club/clubApi";
 import type {
   AddClubMemberRequest,
@@ -14,6 +15,7 @@ import type {
   DenyClubRequest,
   TransferPresidentRequest,
   UpdateClubLinksRequest,
+  UpdateClubMemberRoleRequest,
 } from "@/types/club";
 
 export function useCreateClub() {
@@ -69,5 +71,14 @@ export function useUpdateClubLinks(clubId: string) {
   return useMutation({
     mutationFn: (body: UpdateClubLinksRequest) => updateClubLinks(clubId, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
+  });
+}
+
+export function useUpdateClubMemberRole(clubId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userId, body }: { userId: string; body: UpdateClubMemberRoleRequest }) =>
+      updateClubMemberRole(clubId, userId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] }),
   });
 }
