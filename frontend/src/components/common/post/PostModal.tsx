@@ -11,6 +11,7 @@ import {
   CalendarDays,
   Plus,
   MessageSquare,
+  CornerDownRight,
 } from "lucide-react";
 import EmojiPicker, { type EmojiClickData, Theme } from "emoji-picker-react";
 import { usePost } from "@/hooks/post/usePosts";
@@ -20,7 +21,9 @@ import { useQuery } from "@tanstack/react-query";
 import { getPostPhotos } from "@/api/post/photoApi";
 import { useCreateEvent } from "@/hooks/calendar/useCalendarMutations";
 import { useCalendarEvents } from "@/hooks/calendar/useCalendarEvents";
+import { useAuth } from "@/context/AuthContext";
 import type { CreateEventRequest } from "@/types/calendar";
+import type { Comment } from "@/types/post";
 
 interface PostModalProps {
   postId: string | null;
@@ -30,10 +33,14 @@ interface PostModalProps {
 
 export default function PostModal({ postId, ownerName, onClose }: PostModalProps) {
   const [commentText, setCommentText] = useState("");
+  const [replyingTo, setReplyingTo] = useState<Comment | null>(null);
+  const [replyText, setReplyText] = useState("");
   const [photoIndex, setPhotoIndex] = useState(0);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const replyInputRef = useRef<HTMLInputElement>(null);
 
+  const { user } = useAuth();
   const { data: post, isLoading: postLoading, isError: postError } = usePost(postId);
   const { data: comments = [] } = useComments(postId ?? "");
   const { data: reactions = [] } = useReactions(postId ?? "");
@@ -58,6 +65,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
         Math.abs(e.start.getTime() - new Date(post.eventStartAt!).getTime()) < 60_000,
     );
 
+  // Close emoji picker on outside click
   useEffect(() => {
     if (!isPickerOpen) return;
     const handler = (e: MouseEvent) => {
@@ -69,6 +77,13 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
     return () => document.removeEventListener("mousedown", handler);
   }, [isPickerOpen]);
 
+  // Focus reply input when replying
+  useEffect(() => {
+    if (replyingTo) {
+      replyInputRef.current?.focus();
+    }
+  }, [replyingTo]);
+
   if (!postId) return null;
 
   const handleSubmitComment = () => {
@@ -76,6 +91,25 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
     createComment.mutate(
       { postId, body: { content: commentText.trim() } },
       { onSuccess: () => setCommentText("") },
+    );
+  };
+
+  const handleSubmitReply = () => {
+    if (!replyText.trim() || !postId || !replyingTo) return;
+    createComment.mutate(
+      {
+        postId,
+        body: {
+          content: replyText.trim(),
+          parentCommentId: replyingTo.id,
+        },
+      },
+      {
+        onSuccess: () => {
+          setReplyText("");
+          setReplyingTo(null);
+        },
+      },
     );
   };
 
@@ -114,8 +148,25 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
     createEvent.mutate(request);
   };
 
+  const isOwnComment = (comment: Comment) => comment.authorId === user?.userId;
+
   const topLevelComments = comments.filter((c) => !c.parentCommentId);
   const getReplies = (id: string) => comments.filter((c) => c.parentCommentId === id);
+
+  const renderAvatar = (avatarUrl: string | null, name: string, size: "sm" | "xs") => {
+    const sizeClass = size === "sm" ? "w-7 h-7" : "w-6 h-6";
+    return (
+      <div className={`${sizeClass} rounded-full bg-university-accent/20 flex items-center justify-center flex-shrink-0 overflow-hidden`}>
+        {avatarUrl ? (
+          <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
+        ) : (
+          <span className="text-xs font-bold text-university-accent">
+            {name?.charAt(0).toUpperCase()}
+          </span>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div
@@ -131,7 +182,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
         <div className="w-full md:w-1/2 h-56 md:h-full bg-black flex items-center justify-center relative flex-shrink-0">
           {photos.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 text-white/40 w-full h-full">
-              <p className="text-sm">No photos</p>
+              <p className="text-sm">No photo</p>
             </div>
           ) : (
             <>
@@ -161,9 +212,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                       <button
                         key={i}
                         onClick={() => setPhotoIndex(i)}
-                        className={`w-1.5 h-1.5 rounded-full transition-colors cursor-pointer ${
-                          i === photoIndex ? "bg-white" : "bg-white/40"
-                        }`}
+                        className={`w-1.5 h-1.5 rounded-full transition-colors cursor-pointer ${i === photoIndex ? "bg-white" : "bg-white/40"}`}
                       />
                     ))}
                   </div>
@@ -173,7 +222,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
           )}
         </div>
 
-        {/* ── Right / Bottom — Info + comments ─────────────────── */}
+        {/* Right — Info + comments */}
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
           {/* Header */}
           <div className="px-5 py-4 border-b border-gray-100 flex-shrink-0">
@@ -262,9 +311,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                 {/* Links */}
                 {post.links && post.links.length > 0 && (
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                      Links
-                    </p>
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Links</p>
                     {post.links.map((link, i) => (
                       <a key={i} href={link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-university-accent hover:underline truncate">
                         <ExternalLink size={11} className="flex-shrink-0" />
@@ -274,7 +321,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                   </div>
                 )}
 
-                {/* Reactions row */}
+                {/* Reactions row  */}
                 <div className="flex flex-wrap items-center gap-2">
                   {reactions.map((r) => (
                     <button
@@ -291,7 +338,6 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                     </button>
                   ))}
 
-                  {/* Emoji picker */}
                   <div ref={pickerRef} className="relative">
                     <button
                       onClick={() => setIsPickerOpen((v) => !v)}
@@ -314,7 +360,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                   </div>
                 </div>
 
-                {/* Add to Calendar row */}
+                {/*  Add to Calendar row  */}
                 {post.eventStartAt && (
                   <div className="flex flex-wrap items-center gap-2">
                     {isAlreadyInCalendar ? (
@@ -348,69 +394,99 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                     <div className="space-y-4">
                       {topLevelComments.map((comment) => {
                         const replies = getReplies(comment.id);
+                        const isReplying = replyingTo?.id === comment.id;
+
                         return (
                           <div key={comment.id} className="space-y-2">
+                            {/* Top-level comment */}
                             <div className="flex gap-2 group">
-                              <div className="w-7 h-7 rounded-full bg-university-accent/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                                {comment.authorAvatarUrl ? (
-                                  <img src={comment.authorAvatarUrl} alt={comment.authorName} className="w-full h-full object-cover" />
-                                ) : (
-                                  <span className="text-xs font-bold text-university-accent">
-                                    {comment.authorName?.charAt(0).toUpperCase()}
-                                  </span>
-                                )}
-                              </div>
+                              {renderAvatar(comment.authorAvatarUrl, comment.authorName, "sm")}
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-baseline gap-2">
                                   <span className="text-xs font-semibold text-gray-800">{comment.authorName}</span>
                                   <span className="text-xs text-gray-400">
-                                    {new Date(comment.createdAt).toLocaleDateString(undefined, {
-                                      month: "short",
-                                      day: "numeric",
-                                    })}
+                                    {new Date(comment.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                                   </span>
                                 </div>
                                 <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">{comment.content}</p>
+                                <button
+                                  onClick={() => {
+                                    if (isReplying) {
+                                      setReplyingTo(null);
+                                      setReplyText("");
+                                    } else {
+                                      setReplyingTo(comment);
+                                    }
+                                  }}
+                                  className="mt-1 text-xs text-gray-400 hover:text-university-accent transition-colors cursor-pointer"
+                                >
+                                  {isReplying ? "Cancel" : "Reply"}
+                                </button>
                               </div>
-                              <button
-                                onClick={() => handleDeleteComment(comment.id)}
-                                className="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-400 transition-all text-xs cursor-pointer flex-shrink-0"
-                              >
-                                ✕
-                              </button>
+                              {isOwnComment(comment) && (
+                                <button
+                                  onClick={() => handleDeleteComment(comment.id)}
+                                  className="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-400 transition-all text-xs cursor-pointer flex-shrink-0 self-start mt-1"
+                                >
+                                  ✕
+                                </button>
+                              )}
                             </div>
 
+                            {/* Reply input */}
+                            {isReplying && (
+                              <div className="pl-9 flex items-center gap-2">
+                                <div className="text-gray-300 flex-shrink-0">
+                                  <CornerDownRight size={13} />
+                                </div>
+                                <input
+                                  ref={replyInputRef}
+                                  type="text"
+                                  value={replyText}
+                                  onChange={(e) => setReplyText(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") handleSubmitReply();
+                                    if (e.key === "Escape") {
+                                      setReplyingTo(null);
+                                      setReplyText("");
+                                    }
+                                  }}
+                                  placeholder={`Reply to ${comment.authorName}…`}
+                                  className="flex-1 text-xs border border-gray-200 rounded-full px-3 py-1.5 focus:outline-none focus:border-university-accent"
+                                />
+                                <button
+                                  onClick={handleSubmitReply}
+                                  disabled={!replyText.trim() || createComment.isPending}
+                                  className="w-7 h-7 rounded-full bg-university-accent text-white flex items-center justify-center cursor-pointer disabled:opacity-40 flex-shrink-0 hover:bg-university-accent/90"
+                                >
+                                  <Send size={12} />
+                                </button>
+                              </div>
+                            )}
+
+                            {/* Replies */}
                             {replies.length > 0 && (
                               <div className="pl-9 space-y-2">
                                 {replies.map((reply) => (
                                   <div key={reply.id} className="flex gap-2 group">
-                                    <div className="w-6 h-6 rounded-full bg-university-accent/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                                      {reply.authorAvatarUrl ? (
-                                        <img src={reply.authorAvatarUrl} alt={reply.authorName} className="w-full h-full object-cover" />
-                                      ) : (
-                                        <span className="text-xs font-bold text-university-accent">
-                                          {reply.authorName?.charAt(0).toUpperCase()}
-                                        </span>
-                                      )}
-                                    </div>
+                                    {renderAvatar(reply.authorAvatarUrl, reply.authorName, "xs")}
                                     <div className="flex-1 min-w-0">
                                       <div className="flex items-baseline gap-2">
                                         <span className="text-xs font-semibold text-gray-800">{reply.authorName}</span>
                                         <span className="text-xs text-gray-400">
-                                          {new Date(reply.createdAt).toLocaleDateString(undefined, {
-                                            month: "short",
-                                            day: "numeric",
-                                          })}
+                                          {new Date(reply.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                                         </span>
                                       </div>
                                       <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">{reply.content}</p>
                                     </div>
-                                    <button
-                                      onClick={() => handleDeleteComment(reply.id)}
-                                      className="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-400 transition-all text-xs cursor-pointer flex-shrink-0"
-                                    >
-                                      ✕
-                                    </button>
+                                    {isOwnComment(reply) && (
+                                      <button
+                                        onClick={() => handleDeleteComment(reply.id)}
+                                        className="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-400 transition-all text-xs cursor-pointer flex-shrink-0 self-start mt-1"
+                                      >
+                                        ✕
+                                      </button>
+                                    )}
                                   </div>
                                 ))}
                               </div>
