@@ -174,7 +174,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl w-full max-w-4xl shadow-2xl flex flex-col md:flex-row overflow-hidden"
+        className="bg-white rounded-2xl w-full max-w-6xl shadow-2xl flex flex-col md:flex-row overflow-hidden"
         style={{ height: "92vh" }}
         onClick={(e) => e.stopPropagation()}
       >
