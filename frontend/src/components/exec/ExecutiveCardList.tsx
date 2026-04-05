@@ -95,10 +95,17 @@ export function ExecutiveCardList({
 
   const handleConfirmDelete = () => {
     if (!executivePendingDelete) return
-    setManagedExecutives((current) =>
-      current.filter((executive) => executive.id !== executivePendingDelete.id)
-    )
-    setExecutivePendingDelete(null)
+    if (clubId) {
+      updateRoleMutation.mutate(
+        { userId: executivePendingDelete.id, body: { role: "CLUB_MEMBER" } },
+        { onSettled: () => setExecutivePendingDelete(null) },
+      )
+    } else {
+      setManagedExecutives((current) =>
+        current.filter((executive) => executive.id !== executivePendingDelete.id)
+      )
+      setExecutivePendingDelete(null)
+    }
   }
 
   const handleConfirmRoleChange = () => {

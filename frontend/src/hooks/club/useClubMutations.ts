@@ -62,7 +62,7 @@ export function useRemoveClubMember(clubId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (userId: string) => removeClubMember(clubId, userId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] }),
   });
 }
 
