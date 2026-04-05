@@ -174,7 +174,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl w-full max-w-4xl shadow-2xl flex flex-col md:flex-row overflow-hidden"
+        className="bg-white rounded-2xl w-full max-w-6xl shadow-2xl flex flex-col md:flex-row overflow-hidden"
         style={{ height: "92vh" }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -323,28 +323,33 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
 
                 {/* Reactions row  */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {reactions.map((r) => (
+                  {reactions.filter((r) => r.count > 0).map((r) => (
                     <button
                       key={r.emoji}
                       onClick={() => handleReaction(r.emoji)}
-                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-sm border transition-all cursor-pointer ${
+                      className={`flex items-center gap-2 px-3 py-1 rounded-full border-2 transition-all cursor-pointer ${
                         r.didReact
-                          ? "bg-university-accent/10 border-university-accent text-university-accent font-semibold"
-                          : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
+                          ? "bg-university-accent/10 border-university-accent font-semibold scale-105"
+                          : "bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300"
                       }`}
                     >
-                      <span>{r.emoji}</span>
-                      {r.count > 0 && <span className="text-xs">{r.count}</span>}
+                      <span
+                        className="flex items-center justify-center"
+                        style={{ fontSize: "15px", width: "10px", height: "10px", lineHeight: 1 }}
+                      >
+                        {r.emoji}
+                      </span>
+                      <span className="text-sm font-semibold text-gray-700">{r.count}</span>
                     </button>
                   ))}
 
                   <div ref={pickerRef} className="relative">
                     <button
                       onClick={() => setIsPickerOpen((v) => !v)}
-                      className="flex items-center justify-center rounded-full border border-university-accent/40 bg-university-accent/10 px-2.5 py-1.5 text-university-accent transition-colors hover:bg-university-accent/20 cursor-pointer"
+                      className="flex items-center justify-center w-7 h-7 rounded-full border-2 border-dashed border-gray-300 text-gray-400 hover:border-university-accent hover:text-university-accent transition-all cursor-pointer"
                       aria-label="Add reaction"
                     >
-                      <Plus size={14} />
+                      <Plus size={16} />
                     </button>
                     {isPickerOpen && (
                       <div className="fixed z-[100]" style={{ bottom: "120px", left: "50%" }}>
