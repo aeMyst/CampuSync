@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Upload, Users, AlertCircle } from "lucide-react";
-import { useCreateClub } from "@/hooks/club/useClubMutations";
+import { useCreateClub, useUploadClubLogo, useAddClubTags } from "@/hooks/club/useClubMutations";
 import { useClubs } from "@/hooks/club/useClubs";
 
 const CATEGORIES = ["Gaming", "Anime", "Chess", "Social", "Study", "Events", "Sports"];
@@ -17,7 +17,7 @@ interface CreateClubModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type Errors = Partial<Record<"name" | "acronym" | "description" | "categories" | "discord" | "instagram" | "externalUrl" | "president", string>>;
+type Errors = Partial<Record<"name" | "acronym" | "description" | "categories" | "discord" | "instagram" | "externalUrl" | "president" | "submit", string>>;
 
 export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
   const [name, setName] = useState("");
@@ -27,12 +27,16 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
   const [discord, setDiscord] = useState("");
   const [instagram, setInstagram] = useState("");
   const [externalUrl, setExternalUrl] = useState("");
+  const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoName, setLogoName] = useState<string | null>(null);
   const [isPresident, setIsPresident] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const createClub = useCreateClub();
+  const uploadLogo = useUploadClubLogo();
+  const addTags = useAddClubTags();
   const { data: existingClubs } = useClubs({ status: "APPROVED" });
   const studentUnionId = existingClubs?.[0]?.studentUnionId;
 
@@ -58,7 +62,14 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
     return e;
   };
 
-  const handleSubmit = () => {
+  const resetForm = () => {
+    setName(""); setAcronym(""); setDescription("");
+    setSelectedCategories([]); setDiscord(""); setInstagram("");
+    setExternalUrl(""); setLogoFile(null); setLogoName(null);
+    setIsPresident(false); setErrors({});
+  };
+
+  const handleSubmit = async () => {
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length > 0) {
@@ -66,22 +77,41 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
       return;
     }
     if (!studentUnionId) {
-      setErrors({ name: "Could not determine student union. Please try again." });
+      setErrors({ submit: "Could not determine student union. Please try again." });
       setShowErrorPopup(true);
       return;
     }
-    createClub.mutate(
-      { name: name.trim(), description: description.trim(), studentUnionId },
-      {
-        onSuccess: () => {
-          onOpenChange(false);
-          setName(""); setAcronym(""); setDescription("");
-          setSelectedCategories([]); setDiscord(""); setInstagram("");
-          setExternalUrl(""); setLogoName(null); setIsPresident(false);
-          setErrors({});
-        },
-      },
-    );
+
+    setIsSubmitting(true);
+    try {
+      const created = await createClub.mutateAsync({
+        name: name.trim(),
+        acronym: acronym.trim() || undefined,
+        description: description.trim(),
+        studentUnionId,
+        discordUrl: discord.trim() || undefined,
+        instagramUrl: instagram.trim() || undefined,
+        externalUrl: externalUrl.trim() || undefined,
+      });
+
+      if (logoFile) {
+        await uploadLogo.mutateAsync({ clubId: created.id, file: logoFile });
+      }
+
+      if (selectedCategories.length > 0) {
+        const slugs = selectedCategories.map((c) => c.toLowerCase());
+        await addTags.mutateAsync({ clubId: created.id, slugs });
+      }
+
+      onOpenChange(false);
+      resetForm();
+    } catch (err) {
+      console.error("Create club failed:", err);
+      setErrors({ submit: "Something went wrong. Please try again." });
+      setShowErrorPopup(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const err = (key: keyof Errors) =>
@@ -174,7 +204,11 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
             <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--color-coral)]/40 bg-[var(--color-light-coral)]/30 py-6 text-sm text-[var(--color-coral)] hover:bg-[var(--color-light-coral)]/50 transition-colors">
               <Upload size={22} />
               <span>{logoName ?? "Click to upload club logo"}</span>
-              <input type="file" accept="image/*" className="sr-only" onChange={(e) => setLogoName(e.target.files?.[0]?.name ?? null)} />
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                setLogoFile(file);
+                setLogoName(file?.name ?? null);
+              }} />
             </label>
           </div>
           </div>
@@ -191,8 +225,8 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
 
           {/* Submit */}
           <div className="flex justify-end">
-            <Button onClick={handleSubmit} className="bg-[var(--color-coral)] text-white hover:bg-[var(--color-coral)]/90 px-6">
-              Register
+            <Button onClick={handleSubmit} disabled={isSubmitting} className="bg-[var(--color-coral)] text-white hover:bg-[var(--color-coral)]/90 px-6">
+              {isSubmitting ? "Registering..." : "Register"}
             </Button>
           </div>
         </div>
