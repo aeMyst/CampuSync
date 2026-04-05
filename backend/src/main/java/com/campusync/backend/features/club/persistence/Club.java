@@ -24,6 +24,9 @@ public class Club {
     @Column(name = "name", nullable = false)
     private String name;
 
+    @Column(name = "acronym", length = 16)
+    private String acronym;
+
     @Column(name = "description")
     private String description;
 
@@ -60,6 +63,12 @@ public class Club {
     @Column(name = "external_url")
     private String externalUrl;
 
+    @Column(name = "logo_url")
+    private String logoUrl;
+
+    @Column(name = "logo_path")
+    private String logoPath;
+
     protected Club() {
     }
 
@@ -83,6 +92,14 @@ public class Club {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getAcronym() {
+        return acronym;
+    }
+
+    public void setAcronym(String acronym) {
+        this.acronym = acronym;
     }
 
     public String getDescription() {
@@ -155,5 +172,21 @@ public class Club {
 
     public void setExternalUrl(String externalUrl) {
         this.externalUrl = externalUrl;
+    }
+
+    public String getLogoUrl() {
+        return logoUrl;
+    }
+
+    public void setLogoUrl(String logoUrl) {
+        this.logoUrl = logoUrl;
+    }
+
+    public String getLogoPath() {
+        return logoPath;
+    }
+
+    public void setLogoPath(String logoPath) {
+        this.logoPath = logoPath;
     }
 }
