@@ -2,6 +2,7 @@ databaseChangeLog:
   - changeSet:
       id: 029-post-location
       author: peter
+      validCheckSum: ANY
       changes:
         - addColumn:
             tableName: posts
