@@ -24,6 +24,23 @@ type GlobalEvent = GlobalCalendarEventExtended & {
 const COLOR_MEMBER     = "#39FF14";
 const COLOR_NON_MEMBER = "#FFD700";
 
+function isAlreadyInPersonal(
+  event: GlobalEvent,
+  personalEvents: CalendarEvent[],
+  myClubIds: Set<string>,
+): boolean {
+  // Club events always appear in personal calendar automatically
+  if (myClubIds.has(event.ownerId)) {
+    return true;
+  }
+  // Check if manually added by matching title and start time
+  return personalEvents.some(
+    (p) =>
+      p.title === event.title &&
+      Math.abs(p.start.getTime() - event.start.getTime()) < 60_000,
+  );
+}
+
 function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [view, setView] = useState<View>("month");
@@ -106,17 +123,11 @@ function GlobalCalendar() {
       {/* Legend */}
       <div className="flex items-center gap-4 text-xs text-gray-500">
         <div className="flex items-center gap-1.5">
-          <span
-            className="w-3 h-3 rounded-full inline-block"
-            style={{ backgroundColor: COLOR_MEMBER }}
-          />
+          <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: COLOR_MEMBER }} />
           Your clubs
         </div>
         <div className="flex items-center gap-1.5">
-          <span
-            className="w-3 h-3 rounded-full inline-block"
-            style={{ backgroundColor: COLOR_NON_MEMBER }}
-          />
+          <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: COLOR_NON_MEMBER }} />
           Other clubs & SUs
         </div>
       </div>
@@ -125,11 +136,13 @@ function GlobalCalendar() {
       {selectedEvent && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="text-lg font-bold">{selectedEvent.title}</h2>
-              <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
-                {selectedEvent.ownerName}
-              </span>
+            <div className="space-y-1 mb-2">
+                <h2 className="text-lg font-bold">{selectedEvent.title}</h2>
+                <span
+                    className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white"
+                    style={{ backgroundColor: selectedEvent.color ?? "#EF6F6C" }}>
+                    {selectedEvent.ownerName}
+                </span>
             </div>
             <p className="text-sm text-gray-600">
               {selectedEvent.start.toLocaleString()} – {selectedEvent.end.toLocaleString()}
@@ -148,13 +161,19 @@ function GlobalCalendar() {
               >
                 Close
               </button>
-              <button
-                onClick={() => handleAddToCalendar(selectedEvent)}
-                disabled={createEvent.isPending}
-                className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
-              >
-                Add to My Calendar
-              </button>
+              {isAlreadyInPersonal(selectedEvent, personalEvents, myClubIds) ? (
+                <div className="flex-1 py-2 bg-gray-100 text-gray-400 text-sm rounded-lg text-center">
+                  ✓ Already in your calendar
+                </div>
+              ) : (
+                <button
+                  onClick={() => handleAddToCalendar(selectedEvent)}
+                  disabled={createEvent.isPending}
+                  className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
+                >
+                  Add to My Calendar
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -29,6 +29,7 @@ export function useGlobalCalendarEvents() {
         ownerName: e.ownerName,
         title: e.title,
         content: e.content,
+        desc: e.content,
         rawLocation: e.location,
         location: e.location ?? undefined,
         start: new Date(e.eventStartAt),
