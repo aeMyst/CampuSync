@@ -20,7 +20,7 @@ import {
 } from "@/hooks/calendar/useCalendarMutations";
 import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
 import PostModal from "@/components/common/post/PostModal";
-import "@/fade.css";
+import "@/components/common/calendar/fade.css";
 
 const COLOR_CLUB_EVENT = "#39FF14";
 

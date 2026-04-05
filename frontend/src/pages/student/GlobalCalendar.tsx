@@ -13,7 +13,7 @@ import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { findOverlappingEvents } from "@/utils/calendarUtils";
 import type { CreateEventRequest } from "@/types/calendar";
 import PostModal from "@/components/common/post/PostModal";
-import "@/fade.css";
+import "@/components/common/calendar/fade.css";
 
 type GlobalEvent = GlobalCalendarEventExtended & {
   content: string;
