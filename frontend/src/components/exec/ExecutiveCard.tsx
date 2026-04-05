@@ -9,12 +9,14 @@ import {
 } from "@/components/ui/dropdown-menu"
 import type { Executive } from "@/types/user"
 import { ChevronDown, X } from "lucide-react"
+import { useAuth } from "@/context/AuthContext"
 
 interface ExecutiveCardProps {
   executive: Executive
   isEditMode?: boolean
   listLayout?: boolean
   assignedPosition?: ExecutivePosition
+  currentUserRole?: string
   onPositionChange?: (position: ExecutivePosition) => void
   onRemove?: () => void
 }
@@ -22,7 +24,7 @@ interface ExecutiveCardProps {
 export const executivePositionMeta = {
   "President": {
     label: "President",
-    className: "bg-amber-100 text-amber-700 hover:bg-amber-100",
+    className: "bg-amber-100 text-amber-700 hover:bg-amber-200",
   },
   "Executive Member": {
     label: "Executive Member",
@@ -37,10 +39,13 @@ export function ExecutiveCard({
   isEditMode = false,
   listLayout = false,
   assignedPosition,
+  currentUserRole,
   onPositionChange,
   onRemove,
 }: ExecutiveCardProps) {
   const actionButtonClassName = "h-10 rounded-xl px-4 text-sm shadow-none"
+  const { user } = useAuth()
+  const isSelf = user?.userId === executive.id
   const initials = executive.name
     .split(" ")
     .map((n) => n[0])
@@ -100,16 +105,18 @@ export function ExecutiveCard({
         {isEditMode ? (
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className}`}>
+              <DropdownMenuTrigger asChild disabled={isSelf}>
+                <Button className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className} ${isSelf ? "opacity-50 cursor-not-allowed" : ""}`}>
                   <span className="truncate">{activePosition.label}</span>
                   <ChevronDown className="h-3.5 w-3.5 shrink-0" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => onPositionChange?.("President")}>
-                  President
-                </DropdownMenuItem>
+                {currentUserRole === "CLUB_PRESIDENT" && (
+                  <DropdownMenuItem onClick={() => onPositionChange?.("President")}>
+                    President
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={() => onPositionChange?.("Executive Member")}>
                   Executive Member
                 </DropdownMenuItem>

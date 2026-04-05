@@ -66,6 +66,9 @@ function ClubProfile() {
                 (m.role === "CLUB_EXEC" || m.role === "CLUB_PRESIDENT"),
         ) ?? false;
 
+    const currentUserClubRole =
+        memberships?.clubMemberships.find((m) => m.clubId === clubId)?.role ?? undefined;
+
     const showExecView = isExecMode && isExecOfThisClub;
 
     useEffect(() => {
@@ -268,7 +271,7 @@ function ClubProfile() {
 
             {activeTab === "Executives" ? (
                 <div className="mt-6">
-                    <ExecutiveCardList executives={executives} isEditMode={showExecView} />
+                    <ExecutiveCardList executives={executives} clubId={clubId} currentUserRole={currentUserClubRole} isEditMode={showExecView} />
                 </div>
             ) : null}
 

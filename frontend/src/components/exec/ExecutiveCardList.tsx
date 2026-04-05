@@ -12,17 +12,21 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Plus, Search, Users } from "lucide-react"
+import { useUpdateClubMemberRole } from "@/hooks/club/useClubMutations"
 
 interface ExecutiveCardListProps {
   executives: Executive[]
+  clubId?: string
+  currentUserRole?: string
   isEditMode?: boolean
   listLayout?: boolean
   showSearch?: boolean
-  currentUserRole?: string
 }
 
 export function ExecutiveCardList({
   executives,
+  clubId,
+  currentUserRole,
   isEditMode = false,
   listLayout = false,
   showSearch = false,
@@ -33,6 +37,8 @@ export function ExecutiveCardList({
   const [pendingRoleChange, setPendingRoleChange] = useState<{ executive: Executive; newPosition: ExecutivePosition } | null>(null)
   const [newExecutiveEmail, setNewExecutiveEmail] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
+
+  const updateRoleMutation = useUpdateClubMemberRole(clubId ?? "")
 
   const filteredExecutives = useMemo(() => {
     const query = searchTerm.trim().toLowerCase()
@@ -94,12 +100,29 @@ export function ExecutiveCardList({
   const handleConfirmRoleChange = () => {
     if (!pendingRoleChange) return
     const { executive, newPosition } = pendingRoleChange
-    updateExecutive(executive.id, (current) => ({
-      ...current,
-      position: newPosition,
-      role: newPosition === "President" ? "CLUB_PRESIDENT" : "CLUB_EXEC",
-    }))
-    setPendingRoleChange(null)
+    const newRole = newPosition === "President" ? "CLUB_PRESIDENT" : "CLUB_EXEC"
+    if (clubId) {
+      updateRoleMutation.mutate(
+        { userId: executive.id, body: { role: newRole } },
+        {
+          onSuccess: () => {
+            updateExecutive(executive.id, (current) => ({
+              ...current,
+              position: newPosition,
+              role: newRole,
+            }))
+            setPendingRoleChange(null)
+          },
+        },
+      )
+    } else {
+      updateExecutive(executive.id, (current) => ({
+        ...current,
+        position: newPosition,
+        role: newRole,
+      }))
+      setPendingRoleChange(null)
+    }
   }
 
   const panelClassName = isEditMode
@@ -224,6 +247,7 @@ export function ExecutiveCardList({
                 onRemove={() => setExecutivePendingDelete(executive)}
                 assignedPosition={getAssignedPosition(executive.role)}
                 onPositionChange={(position) => setPendingRoleChange({ executive, newPosition: position })}
+                currentUserRole={currentUserRole}
               />
         ))}
           </div>
@@ -250,6 +274,7 @@ export function ExecutiveCardList({
                 onRemove={() => setExecutivePendingDelete(executive)}
                 assignedPosition={getAssignedPosition(executive.role)}
                 onPositionChange={(position) => setPendingRoleChange({ executive, newPosition: position })}
+                currentUserRole={currentUserRole}
               />
             ))}
           </div>
