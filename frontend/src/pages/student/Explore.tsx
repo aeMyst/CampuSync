@@ -90,18 +90,18 @@ function Explore() {
 
   const { data: allClubs = [] } = useClubs({ status: "APPROVED" });
 
-  // const clubPostQueries = useQueries({
-  //   queries: allClubs.map((club) => ({
-  //     queryKey: ["posts", "club", club.id, { status: PostStatus.PUBLISHED }],
-  //     queryFn: () =>
-  //       getPosts({
-  //         ownerType: PostOwnerType.CLUB,
-  //         ownerId: club.id,
-  //         status: PostStatus.PUBLISHED,
-  //       }),
-  //     enabled: allClubs.length > 0,
-  //   })),
-  // });
+  const clubPostQueries = useQueries({
+    queries: allClubs.map((club) => ({
+      queryKey: ["posts", "club", club.id, { status: PostStatus.PUBLISHED }],
+      queryFn: () =>
+        getPosts({
+          ownerType: PostOwnerType.CLUB,
+          ownerId: club.id,
+          status: PostStatus.PUBLISHED,
+        }),
+      enabled: allClubs.length > 0,
+    })),
+  });
 
   // const exploreClubs = useMemo(
   //   () => allClubs.map((c) => ({ id: c.id, name: c.name, description: c.description ?? undefined })),
@@ -121,26 +121,26 @@ function Explore() {
   //     }));
   // }, [clubPostQueries]);
 
-  // const upcomingEvents = useMemo(() => {
-  //   const now = new Date();
-  //   return clubPostQueries
-  //     .flatMap((q) => q.data ?? [])
-  //     .filter(
-  //       (post) => post.eventDate != null && new Date(post.eventDate) > now,
-  //     )
-  //     .sort(
-  //       (a, b) =>
-  //         new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime(),
-  //     )
-  //     .map((post) => ({
-  //       id: post.id,
-  //       title: post.title,
-  //       date: new Date(post.eventDate!).toLocaleDateString("en-US", {
-  //         month: "short",
-  //         day: "numeric",
-  //       }),
-  //     }));
-  // }, [clubPostQueries]);
+  const upcomingEvents = useMemo(() => {
+    const now = new Date();
+    return clubPostQueries
+      .flatMap((q) => q.data ?? [])
+      .filter(
+        (post) => post.eventDate != null && new Date(post.eventDate) > now,
+      )
+      .sort(
+        (a, b) =>
+          new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime(),
+      )
+      .map((post) => ({
+        id: post.id,
+        title: post.title,
+        date: new Date(post.eventDate!).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+        }),
+      }));
+  }, [clubPostQueries]);
 
   const filteredClubs = useMemo(() => {
     let result = [...allClubs];
@@ -325,6 +325,31 @@ function Explore() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </>
+        )}
+        {activeTab === "events" && (
+          <>
+            {upcomingEvents.length === 0 ? (
+              <div className="text-center py-16 text-gray-400 text-sm">
+                No upcoming events found.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {upcomingEvents.map((event) => (
+                  <div
+                    key={event.id}
+                    className="bg-white border border-gray-200 rounded-xl p-4 hover:border-university-accent transition-all"
+                  >
+                    <div className="text-xs font-medium text-university-accent mb-1">
+                      {event.date}
+                    </div>
+                    <div className="text-sm font-medium text-gray-900">
+                      {event.title}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </>
