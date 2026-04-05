@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useRole } from "@/context/RoleContext";
 import { useClub } from "@/hooks/club/useClub";
+import { useClubMembers } from "@/hooks/club/useClubMembers";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { useUpdateClubLinks } from "@/hooks/club/useClubMutations";
 import { Check, Link as LinkIcon, Pencil, Plus, Upload, Users } from "lucide-react";
@@ -27,6 +28,29 @@ function ClubProfile() {
 
     const { data: club, isLoading, isError } = useClub(clubId);
     const { data: memberships } = useUserMemberships();
+    const { data: clubMembers = [] } = useClubMembers(clubId);
+
+    const executives = clubMembers
+        .filter((m) => m.role === "CLUB_PRESIDENT" || m.role === "CLUB_EXEC")
+        .map((m) => ({
+            id: m.userId,
+            name: `${m.firstName} ${m.lastName}`.trim(),
+            email: m.email,
+            profileImageUrl: m.avatarUrl ?? undefined,
+            role: m.role as "CLUB_PRESIDENT" | "CLUB_EXEC",
+            position: m.role === "CLUB_PRESIDENT" ? "President" : "Executive",
+        }));
+
+    const regularMembers = clubMembers
+        .filter((m) => m.role === "CLUB_MEMBER")
+        .map((m) => ({
+            id: m.userId,
+            name: `${m.firstName} ${m.lastName}`.trim(),
+            email: m.email,
+            profileImageUrl: m.avatarUrl ?? undefined,
+            role: m.role as "CLUB_MEMBER",
+            position: "Member",
+        }));
 
     const [isFollowing, setIsFollowing] = useState(false);
     const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives" | "Members">("Executives");
@@ -295,16 +319,14 @@ function ClubProfile() {
 
             {activeTab === "Executives" ? (
                 <div className="mt-6">
-                            {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_PRESIDENT | CLUB_EXEC */}
-                    <ExecutiveCardList executives={[]} isEditMode={showExecView} />
+                    <ExecutiveCardList executives={executives} isEditMode={showExecView} />
                 </div>
             ) : null}
             
 
             {activeTab === "Members" ? (
                 <div className="mt-6">
-                    {/* TODO: fetch from GET /api/clubs/${clubId}/members, filter by CLUB_MEMBER */}
-                    <ExecutiveCardList executives={[]} isEditMode={false} listLayout={true} showSearch={showExecView} />
+                    <ExecutiveCardList executives={regularMembers} isEditMode={false} listLayout={true} showSearch={showExecView} />
                 </div>
             ) : null}
 
