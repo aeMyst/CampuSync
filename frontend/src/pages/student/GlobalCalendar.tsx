@@ -24,6 +24,23 @@ type GlobalEvent = GlobalCalendarEventExtended & {
 const COLOR_MEMBER     = "#39FF14";
 const COLOR_NON_MEMBER = "#FFD700";
 
+function isAlreadyInPersonal(
+  event: GlobalEvent,
+  personalEvents: CalendarEvent[],
+  myClubIds: Set<string>,
+): boolean {
+  // Club events always appear in personal calendar automatically
+  if (myClubIds.has(event.ownerId)) {
+    return true;
+  }
+  // Check if manually added by matching title and start time
+  return personalEvents.some(
+    (p) =>
+      p.title === event.title &&
+      Math.abs(p.start.getTime() - event.start.getTime()) < 60_000,
+  );
+}
+
 function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [view, setView] = useState<View>("month");
@@ -106,17 +123,11 @@ function GlobalCalendar() {
       {/* Legend */}
       <div className="flex items-center gap-4 text-xs text-gray-500">
         <div className="flex items-center gap-1.5">
-          <span
-            className="w-3 h-3 rounded-full inline-block"
-            style={{ backgroundColor: COLOR_MEMBER }}
-          />
+          <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: COLOR_MEMBER }} />
           Your clubs
         </div>
         <div className="flex items-center gap-1.5">
-          <span
-            className="w-3 h-3 rounded-full inline-block"
-            style={{ backgroundColor: COLOR_NON_MEMBER }}
-          />
+          <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: COLOR_NON_MEMBER }} />
           Other clubs & SUs
         </div>
       </div>
@@ -148,13 +159,19 @@ function GlobalCalendar() {
               >
                 Close
               </button>
-              <button
-                onClick={() => handleAddToCalendar(selectedEvent)}
-                disabled={createEvent.isPending}
-                className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
-              >
-                Add to My Calendar
-              </button>
+              {isAlreadyInPersonal(selectedEvent, personalEvents, myClubIds) ? (
+                <div className="flex-1 py-2 bg-gray-100 text-gray-400 text-sm rounded-lg text-center">
+                  ✓ Already in your calendar
+                </div>
+              ) : (
+                <button
+                  onClick={() => handleAddToCalendar(selectedEvent)}
+                  disabled={createEvent.isPending}
+                  className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
+                >
+                  Add to My Calendar
+                </button>
+              )}
             </div>
           </div>
         </div>
