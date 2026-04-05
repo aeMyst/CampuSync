@@ -10,10 +10,6 @@ export interface User {
 export interface Executive extends User {
 	position: string
 	role: ClubRole
-	permissions?: {
-		canCreatePosts: boolean
-		canEditPosts: boolean
-	}
 }
 
 /** Matches backend UserRole (ADMIN, USER). */
