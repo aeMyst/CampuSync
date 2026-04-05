@@ -136,11 +136,13 @@ function GlobalCalendar() {
       {selectedEvent && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="text-lg font-bold">{selectedEvent.title}</h2>
-              <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
-                {selectedEvent.ownerName}
-              </span>
+            <div className="space-y-1 mb-2">
+                <h2 className="text-lg font-bold">{selectedEvent.title}</h2>
+                <span
+                    className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white"
+                    style={{ backgroundColor: selectedEvent.color ?? "#EF6F6C" }}>
+                    {selectedEvent.ownerName}
+                </span>
             </div>
             <p className="text-sm text-gray-600">
               {selectedEvent.start.toLocaleString()} – {selectedEvent.end.toLocaleString()}

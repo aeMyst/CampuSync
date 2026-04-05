@@ -302,10 +302,10 @@ function PersonalCalendar() {
           {selectedCalendarEvent && (
             <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
               <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg">
-                <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="space-y-1 mb-2">
                   <h2 className="text-lg font-bold">{selectedCalendarEvent.title}</h2>
                   {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.ownerName && (
-                    <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
+                    <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white bg-[#39FF14]">
                       {selectedCalendarEvent.ownerName}
                     </span>
                   )}
