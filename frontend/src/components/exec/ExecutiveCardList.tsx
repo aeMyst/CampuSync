@@ -1,6 +1,6 @@
 import type { Executive } from "@/types/user"
 import { useMemo, useState } from "react"
-import { ExecutiveCard, type ExecutivePosition } from "./ExecutiveCard"
+import { ExecutiveCard, executivePositionMeta, type ExecutivePosition } from "./ExecutiveCard"
 import ConfirmationModal from "@/components/ui/confirmation-modal"
 import { Button } from "@/components/ui/button"
 import {
@@ -49,7 +49,8 @@ export function ExecutiveCardList({
   }
 
   const getAssignedPosition = (position: string): ExecutivePosition => {
-    return position === "Executive Member" ? "Assign Role" : (position as ExecutivePosition)
+    if (position in executivePositionMeta) return position as ExecutivePosition
+    return "Assign Role"
   }
 
   const deriveNameFromEmail = (email: string) => {

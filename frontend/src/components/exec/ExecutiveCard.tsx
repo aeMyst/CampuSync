@@ -20,7 +20,7 @@ interface ExecutiveCardProps {
   onRemove?: () => void
 }
 
-const executivePositionMeta = {
+export const executivePositionMeta = {
   "Assign Role": {
     label: "Assign Role",
     className: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
