@@ -372,7 +372,17 @@ def seed(conn):
     print(f"Inserted {len(club_memberships)} club memberships.")
 
     # -----------------------------------------------------------------------
-    # Club Tags (categories for approved clubs)
+    # Tags
+    # -----------------------------------------------------------------------
+    for t in TAGS:
+        cur.execute(
+            "INSERT INTO tags (id, name, slug) VALUES (%s, %s, %s)",
+            (str(t["id"]), t["name"], t["slug"]),
+        )
+    print(f"Inserted {len(TAGS)} tags.")
+
+    # -----------------------------------------------------------------------
+    # Club Tags (categories for approved clubs) — must be after tags
     # -----------------------------------------------------------------------
     club_tags_data = [
         # Pokemon Lovers Club
@@ -391,16 +401,6 @@ def seed(conn):
             (str(uuid.uuid4()), str(cid), str(tid), days_ago(30)),
         )
     print(f"Inserted {len(club_tags_data)} club tags.")
-
-    # -----------------------------------------------------------------------
-    # Tags
-    # -----------------------------------------------------------------------
-    for t in TAGS:
-        cur.execute(
-            "INSERT INTO tags (id, name, slug) VALUES (%s, %s, %s)",
-            (str(t["id"]), t["name"], t["slug"]),
-        )
-    print(f"Inserted {len(TAGS)} tags.")
 
     # -----------------------------------------------------------------------
     # Posts
