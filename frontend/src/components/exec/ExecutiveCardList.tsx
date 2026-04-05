@@ -1,5 +1,5 @@
 import type { Executive } from "@/types/user"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { ExecutiveCard, type ExecutivePosition } from "./ExecutiveCard"
 import ConfirmationModal from "@/components/ui/confirmation-modal"
 import { Button } from "@/components/ui/button"
@@ -32,6 +32,10 @@ export function ExecutiveCardList({
   showSearch = false,
 }: ExecutiveCardListProps) {
   const [managedExecutives, setManagedExecutives] = useState(executives)
+
+  useEffect(() => {
+    setManagedExecutives(executives)
+  }, [executives])
   const [isAddOpen, setIsAddOpen] = useState(false)
   const [executivePendingDelete, setExecutivePendingDelete] = useState<Executive | null>(null)
   const [pendingRoleChange, setPendingRoleChange] = useState<{ executive: Executive; newPosition: ExecutivePosition } | null>(null)
@@ -104,16 +108,7 @@ export function ExecutiveCardList({
     if (clubId) {
       updateRoleMutation.mutate(
         { userId: executive.id, body: { role: newRole } },
-        {
-          onSuccess: () => {
-            updateExecutive(executive.id, (current) => ({
-              ...current,
-              position: newPosition,
-              role: newRole,
-            }))
-            setPendingRoleChange(null)
-          },
-        },
+        { onSettled: () => setPendingRoleChange(null) },
       )
     } else {
       updateExecutive(executive.id, (current) => ({
