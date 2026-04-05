@@ -19,7 +19,7 @@ import { useClubMembers } from "@/hooks/club/useClubMembers";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { useUpdateClubLinks } from "@/hooks/club/useClubMutations";
 import { Check, Link as LinkIcon, Pencil, Plus, Upload, Users } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
 function ClubProfile() {
@@ -29,27 +29,33 @@ function ClubProfile() {
     const { data: memberships } = useUserMemberships();
     const { data: clubMembers = [] } = useClubMembers(clubId);
 
-    const executives = clubMembers
-        .filter((m) => m.role === "CLUB_PRESIDENT" || m.role === "CLUB_EXEC")
-        .map((m) => ({
-            id: m.userId,
-            name: `${m.firstName} ${m.lastName}`.trim(),
-            email: m.email,
-            profileImageUrl: m.avatarUrl ?? undefined,
-            role: m.role as "CLUB_PRESIDENT" | "CLUB_EXEC",
-            position: m.role === "CLUB_PRESIDENT" ? "President" : "Executive",
-        }));
+    const executives = useMemo(() =>
+        clubMembers
+            .filter((m) => m.role === "CLUB_PRESIDENT" || m.role === "CLUB_EXEC")
+            .map((m) => ({
+                id: m.userId,
+                name: `${m.firstName} ${m.lastName}`.trim(),
+                email: m.email,
+                profileImageUrl: m.avatarUrl ?? undefined,
+                role: m.role as "CLUB_PRESIDENT" | "CLUB_EXEC",
+                position: m.role === "CLUB_PRESIDENT" ? "President" : "Executive Member",
+            })),
+        [clubMembers],
+    );
 
-    const regularMembers = clubMembers
-        .filter((m) => m.role === "CLUB_MEMBER")
-        .map((m) => ({
-            id: m.userId,
-            name: `${m.firstName} ${m.lastName}`.trim(),
-            email: m.email,
-            profileImageUrl: m.avatarUrl ?? undefined,
-            role: m.role as "CLUB_MEMBER",
-            position: "Member",
-        }));
+    const regularMembers = useMemo(() =>
+        clubMembers
+            .filter((m) => m.role === "CLUB_MEMBER")
+            .map((m) => ({
+                id: m.userId,
+                name: `${m.firstName} ${m.lastName}`.trim(),
+                email: m.email,
+                profileImageUrl: m.avatarUrl ?? undefined,
+                role: m.role as "CLUB_MEMBER",
+                position: "Member",
+            })),
+        [clubMembers],
+    );
 
     const [isFollowing, setIsFollowing] = useState(false);
     const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives" | "Members">("Executives");
