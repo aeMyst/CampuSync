@@ -1,6 +1,6 @@
 import type { Executive } from "@/types/user"
 import { useMemo, useState } from "react"
-import { ExecutiveCard, executivePositionMeta, type ExecutivePosition } from "./ExecutiveCard"
+import { ExecutiveCard, type ExecutivePosition } from "./ExecutiveCard"
 import ConfirmationModal from "@/components/ui/confirmation-modal"
 import { Button } from "@/components/ui/button"
 import {
@@ -48,9 +48,8 @@ export function ExecutiveCardList({
     )
   }
 
-  const getAssignedPosition = (position: string): ExecutivePosition => {
-    if (position in executivePositionMeta) return position as ExecutivePosition
-    return "Assign Role"
+  const getAssignedPosition = (role: string): ExecutivePosition => {
+    return role === "CLUB_PRESIDENT" ? "President" : "Executive Member"
   }
 
   const deriveNameFromEmail = (email: string) => {
@@ -75,7 +74,6 @@ export function ExecutiveCardList({
         email,
         position: "Executive Member",
         role: "CLUB_EXEC",
-        permissions: { canCreatePosts: false, canEditPosts: false },
         profileImageUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(email)}`,
       },
       ...current,
@@ -131,7 +129,7 @@ export function ExecutiveCardList({
             <div className="space-y-2">
               <label className="text-sm font-medium text-gray-700">Email</label>
               <p className="text-xs text-gray-500">
-                This member will be added with the default executive role and permissions.
+                This member will be added with the default executive role.
               </p>
             </div>
             <Input
@@ -199,24 +197,15 @@ export function ExecutiveCardList({
                 isEditMode={isEditMode}
                 listLayout={true}
                 onRemove={() => setExecutivePendingDelete(executive)}
-                assignedPosition={getAssignedPosition(executive.position)}
+                assignedPosition={getAssignedPosition(executive.role)}
                 onPositionChange={(position) =>
                   updateExecutive(executive.id, (current) => ({
                     ...current,
-                    position: position === "Assign Role" ? "Executive Member" : position,
+                    position,
+                    role: position === "President" ? "CLUB_PRESIDENT" : "CLUB_EXEC",
                   }))
                 }
-                onPermissionToggle={(key) =>
-                  updateExecutive(executive.id, (current) => ({
-                    ...current,
-                    permissions: {
-                  canCreatePosts: current.permissions?.canCreatePosts ?? false,
-                  canEditPosts: current.permissions?.canEditPosts ?? false,
-                  [key]: !(current.permissions?.[key] ?? false),
-                },
-              }))
-            }
-          />
+              />
         ))}
           </div>
           </div>
@@ -240,21 +229,12 @@ export function ExecutiveCardList({
                 isEditMode={isEditMode}
                 listLayout={false}
                 onRemove={() => setExecutivePendingDelete(executive)}
-                assignedPosition={getAssignedPosition(executive.position)}
+                assignedPosition={getAssignedPosition(executive.role)}
                 onPositionChange={(position) =>
                   updateExecutive(executive.id, (current) => ({
                     ...current,
-                    position: position === "Assign Role" ? "Executive Member" : position,
-                  }))
-                }
-                onPermissionToggle={(key) =>
-                  updateExecutive(executive.id, (current) => ({
-                    ...current,
-                    permissions: {
-                      canCreatePosts: current.permissions?.canCreatePosts ?? false,
-                      canEditPosts: current.permissions?.canEditPosts ?? false,
-                      [key]: !(current.permissions?.[key] ?? false),
-                    },
+                    position,
+                    role: position === "President" ? "CLUB_PRESIDENT" : "CLUB_EXEC",
                   }))
                 }
               />
