@@ -165,18 +165,6 @@ function Explore() {
           <p className="text-sm text-gray-500 mt-1">
             Discover clubs and events happening across campus
           </p>
-          <div className="flex gap-2 mt-4">
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search clubs, events, or keywords..."
-              className="flex-1 h-10 px-4 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-university-accent"
-            />
-            <button className="h-10 px-5 rounded-xl bg-university-accent text-white text-sm font-medium">
-              Search
-            </button>
-          </div>
         </div>
 
         {/* Tabs */}
