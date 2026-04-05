@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 031-club-acronym
+      author: pg3
+      changes:
+        - addColumn:
+            tableName: clubs
+            columns:
+              - column:
+                  name: acronym
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: true

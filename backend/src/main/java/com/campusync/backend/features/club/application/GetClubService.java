@@ -47,6 +47,7 @@ public class GetClubService {
         return new ClubResponseDto(
                 club.getId(),
                 club.getName(),
+                club.getAcronym(),
                 club.getDescription(),
                 club.getStudentUnionId(),
                 club.getStatus(),
@@ -55,7 +56,8 @@ public class GetClubService {
                 club.getDiscordUrl(),
                 club.getLinkedinUrl(),
                 club.getInstagramUrl(),
-                club.getExternalUrl()
+                club.getExternalUrl(),
+                club.getLogoUrl()
         );
     }
 }
