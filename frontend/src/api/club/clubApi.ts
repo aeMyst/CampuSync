@@ -5,6 +5,7 @@ import type {
   ApprovalStatus,
   ApproveClubResponse,
   Club,
+  ClubMemberResponse,
   CreateClubRequest,
   CreateClubResponse,
   DenyClubRequest,
@@ -75,5 +76,10 @@ export async function updateClubLinks(
   body: UpdateClubLinksRequest,
 ): Promise<Club> {
   const { data } = await api.patch<Club>(`/clubs/${id}/links`, body);
+  return data;
+}
+
+export async function getClubMembers(id: string): Promise<ClubMemberResponse[]> {
+  const { data } = await api.get<ClubMemberResponse[]>(`/clubs/${id}/allmembers`);
   return data;
 }
