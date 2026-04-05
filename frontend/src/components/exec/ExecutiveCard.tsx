@@ -46,6 +46,7 @@ export function ExecutiveCard({
   const actionButtonClassName = "h-10 rounded-xl px-4 text-sm shadow-none"
   const { user } = useAuth()
   const isSelf = user?.userId === executive.id
+  const isLockedDropdown = isSelf || (executive.role === "CLUB_PRESIDENT" && currentUserRole !== "CLUB_PRESIDENT")
   const initials = executive.name
     .split(" ")
     .map((n) => n[0])
@@ -105,8 +106,8 @@ export function ExecutiveCard({
         {isEditMode ? (
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
             <DropdownMenu>
-              <DropdownMenuTrigger asChild disabled={isSelf}>
-                <Button className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className} ${isSelf ? "opacity-50 cursor-not-allowed" : ""}`}>
+              <DropdownMenuTrigger asChild disabled={isLockedDropdown}>
+                <Button className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className} ${isLockedDropdown ? "opacity-50 cursor-not-allowed" : ""}`}>
                   <span className="truncate">{activePosition.label}</span>
                   <ChevronDown className="h-3.5 w-3.5 shrink-0" />
                 </Button>
