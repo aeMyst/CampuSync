@@ -14,10 +14,17 @@ import { Input } from "@/components/ui/input"
 import { Plus, Search, Users } from "lucide-react"
 import { useUpdateClubMemberRole } from "@/hooks/club/useClubMutations"
 
+interface SelectableMember {
+  id: string
+  name: string
+  email: string
+}
+
 interface ExecutiveCardListProps {
   executives: Executive[]
   clubId?: string
   currentUserRole?: string
+  selectableMembers?: SelectableMember[]
   isEditMode?: boolean
   listLayout?: boolean
   showSearch?: boolean
@@ -27,6 +34,7 @@ export function ExecutiveCardList({
   executives,
   clubId,
   currentUserRole,
+  selectableMembers = [],
   isEditMode = false,
   listLayout = false,
   showSearch = false,
@@ -39,7 +47,8 @@ export function ExecutiveCardList({
   const [isAddOpen, setIsAddOpen] = useState(false)
   const [executivePendingDelete, setExecutivePendingDelete] = useState<Executive | null>(null)
   const [pendingRoleChange, setPendingRoleChange] = useState<{ executive: Executive; newPosition: ExecutivePosition } | null>(null)
-  const [newExecutiveEmail, setNewExecutiveEmail] = useState("")
+  const [memberPickerSearch, setMemberPickerSearch] = useState("")
+  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
 
   const updateRoleMutation = useUpdateClubMemberRole(clubId ?? "")
@@ -63,34 +72,27 @@ export function ExecutiveCardList({
     return role === "CLUB_PRESIDENT" ? "President" : "Executive Member"
   }
 
-  const deriveNameFromEmail = (email: string) => {
-    const localPart = email.split("@")[0] ?? ""
-    return localPart
-      .replace(/[._-]+/g, " ")
-      .split(" ")
-      .filter(Boolean)
-      .map((part) => part[0].toUpperCase() + part.slice(1))
-      .join(" ")
+  const filteredSelectableMembers = useMemo(() => {
+    const q = memberPickerSearch.trim().toLowerCase()
+    return q
+      ? selectableMembers.filter(
+          (m) => m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q),
+        )
+      : selectableMembers
+  }, [selectableMembers, memberPickerSearch])
+
+  const handleOpenAddDialog = () => {
+    setSelectedMemberId(null)
+    setMemberPickerSearch("")
+    setIsAddOpen(true)
   }
 
   const handleAddExecutive = () => {
-    const email = newExecutiveEmail.trim().toLowerCase()
-    if (!email || !email.includes("@")) return
-    const name = deriveNameFromEmail(email)
-    if (!name) return
-    setManagedExecutives((current) => [
-      {
-        id: `exec-${Date.now()}`,
-        name,
-        email,
-        position: "Executive Member",
-        role: "CLUB_EXEC",
-        profileImageUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(email)}`,
-      },
-      ...current,
-    ])
-    setNewExecutiveEmail("")
-    setIsAddOpen(false)
+    if (!selectedMemberId || !clubId) return
+    updateRoleMutation.mutate(
+      { userId: selectedMemberId, body: { role: "CLUB_EXEC" } },
+      { onSettled: () => setIsAddOpen(false) },
+    )
   }
 
   const handleConfirmDelete = () => {
@@ -150,7 +152,7 @@ export function ExecutiveCardList({
               onChange={(event) => setSearchTerm(event.target.value)}
             />
           </div>
-          <Button className="h-10 rounded-xl bg-university-accent px-4 text-sm shadow-sm hover:bg-university-accent/90" onClick={() => setIsAddOpen(true)}>
+          <Button className="h-10 rounded-xl bg-university-accent px-4 text-sm shadow-sm hover:bg-university-accent/90" onClick={handleOpenAddDialog}>
             <Plus className="w-4 h-4 mr-2" />
             Add Executive
           </Button>
@@ -162,27 +164,50 @@ export function ExecutiveCardList({
           <DialogHeader className="space-y-1 text-left">
             <DialogTitle className="text-lg text-gray-900">Add executive member</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 pt-2">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Email</label>
-              <p className="text-xs text-gray-500">
-                This member will be added with the default executive role.
-              </p>
+          <div className="space-y-3 pt-2">
+            <p className="text-xs text-gray-500">Select a club member to promote to Executive Member.</p>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-university-accent/60" />
+              <Input
+                type="text"
+                value={memberPickerSearch}
+                placeholder="Search members"
+                className="h-10 rounded-xl border-university-accent/20 bg-white pl-9 text-sm shadow-sm placeholder:text-sm placeholder:text-gray-400 focus-visible:ring-university-accent/20"
+                onChange={(e) => setMemberPickerSearch(e.target.value)}
+              />
             </div>
-            <Input
-              type="email"
-              value={newExecutiveEmail}
-              placeholder="Enter executive email"
-              className="h-11 rounded-xl border-university-accent/20 bg-white px-4 text-sm shadow-sm placeholder:text-sm placeholder:text-gray-400 focus-visible:ring-university-accent/20"
-              onChange={(event) => setNewExecutiveEmail(event.target.value)}
-            />
+            <div className="max-h-56 overflow-y-auto rounded-xl border border-university-accent/15">
+              {filteredSelectableMembers.length === 0 ? (
+                <p className="py-6 text-center text-sm text-gray-400">No members available</p>
+              ) : (
+                filteredSelectableMembers.map((member) => (
+                  <button
+                    key={member.id}
+                    type="button"
+                    onClick={() => setSelectedMemberId(member.id)}
+                    className={`flex w-full items-center gap-3 border-b border-university-accent/10 px-4 py-3 text-left text-sm transition-colors last:border-0 ${
+                      selectedMemberId === member.id
+                        ? "bg-university-accent/10 text-university-accent"
+                        : "hover:bg-gray-50 text-gray-800"
+                    }`}
+                  >
+                    <span className="font-medium">{member.name}</span>
+                    <span className="ml-auto text-xs text-gray-400 truncate">{member.email}</span>
+                  </button>
+                ))
+              )}
+            </div>
           </div>
           <DialogFooter className="mt-2 gap-2 border-t border-university-accent/10 pt-4">
             <Button variant="outline" className="h-10 rounded-xl border-university-accent/20 px-4 text-sm" onClick={() => setIsAddOpen(false)}>
               Cancel
             </Button>
-            <Button className="h-10 rounded-xl bg-university-accent px-4 text-sm shadow-sm hover:bg-university-accent/90" onClick={handleAddExecutive}>
-              Add Member
+            <Button
+              className="h-10 rounded-xl bg-university-accent px-4 text-sm shadow-sm hover:bg-university-accent/90 disabled:opacity-50"
+              disabled={!selectedMemberId || updateRoleMutation.isPending}
+              onClick={handleAddExecutive}
+            >
+              {updateRoleMutation.isPending ? "Adding..." : "Add Member"}
             </Button>
           </DialogFooter>
         </DialogContent>
