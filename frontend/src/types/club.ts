@@ -21,6 +21,7 @@ export type ApprovalStatus = (typeof ApprovalStatus)[keyof typeof ApprovalStatus
 export interface Club {
   id: string;
   name: string;
+  acronym?: string;
   description: string | null;
   studentUnionId: string;
   status: ApprovalStatus;
@@ -38,14 +39,19 @@ export interface Club {
 // POST /clubs
 export interface CreateClubRequest {
   name: string;
+  acronym?: string;
   description?: string;
   studentUnionId: string;
+  discordUrl?: string;
+  instagramUrl?: string;
+  externalUrl?: string;
 }
 
 // 201 response from POST /clubs
 export interface CreateClubResponse {
   id: string;
   name: string;
+  acronym?: string;
   status: ApprovalStatus;
 }
 
