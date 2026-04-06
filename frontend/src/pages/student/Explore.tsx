@@ -121,6 +121,13 @@ function Explore() {
 
   const filteredClubs = useMemo(() => {
     let result = [...allClubs];
+
+    if (selectedCategoryId && selectedCategoryId !== "all") {
+      result = result.filter((club) =>
+        clubTagMap[club.id]?.includes(selectedCategoryId.toLowerCase()),
+      );
+    }
+
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter(
@@ -129,9 +136,10 @@ function Explore() {
           (c.description ?? "").toLowerCase().includes(q),
       );
     }
+
     if (sortBy === "name") result.sort((a, b) => a.name.localeCompare(b.name));
     return result;
-  }, [allClubs, search, sortBy]);
+  }, [allClubs, selectedCategoryId, search, sortBy, clubTagMap]);
 
   return (
     <>
