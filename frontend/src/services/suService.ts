@@ -412,3 +412,8 @@ export const postAnnouncementAsync = async (
 
   postAnnouncement(input);
 };
+
+export const getSu = async (suId: string) => {
+  const response = await api.get(`/su/${suId}`);
+  return response.data;
+};

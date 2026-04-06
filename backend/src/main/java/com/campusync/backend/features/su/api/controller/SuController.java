@@ -6,12 +6,14 @@ import com.campusync.backend.features.su.api.dto.CreateSuRequestDto;
 import com.campusync.backend.features.su.api.dto.CreateSuResponseDto;
 import com.campusync.backend.features.su.api.dto.GetSuResponseDto;
 import com.campusync.backend.features.su.api.dto.RemoveSuMemberResponseDto;
+import com.campusync.backend.features.su.api.dto.UpdateSuEmailsRequestDto;
 import com.campusync.backend.features.su.api.dto.UpdateSuLinksRequestDto;
 import com.campusync.backend.features.su.api.dto.UpdateSuLinksResponseDto;
 import com.campusync.backend.features.su.application.AddSuMemberService;
 import com.campusync.backend.features.su.application.CreateSuService;
 import com.campusync.backend.features.su.application.GetSuService;
 import com.campusync.backend.features.su.application.RemoveSuMemberService;
+import com.campusync.backend.features.su.application.UpdateSuEmailsService;
 import com.campusync.backend.features.su.application.UpdateSuLinksService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -40,19 +42,22 @@ public class SuController {
     private final RemoveSuMemberService removeSuMemberService;
     private final UpdateSuLinksService updateSuLinksService;
     private final GetSuService getSuService;
+    private final UpdateSuEmailsService updateSuEmailsService;
 
     public SuController(
             CreateSuService createSuService,
             AddSuMemberService addSuMemberService,
             RemoveSuMemberService removeSuMemberService,
             UpdateSuLinksService updateSuLinksService,
-            GetSuService getSuService
+            GetSuService getSuService,
+            UpdateSuEmailsService updateSuEmailsService
     ) {
         this.createSuService = createSuService;
         this.addSuMemberService = addSuMemberService;
         this.removeSuMemberService = removeSuMemberService;
         this.updateSuLinksService = updateSuLinksService;
         this.getSuService = getSuService;
+        this.updateSuEmailsService = updateSuEmailsService;
     }
 
     @PostMapping
@@ -103,5 +108,14 @@ public class SuController {
     @Operation(summary = "Get a Student Union by ID", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<GetSuResponseDto> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(getSuService.getById(id));
+    }
+
+    @PatchMapping("/{id}/emails")
+    @Operation(summary = "Update SU emails", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<GetSuResponseDto> updateEmails(
+        @PathVariable UUID id,
+        @RequestBody UpdateSuEmailsRequestDto request
+    ) {
+        return ResponseEntity.ok(updateSuEmailsService.update(id, request));
     }
 }
