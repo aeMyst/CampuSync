@@ -72,9 +72,9 @@ export default function UniversityPending() {
               </>
             ) : (
               <>
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-100">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-pending-subtle">
                   <svg
-                    className="h-8 w-8 text-amber-600"
+                    className="h-8 w-8 text-pending-fg"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"

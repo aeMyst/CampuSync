@@ -2,6 +2,12 @@ databaseChangeLog:
   - changeSet:
       id: 021-club-links
       author: ryan
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            columnExists:
+              tableName: clubs
+              columnName: discord_url
       changes:
         - addColumn:
             tableName: clubs

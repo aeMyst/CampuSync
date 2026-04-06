@@ -1,6 +1,7 @@
 import { AlertCircle, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import Sketch from "@uiw/react-color-sketch";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,24 @@ export default function UniversityRequest() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [universityName, setUniversityName] = useState("");
   const [universityEmail, setUniversityEmail] = useState("");
+  // `color` is the committed hex value sent to the API.
+  // `color` is the committed hex value sent to the API.
+  // `colorInput` is the raw text field value, which may be a partial hex
+  // string while the user is typing — only synced to `color` once valid.
+  const [color, setColor] = useState("#3348FF");
+  const [colorInput, setColorInput] = useState("#3348FF");
+  const [showPicker, setShowPicker] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setShowPicker(false);
+      }
+    }
+    if (showPicker) document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showPicker]);
   const [verificationId, setVerificationId] = useState("");
   const [otp, setOtp] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -34,7 +53,7 @@ export default function UniversityRequest() {
     setError(null);
     setIsSubmitting(true);
     try {
-      const res = await initiateUniversityRequest({ universityName, universityEmail });
+      const res = await initiateUniversityRequest({ universityName, universityEmail, color });
       setVerificationId(res.verificationId);
       setStep(2);
     } catch (err) {
@@ -138,6 +157,52 @@ export default function UniversityRequest() {
                         className={fieldClassName}
                       />
                       <p className="text-xs text-muted-foreground">Please use the email address associated with your university (e.g. yourname@youruniversity.ca)</p>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="university-color">Accent Colour</Label>
+                      <div
+                        ref={pickerRef}
+                        className="relative"
+                      >
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setShowPicker((p) => !p)}
+                            className="h-12 w-12 flex-shrink-0 cursor-pointer rounded-md border-2 border-[#4f7d68] shadow-sm transition-transform hover:scale-105"
+                            style={{ backgroundColor: color }}
+                            aria-label="Open colour picker"
+                          />
+                          <Input
+                            id="university-color"
+                            type="text"
+                            value={colorInput}
+                            onChange={(e) => {
+                              const v = e.target.value.toUpperCase();
+                              setColorInput(v);
+                              if (/^#[0-9A-Fa-f]{6}$/.test(v)) setColor(v);
+                            }}
+                            placeholder="#3348FF"
+                            maxLength={7}
+                            required
+                            pattern="^#[0-9A-Fa-f]{6}$"
+                            title="Must be a valid hex colour, e.g. #3348FF"
+                            className={fieldClassName}
+                          />
+                        </div>
+                        {showPicker && (
+                          <div className="absolute left-0 top-14 z-50">
+                            <Sketch
+                              color={color}
+                              onChange={(c) => {
+                                setColor(c.hex.toUpperCase());
+                                setColorInput(c.hex.toUpperCase());
+                              }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground">Choose your university's primary accent colour (hex, e.g. #3348FF)</p>
                     </div>
 
                     <Button

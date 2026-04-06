@@ -15,10 +15,10 @@
 
 .scroll-fade-container::before {
   top: 0;
-  background: linear-gradient(to bottom, white, transparent);
+  background: linear-gradient(to bottom, var(--color-background), transparent);
 }
 
 .scroll-fade-container::after {
   bottom: 0;
-  background: linear-gradient(to top, white, transparent);
+  background: linear-gradient(to top, var(--color-background), transparent);
 }

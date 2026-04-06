@@ -387,32 +387,58 @@ function PersonalCalendar() {
           )}
 
           {/* Day detail panel */}
-          <div className="mt-4 bg-white rounded-lg p-4 shadow-md">
+          <div className="mt-4 rounded-2xl border border-university-accent/20 shadow-sm">
+            <div className="relative px-4 py-3 flex items-center gap-3 rounded-t-2xl bg-university-accent/35 overflow-hidden">
+              <h3 className="relative text-base font-bold text-university-accent">
+                {selectedDate.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+              </h3>
+              <span className="relative text-sm text-university-accent/85 font-medium">
+                {eventsForDay.length} Event{eventsForDay.length !== 1 ? "s" : ""}
+              </span>
+            </div>
             {eventsForDay.length === 0 ? (
-              <p className="text-gray-500">No events for this day</p>
+              <div className="px-4 py-4 bg-white">
+                <p className="text-sm text-gray-400">No events for this day.</p>
+              </div>
             ) : (
-              <>
-                <h3 className="font-semibold mb-2">
-                  {eventsForDay.length} Event{eventsForDay.length > 1 ? "s" : ""}
-                </h3>
-                <ul className="space-y-2">
-                  {eventsForDay.map((e) => (
-                    <li key={e.id} className="flex justify-between">
-                      <span className="text-sm font-medium text-university-accent">
-                        {e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                      </span>
-                      <span className="text-sm flex-1 ml-2">{e.title}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
+              <ul className="bg-white divide-y divide-gray-50">
+                {eventsForDay
+                  .sort((a, b) => a.start.getTime() - b.start.getTime())
+                  .map((e) => {
+                    const enriched = e as EnrichedEvent;
+                    return (
+                      <li
+                        key={e.id}
+                        onClick={() => handleSelectEvent(e)}
+                        className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors"
+                      >
+                        <div
+                          className="flex-shrink-0 w-12 h-7 rounded-md flex items-center justify-center text-white text-xs font-bold"
+                          style={{ backgroundColor: e.color ?? "#EF6F6C" }}
+                        >
+                          {enriched.isClubEvent
+                            ? (enriched.ownerName?.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 4) ?? "CLUB")
+                            : e.title.slice(0, 4).toUpperCase()}
+                        </div>
+                        <span className="flex-1 text-sm font-semibold text-gray-800 truncate">{e.title}</span>
+                        <span className="text-sm text-gray-500 flex-shrink-0">
+                          {e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          {" - "}
+                          {e.end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        </span>
+                        {e.location && (
+                          <span className="text-xs text-gray-400 flex-shrink-0 hidden sm:block">{e.location}</span>
+                        )}
+                      </li>
+                    );
+                  })}
+              </ul>
             )}
           </div>
         </div>
 
         {/* Sidebar */}
         <div className="w-full lg:w-72 lg:flex-shrink-0 flex flex-col">
-          {/* Tabs */}
           <div className="flex rounded-lg border overflow-hidden text-sm mb-3 flex-shrink-0">
             {(["Events", "Add", "Upload"] as const).map((tab) => (
               <button
@@ -432,7 +458,6 @@ function PersonalCalendar() {
             ))}
           </div>
 
-          {/* Events Tab */}
           {sideTab === "Events" && (
             <div className="flex flex-col h-64 lg:h-[600px]">
               <div className="flex items-center justify-between mb-2 flex-shrink-0">
@@ -463,7 +488,6 @@ function PersonalCalendar() {
             </div>
           )}
 
-          {/* Add / Edit Form */}
           {sideTab === "Add" && (
             <div ref={addFormRef}>
               <AddEventForm
@@ -475,7 +499,6 @@ function PersonalCalendar() {
             </div>
           )}
 
-          {/* ICS Upload */}
           {sideTab === "Upload" && <UploadSchedule />}
         </div>
       </div>

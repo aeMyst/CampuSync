@@ -78,7 +78,8 @@ public class InitiateUniversityVerificationService {
                 hashedOtp,
                 now.plusMinutes(OTP_EXPIRY_MINUTES),
                 false,
-                now
+                now,
+                request.color()
         );
         UniversityVerification saved = verificationRepository.save(verification);
 

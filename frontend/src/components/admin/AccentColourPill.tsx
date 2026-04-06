@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Input } from "@/components/ui/input";
+import Sketch from "@uiw/react-color-sketch";
 import { cn } from "@/lib/utils";
 
 const HEX_REGEX = /^#[0-9A-Fa-f]{6}$/;
@@ -27,58 +27,50 @@ function toUpperHex(hex: string): string {
   return hex.toUpperCase();
 }
 
-export default function AccentColourPill({
-  colour,
-  onChange,
-  className,
-}: AccentColourPillProps) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [inputValue, setInputValue] = useState(toUpperHex(colour));
+export default function AccentColourPill({ colour, onChange, className }: AccentColourPillProps) {
+  const [showPicker, setShowPicker] = useState(false);
   const [displayColour, setDisplayColour] = useState(toUpperHex(colour));
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [pendingColour, setPendingColour] = useState(toUpperHex(colour));
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const upper = toUpperHex(colour);
-    setDisplayColour(upper);
+    setDisplayColour(toUpperHex(colour));
+    setPendingColour(toUpperHex(colour));
   }, [colour]);
 
   useEffect(() => {
-    if (isEditing) {
-      setInputValue(displayColour);
-      inputRef.current?.focus();
+    function handleClickOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        // Dismiss without saving — revert pending to the last confirmed colour
+        setPendingColour(displayColour);
+        setShowPicker(false);
+      }
     }
-  }, [isEditing, displayColour]);
+    if (showPicker) document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showPicker, displayColour]);
 
-  const applyChange = () => {
-    let trimmed = inputValue.trim().toUpperCase();
-    if (trimmed && !trimmed.startsWith("#")) {
-      trimmed = `#${trimmed}`;
-    }
-    if (isValidHex(trimmed)) {
-      setDisplayColour(trimmed);
-      // TODO: call PUT /api/universities/${id} with updated accent colour once endpoint is connected
-      onChange?.(trimmed);
-    } else {
-      setInputValue(displayColour);
-    }
-    setIsEditing(false);
-  };
+  function handleConfirm() {
+    // Commit the pending colour: update display state and fire the mutation.
+    setDisplayColour(pendingColour);
+    onChange?.(pendingColour);
+    setShowPicker(false);
+  }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      applyChange();
-    }
-    if (e.key === "Escape") {
-      setInputValue(displayColour);
-      setIsEditing(false);
-    }
-  };
+  function handleCancel() {
+    // Discard — reset pending back to whatever was last confirmed.
+    setPendingColour(displayColour);
+    setShowPicker(false);
+  }
 
   return (
-    <div className={cn("flex flex-col items-center gap-1.5", className)}>
+    <div
+      ref={containerRef}
+      className={cn("relative inline-flex flex-col items-center gap-1.5", className)}
+    >
       <button
         type="button"
-        onClick={() => setIsEditing(true)}
+        onClick={() => setShowPicker((p) => !p)}
         className="inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-xs font-bold transition-opacity hover:opacity-90"
         style={{
           backgroundColor: displayColour,
@@ -87,17 +79,33 @@ export default function AccentColourPill({
       >
         {displayColour}
       </button>
-      {isEditing && (
-        <Input
-          ref={inputRef}
-          type="text"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value.toUpperCase())}
-          onBlur={applyChange}
-          onKeyDown={handleKeyDown}
-          className="h-8 w-24 px-2 py-1 text-xs"
-          placeholder="#000000"
-        />
+      {showPicker && (
+        <div className="absolute top-full z-50 mt-1 flex flex-col items-stretch">
+          <Sketch
+            color={pendingColour}
+            onChange={(c) => setPendingColour(c.hex.toUpperCase())}
+          />
+          <div className="flex gap-2 rounded-b-md border border-t-0 border-gray-200 bg-white px-3 py-2">
+            <button
+              type="button"
+              // stopPropagation prevents the click-outside handler from also
+              // firing and reverting the colour before handleConfirm runs.
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={handleConfirm}
+              className="flex-1 rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700"
+            >
+              Confirm
+            </button>
+            <button
+              type="button"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={handleCancel}
+              className="flex-1 rounded-md bg-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-300"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
