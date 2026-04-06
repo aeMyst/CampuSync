@@ -129,13 +129,22 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     if (!description.trim()) nextErrors.description = "Description is required"
     if (!imageFile && !imagePreview) nextErrors.image = "Event image is required"
 
-    const nonEmptyLinks = links.map((l) => l.trim()).filter(Boolean)
-    for (const link of nonEmptyLinks) {
-      try {
-        new URL(link)
-      } catch {
-        nextErrors.links = "One or more links are not valid URLs (e.g. https://example.com)"
-        break
+    const trimmedLinks = links.map((l) => l.trim())
+    const hasAnyFilled = trimmedLinks.some(Boolean)
+    if (hasAnyFilled && trimmedLinks.some((l) => !l)) {
+      nextErrors.links = "Please fill in or remove all empty link fields"
+    } else {
+      for (const link of trimmedLinks.filter(Boolean)) {
+        try {
+          const parsed = new URL(link)
+          if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+            nextErrors.links = "Links must start with http:// or https://"
+            break
+          }
+        } catch {
+          nextErrors.links = "One or more links are not valid URLs (e.g. https://example.com)"
+          break
+        }
       }
     }
 
