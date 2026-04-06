@@ -269,23 +269,23 @@ export default function TopNav({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setSearchFocused(true)}
-                className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+                className="w-full rounded-full border-university-accent pl-10 pr-8 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
               />
-              {searchFocused && showResults && (
-                <div className="absolute top-full left-0 right-0 mt-2 z-50">
-                  <SearchDropdown
-                    debouncedQuery={debouncedQuery}
-                    searchResults={searchResults}
-                    onClubClick={handleClubClick}
-                    onPostClick={handlePostClick}
-                  />
-                </div>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => { setSearchQuery(""); setDebouncedQuery(""); setSearchFocused(false); }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X size={14} />
+                </button>
               )}
             </div>
           </div>
         </div>
 
-        {/* Right: Mobile search + Role Badge + Avatar */}
+        {/* Mobile search + Role Badge + Avatar */}
         <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 md:gap-3">
           {/* Mobile search button */}
           <button
@@ -477,8 +477,19 @@ export default function TopNav({
               placeholder="Search clubs and posts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-full border-university-accent pl-10 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+              onFocus={() => setSearchFocused(true)}
+              className="w-full rounded-full border-university-accent pl-10 pr-8 focus:border-university-accent focus:ring-university-accent/20 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => { setSearchQuery(""); setDebouncedQuery(""); }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X size={14} />
+              </button>
+            )}
           </div>
 
           {/* Results stacked on mobile */}
