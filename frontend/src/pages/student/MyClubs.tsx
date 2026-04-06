@@ -63,7 +63,7 @@ function MyClubs() {
       <div className="mx-auto max-w-2xl space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h1 className="flex items-center gap-2.5 text-2xl font-bold text-gray-900">
+          <h1 className="flex items-center gap-2.5 text-2xl font-bold text-foreground">
             <MapPin size={26} />
             My Clubs
           </h1>
@@ -128,7 +128,7 @@ function MyClubs() {
                             <span className="text-white font-bold text-xs leading-none">{initials}</span>
                           )}
                         </div>
-                        <p className="min-w-0 flex-1 truncate font-semibold text-sm text-gray-800">
+                        <p className="min-w-0 flex-1 truncate font-semibold text-sm text-foreground">
                           {club.name}
                         </p>
                         <span className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium text-pending-fg">

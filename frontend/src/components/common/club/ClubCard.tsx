@@ -41,7 +41,7 @@ export function ClubCard({ club, variant = "card" }: ClubCardProps) {
               <span className="text-white font-bold text-xs leading-none">{initials}</span>
             )}
           </div>
-          <p className="min-w-0 flex-1 truncate font-semibold text-sm text-gray-800">
+          <p className="min-w-0 flex-1 truncate font-semibold text-sm text-foreground">
             {club.name}
           </p>
           <ChevronRight size={16} className="shrink-0 text-university-accent/40" />
@@ -52,7 +52,7 @@ export function ClubCard({ club, variant = "card" }: ClubCardProps) {
 
   return (
     <Link to={clubPath} className="block">
-      <div className="flex items-center gap-4 rounded-xl border border-[var(--color-coral)]/30 bg-white p-4 hover:shadow-md hover:border-[var(--color-coral)]/60 transition-all">
+      <div className="flex items-center gap-4 rounded-xl border border-university-accent/30 bg-white p-4 hover:shadow-md hover:border-university-accent/60 transition-all">
         <div className="h-12 w-12 shrink-0 rounded-full overflow-hidden border border-university-accent/20 bg-university-accent flex items-center justify-center">
           {club.logoUrl ? (
             <img src={club.logoUrl} alt={club.name} className="w-full h-full object-cover" />
@@ -61,8 +61,8 @@ export function ClubCard({ club, variant = "card" }: ClubCardProps) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-gray-800">{club.name}</p>
-          <Badge variant="outline" className="mt-1 border-[var(--color-coral)]/50 text-[var(--color-coral)] text-xs">
+          <p className="truncate font-semibold text-foreground">{club.name}</p>
+          <Badge variant="outline" className="mt-1 border-university-accent/50 text-university-accent text-xs">
             {club.role ? roleLabel[club.role] : "Member"}
           </Badge>
         </div>
