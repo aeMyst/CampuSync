@@ -25,7 +25,7 @@ interface ExecutiveCardProps {
 export const executivePositionMeta = {
   "President": {
     label: "President",
-    className: "bg-amber-100 text-amber-700 hover:bg-amber-200",
+    className: "bg-pending-subtle text-pending-fg hover:bg-pending-border",
   },
   "Executive Member": {
     label: "Executive Member",

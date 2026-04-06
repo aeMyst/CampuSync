@@ -45,6 +45,10 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-university-accent: var(--university-accent);
   --color-admin-accent: var(--admin-accent);
+  --color-pending: var(--pending);
+  --color-pending-subtle: var(--pending-subtle);
+  --color-pending-border: var(--pending-border);
+  --color-pending-fg: var(--pending-fg);
 }
 
 :root {
@@ -89,6 +93,11 @@
   --color-amber: #ffa432;
   --color-light-coral: #f9c6c5;
   --color-light-gray: #f5f5f5;
+  /* Pending / awaiting-approval status colour palette */
+  --pending: #f59e0b;        /* amber-500 — solid badges and icons */
+  --pending-subtle: #fef3c7; /* amber-100 — light card and icon backgrounds */
+  --pending-border: #fde68a; /* amber-200 — borders and dividers */
+  --pending-fg: #b45309;     /* amber-700 — text on light pending backgrounds */
 }
 
 .dark {

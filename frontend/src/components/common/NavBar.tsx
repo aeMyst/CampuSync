@@ -1,4 +1,4 @@
-import { Calendar, ChevronRight, Clock, Globe, LayoutDashboard, MapPin, Search, Settings, X, Users, ChevronDown, ChevronUp } from "lucide-react";
+import { Calendar, ChevronRight, Globe, LayoutDashboard, MapPin, Search, Settings, X, Users, ChevronDown, ChevronUp } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useRole } from "@/context/RoleContext";
@@ -237,12 +237,12 @@ const Navbar: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-white transition-all duration-300 ease-out"
+                    className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-pending/20 transition-all duration-300 ease-out"
                   >
-                    <span className="text-university-accent text-sm font-medium truncate flex items-center gap-2">
+                    <span className="text-pending-border text-sm font-medium truncate flex items-center gap-2">
                       {item.name}
                     </span>
-                    <span className="text-university-accent text-xs bg-yellow-200 rounded-full px-2 py-0.5 flex-shrink-0 whitespace-nowrap">
+                    <span className="text-pending-border/80 text-xs bg-pending/20 rounded-full px-2 py-0.5 flex-shrink-0 whitespace-nowrap">
                       Pending
                     </span>
                   </div>
