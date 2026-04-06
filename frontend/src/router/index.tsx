@@ -4,10 +4,7 @@ import { ProtectedRoute } from "@/components/common/ProtectedRoute";
 import AdminLayout from "@/components/layout/AdminLayout";
 import MainAppLayout from "@/components/layout/MainAppLayout";
 
-import Activity from "../pages/admin/Activity";
 import AdminDashboard from "../pages/admin/AdminDashboard";
-import Requests from "../pages/admin/Requests";
-import Universities from "../pages/admin/Universities";
 import ExecClubDashboard from "../pages/exec/ExecClubDashboard";
 import ExecDashboard from "../pages/exec/ExecDashboard";
 import About from "../pages/general/about";
@@ -81,9 +78,6 @@ export const router = createBrowserRouter([
         ),
       },
       { path: "dashboard", element: <AdminDashboard /> },
-      { path: "activity", element: <Activity /> },
-      { path: "universities", element: <Universities /> },
-      { path: "requests", element: <Requests /> },
     ],
   },
   {
