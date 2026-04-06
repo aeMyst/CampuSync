@@ -20,8 +20,8 @@ const dropdownItemClass = "cursor-pointer rounded-lg px-3 py-2.5 text-sm transit
 type SortOption = "date-newest" | "date-oldest" | "university-az" | "university-za";
 
 const SORT_LABELS: Record<SortOption, string> = {
-  "date-newest": "University Name (A-Z)",
-  "date-oldest": "University Name (Z-A)",
+  "date-newest": "Date (Newest)",
+  "date-oldest": "Date (Oldest)",
   "university-az": "University Name (A-Z)",
   "university-za": "University Name (Z-A)",
 };
@@ -34,7 +34,7 @@ export default function Requests() {
   });
 
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<SortOption>("university-az");
+  const [sort, setSort] = useState<SortOption>("date-newest");
 
   const filteredAndSorted = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -45,11 +45,13 @@ export default function Requests() {
 
     result = [...result].sort((a, b) => {
       switch (sort) {
-        case "university-az":
         case "date-newest":
+          return new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime();
+        case "date-oldest":
+          return new Date(a.requestedAt).getTime() - new Date(b.requestedAt).getTime();
+        case "university-az":
           return a.universityName.localeCompare(b.universityName);
         case "university-za":
-        case "date-oldest":
           return b.universityName.localeCompare(a.universityName);
         default:
           return 0;
@@ -62,6 +64,11 @@ export default function Requests() {
   const columns: AdminTableColumn<UniversityListItem>[] = [
     { key: "universityName", header: "University" },
     { key: "emailDomain", header: "Domain" },
+    {
+      key: "requestedAt",
+      header: "Requested",
+      render: (value) => value ? new Date(value as string).toLocaleDateString() : "—",
+    },
     {
       key: "approvalStatus",
       header: "Approve?",
@@ -103,7 +110,7 @@ export default function Requests() {
                 className={triggerClass}
               >
                 <ArrowUpDown className="h-4 w-4" />
-                Sort
+                {SORT_LABELS[sort]}
                 <ChevronDown className="ml-1 h-4 w-4 opacity-70" />
               </Button>
             </DropdownMenuTrigger>

@@ -54,7 +54,7 @@ export default function AdminDashboard() {
               requests={pendingUniversities.map((u) => ({
                 universityName: u.universityName,
                 emailDomain: u.emailDomain,
-                requestedDate: u.id,
+                requestedDate: u.requestedAt ? new Date(u.requestedAt).toLocaleDateString() : "—",
               }))}
             />
           </div>
