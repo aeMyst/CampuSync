@@ -69,6 +69,20 @@ public class Club {
     @Column(name = "logo_path")
     private String logoPath;
 
+    /**
+     * bannerUrl is the public-facing URL stored in the DB and returned to the frontend.
+     * It includes a ?v=timestamp query param so each upload produces a unique URL,
+     * busting any browser cache without requiring cache-control coordination.
+     *
+     * bannerPath is the internal SeaweedFS filer path used only by MediaController
+     * to fetch the raw bytes. Always overwritten at the same path on re-upload.
+     */
+    @Column(name = "banner_url")
+    private String bannerUrl;
+
+    @Column(name = "banner_path")
+    private String bannerPath;
+
     protected Club() {
     }
 
@@ -188,5 +202,21 @@ public class Club {
 
     public void setLogoPath(String logoPath) {
         this.logoPath = logoPath;
+    }
+
+    public String getBannerUrl() {
+        return bannerUrl;
+    }
+
+    public void setBannerUrl(String bannerUrl) {
+        this.bannerUrl = bannerUrl;
+    }
+
+    public String getBannerPath() {
+        return bannerPath;
+    }
+
+    public void setBannerPath(String bannerPath) {
+        this.bannerPath = bannerPath;
     }
 }
