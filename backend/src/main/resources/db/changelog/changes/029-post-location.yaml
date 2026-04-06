@@ -1,13 +1,14 @@
 databaseChangeLog:
   - changeSet:
-      id: 023-calendar-event-color
+      id: 029-post-location
       author: peter
+      validCheckSum: ANY
       changes:
         - addColumn:
-            tableName: user_calendar_event
+            tableName: posts
             columns:
               - column:
-                  name: color
-                  type: VARCHAR(32)
+                  name: location
+                  type: VARCHAR(512)
                   constraints:
                     nullable: true

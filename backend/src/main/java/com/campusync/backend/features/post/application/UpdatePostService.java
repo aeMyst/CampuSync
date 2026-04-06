@@ -17,7 +17,6 @@ import com.campusync.backend.features.user.persistence.User;
 import com.campusync.backend.features.user.persistence.UserRepository;
 import com.campusync.backend.features.user.persistence.UserRole;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -76,7 +75,6 @@ public class UpdatePostService {
         return PostMapper.toDto(post);
     }
 
-    // Patch-style: only fields present in the request (non-null) are written to the entity.
     private void applyUpdates(Post post, UpdatePostRequestDto request) {
         if (request.title() != null) post.setTitle(request.title());
         if (request.content() != null) post.setContent(request.content());
@@ -87,16 +85,15 @@ public class UpdatePostService {
         if (request.recurrenceInterval() != null) post.setRecurrenceInterval(request.recurrenceInterval());
         if (request.recurrenceEndAt() != null) post.setRecurrenceEndAt(request.recurrenceEndAt());
         if (request.eventDate() != null) post.setEventDate(request.eventDate());
+        if (request.eventStartAt() != null) post.setEventStartAt(request.eventStartAt());
+        if (request.eventEndAt() != null) post.setEventEndAt(request.eventEndAt());
+        if (request.location() != null) post.setLocation(request.location());
         post.setUpdatedAt(LocalDateTime.now());
     }
 
     private boolean isAllowed(User caller, Post post) {
-        if (caller.getRole() == UserRole.ADMIN) {
-            return true;
-        }
-        if (caller.getUserId().equals(post.getAuthorId())) {
-            return true;
-        }
+        if (caller.getRole() == UserRole.ADMIN) return true;
+        if (caller.getUserId().equals(post.getAuthorId())) return true;
         return isPresident(caller, post.getOwnerId(), post.getOwnerType());
     }
 

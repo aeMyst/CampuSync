@@ -6,6 +6,7 @@ import java.util.UUID;
 public record ClubResponseDto(
         UUID id,
         String name,
+        String acronym,
         String description,
         UUID studentUnionId,
         ApprovalStatus status,
@@ -14,6 +15,7 @@ public record ClubResponseDto(
         String discordUrl,
         String linkedinUrl,
         String instagramUrl,
-        String externalUrl
+        String externalUrl,
+        String logoUrl
 ) {
 }

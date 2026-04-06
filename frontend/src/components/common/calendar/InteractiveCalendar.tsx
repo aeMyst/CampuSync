@@ -17,6 +17,8 @@ export interface CalendarEvent {
   seriesId?: string;
   recurring?: boolean;
   recurringType?: "Daily" | "Weekly" | "Monthly";
+  ownerName?: string;
+  isClubEvent?: boolean;
 }
 
 const eventStyleGetter = (event: CalendarEvent) => {
@@ -53,13 +55,13 @@ const localizer = dateFnsLocalizer({
 });
 
 const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
-                                                                   value,
-                                                                   onChange,
-                                                                   events = [],
-                                                                   onSelectEvent,
-                                                                   view,
-                                                                   onViewChange,
-                                                                 }) => {
+  value,
+  onChange,
+  events = [],
+  onSelectEvent,
+  view,
+  onViewChange,
+}) => {
   const handleSelectSlot = ({ start }: { start: Date }) => {
     onChange(start);
   };
@@ -78,28 +80,28 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
   };
 
   return (
-      <div className="w-full bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
-        <div className="interactive-calendar">
-          <Calendar
-              localizer={localizer}
-              events={events}
-              startAccessor="start"
-              endAccessor="end"
-              view={view}
-              views={["month", "week", "day", "agenda"]}
-              onView={onViewChange}
-              style={{ height: 650 }}
-              date={value}
-              onNavigate={onChange}
-              onSelectSlot={handleSelectSlot}
-              onSelectEvent={onSelectEvent}
-              selectable
-              popup
-              eventPropGetter={eventStyleGetter}
-              dayPropGetter={dayPropGetter}
-          />
-        </div>
+    <div className="w-full bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+      <div className="interactive-calendar">
+        <Calendar
+          localizer={localizer}
+          events={events}
+          startAccessor="start"
+          endAccessor="end"
+          view={view}
+          views={["month", "week", "day", "agenda"]}
+          onView={onViewChange}
+          style={{ height: 650 }}
+          date={value}
+          onNavigate={onChange}
+          onSelectSlot={handleSelectSlot}
+          onSelectEvent={onSelectEvent}
+          selectable
+          popup
+          eventPropGetter={eventStyleGetter}
+          dayPropGetter={dayPropGetter}
+        />
       </div>
+    </div>
   );
 };
 

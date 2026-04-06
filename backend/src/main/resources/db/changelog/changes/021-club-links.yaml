@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
       id: 021-club-links
-      author: campusync
+      author: ryan
       changes:
         - addColumn:
             tableName: clubs

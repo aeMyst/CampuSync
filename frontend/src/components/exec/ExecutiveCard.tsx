@@ -7,74 +7,81 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { Executive } from "@/types/user"
-import { AlertTriangle, Check, ChevronDown, X } from "lucide-react"
+import { ChevronDown, X } from "lucide-react"
+import { useAuth } from "@/context/AuthContext"
 
 interface ExecutiveCardProps {
   executive: Executive
   isEditMode?: boolean
+  listLayout?: boolean
   assignedPosition?: ExecutivePosition
+  currentUserRole?: string
   onPositionChange?: (position: ExecutivePosition) => void
-  onPermissionToggle?: (key: "canCreatePosts" | "canEditPosts") => void
   onRemove?: () => void
 }
 
-const executivePositionMeta = {
-  "Assign Role": {
-    label: "Assign Role",
-    className: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+export const executivePositionMeta = {
+  "President": {
+    label: "President",
+    className: "bg-amber-100 text-amber-700 hover:bg-amber-200",
   },
-  "VP Marketing": {
-    label: "VP Marketing",
-    className: "bg-pink-100 text-pink-700 hover:bg-pink-100",
-  },
-  "Tech Lead": {
-    label: "Tech Lead",
-    className: "bg-emerald-100 text-emerald-700 hover:bg-emerald-100",
-  },
-  "Events Lead": {
-    label: "Events Lead",
-    className: "bg-indigo-100 text-indigo-700 hover:bg-indigo-100",
-  },
-  "Finance Lead": {
-    label: "Finance Lead",
-    className: "bg-amber-100 text-amber-700 hover:bg-amber-100",
-  },
-  "Outreach Lead": {
-    label: "Outreach Lead",
-    className: "bg-sky-100 text-sky-700 hover:bg-sky-100",
+  "Executive Member": {
+    label: "Executive Member",
+    className: "bg-university-accent/10 text-university-accent hover:bg-university-accent/15",
   },
 } as const
 
 export type ExecutivePosition = keyof typeof executivePositionMeta
 
-const getInitialPosition = (position: string): ExecutivePosition => {
-  return position in executivePositionMeta
-    ? (position as ExecutivePosition)
-    : "Assign Role"
-}
-
 export function ExecutiveCard({
   executive,
   isEditMode = false,
+  listLayout = false,
   assignedPosition,
+  currentUserRole,
   onPositionChange,
-  onPermissionToggle,
   onRemove,
 }: ExecutiveCardProps) {
   const actionButtonClassName = "h-10 rounded-xl px-4 text-sm shadow-none"
+  const { user } = useAuth()
+  const isSelf = user?.userId === executive.id
+  const isPresidentCard = executive.role === "CLUB_PRESIDENT"
+  const callerIsExec = currentUserRole === "CLUB_EXEC"
+  const isLockedDropdown = isSelf || (isPresidentCard && currentUserRole !== "CLUB_PRESIDENT")
+
+  const dropdownTooltip = isSelf
+    ? "You cannot change your own role"
+    : isPresidentCard && callerIsExec
+      ? "Only a president can change another president's role"
+      : null
   const initials = executive.name
     .split(" ")
     .map((n) => n[0])
     .join("")
     .toUpperCase()
-  const initialPosition = executive.role === "CLUB_EXEC"
-    ? getInitialPosition(executive.position)
-    : "Assign Role"
-  const currentPosition = assignedPosition ?? initialPosition
-  const permissions = executive.permissions ?? { canCreatePosts: false, canEditPosts: false }
+  const defaultPosition: ExecutivePosition = executive.role === "CLUB_PRESIDENT" ? "President" : "Executive Member"
+  const currentPosition = assignedPosition ?? defaultPosition
   const activePosition = executivePositionMeta[currentPosition]
-  const displayPosition = currentPosition === "Assign Role" ? "Executive Member" : currentPosition
+  const displayPosition = executive.role === "CLUB_MEMBER" ? "Member" : currentPosition
+
+  if (!isEditMode && listLayout) {
+    return (
+      <Card className="rounded-2xl border-university-accent/25 bg-white shadow-sm transition-all hover:shadow-md">
+        <CardContent className="flex items-center gap-3 p-4">
+          <Avatar className="h-12 w-12 shrink-0 border-2 border-university-accent/30 ring-2 ring-university-accent/10">
+            <AvatarImage src={executive.profileImageUrl} alt={executive.name} />
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <h3 className="truncate text-base font-semibold text-gray-900">{executive.name}</h3>
+            <p className="truncate text-sm text-gray-500">{displayPosition}</p>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
 
   if (!isEditMode) {
     return (
@@ -107,82 +114,48 @@ export function ExecutiveCard({
 
         {isEditMode ? (
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className={`${actionButtonClassName} border-university-accent/20 bg-white text-gray-700 hover:bg-university-accent/5`}>
-                  Permissions
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {currentPosition === "Assign Role" ? (
-                  <div className="flex max-w-56 items-start gap-2 px-3 py-2 text-sm text-amber-700">
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-                    <p>Assign a role before giving permissions.</p>
-                  </div>
-                ) : (
-                  <>
-                    <DropdownMenuItem
-                      className="gap-3 pl-2"
-                      onSelect={(event) => {
-                        event.preventDefault()
-                        onPermissionToggle?.("canCreatePosts")
-                      }}
+            {isLockedDropdown && dropdownTooltip ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex">
+                    <Button
+                      className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className} opacity-50 cursor-not-allowed pointer-events-none`}
+                      tabIndex={-1}
+                      aria-disabled
                     >
-                      <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-university-accent/40 bg-university-accent/5">
-                        {permissions.canCreatePosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
-                      </span>
-                      Create Posts
+                      <span className="truncate">{activePosition.label}</span>
+                      <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{dropdownTooltip}</TooltipContent>
+              </Tooltip>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className}`}>
+                    <span className="truncate">{activePosition.label}</span>
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {currentUserRole === "CLUB_PRESIDENT" && (
+                    <DropdownMenuItem onClick={() => onPositionChange?.("President")}>
+                      President
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="gap-3 pl-2"
-                      onSelect={(event) => {
-                        event.preventDefault()
-                        onPermissionToggle?.("canEditPosts")
-                      }}
-                    >
-                      <span className="flex h-4 w-4 items-center justify-center rounded-sm border border-university-accent/40 bg-university-accent/5">
-                        {permissions.canEditPosts ? <Check className="h-3 w-3 text-university-accent" /> : null}
-                      </span>
-                      Edit Posts
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  )}
+                  <DropdownMenuItem onClick={() => onPositionChange?.("Executive Member")}>
+                    Executive Member
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button className={`${actionButtonClassName} min-w-[8.5rem] justify-between px-3 ${activePosition.className}`}>
-                  <span className="truncate">{activePosition.label}</span>
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => onPositionChange?.("Assign Role")}>
-                  Assign Role
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onPositionChange?.("VP Marketing")}>
-                  VP Marketing
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onPositionChange?.("Tech Lead")}>
-                  Tech Lead
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onPositionChange?.("Events Lead")}>
-                  Events Lead
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onPositionChange?.("Finance Lead")}>
-                  Finance Lead
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onPositionChange?.("Outreach Lead")}>
-                  Outreach Lead
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <Button variant="ghost" className="h-10 w-10 rounded-xl p-0 text-gray-400 hover:bg-university-accent/5 hover:text-university-accent" onClick={onRemove}>
-              <X className="w-4 h-4" />
-            </Button>
+            {!isPresidentCard && (
+              <Button variant="ghost" className="h-10 w-10 rounded-xl p-0 text-gray-400 hover:bg-university-accent/5 hover:text-university-accent" onClick={onRemove}>
+                <X className="w-4 h-4" />
+              </Button>
+            )}
           </div>
         ) : null}
       </CardContent>

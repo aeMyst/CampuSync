@@ -8,15 +8,14 @@ import java.util.Collections;
 import java.util.List;
 
 /** Converts a {@link Post} entity to a {@link PostResponseDto}. */
-final class PostMapper {
+public final class PostMapper {
 
-    // ObjectMapper is thread-safe after construction — a single shared instance is fine.
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private PostMapper() {
     }
 
-    static PostResponseDto toDto(Post post) {
+    public static PostResponseDto toDto(Post post) {
         List<String> links = deserializeLinks(post.getLinks());
         return new PostResponseDto(
                 post.getId(),
@@ -34,7 +33,10 @@ final class PostMapper {
                 post.getParentPostId(),
                 post.getCreatedAt(),
                 post.getUpdatedAt(),
-                post.getEventDate()
+                post.getEventDate(),
+                post.getEventStartAt(),
+                post.getEventEndAt(),
+                post.getLocation()
         );
     }
 

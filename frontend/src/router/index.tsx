@@ -21,7 +21,7 @@ import VerifyEmailPage from "../pages/general/VerifyEmailPage";
 import ClubProfile from "../pages/student/ClubProfile";
 import Explore from "../pages/student/Explore";
 import GlobalCalendar from "../pages/student/GlobalCalendar";
-import Home from "../pages/student/Home";
+import Following from "../pages/student/Following";
 import MyClubs from "../pages/student/MyClubs";
 import PersonalCalendar from "../pages/student/PersonalCalendar";
 import StudentSettings from "../pages/student/Settings";
@@ -93,7 +93,7 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
     children: [
-      { path: "/student/following", element: <Home /> },
+      { path: "/student/following", element: <Following /> },
       {
         path: "/student/global-calendar",
         element: <GlobalCalendar />,

@@ -27,6 +27,8 @@ public record PostResponseDto(
         UUID parentPostId,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
-        LocalDateTime eventDate
-) {
-}
+        LocalDateTime eventDate,
+        LocalDateTime eventStartAt,
+        LocalDateTime eventEndAt,
+        String location
+) {}

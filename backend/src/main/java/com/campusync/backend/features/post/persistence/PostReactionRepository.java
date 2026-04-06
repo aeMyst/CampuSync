@@ -18,4 +18,7 @@ public interface PostReactionRepository extends JpaRepository<PostReaction, UUID
 
     /** Used by the remove path to find the exact row to delete. */
     Optional<PostReaction> findByPostIdAndUserIdAndEmoji(UUID postId, UUID userId, String emoji);
+
+    /** Deletes all reactions for a given post. */
+    void deleteAllByPostId(UUID postId);
 }

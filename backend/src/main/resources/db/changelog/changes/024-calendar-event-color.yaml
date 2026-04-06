@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 024-calendar-event-color
+      author: peter
+      changes:
+        - addColumn:
+            tableName: user_calendar_event
+            columns:
+              - column:
+                  name: color
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: true

@@ -9,11 +9,6 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-/**
- * A post owned by either a Student Union (SU) or a Club.
- * Ownership is polymorphic — owner_type discriminates between the two; owner_id holds the PK
- * of the owning entity with no DB-level foreign key constraint.
- */
 @Entity
 @Table(name = "posts")
 public class Post {
@@ -45,7 +40,6 @@ public class Post {
     @Column(name = "status", nullable = false)
     private PostStatus status;
 
-    /** JSON array of link strings stored as plain text. */
     @Column(name = "links", columnDefinition = "TEXT")
     private String links;
 
@@ -59,13 +53,20 @@ public class Post {
     @Column(name = "recurrence_end_at")
     private LocalDateTime recurrenceEndAt;
 
-    /** Links all occurrences in a recurring series back to the original post's id. */
     @Column(name = "parent_post_id")
     private UUID parentPostId;
 
-    /** Optional date/time when the event described by this post takes place. */
     @Column(name = "event_date")
     private LocalDateTime eventDate;
+
+    @Column(name = "event_start_at")
+    private LocalDateTime eventStartAt;
+
+    @Column(name = "event_end_at")
+    private LocalDateTime eventEndAt;
+
+    @Column(name = "location", length = 512)
+    private String location;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -111,45 +112,36 @@ public class Post {
     }
 
     public UUID getId() { return id; }
-
     public PostOwnerType getOwnerType() { return ownerType; }
-
     public UUID getOwnerId() { return ownerId; }
-
     public UUID getAuthorId() { return authorId; }
-
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
-
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
-
     public LocalDateTime getAnnounceAt() { return announceAt; }
     public void setAnnounceAt(LocalDateTime announceAt) { this.announceAt = announceAt; }
-
     public PostStatus getStatus() { return status; }
     public void setStatus(PostStatus status) { this.status = status; }
-
     public String getLinks() { return links; }
     public void setLinks(String links) { this.links = links; }
-
     public PostRecurrenceType getRecurrenceType() { return recurrenceType; }
     public void setRecurrenceType(PostRecurrenceType recurrenceType) { this.recurrenceType = recurrenceType; }
-
     public Integer getRecurrenceInterval() { return recurrenceInterval; }
     public void setRecurrenceInterval(Integer recurrenceInterval) { this.recurrenceInterval = recurrenceInterval; }
-
     public LocalDateTime getRecurrenceEndAt() { return recurrenceEndAt; }
     public void setRecurrenceEndAt(LocalDateTime recurrenceEndAt) { this.recurrenceEndAt = recurrenceEndAt; }
-
     public UUID getParentPostId() { return parentPostId; }
     public void setParentPostId(UUID parentPostId) { this.parentPostId = parentPostId; }
-
     public LocalDateTime getCreatedAt() { return createdAt; }
-
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
-
     public LocalDateTime getEventDate() { return eventDate; }
     public void setEventDate(LocalDateTime eventDate) { this.eventDate = eventDate; }
+    public LocalDateTime getEventStartAt() { return eventStartAt; }
+    public void setEventStartAt(LocalDateTime eventStartAt) { this.eventStartAt = eventStartAt; }
+    public LocalDateTime getEventEndAt() { return eventEndAt; }
+    public void setEventEndAt(LocalDateTime eventEndAt) { this.eventEndAt = eventEndAt; }
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
 }

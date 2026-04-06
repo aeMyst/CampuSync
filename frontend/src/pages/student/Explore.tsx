@@ -1,9 +1,14 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useQueries } from "@tanstack/react-query";
 import { ExploreHeader } from "../../components/common/explore/ExploreHeader";
 import { ExploreFilter } from "../../components/common/explore/ExploreFilter";
 import { ExploreCategoryGrid } from "../../components/common/explore/ExploreCategoryGrid";
 import { ExploreClubGrid } from "../../components/common/explore/ExploreClubGrid";
 import { ExploreEventGrid } from "../../components/common/explore/ExploreEventGrid";
+import { useClubs } from "@/hooks/club/useClubs";
+import { getPosts } from "@/api/post/postApi";
+import { PostOwnerType, PostStatus } from "@/types/post";
 
 const sampleCategories = [
   { id: "stem", title: "STEM", colorClass: "from-[var(--color-mint)] to-[var(--color-forest)]" },
@@ -16,39 +21,39 @@ const sampleCategories = [
   { id: "all", title: "All Clubs", colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]" },
 ];
 
-const sampleClubs = [
-  { id: "c1", name: "Club 1", description: "Club description.", categoryId: "stem" },
-  { id: "c2", name: "Club 2", description: "Club description.", categoryId: "arts" },
-  { id: "c3", name: "Club 3", description: "Club description.", categoryId: "sports" },
-  { id: "c4", name: "Club 4", description: "Club description.", categoryId: "tech" },
-];
-
-const sampleEvents = [
-  { id: "e1", title: "Event 1", date: "Sep 1", categoryId: "stem" },
-  { id: "e2", title: "Event 2", date: "Oct 12", categoryId: "arts" },
-  { id: "e3", title: "Event 3", date: "Nov 5", categoryId: "sports" },
-];
-
 function Explore() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>("all");
 
-  const visibleClubs = useMemo(() => {
-    if (!selectedCategoryId || selectedCategoryId === "all") {
-      return sampleClubs;
-    }
+  const { data: allClubs = [] } = useClubs({ status: "APPROVED" });
 
-    return sampleClubs.filter((club) => club.categoryId === selectedCategoryId);
-  }, [selectedCategoryId]);
+  const clubPostQueries = useQueries({
+    queries: allClubs.map((club) => ({
+      queryKey: ["posts", "club", club.id, { status: PostStatus.PUBLISHED }],
+      queryFn: () => getPosts({ ownerType: PostOwnerType.CLUB, ownerId: club.id, status: PostStatus.PUBLISHED }),
+      enabled: allClubs.length > 0,
+    })),
+  });
 
-  const visibleEvents = useMemo(() => {
-    if (!selectedCategoryId || selectedCategoryId === "all") {
-      return sampleEvents;
-    }
+  const exploreClubs = useMemo(
+    () => allClubs.map((c) => ({ id: c.id, name: c.name, description: c.description ?? undefined })),
+    [allClubs],
+  );
 
-    return sampleEvents.filter((event) => event.categoryId === selectedCategoryId);
-  }, [selectedCategoryId]);
+  const exploreEvents = useMemo(() => {
+    const now = new Date();
+    return clubPostQueries
+      .flatMap((q) => q.data ?? [])
+      .filter((post) => post.eventDate != null && new Date(post.eventDate) > now)
+      .sort((a, b) => new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime())
+      .map((post) => ({
+        id: post.id,
+        title: post.title,
+        date: new Date(post.eventDate!).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      }));
+  }, [clubPostQueries]);
 
   return (
     <div className="p-8">
@@ -69,8 +74,12 @@ function Explore() {
             selectedCategoryId={selectedCategoryId}
             onSelect={setSelectedCategoryId}
           />
-          <ExploreClubGrid clubs={visibleClubs} filter={appliedSearch} />
-          <ExploreEventGrid events={visibleEvents} filter={appliedSearch} />
+          <ExploreClubGrid
+            clubs={exploreClubs}
+            filter={appliedSearch}
+            onSelect={(id) => navigate(`/student/club/${id}`)}
+          />
+          <ExploreEventGrid events={exploreEvents} filter={appliedSearch} />
         </div>
       </ExploreHeader>
     </div>
