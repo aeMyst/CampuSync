@@ -179,6 +179,36 @@ function Explore() {
     );
   }, [allEvents, selectedEventCat, eventTagMap]);
 
+  const categoryButtons = (
+    selected: string,
+    onSelect: (id: string) => void,
+    counts: Record<string, number>,
+  ) => (
+    <div className="grid grid-cols-4 gap-2 mb-6 sm:grid-cols-8">
+      {CATEGORIES.map((cat) => (
+        <button
+          key={cat.id}
+          onClick={() => onSelect(cat.id)}
+          className={`p-3 rounded-xl border text-left transition-all ${
+            selected === cat.id
+              ? "bg-university-accent border-university-accent text-white"
+              : "bg-white border-gray-200 hover:border-university-accent"
+          }`}
+        >
+          <div
+            className={`text-xs font-medium truncate ${selected === cat.id ? "text-white" : "text-gray-800"}`}
+          >
+            {cat.label}
+          </div>
+          <div
+            className={`text-xs mt-0.5 ${selected === cat.id ? "text-white/70" : "text-gray-400"}`}
+          >
+            {counts[cat.id] ?? 0}
+          </div>
+        </button>
+      ))}
+    </div>
+  );
   return (
     <>
       <div className="p-6 max-w-6xl">
@@ -211,37 +241,18 @@ function Explore() {
             <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">
               Browse by category
             </p>
-            <div className="grid grid-cols-4 gap-2 mb-6 sm:grid-cols-8">
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategoryId(cat.id)}
-                  className={`p-3 rounded-xl border text-left transition-all ${
-                    selectedCategoryId === cat.id
-                      ? "bg-university-accent border-university-accent text-white"
-                      : "bg-white border-gray-200 hover:border-university-accent"
-                  }`}
-                >
-                  <div
-                    className={`text-xs font-medium truncate ${selectedCategoryId === cat.id ? "text-white" : "text-gray-800"}`}
-                  >
-                    {cat.label}
-                  </div>
-                  <div
-                    className={`text-xs mt-0.5 ${selectedCategoryId === cat.id ? "text-white/70" : "text-gray-400"}`}
-                  >
-                    {categoryCounts[cat.id] ?? 0} clubs
-                  </div>
-                </button>
-              ))}
-            </div>
+            {categoryButtons(
+              selectedClubCat,
+              setSelectedClubCat,
+              categoryCounts,
+            )}
 
-            {selectedCategoryId !== "all" && (
+            {selectedClubCat !== "all" && (
               <div className="flex gap-2 flex-wrap mb-4">
                 <span className="flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-university-accent/10 text-university-accent border border-university-accent/20">
-                  {CATEGORIES.find((c) => c.id === selectedCategoryId)?.label}
+                  {CATEGORIES.find((c) => c.id === selectedClubCat)?.label}
                   <button
-                    onClick={() => setSelectedCategoryId("all")}
+                    onClick={() => setSelectedClubCat("all")}
                     className="hover:opacity-70 text-sm leading-none"
                   >
                     ×
