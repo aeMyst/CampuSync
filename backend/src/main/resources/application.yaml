@@ -52,3 +52,8 @@ seaweedfs:
 
 mail:
   from: ${MAIL_FROM:${MAIL_USERNAME:noreply@campusync.app}}
+
+logging:
+  level:
+    com.campusync: DEBUG
+    org.springframework.web: DEBUG
