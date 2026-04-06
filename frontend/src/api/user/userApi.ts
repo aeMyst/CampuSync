@@ -1,5 +1,6 @@
 import api from "@/api/client";
 import type {
+	ChangePasswordRequest,
 	UpdateProfileRequest,
 	UpdateProfileResponse,
 	UploadAvatarResponse,
@@ -17,6 +18,12 @@ export async function updateProfile(
 ): Promise<UpdateProfileResponse> {
 	const { data } = await api.patch<UpdateProfileResponse>("/users/me", body);
 	return data;
+}
+
+export async function changePassword(
+	body: ChangePasswordRequest
+): Promise<void> {
+	await api.patch("/users/me/password", body);
 }
 
 export async function uploadAvatar(file: File): Promise<UploadAvatarResponse> {
