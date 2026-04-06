@@ -157,11 +157,11 @@ export default function FeedCard({ post }: FeedCardProps) {
         </div>
 
         {/* Photo */}
-        <div className="w-full aspect-square bg-black flex items-center justify-center">
+        <div className="w-full bg-black flex items-center justify-center" style={{ aspectRatio: "4/5" }}>
           {coverPhoto ? (
-            <img src={coverPhoto} alt={post.title} className="w-full h-full object-cover" />
+            <img src={coverPhoto} alt={post.title} className="w-full h-full object-contain" />
           ) : (
-            <div className="flex flex-col items-center justify-center gap-2 text-white/30">
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/30">
               <p className="text-sm font-medium">No image</p>
             </div>
           )}
