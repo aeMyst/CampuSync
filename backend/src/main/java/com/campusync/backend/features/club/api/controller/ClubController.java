@@ -202,10 +202,11 @@ public class ClubController {
     @GetMapping
     @Operation(summary = "List clubs with optional filters", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<List<ClubResponseDto>> list(
+            @RequestParam(required = false) UUID universityId,
             @RequestParam(required = false) UUID studentUnionId,
             @RequestParam(required = false) ApprovalStatus status
     ) {
-        return ResponseEntity.ok(getClubService.getAll(studentUnionId, status));
+        return ResponseEntity.ok(getClubService.getAll(universityId, studentUnionId, status));
     }
 
     @GetMapping("/{id}")
