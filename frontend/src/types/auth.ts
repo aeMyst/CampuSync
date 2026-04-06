@@ -51,3 +51,30 @@ export interface EmailNotVerifiedError {
 	message: string;
 }
 
+/**
+ * POST /api/auth/forgot-password
+ * The backend always replies with a generic message regardless of whether the
+ * email matches an account, so the client never learns whether an address is registered.
+ */
+export interface ForgotPasswordRequest {
+	email: string;
+}
+
+export interface ForgotPasswordResponse {
+	message: string;
+}
+
+/**
+ * POST /api/auth/reset-password
+ * {@code token} is the raw UUID string read directly from the ?token= query param.
+ * The backend hashes it before looking it up, so plaintext never touches the DB.
+ */
+export interface ResetPasswordRequest {
+	token: string;
+	newPassword: string;
+}
+
+export interface ResetPasswordResponse {
+	message: string;
+}
+

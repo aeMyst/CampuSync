@@ -79,3 +79,5 @@ databaseChangeLog:
       file: db/changelog/changes/036-activity-log.yaml
   - include:
       file: db/changelog/changes/037-canada-holidays.yaml
+  - include:
+      file: db/changelog/changes/038-password-reset-tokens.yaml

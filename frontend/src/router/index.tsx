@@ -8,6 +8,8 @@ import AdminDashboard from "../pages/admin/AdminDashboard";
 import ActivityHistoryPage from "../pages/admin/ActivityHistoryPage";
 import ExecClubDashboard from "../pages/exec/ExecClubDashboard";
 import ExecDashboard from "../pages/exec/ExecDashboard";
+import ForgotPasswordPage from "../pages/general/ForgotPasswordPage";
+import ResetPasswordPage from "../pages/general/ResetPasswordPage";
 import About from "../pages/general/about";
 import FAQ from "../pages/general/faq";
 import Landing from "../pages/general/landing";
@@ -44,6 +46,19 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
+  {
+    // Wrapped in guestOnly so an already-authenticated user who clicks a stale
+    // reset link in their inbox is redirected to their home page instead of
+    // seeing a confusing "enter email" form.
+    path: "/forgot-password",
+    element: (
+      <ProtectedRoute guestOnly>
+        <ForgotPasswordPage />
+      </ProtectedRoute>
+    ),
+  },
+  // /reset-password is public — no auth check, token is in the URL
+  { path: "/reset-password", element: <ResetPasswordPage /> },
   { path: "/about", element: <About /> },
   { path: "/faq", element: <FAQ /> },
   // /verify-email is intentionally public — the user has no JWT yet when they land here.
