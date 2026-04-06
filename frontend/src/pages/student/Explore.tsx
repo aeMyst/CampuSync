@@ -144,7 +144,6 @@ function Explore() {
           </p>
         </div>
 
-        {/* Tabs */}
         <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-xl w-fit">
           {(["clubs", "events"] as const).map((tab) => (
             <button
@@ -163,7 +162,6 @@ function Explore() {
 
         {activeTab === "clubs" && (
           <>
-            {/* Categories */}
             <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">
               Browse by category
             </p>
@@ -192,35 +190,20 @@ function Explore() {
               ))}
             </div>
 
-            {/* Active filters */}
-            {(selectedCategoryId !== "all" || search) && (
+            {selectedCategoryId !== "all" && (
               <div className="flex gap-2 flex-wrap mb-4">
-                {selectedCategoryId !== "all" && (
-                  <span className="flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-university-accent/10 text-university-accent border border-university-accent/20">
-                    {CATEGORIES.find((c) => c.id === selectedCategoryId)?.label}
-                    <button
-                      onClick={() => setSelectedCategoryId("all")}
-                      className="hover:opacity-70 text-sm leading-none"
-                    >
-                      ×
-                    </button>
-                  </span>
-                )}
-                {search && (
-                  <span className="flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-university-accent/10 text-university-accent border border-university-accent/20">
-                    "{search}"
-                    <button
-                      onClick={() => setSearch("")}
-                      className="hover:opacity-70 text-sm leading-none"
-                    >
-                      ×
-                    </button>
-                  </span>
-                )}
+                <span className="flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-university-accent/10 text-university-accent border border-university-accent/20">
+                  {CATEGORIES.find((c) => c.id === selectedCategoryId)?.label}
+                  <button
+                    onClick={() => setSelectedCategoryId("all")}
+                    className="hover:opacity-70 text-sm leading-none"
+                  >
+                    ×
+                  </button>
+                </span>
               </div>
             )}
 
-            {/* Results header */}
             <div className="flex items-center justify-between mb-4">
               <span className="text-sm text-gray-500">
                 {filteredClubs.length} club
@@ -238,15 +221,15 @@ function Explore() {
               </select>
             </div>
 
-            {/* Clubs grid */}
             {filteredClubs.length === 0 ? (
               <div className="text-center py-16 text-gray-400 text-sm">
-                No clubs match your search. Try a different keyword or category.
+                No clubs found in this category.
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {filteredClubs.map((club, i) => {
                   const avatar = AVATAR_COLORS[i % AVATAR_COLORS.length];
+                  const tags = clubTagMap[club.id] ?? [];
                   return (
                     <div
                       key={club.id}
@@ -274,9 +257,16 @@ function Explore() {
                         </p>
                       )}
                       <div className="flex items-center justify-between">
-                        <span className="text-xs px-2 py-1 rounded-full font-medium bg-gray-100 text-gray-600">
-                          Club
-                        </span>
+                        <div className="flex gap-1 flex-wrap">
+                          {tags.slice(0, 2).map((tag) => (
+                            <span
+                              key={tag}
+                              className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 capitalize"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -294,6 +284,7 @@ function Explore() {
             )}
           </>
         )}
+
         {activeTab === "events" && (
           <>
             {upcomingEvents.length === 0 ? (
@@ -310,9 +301,19 @@ function Explore() {
                     <div className="text-xs font-medium text-university-accent mb-1">
                       {event.date}
                     </div>
-                    <div className="text-sm font-medium text-gray-900">
+                    <div className="text-sm font-medium text-gray-900 mb-1">
                       {event.title}
                     </div>
+                    {event.startAt && (
+                      <div className="text-xs text-gray-400">
+                        {event.startAt}
+                      </div>
+                    )}
+                    {event.location && (
+                      <div className="text-xs text-gray-400 mt-0.5">
+                        {event.location}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
