@@ -25,6 +25,15 @@ export interface AuthContextValue {
   refreshUser: () => Promise<UserProfile>;
 }
 
+const DEFAULT_UNIVERSITY_ACCENT = "#ef6f6c";
+
+// Writes the university's brand colour directly onto the document root so that
+// every Tailwind class using `university-accent` (NavBar, register page, club
+// forms, etc.) immediately reflects the correct colour without a page reload.
+function applyUniversityAccent(color: string | null) {
+  document.documentElement.style.setProperty("--university-accent", color ?? DEFAULT_UNIVERSITY_ACCENT);
+}
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 type AuthProviderProps = {
@@ -46,9 +55,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       const req = await getMyUniversityRequest();
       setUniversityApprovalStatus(req.approvalStatus);
+      // Apply the brand colour so the UI themes immediately after login/hydration.
+      applyUniversityAccent(req.color);
     } catch {
       // 404 = user has no university request (joined an already-approved university)
       setUniversityApprovalStatus(null);
+      // Reset to the default so non-university users don't inherit a stale colour.
+      applyUniversityAccent(null);
     }
   }, []);
 
@@ -96,6 +109,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     apiLogout();
     setUser(null);
     setUniversityApprovalStatus(null);
+    // Reset the accent colour so the login page doesn't show the previous
+    // user's university branding if they log out and a new user logs in.
+    applyUniversityAccent(null);
     window.location.assign(getAppLoginPath());
   }, []);
 
@@ -130,9 +146,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (nextUser.role !== "ADMIN") {
             try {
               const req = await getMyUniversityRequest();
-              if (!cancelled) setUniversityApprovalStatus(req.approvalStatus);
+              if (!cancelled) {
+                setUniversityApprovalStatus(req.approvalStatus);
+                applyUniversityAccent(req.color);
+              }
             } catch {
-              if (!cancelled) setUniversityApprovalStatus(null);
+              if (!cancelled) {
+                setUniversityApprovalStatus(null);
+                applyUniversityAccent(null);
+              }
             }
           }
         }

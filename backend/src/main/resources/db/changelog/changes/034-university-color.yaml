@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 034-university-color
+      author: ryan
+      objectQuotingStrategy: QUOTE_ALL_OBJECTS
+      changes:
+        - addColumn:
+            tableName: university_verifications
+            columns:
+              - column:
+                  name: color
+                  type: VARCHAR(50)
+                  defaultValue: "#3348FF"
+                  constraints:
+                    nullable: false
+        - addColumn:
+            tableName: universities
+            columns:
+              - column:
+                  name: color
+                  type: VARCHAR(50)
+                  defaultValue: "#3348FF"
+                  constraints:
+                    nullable: false
