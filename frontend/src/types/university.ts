@@ -37,6 +37,7 @@ export interface UniversityListItem {
   approvedBy: string | null;
   denyReason: string | null;
   color: string;
+  requestedAt: string | null;
 }
 
 /** Response from GET /api/universities/my-request */

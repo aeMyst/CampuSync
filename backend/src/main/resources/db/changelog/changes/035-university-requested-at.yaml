@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 035-university-requested-at
+      author: ryan
+      changes:
+        - addColumn:
+            tableName: universities
+            columns:
+              - column:
+                  name: requested_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: universities
+            columnName: requested_at

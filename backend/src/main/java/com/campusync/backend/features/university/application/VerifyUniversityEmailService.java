@@ -117,7 +117,8 @@ public class VerifyUniversityEmailService {
                 null,
                 verification.getEmailDomain(),
                 userId,
-                verification.getColor()
+                verification.getColor(),
+                OffsetDateTime.now()
         );
         University savedUniversity = universityRepository.save(university);
 

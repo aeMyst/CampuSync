@@ -11,6 +11,7 @@ public record UniversityListItemDto(
         UUID requestedUserId,
         UUID approvedBy,
         String denyReason,
-        String color
+        String color,
+        String requestedAt
 ) {
 }

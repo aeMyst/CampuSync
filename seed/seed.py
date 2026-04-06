@@ -180,8 +180,8 @@ def seed(conn):
     university_id = uuid.uuid4()
     cur.execute(
         """
-        INSERT INTO universities (id, university_name, email_domain, approval_status, approved_by, requested_user_id)
-        VALUES (%s, %s, %s, %s, %s, %s)
+        INSERT INTO universities (id, university_name, email_domain, approval_status, approved_by, requested_user_id, requested_at)
+        VALUES (%s, %s, %s, %s, %s, %s, NOW() - INTERVAL '30 days')
         """,
         (
             str(university_id),
