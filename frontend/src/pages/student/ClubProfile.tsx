@@ -17,7 +17,7 @@ import { useRole } from "@/context/RoleContext";
 import { useClub } from "@/hooks/club/useClub";
 import { useClubMembers } from "@/hooks/club/useClubMembers";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
-import { useUpdateClubLinks } from "@/hooks/club/useClubMutations";
+import { useFollowClub, useUnfollowClub, useUpdateClubLinks } from "@/hooks/club/useClubMutations";
 import { Check, Link as LinkIcon, Pencil, Plus, Upload, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -28,6 +28,9 @@ function ClubProfile() {
     const { data: club, isLoading, isError } = useClub(clubId);
     const { data: memberships } = useUserMemberships();
     const { data: clubMembers = [] } = useClubMembers(clubId);
+
+    const followMutation = useFollowClub(clubId ?? "");
+    const unfollowMutation = useUnfollowClub(clubId ?? "");
 
     const executives = clubMembers
         .filter((m) => m.role === "CLUB_PRESIDENT" || m.role === "CLUB_EXEC")
@@ -51,7 +54,6 @@ function ClubProfile() {
             position: "Member",
         }));
 
-    const [isFollowing, setIsFollowing] = useState(false);
     const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives" | "Members">("Executives");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
@@ -68,6 +70,14 @@ function ClubProfile() {
 
     const currentUserClubRole =
         memberships?.clubMemberships.find((m) => m.clubId === clubId)?.role ?? undefined;
+
+    const isFollowing =
+        memberships?.clubMemberships.some(
+            (m) => m.clubId === clubId && m.role === "CLUB_MEMBER",
+        ) ?? false;
+
+    const isExecOrPresidentOfThisClub =
+        currentUserClubRole === "CLUB_EXEC" || currentUserClubRole === "CLUB_PRESIDENT";
 
     const showExecView = isExecMode && isExecOfThisClub;
 
@@ -147,13 +157,29 @@ function ClubProfile() {
                                     <Pencil className="w-4 h-4" />
                                 </button>
                             )}
-                            <button
-                                onClick={() => setIsFollowing(!isFollowing)}
-                                className={`inline-flex items-center gap-1.5 px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${isFollowing ? "bg-university-accent text-white hover:bg-university-accent/90" : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"}`}
-                            >
-                                {isFollowing ? <Check className="w-4 h-4" /> : null}
-                                {isFollowing ? "Following" : "Follow"}
-                            </button>
+                            {isExecOrPresidentOfThisClub ? (
+                                <span
+                                    className="inline-flex items-center gap-1.5 px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium bg-university-accent text-white cursor-default pointer-events-none select-none"
+                                    aria-label="Executive"
+                                >
+                                    Executive
+                                </span>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (isFollowing) {
+                                            unfollowMutation.mutate();
+                                        } else {
+                                            followMutation.mutate();
+                                        }
+                                    }}
+                                    className={`inline-flex items-center gap-1.5 px-4 md:px-6 py-1.5 md:py-2 rounded-full text-sm font-medium transition-colors ${isFollowing ? "bg-university-accent text-white hover:bg-university-accent/90" : "border-2 border-university-accent text-university-accent hover:bg-university-accent/10"}`}
+                                >
+                                    {isFollowing ? <Check className="w-4 h-4" /> : null}
+                                    {isFollowing ? "Following" : "Follow"}
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>
