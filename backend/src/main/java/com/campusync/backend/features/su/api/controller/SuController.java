@@ -4,11 +4,13 @@ import com.campusync.backend.features.su.api.dto.AddSuMemberRequestDto;
 import com.campusync.backend.features.su.api.dto.AddSuMemberResponseDto;
 import com.campusync.backend.features.su.api.dto.CreateSuRequestDto;
 import com.campusync.backend.features.su.api.dto.CreateSuResponseDto;
+import com.campusync.backend.features.su.api.dto.GetSuResponseDto;
 import com.campusync.backend.features.su.api.dto.RemoveSuMemberResponseDto;
 import com.campusync.backend.features.su.api.dto.UpdateSuLinksRequestDto;
 import com.campusync.backend.features.su.api.dto.UpdateSuLinksResponseDto;
 import com.campusync.backend.features.su.application.AddSuMemberService;
 import com.campusync.backend.features.su.application.CreateSuService;
+import com.campusync.backend.features.su.application.GetSuService;
 import com.campusync.backend.features.su.application.RemoveSuMemberService;
 import com.campusync.backend.features.su.application.UpdateSuLinksService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,17 +39,20 @@ public class SuController {
     private final AddSuMemberService addSuMemberService;
     private final RemoveSuMemberService removeSuMemberService;
     private final UpdateSuLinksService updateSuLinksService;
+    private final GetSuService getSuService;
 
     public SuController(
             CreateSuService createSuService,
             AddSuMemberService addSuMemberService,
             RemoveSuMemberService removeSuMemberService,
-            UpdateSuLinksService updateSuLinksService
+            UpdateSuLinksService updateSuLinksService,
+            GetSuService getSuService
     ) {
         this.createSuService = createSuService;
         this.addSuMemberService = addSuMemberService;
         this.removeSuMemberService = removeSuMemberService;
         this.updateSuLinksService = updateSuLinksService;
+        this.getSuService = getSuService;
     }
 
     @PostMapping
@@ -91,5 +97,11 @@ public class SuController {
     ) {
         UpdateSuLinksResponseDto response = updateSuLinksService.updateLinks(id, principal.getName(), request);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get a Student Union by ID", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<GetSuResponseDto> getById(@PathVariable UUID id) {
+        return ResponseEntity.ok(getSuService.getById(id));
     }
 }
