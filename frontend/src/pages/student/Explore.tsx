@@ -8,17 +8,8 @@ import { PostOwnerType, PostStatus } from "@/types/post";
 import { getClubTags } from "@/api/club/clubApi";
 import { getPostTags } from "@/api/tags/tagApi";
 import PostModal from "@/components/common/post/PostModal";
-
-const CATEGORIES = [
-  { id: "all", label: "All" },
-  { id: "gaming", label: "Gaming" },
-  { id: "anime", label: "Anime" },
-  { id: "chess", label: "Chess" },
-  { id: "social", label: "Social" },
-  { id: "study", label: "Study" },
-  { id: "events", label: "Events" },
-  { id: "sports", label: "Sports" },
-];
+import { getTags } from "@/api/tags/tagApi";
+import { useQuery } from "@tanstack/react-query";
 
 const AVATAR_COLORS = [
   { bg: "bg-purple-100", text: "text-purple-700" },
@@ -47,6 +38,20 @@ function Explore() {
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
 
   const { data: allClubs = [] } = useClubs({ status: "APPROVED" });
+
+  // create categories
+  const { data: allTags = [] } = useQuery({
+    queryKey: ["tags"],
+    queryFn: getTags,
+  });
+
+  const CATEGORIES = useMemo(
+    () => [
+      { id: "all", label: "All" },
+      ...allTags.map((tag) => ({ id: tag.slug, label: tag.name })),
+    ],
+    [allTags],
+  );
 
   // fetch tags for each club for category filtering
   const clubTagQueries = useQueries({
@@ -123,7 +128,7 @@ function Explore() {
       ).length;
     });
     return counts;
-  }, [allClubs, clubTagMap]);
+  }, [allClubs, clubTagMap, CATEGORIES]);
 
   const eventCategoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: allEvents.length };
@@ -133,7 +138,7 @@ function Explore() {
       ).length;
     });
     return counts;
-  }, [allEvents, eventTagMap]);
+  }, [allEvents, eventTagMap, CATEGORIES]);
 
   // const upcomingEvents = useMemo(() => {
   //   const now = new Date();
