@@ -210,7 +210,7 @@ function ClubProfile() {
                 </div>
             ) : null}
 
-            {/* ── Events tab — Instagram-style grid ─────────────── */}
+            {/* Events tab */}
             {activeTab === "Events" ? (
                 <div className="mt-6 space-y-4">
                     <div className="flex items-center justify-between gap-2 flex-wrap">

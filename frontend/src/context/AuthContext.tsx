@@ -22,6 +22,7 @@ export interface AuthContextValue {
   login: (credentials: LoginUserRequest) => Promise<UserProfile>;
   register: (body: RegisterUserRequest) => Promise<{ verificationId: string }>;
   logout: () => void;
+  refreshUser: () => Promise<UserProfile>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -98,6 +99,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     window.location.assign(getAppLoginPath());
   }, []);
 
+  const refreshUser = useCallback(async (): Promise<UserProfile> => {
+    try {
+      const nextUser = await fetchCurrentUser();
+      setUser(nextUser);
+      return nextUser;
+    } catch (error) {
+      localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      setUser(null);
+      throw error;
+    }
+  }, [fetchCurrentUser]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -152,8 +165,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       login,
       register,
       logout,
+      refreshUser,
     }),
-    [user, isLoading, universityApprovalStatus, login, register, logout],
+    [user, isLoading, universityApprovalStatus, login, register, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

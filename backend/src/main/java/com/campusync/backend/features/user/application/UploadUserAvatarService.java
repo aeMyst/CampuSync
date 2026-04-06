@@ -50,7 +50,7 @@ public class UploadUserAvatarService {
 
         String ext = ALLOWED_TYPES.get(contentType);
         String filerPath = "/uploads/users/" + user.getUserId() + "/avatar/avatar." + ext;
-        String publicUrl = mediaProperties.getPublicBaseUrl() + "/users/" + user.getUserId() + "/avatar";
+        String publicUrl = mediaProperties.getPublicBaseUrl() + "/users/" + user.getUserId() + "/avatar?v=" + System.currentTimeMillis();
 
         try {
             byte[] bytes = file.getBytes();

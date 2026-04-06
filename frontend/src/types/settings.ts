@@ -7,7 +7,7 @@ export interface ProfileSettingsFormFields {
   lastName: string;
 }
 
-// POST /api/users/me/password - change-password form fields
+// PATCH /api/users/me/password — change-password form fields
 export interface PasswordChangeFormFields {
   currentPassword: string;
   newPassword: string;
