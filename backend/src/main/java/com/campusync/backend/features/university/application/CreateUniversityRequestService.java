@@ -38,7 +38,8 @@ public class CreateUniversityRequestService {
                 null,
                 request.emailDomain().trim().toLowerCase(),
                 requester.getUserId(),
-                "#3348FF"
+                "#3348FF",
+                java.time.OffsetDateTime.now()
         );
 
         University saved = universityRepository.save(university);
