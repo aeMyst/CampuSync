@@ -38,6 +38,9 @@ public class UniversityVerification {
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
+    @Column(name = "color", nullable = false)
+    private String color;
+
     protected UniversityVerification() {
     }
 
@@ -49,7 +52,8 @@ public class UniversityVerification {
             String otpCode,
             OffsetDateTime expiresAt,
             boolean verified,
-            OffsetDateTime createdAt
+            OffsetDateTime createdAt,
+            String color
     ) {
         this.id = id;
         this.universityName = universityName;
@@ -59,6 +63,7 @@ public class UniversityVerification {
         this.expiresAt = expiresAt;
         this.verified = verified;
         this.createdAt = createdAt;
+        this.color = color;
     }
 
     public UUID getId() { return id; }
@@ -69,6 +74,7 @@ public class UniversityVerification {
     public OffsetDateTime getExpiresAt() { return expiresAt; }
     public boolean isVerified() { return verified; }
     public OffsetDateTime getCreatedAt() { return createdAt; }
+    public String getColor() { return color; }
 
     public void setOtpCode(String otpCode) { this.otpCode = otpCode; }
     public void setExpiresAt(OffsetDateTime expiresAt) { this.expiresAt = expiresAt; }
