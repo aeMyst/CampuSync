@@ -88,7 +88,7 @@ export default function RequestApprovalButton({ universityId, universityName, on
   const canApprove = isValidHex(accentHex);
   const isLoading = approveMutation.isPending || denyMutation.isPending;
 
-  const badgeClass = "inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-xs font-bold bg-amber-500 text-white transition-opacity hover:opacity-90";
+  const badgeClass = "inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-xs font-bold bg-pending text-white transition-opacity hover:opacity-90";
 
   return (
     <Dialog

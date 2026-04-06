@@ -35,7 +35,7 @@ const FILTER_LABELS: Record<FilterOption, string> = {
 
 const STATUS_STYLES: Record<UniversityApprovalStatus, string> = {
   APPROVED: "bg-green-600 text-white",
-  PENDING: "bg-amber-500 text-white",
+  PENDING: "bg-pending text-white",
   DENIED: "bg-red-600 text-white",
 };
 
