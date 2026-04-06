@@ -4,6 +4,7 @@ import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.features.club.api.dto.AddClubMemberRequestDto;
 import com.campusync.backend.features.club.api.dto.AddClubMemberResponseDto;
 import com.campusync.backend.features.club.api.dto.ApproveClubResponseDto;
+import com.campusync.backend.features.club.api.dto.ClubFollowersResponseDto;
 import com.campusync.backend.features.club.api.dto.ClubMemberResponseDto;
 import com.campusync.backend.features.club.api.dto.ClubResponseDto;
 import com.campusync.backend.features.club.api.dto.CreateClubRequestDto;
@@ -20,7 +21,9 @@ import com.campusync.backend.features.club.application.AddClubMemberService;
 import com.campusync.backend.features.club.application.ApproveClubService;
 import com.campusync.backend.features.club.application.CreateClubService;
 import com.campusync.backend.features.club.application.DenyClubService;
+import com.campusync.backend.features.club.application.FollowClubService;
 import com.campusync.backend.features.club.application.GetClubMembersService;
+import com.campusync.backend.features.club.application.UnfollowClubService;
 import com.campusync.backend.features.club.application.GetClubService;
 import com.campusync.backend.features.club.application.RemoveClubMemberService;
 import com.campusync.backend.features.club.application.TransferPresidentService;
@@ -61,6 +64,8 @@ public class ClubController {
     private final UpdateClubLinksService updateClubLinksService;
     private final UpdateClubMemberRoleService updateClubMemberRoleService;
     private final UploadClubLogoService uploadClubLogoService;
+    private final FollowClubService followClubService;
+    private final UnfollowClubService unfollowClubService;
 
     public ClubController(
             CreateClubService createClubService,
@@ -73,7 +78,9 @@ public class ClubController {
             RemoveClubMemberService removeClubMemberService,
             UpdateClubLinksService updateClubLinksService,
             UpdateClubMemberRoleService updateClubMemberRoleService,
-            UploadClubLogoService uploadClubLogoService
+            UploadClubLogoService uploadClubLogoService,
+            FollowClubService followClubService,
+            UnfollowClubService unfollowClubService
     ) {
         this.createClubService = createClubService;
         this.approveClubService = approveClubService;
@@ -86,6 +93,8 @@ public class ClubController {
         this.updateClubLinksService = updateClubLinksService;
         this.updateClubMemberRoleService = updateClubMemberRoleService;
         this.uploadClubLogoService = uploadClubLogoService;
+        this.followClubService = followClubService;
+        this.unfollowClubService = unfollowClubService;
     }
 
     @PostMapping
@@ -159,6 +168,25 @@ public class ClubController {
             Principal principal
     ) {
         return ResponseEntity.ok(removeClubMemberService.remove(id, userId, principal.getName()));
+    }
+
+    @PostMapping("/{id}/follow")
+    @Operation(summary = "Follow a club as a member (authenticated user)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<ClubFollowersResponseDto> follow(
+            @PathVariable UUID id,
+            Principal principal
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(followClubService.follow(id, principal.getName()));
+    }
+
+    @DeleteMapping("/{id}/follow")
+    @Operation(summary = "Unfollow a club (authenticated user)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<ClubFollowersResponseDto> unfollow(
+            @PathVariable UUID id,
+            Principal principal
+    ) {
+        return ResponseEntity.ok(unfollowClubService.unfollow(id, principal.getName()));
     }
 
     @GetMapping("/{id}/allmembers")
