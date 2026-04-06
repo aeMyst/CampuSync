@@ -8,44 +8,20 @@ import { useMutation } from "@tanstack/react-query";
 import { approveUniversity, denyUniversity } from "@/api/university/universityApi";
 import { getApiErrorMessage } from "@/lib/apiErrorMessage";
 
-const HEX_REGEX = /^#[0-9A-Fa-f]{6}$/;
-
-function isValidHex(hex: string): boolean {
-  const trimmed = hex.trim().toUpperCase();
-  const withHash = trimmed.startsWith("#") ? trimmed : `#${trimmed}`;
-  return HEX_REGEX.test(withHash);
-}
-
-function normalizeHex(hex: string): string {
-  let trimmed = hex.trim().toUpperCase();
-  if (trimmed && !trimmed.startsWith("#")) {
-    trimmed = `#${trimmed}`;
-  }
-  return trimmed;
-}
-
 interface RequestApprovalButtonProps {
   universityId: string;
   universityName: string;
   onSuccess?: () => void;
 }
 
-const DEFAULT_ACCENT = "#FFFFFF";
-
 export default function RequestApprovalButton({ universityId, universityName, onSuccess }: RequestApprovalButtonProps) {
   const [open, setOpen] = useState(false);
-  const [accentHex, setAccentHex] = useState(DEFAULT_ACCENT);
   const [denyReason, setDenyReason] = useState("");
-  // `mode` drives which confirmation UI is shown inside the dialog:
-  //   null      — initial state, showing both Approve and Decline buttons
-  //   "approve" — approve mutation is in flight
-  //   "deny"    — deny reason input is revealed and deny mutation may be in flight
   const [mode, setMode] = useState<"approve" | "deny" | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setAccentHex(DEFAULT_ACCENT);
       setDenyReason("");
       setMode(null);
       setApiError(null);
@@ -71,11 +47,8 @@ export default function RequestApprovalButton({ universityId, universityName, on
   });
 
   const handleApprove = () => {
-    const hex = normalizeHex(accentHex);
-    if (isValidHex(hex)) {
-      setMode("approve");
-      approveMutation.mutate();
-    }
+    setMode("approve");
+    approveMutation.mutate();
   };
 
   const handleDecline = () => {
@@ -85,7 +58,6 @@ export default function RequestApprovalButton({ universityId, universityName, on
     }
   };
 
-  const canApprove = isValidHex(accentHex);
   const isLoading = approveMutation.isPending || denyMutation.isPending;
 
   const badgeClass = "inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-xs font-bold bg-amber-500 text-white transition-opacity hover:opacity-90";
@@ -110,18 +82,6 @@ export default function RequestApprovalButton({ universityId, universityName, on
         <p className="text-sm text-muted-foreground">Approving this request will add the university to the platform. They will be able to create and manage clubs.</p>
 
         {apiError && <p className="text-sm text-red-600">{apiError}</p>}
-
-        <div className="space-y-2">
-          <Label htmlFor="accent-hex">University accent colour (hex)</Label>
-          <Input
-            id="accent-hex"
-            type="text"
-            value={accentHex}
-            onChange={(e) => setAccentHex(e.target.value.toUpperCase())}
-            placeholder="#EF6F6C"
-            className="font-mono"
-          />
-        </div>
 
         {mode === "deny" && (
           <div className="space-y-2">
@@ -167,7 +127,7 @@ export default function RequestApprovalButton({ universityId, universityName, on
             <Button
               className="bg-admin-accent text-white hover:bg-admin-accent/90"
               onClick={handleApprove}
-              disabled={!canApprove || isLoading}
+              disabled={isLoading}
             >
               {approveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Approve"}
             </Button>
