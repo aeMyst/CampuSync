@@ -16,6 +16,7 @@ public record ClubResponseDto(
         String linkedinUrl,
         String instagramUrl,
         String externalUrl,
-        String logoUrl
+        String logoUrl,
+        String bannerUrl
 ) {
 }

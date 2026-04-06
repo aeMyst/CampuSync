@@ -72,7 +72,8 @@ public class UpdateClubLinksService {
                 saved.getLinkedinUrl(),
                 saved.getInstagramUrl(),
                 saved.getExternalUrl(),
-                saved.getLogoUrl()
+                saved.getLogoUrl(),
+                saved.getBannerUrl()
         );
     }
 
