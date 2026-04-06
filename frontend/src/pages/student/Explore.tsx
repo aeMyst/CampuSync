@@ -186,7 +186,7 @@ function Explore() {
                   <div
                     className={`text-xs mt-0.5 ${selectedCategoryId === cat.id ? "text-white/70" : "text-gray-400"}`}
                   >
-                    {cat.id === "all" ? `${allClubs.length} clubs` : "0 clubs"}
+                    {categoryCounts[cat.id] ?? 0} clubs
                   </div>
                 </button>
               ))}
