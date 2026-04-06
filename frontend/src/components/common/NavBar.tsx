@@ -237,12 +237,12 @@ const Navbar: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-400/20 transition-all duration-300 ease-out"
+                    className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-white transition-all duration-300 ease-out"
                   >
-                    <span className="text-amber-200 text-sm font-medium truncate flex items-center gap-2">
+                    <span className="text-university-accent text-sm font-medium truncate flex items-center gap-2">
                       {item.name}
                     </span>
-                    <span className="text-amber-300/80 text-xs bg-amber-400/20 rounded-full px-2 py-0.5 flex-shrink-0 whitespace-nowrap">
+                    <span className="text-university-accent text-xs bg-yellow-200 rounded-full px-2 py-0.5 flex-shrink-0 whitespace-nowrap">
                       Pending
                     </span>
                   </div>
