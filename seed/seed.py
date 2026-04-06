@@ -153,6 +153,7 @@ def seed(conn):
             clubs,
             student_unions_memberships,
             student_unions,
+            activity_log,
             universities,
             users
         RESTART IDENTITY CASCADE
@@ -721,6 +722,139 @@ def seed(conn):
             ),
         )
     print(f"Inserted {len(events)} calendar events.")
+
+    # -----------------------------------------------------------------------
+    # Activity Log (historical entries matching what the service layer would
+    # have written if data were created through the API)
+    # -----------------------------------------------------------------------
+    admin_id = user("admin@campusync.com")["user_id"]
+    president_id = user("president@ualberta.ca")["user_id"]
+    alice_id = user("alice@ualberta.ca")["user_id"]
+    bob_id = user("bob@ualberta.ca")["user_id"]
+    carol_id = user("carol@ualberta.ca")["user_id"]
+    dave_id = user("dave@ualberta.ca")["user_id"]
+    eve_id = user("eve@ualberta.ca")["user_id"]
+
+    activity_entries = [
+        # University workflow
+        (
+            "UNIVERSITY_REQUESTED",
+            president_id, "Sam President",
+            university_id, "University of Alberta",
+            university_id, "University of Alberta",
+            days_ago(30),
+        ),
+        (
+            "UNIVERSITY_APPROVED",
+            admin_id, "Admin User",
+            university_id, "University of Alberta",
+            university_id, "University of Alberta",
+            days_ago(28),
+        ),
+        # Student Union
+        (
+            "STUDENT_UNION_CREATED",
+            admin_id, "Admin User",
+            su_id, "UASU",
+            university_id, "University of Alberta",
+            days_ago(28),
+        ),
+        # Club — Pokemon Lovers Club
+        (
+            "CLUB_REQUESTED",
+            alice_id, "Alice Smith",
+            club("Pokemon Lovers Club")["id"], "Pokemon Lovers Club",
+            university_id, "University of Alberta",
+            days_ago(20),
+        ),
+        (
+            "CLUB_APPROVED",
+            president_id, "Sam President",
+            club("Pokemon Lovers Club")["id"], "Pokemon Lovers Club",
+            university_id, "University of Alberta",
+            days_ago(18),
+        ),
+        # Club — Chess Club
+        (
+            "CLUB_REQUESTED",
+            bob_id, "Bob Jones",
+            club("Chess Club")["id"], "Chess Club",
+            university_id, "University of Alberta",
+            days_ago(15),
+        ),
+        (
+            "CLUB_APPROVED",
+            president_id, "Sam President",
+            club("Chess Club")["id"], "Chess Club",
+            university_id, "University of Alberta",
+            days_ago(13),
+        ),
+        # Club — Anime Society
+        (
+            "CLUB_REQUESTED",
+            carol_id, "Carol White",
+            club("Anime Society")["id"], "Anime Society",
+            university_id, "University of Alberta",
+            days_ago(12),
+        ),
+        (
+            "CLUB_APPROVED",
+            president_id, "Sam President",
+            club("Anime Society")["id"], "Anime Society",
+            university_id, "University of Alberta",
+            days_ago(10),
+        ),
+        # Club — Board Games Club (still PENDING)
+        (
+            "CLUB_REQUESTED",
+            dave_id, "Dave Brown",
+            club("Board Games Club")["id"], "Board Games Club",
+            university_id, "University of Alberta",
+            days_ago(5),
+        ),
+        # Club — Hiking Club (DENIED)
+        (
+            "CLUB_REQUESTED",
+            eve_id, "Eve Taylor",
+            club("Hiking Club")["id"], "Hiking Club",
+            university_id, "University of Alberta",
+            days_ago(7),
+        ),
+        (
+            "CLUB_DENIED",
+            president_id, "Sam President",
+            club("Hiking Club")["id"], "Hiking Club",
+            university_id, "University of Alberta",
+            days_ago(4),
+        ),
+    ]
+    for (
+        activity_type,
+        actor_user_id, actor_name,
+        target_id, target_name,
+        univ_id, univ_name,
+        occurred_at,
+    ) in activity_entries:
+        cur.execute(
+            """
+            INSERT INTO activity_log
+                (id, activity_type, actor_user_id, actor_name,
+                 target_id, target_name, university_id, university_name, occurred_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (
+                str(uuid.uuid4()),
+                activity_type,
+                str(actor_user_id),
+                actor_name,
+                str(target_id),
+                target_name,
+                str(univ_id),
+                univ_name,
+                occurred_at,
+            ),
+        )
+    print(f"Inserted {len(activity_entries)} activity log entries.")
 
     conn.commit()
     cur.close()
