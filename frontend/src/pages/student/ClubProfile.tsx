@@ -54,6 +54,8 @@ function ClubProfile() {
             position: "Member",
         }));
 
+    const clubMemberCount = regularMembers.length;
+
     const [activeTab, setActiveTab] = useState<"Dashboard" | "Events" | "Executives" | "Members">("Executives");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
@@ -191,10 +193,12 @@ function ClubProfile() {
                     )}
 
                     <div className="mt-7 flex flex-wrap items-center gap-6 md:gap-10 lg:gap-14 text-base text-gray-900">
-                        <button type="button" onClick={() => setActiveTab("Members")} className="flex items-center gap-2 hover:text-university-accent transition-colors" aria-label="View members">
-                            <Users className="w-4 h-4" />
-                            <span>Members</span>
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                            <Users className="w-4 h-4 shrink-0" />
+                            <span>
+                                {clubMemberCount} Members
+                            </span>
+                        </div>
                         {externalUrl && (
                             <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-university-accent transition-colors">
                                 <LinkIcon className="w-4 h-4" />
