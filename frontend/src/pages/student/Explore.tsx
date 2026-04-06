@@ -7,16 +7,17 @@ import { getPosts } from "@/api/post/postApi";
 import { PostOwnerType, PostStatus } from "@/types/post";
 import { getClubTags } from "@/api/club/clubApi";
 import { getPostTags } from "@/api/tags/tagApi";
+import PostModal from "@/components/common/post/PostModal";
 
 const CATEGORIES = [
-  { id: "all", label: "All Clubs" },
-  { id: "stem", label: "STEM" },
-  { id: "arts", label: "Arts" },
-  { id: "sports", label: "Sports" },
+  { id: "all", label: "All" },
   { id: "gaming", label: "Gaming" },
+  { id: "anime", label: "Anime" },
+  { id: "chess", label: "Chess" },
   { id: "social", label: "Social" },
-  { id: "culture", label: "Culture" },
-  { id: "volunteer", label: "Volunteer" },
+  { id: "study", label: "Study" },
+  { id: "events", label: "Events" },
+  { id: "sports", label: "Sports" },
 ];
 
 const AVATAR_COLORS = [
@@ -43,6 +44,7 @@ function Explore() {
   const [selectedEventCat, setSelectedEventCat] = useState("all");
   const [sortBy, setSortBy] = useState<"name" | "members">("name");
   const [activeTab, setActiveTab] = useState<"clubs" | "events">("clubs");
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
 
   const { data: allClubs = [] } = useClubs({ status: "APPROVED" });
 
@@ -383,6 +385,7 @@ function Explore() {
                   return (
                     <div
                       key={event.id}
+                      onClick={() => setSelectedPostId(event.id)}
                       className="bg-white border border-gray-200 rounded-xl p-4 hover:border-university-accent transition-all"
                     >
                       <div className="text-xs font-medium text-university-accent mb-1">
@@ -426,6 +429,11 @@ function Explore() {
             )}
           </>
         )}
+
+        <PostModal
+          postId={selectedPostId}
+          onClose={() => setSelectedPostId(null)}
+        />
       </div>
     </>
   );
