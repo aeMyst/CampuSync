@@ -10,7 +10,7 @@ interface ActivityFeedItemProps {
 function getIconCircleClass(title: string): string {
   if (title === "University Approved") return "bg-green-500 text-white";
   if (title === "University Declined") return "bg-red-500 text-white";
-  if (title === "New Request Submitted") return "bg-amber-500 text-white";
+  if (title === "New Request Submitted") return "bg-pending text-white";
   if (title === "Domain Deactivated") return "bg-blue-700 text-white";
   return "bg-gray-400 text-white";
 }

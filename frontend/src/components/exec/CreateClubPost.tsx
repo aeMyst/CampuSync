@@ -411,9 +411,10 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             ) : (
               <>
                 <Upload className="h-8 w-8 text-gray-400" />
-                <p className="text-sm font-semibold text-gray-700">Drag and Drop Image Here</p>
+                <p className="text-sm font-bold text-gray-700">Drag and Drop Image Here</p>
                 <p className="text-sm text-gray-500">or <span className="font-bold text-gray-700">browse files</span></p>
                 <p className="text-xs text-gray-400">PNG, JPG, JPEG accepted</p>
+                <p className="text-xs text-gray-400 mt-1">Best quality: <span className="font-semibold">1080 × 1080 px</span> (square) or <span className="font-semibold">1080 × 1350 px</span> (portrait)</p>
               </>
             )}
           </div>

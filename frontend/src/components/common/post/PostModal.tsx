@@ -179,7 +179,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
         onClick={(e) => e.stopPropagation()}
       >
         {/* Photos */}
-        <div className="w-full md:w-1/2 h-56 md:h-full bg-black flex items-center justify-center relative flex-shrink-0">
+        <div className="w-full md:w-3/5 h-80 md:h-full bg-black flex items-center justify-center relative flex-shrink-0">
           {photos.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 text-white/40 w-full h-full">
               <p className="text-sm">No photo</p>
