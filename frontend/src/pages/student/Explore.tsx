@@ -6,6 +6,7 @@ import { useClubs } from "@/hooks/club/useClubs";
 import { getPosts } from "@/api/post/postApi";
 import { PostOwnerType, PostStatus } from "@/types/post";
 import { getClubTags } from "@/api/club/clubApi";
+import { getPostTags } from "@/api/tags/tagApi";
 
 const CATEGORIES = [
   { id: "all", label: "All Clubs" },
@@ -38,9 +39,8 @@ function getInitials(name: string) {
 
 function Explore() {
   const navigate = useNavigate();
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
-    "all",
-  );
+  const [selectedClubCat, setSelectedClubCat] = useState("all");
+  const [selectedEventCat, setSelectedEventCat] = useState("all");
   const [sortBy, setSortBy] = useState<"name" | "members">("name");
   const [activeTab, setActiveTab] = useState<"clubs" | "events">("clubs");
 
@@ -74,10 +74,43 @@ function Explore() {
     const map: Record<string, string[]> = {};
     allClubs.forEach((club, i) => {
       const tags = clubTagQueries[i]?.data?.tags ?? [];
-      map[club.id] = tags.map((t: { slug: string }) => t.slug.toLowerCase());
+      map[club.id] = tags.map((t) => t.slug.toLowerCase());
     });
     return map;
   }, [allClubs, clubTagQueries]);
+
+  // flatten all published posts with eventDate
+  const allEvents = useMemo(() => {
+    const now = new Date();
+    return clubPostQueries
+      .flatMap((q) => q.data ?? [])
+      .filter(
+        (post) => post.eventDate != null && new Date(post.eventDate) > now,
+      )
+      .sort(
+        (a, b) =>
+          new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime(),
+      );
+  }, [clubPostQueries]);
+
+  // fetch tags for each event post
+  const eventTagQueries = useQueries({
+    queries: allEvents.map((post) => ({
+      queryKey: ["posts", post.id, "tags"],
+      queryFn: () => getPostTags(post.id),
+      enabled: allEvents.length > 0,
+    })),
+  });
+
+  // map postId -> tag slugs
+  const eventTagMap = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    allEvents.forEach((post, i) => {
+      const tags = eventTagQueries[i]?.data?.tags ?? [];
+      map[post.id] = tags.map((t) => t.slug.toLowerCase());
+    });
+    return map;
+  }, [allEvents, eventTagQueries]);
 
   // category counts based on tags
   const categoryCounts = useMemo(() => {
@@ -89,6 +122,16 @@ function Explore() {
     });
     return counts;
   }, [allClubs, clubTagMap]);
+
+  const eventCategoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: allEvents.length };
+    CATEGORIES.slice(1).forEach((cat) => {
+      counts[cat.id] = allEvents.filter((post) =>
+        eventTagMap[post.id]?.includes(cat.id.toLowerCase()),
+      ).length;
+    });
+    return counts;
+  }, [allEvents, eventTagMap]);
 
   const upcomingEvents = useMemo(() => {
     const now = new Date();
@@ -120,16 +163,21 @@ function Explore() {
 
   const filteredClubs = useMemo(() => {
     let result = [...allClubs];
-
-    if (selectedCategoryId && selectedCategoryId !== "all") {
+    if (selectedClubCat !== "all") {
       result = result.filter((club) =>
-        clubTagMap[club.id]?.includes(selectedCategoryId.toLowerCase()),
+        clubTagMap[club.id]?.includes(selectedClubCat.toLowerCase()),
       );
     }
-
     if (sortBy === "name") result.sort((a, b) => a.name.localeCompare(b.name));
     return result;
-  }, [allClubs, selectedCategoryId, sortBy, clubTagMap]);
+  }, [allClubs, selectedClubCat, sortBy, clubTagMap]);
+
+  const filteredEvents = useMemo(() => {
+    if (selectedEventCat === "all") return allEvents;
+    return allEvents.filter((post) =>
+      eventTagMap[post.id]?.includes(selectedEventCat.toLowerCase()),
+    );
+  }, [allEvents, selectedEventCat, eventTagMap]);
 
   return (
     <>
