@@ -216,9 +216,9 @@ function PendingRequestsTab() {
     result = [...result].sort((a, b) => {
       switch (sort) {
         case "date-newest":
-          return new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime();
+          return new Date(b.requestedAt ?? 0).getTime() - new Date(a.requestedAt ?? 0).getTime();
         case "date-oldest":
-          return new Date(a.requestedAt).getTime() - new Date(b.requestedAt).getTime();
+          return new Date(a.requestedAt ?? 0).getTime() - new Date(b.requestedAt ?? 0).getTime();
         case "university-az":
           return a.universityName.localeCompare(b.universityName);
         case "university-za":

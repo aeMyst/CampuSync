@@ -193,7 +193,7 @@ export default function TopNav({
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [searchFocused, setSearchFocused] = useState(false);
+  const [_searchFocused, setSearchFocused] = useState(false);
   const [postModalId, setPostModalId] = useState<string | null>(null);
   const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
   const searchRef = useRef<HTMLDivElement>(null);
