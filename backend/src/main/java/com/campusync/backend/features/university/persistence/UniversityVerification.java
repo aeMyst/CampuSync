@@ -38,6 +38,9 @@ public class UniversityVerification {
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
+    // Carries the colour choice from the initial request form through to the
+    // University row that is created on OTP verification. Stored here so that
+    // the colour isn't lost if the verification session spans multiple requests.
     @Column(name = "color", nullable = false)
     private String color;
 

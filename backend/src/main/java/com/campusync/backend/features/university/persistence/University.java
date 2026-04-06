@@ -41,6 +41,9 @@ public class University {
     @Column(name = "requested_user_id", nullable = false)
     private UUID requestedUserId;
 
+    // CSS hex colour chosen by the university during registration and editable
+    // by admins afterward. Stored as e.g. "#3348FF" — 7 characters including '#'.
+    // Served to clients so they can theme the UI with the university's brand colour.
     @Column(name = "color", nullable = false)
     private String color;
 
