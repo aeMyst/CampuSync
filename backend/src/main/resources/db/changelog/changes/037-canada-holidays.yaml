@@ -1,0 +1,70 @@
+databaseChangeLog:
+  - changeSet:
+      id: 037-canada-holidays-1
+      author: ryan
+      changes:
+        - createTable:
+            tableName: holiday_sync_log
+            columns:
+              - column:
+                  name: year
+                  type: INT
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: synced_at
+                  type: TIMESTAMP WITHOUT TIME ZONE
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 037-canada-holidays-2
+      author: ryan
+      changes:
+        - createTable:
+            tableName: canada_holiday
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: year
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: api_holiday_id
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_fr
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: date
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: observed_date
+                  type: DATE
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: canada_holiday
+            indexName: idx_canada_holiday_year
+            columns:
+              - column:
+                  name: year
