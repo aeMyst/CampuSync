@@ -2,7 +2,7 @@ import api from "@/api/client";
 import type { AddClubMemberRequest, AddClubMemberResponse, ApprovalStatus, ApproveClubResponse, Club, ClubFollowersResponse, ClubMemberResponse, CreateClubRequest, CreateClubResponse, DenyClubRequest, DenyClubResponse, RemoveClubMemberResponse, TransferPresidentRequest, TransferPresidentResponse, UpdateClubLinksRequest, UpdateClubMemberRoleRequest, UpdateClubMemberRoleResponse } from "@/types/club";
 import type { PostTagsResponse } from "@/types/tags";
 
-export async function getClubs(params?: { studentUnionId?: string; status?: ApprovalStatus }): Promise<Club[]> {
+export async function getClubs(params?: { universityId?: string; studentUnionId?: string; status?: ApprovalStatus }): Promise<Club[]> {
   const { data } = await api.get<Club[]>("/clubs", { params });
   return data;
 }
