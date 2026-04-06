@@ -30,6 +30,7 @@ import com.campusync.backend.features.club.application.TransferPresidentService;
 import com.campusync.backend.features.club.application.UpdateClubLinksService;
 import com.campusync.backend.features.club.application.UpdateClubMemberRoleService;
 import com.campusync.backend.features.club.application.UploadClubLogoService;
+import com.campusync.backend.features.club.application.UploadClubBannerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
@@ -64,6 +65,7 @@ public class ClubController {
     private final UpdateClubLinksService updateClubLinksService;
     private final UpdateClubMemberRoleService updateClubMemberRoleService;
     private final UploadClubLogoService uploadClubLogoService;
+    private final UploadClubBannerService uploadClubBannerService;
     private final FollowClubService followClubService;
     private final UnfollowClubService unfollowClubService;
 
@@ -79,6 +81,7 @@ public class ClubController {
             UpdateClubLinksService updateClubLinksService,
             UpdateClubMemberRoleService updateClubMemberRoleService,
             UploadClubLogoService uploadClubLogoService,
+            UploadClubBannerService uploadClubBannerService,
             FollowClubService followClubService,
             UnfollowClubService unfollowClubService
     ) {
@@ -93,6 +96,7 @@ public class ClubController {
         this.updateClubLinksService = updateClubLinksService;
         this.updateClubMemberRoleService = updateClubMemberRoleService;
         this.uploadClubLogoService = uploadClubLogoService;
+        this.uploadClubBannerService = uploadClubBannerService;
         this.followClubService = followClubService;
         this.unfollowClubService = unfollowClubService;
     }
@@ -227,6 +231,16 @@ public class ClubController {
             @RequestParam("file") MultipartFile file
     ) {
         uploadClubLogoService.upload(id, file);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/banner")
+    @Operation(summary = "Upload or replace the club banner", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<Void> uploadBanner(
+            @PathVariable UUID id,
+            @RequestParam("file") MultipartFile file
+    ) {
+        uploadClubBannerService.upload(id, file);
         return ResponseEntity.noContent().build();
     }
 }
