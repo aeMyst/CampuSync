@@ -30,10 +30,14 @@ public class SeaweedFsClient {
     }
 
     // Content-Type is preserved from the filer response; falls back to octet-stream if absent.
+    // Bytes are read inside the exchange lambda so the connection is still open when we read them.
     public ResponseEntity<Resource> get(String path) {
         return restClient.get()
                 .uri(path)
                 .exchange((request, response) -> {
+                    if (!response.getStatusCode().is2xxSuccessful()) {
+                        return ResponseEntity.status(response.getStatusCode()).<Resource>build();
+                    }
                     HttpHeaders headers = response.getHeaders();
                     String ct = headers.getFirst(HttpHeaders.CONTENT_TYPE);
                     if (ct == null) ct = "application/octet-stream";
@@ -43,7 +47,7 @@ public class SeaweedFsClient {
 
                     return ResponseEntity.ok()
                             .header(HttpHeaders.CONTENT_TYPE, ct)
-                            .body(body);
+                            .body(new ByteArrayResource(bytes));
                 });
     }
 
