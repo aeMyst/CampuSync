@@ -10,6 +10,7 @@ public record UniversityListItemDto(
         ApprovalStatus approvalStatus,
         UUID requestedUserId,
         UUID approvedBy,
-        String denyReason
+        String denyReason,
+        String color
 ) {
 }

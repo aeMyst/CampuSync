@@ -4,6 +4,7 @@ export type UniversityApprovalStatus = "PENDING" | "APPROVED" | "DENIED";
 export interface UniversityRequest {
   universityName: string;
   universityEmail: string;
+  color: string;
 }
 
 /** Response from POST /api/universities/initiate-request */
@@ -35,6 +36,7 @@ export interface UniversityListItem {
   requestedUserId: string;
   approvedBy: string | null;
   denyReason: string | null;
+  color: string;
 }
 
 /** Response from GET /api/universities/my-request */
@@ -43,6 +45,7 @@ export interface MyUniversityRequest {
   universityName: string;
   approvalStatus: UniversityApprovalStatus;
   denyReason: string | null;
+  color: string;
 }
 
 /** Item in GET /api/universities/approved (public) */
@@ -51,4 +54,3 @@ export type PublicUniversity = {
   universityName: string;
   emailDomain: string;
 };
-

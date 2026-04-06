@@ -12,6 +12,7 @@ import com.campusync.backend.features.university.api.dto.ResendOtpRequestDto;
 import com.campusync.backend.features.university.api.dto.ResendOtpResponseDto;
 import com.campusync.backend.features.university.api.dto.PublicUniversityDto;
 import com.campusync.backend.features.university.api.dto.UniversityListItemDto;
+import com.campusync.backend.features.university.api.dto.UpdateUniversityRequestDto;
 import com.campusync.backend.features.university.api.dto.VerifyUniversityEmailRequestDto;
 import com.campusync.backend.features.university.application.ApproveUniversityService;
 import com.campusync.backend.features.university.application.GetApprovedUniversitiesService;
@@ -20,6 +21,7 @@ import com.campusync.backend.features.university.application.GetMyUniversityRequ
 import com.campusync.backend.features.university.application.InitiateUniversityVerificationService;
 import com.campusync.backend.features.university.application.ListUniversitiesService;
 import com.campusync.backend.features.university.application.ResendUniversityOtpService;
+import com.campusync.backend.features.university.application.UpdateUniversityService;
 import com.campusync.backend.features.university.application.VerifyUniversityEmailService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -52,6 +54,7 @@ public class UniversityController {
     private final ApproveUniversityService approveUniversityService;
     private final DenyUniversityService denyUniversityService;
     private final GetApprovedUniversitiesService getApprovedUniversitiesService;
+    private final UpdateUniversityService updateUniversityService;
 
     public UniversityController(
             InitiateUniversityVerificationService initiateService,
@@ -61,7 +64,8 @@ public class UniversityController {
             GetMyUniversityRequestService getMyUniversityRequestService,
             ApproveUniversityService approveUniversityService,
             DenyUniversityService denyUniversityService,
-            GetApprovedUniversitiesService getApprovedUniversitiesService
+            GetApprovedUniversitiesService getApprovedUniversitiesService,
+            UpdateUniversityService updateUniversityService
     ) {
         this.initiateService = initiateService;
         this.verifyService = verifyService;
@@ -71,6 +75,7 @@ public class UniversityController {
         this.approveUniversityService = approveUniversityService;
         this.denyUniversityService = denyUniversityService;
         this.getApprovedUniversitiesService = getApprovedUniversitiesService;
+        this.updateUniversityService = updateUniversityService;
     }
 
     // ── Public endpoints (no JWT required) ───────────────────────────────────
@@ -142,6 +147,16 @@ public class UniversityController {
             Principal principal
     ) {
         return ResponseEntity.ok(denyUniversityService.deny(id, principal.getName(), request));
+    }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Update university name and/or accent colour (ADMIN only)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<UniversityListItemDto> update(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateUniversityRequestDto request
+    ) {
+        return ResponseEntity.ok(updateUniversityService.update(id, request));
     }
 }
 

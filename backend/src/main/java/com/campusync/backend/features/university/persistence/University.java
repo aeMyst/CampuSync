@@ -41,10 +41,16 @@ public class University {
     @Column(name = "requested_user_id", nullable = false)
     private UUID requestedUserId;
 
+    // CSS hex colour chosen by the university during registration and editable
+    // by admins afterward. Stored as e.g. "#3348FF" — 7 characters including '#'.
+    // Served to clients so they can theme the UI with the university's brand colour.
+    @Column(name = "color", nullable = false)
+    private String color;
+
     protected University() {
     }
 
-    public University(UUID id, String universityName, ApprovalStatus approvalStatus, UUID approvedBy, String denyReason, String emailDomain, UUID requestedUserId) {
+    public University(UUID id, String universityName, ApprovalStatus approvalStatus, UUID approvedBy, String denyReason, String emailDomain, UUID requestedUserId, String color) {
         this.id = id;
         this.universityName = universityName;
         this.approvalStatus = approvalStatus;
@@ -52,6 +58,7 @@ public class University {
         this.denyReason = denyReason;
         this.emailDomain = emailDomain;
         this.requestedUserId = requestedUserId;
+        this.color = color;
     }
 
     public UUID getId() {
@@ -104,5 +111,13 @@ public class University {
 
     public void setRequestedUserId(UUID requestedUserId) {
         this.requestedUserId = requestedUserId;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
     }
 }

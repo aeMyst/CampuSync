@@ -37,7 +37,8 @@ public class CreateUniversityRequestService {
                 null,
                 null,
                 request.emailDomain().trim().toLowerCase(),
-                requester.getUserId()
+                requester.getUserId(),
+                "#3348FF"
         );
 
         University saved = universityRepository.save(university);

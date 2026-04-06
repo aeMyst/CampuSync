@@ -91,7 +91,8 @@ public class ApproveUniversityService {
                 saved.getEmailDomain(),
                 saved.getApprovalStatus(),
                 saved.getRequestedUserId(),
-                saved.getApprovedBy()
+                saved.getApprovedBy(),
+                saved.getColor()
         );
     }
 }

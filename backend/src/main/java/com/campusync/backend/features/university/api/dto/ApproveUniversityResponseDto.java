@@ -9,6 +9,7 @@ public record ApproveUniversityResponseDto(
         String emailDomain,
         ApprovalStatus approvalStatus,
         UUID requestedUserId,
-        UUID approvedBy
+        UUID approvedBy,
+        String color
 ) {
 }

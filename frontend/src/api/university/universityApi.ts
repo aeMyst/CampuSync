@@ -44,3 +44,8 @@ export async function approveUniversity(id: string): Promise<void> {
 export async function denyUniversity(id: string, denyReason: string): Promise<void> {
   await api.patch(`/universities/${id}/deny`, { denyReason });
 }
+
+export async function updateUniversity(id: string, body: { universityName?: string; color?: string }): Promise<UniversityListItem> {
+  const { data } = await api.patch<UniversityListItem>(`/universities/${id}`, body);
+  return data;
+}
