@@ -8,7 +8,7 @@ import { useUploadPhoto } from "@/hooks/post/usePostPhotos"
 import { useTags, useAddPostTags } from "@/hooks/tags/useTags"
 import { PostOwnerType, PostRecurrenceType, PostStatus } from "@/types/post"
 import type { Post } from "@/types/post"
-import { Pencil, Plus, Upload, X } from "lucide-react"
+import { Link, Pencil, Plus, Upload, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 interface CreateClubPostProps {
@@ -30,6 +30,7 @@ interface CreateClubPostErrors {
   location?: string
   description?: string
   image?: string
+  links?: string
 }
 
 export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImageUrl, initialPost, initialPhotoUrl }: CreateClubPostProps) {
@@ -45,6 +46,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
   const [recurringUnit, setRecurringUnit] = useState<"Daily" | "Weekly" | "Monthly">("Weekly")
   const [selectedTagSlugs, setSelectedTagSlugs] = useState<string[]>([])
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false)
+  const [links, setLinks] = useState<string[]>([""])
 
   const { data: availableTags = [] } = useTags()
   const createPostMutation = useCreatePost()
@@ -87,6 +89,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     if (initialPhotoUrl && !imageFile) {
       setImagePreview(initialPhotoUrl)
     }
+    setLinks(initialPost.links?.length ? [...initialPost.links] : [""])
   }, [open])
 
   const setImageFromFile = (file: File | null) => {
@@ -126,6 +129,16 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     if (!description.trim()) nextErrors.description = "Description is required"
     if (!imageFile && !imagePreview) nextErrors.image = "Event image is required"
 
+    const nonEmptyLinks = links.map((l) => l.trim()).filter(Boolean)
+    for (const link of nonEmptyLinks) {
+      try {
+        new URL(link)
+      } catch {
+        nextErrors.links = "One or more links are not valid URLs (e.g. https://example.com)"
+        break
+      }
+    }
+
     if (startDate && startTime && endDate && endTime) {
       const start = new Date(`${startDate}T${startTime}`)
       const end = new Date(`${endDate}T${endTime}`)
@@ -164,6 +177,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     setRecurringUnit("Weekly")
     setSelectedTagSlugs([])
     setIsTagPickerOpen(false)
+    setLinks([""])
     setImageFromFile(null)
     setErrors({})
     setSubmitError(null)
@@ -183,16 +197,20 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     return map[unit] ?? PostRecurrenceType.WEEKLY
   }
 
-  const buildPostBody = (eventDate: string | undefined, recurrenceType: PostRecurrenceType) => ({
-    title: eventName,
-    content: description,
-    status: PostStatus.DRAFT,
-    eventStartAt: eventDate ?? null,
-    eventEndAt: endDate && endTime ? `${endDate}T${endTime}:00` : null,
-    location: location.trim() || null,
-    recurrenceType,
-    announceAt: recurrenceType !== PostRecurrenceType.NONE ? (eventDate ?? null) : null,
-  })
+  const buildPostBody = (eventDate: string | undefined, recurrenceType: PostRecurrenceType) => {
+    const filteredLinks = links.map((l) => l.trim()).filter(Boolean)
+    return {
+      title: eventName,
+      content: description,
+      status: PostStatus.DRAFT,
+      eventStartAt: eventDate ?? null,
+      eventEndAt: endDate && endTime ? `${endDate}T${endTime}:00` : null,
+      location: location.trim() || null,
+      recurrenceType,
+      announceAt: recurrenceType !== PostRecurrenceType.NONE ? (eventDate ?? null) : null,
+      links: filteredLinks.length > 0 ? filteredLinks : null,
+    }
+  }
 
   const handlePost = async () => {
     if (!validateForm()) return
@@ -436,6 +454,46 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             className="min-h-48 resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
           />
           {errors.description ? <p className="-mt-2 text-xs text-red-500">{errors.description}</p> : null}
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-gray-900">Links <span className="font-normal text-gray-400">(optional)</span></p>
+            {links.map((link, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <Link className="h-4 w-4 shrink-0 text-gray-400" />
+                <Input
+                  value={link}
+                  onChange={(e) => {
+                    const next = [...links]
+                    next[index] = e.target.value
+                    setLinks(next)
+                    clearError("links")
+                  }}
+                  placeholder="https://example.com"
+                  className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+                />
+                {(links.length > 1 || link !== "") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = links.filter((_, i) => i !== index)
+                      setLinks(next.length > 0 ? next : [""])
+                    }}
+                    aria-label="Remove link"
+                    className="rounded-full p-1 text-gray-400 hover:text-university-accent"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            ))}
+            {errors.links ? <p className="text-xs text-red-500">{errors.links}</p> : null}
+            <button
+              type="button"
+              onClick={() => setLinks((prev) => [...prev, ""])}
+              className="flex items-center gap-1 text-xs text-university-accent hover:underline"
+            >
+              <Plus className="h-3 w-3" /> Add link
+            </button>
+          </div>
           {isTagPickerOpen && (
             <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/30 bg-university-accent/5 p-3">
               {availableTags.map((tag) => (
