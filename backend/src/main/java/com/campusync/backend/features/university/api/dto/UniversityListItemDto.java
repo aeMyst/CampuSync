@@ -9,6 +9,7 @@ public record UniversityListItemDto(
         String emailDomain,
         ApprovalStatus approvalStatus,
         UUID requestedUserId,
+        String requestedUserEmail,
         UUID approvedBy,
         String denyReason,
         String color,
