@@ -23,6 +23,7 @@ import com.campusync.backend.features.club.application.CreateClubService;
 import com.campusync.backend.features.club.application.DenyClubService;
 import com.campusync.backend.features.club.application.FollowClubService;
 import com.campusync.backend.features.club.application.GetClubMembersService;
+import com.campusync.backend.features.club.application.UnfollowClubService;
 import com.campusync.backend.features.club.application.GetClubService;
 import com.campusync.backend.features.club.application.RemoveClubMemberService;
 import com.campusync.backend.features.club.application.TransferPresidentService;
@@ -64,6 +65,7 @@ public class ClubController {
     private final UpdateClubMemberRoleService updateClubMemberRoleService;
     private final UploadClubLogoService uploadClubLogoService;
     private final FollowClubService followClubService;
+    private final UnfollowClubService unfollowClubService;
 
     public ClubController(
             CreateClubService createClubService,
@@ -77,7 +79,8 @@ public class ClubController {
             UpdateClubLinksService updateClubLinksService,
             UpdateClubMemberRoleService updateClubMemberRoleService,
             UploadClubLogoService uploadClubLogoService,
-            FollowClubService followClubService
+            FollowClubService followClubService,
+            UnfollowClubService unfollowClubService
     ) {
         this.createClubService = createClubService;
         this.approveClubService = approveClubService;
@@ -91,6 +94,7 @@ public class ClubController {
         this.updateClubMemberRoleService = updateClubMemberRoleService;
         this.uploadClubLogoService = uploadClubLogoService;
         this.followClubService = followClubService;
+        this.unfollowClubService = unfollowClubService;
     }
 
     @PostMapping
@@ -174,6 +178,15 @@ public class ClubController {
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(followClubService.follow(id, principal.getName()));
+    }
+
+    @DeleteMapping("/{id}/follow")
+    @Operation(summary = "Unfollow a club (authenticated user)", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<ClubFollowersResponseDto> unfollow(
+            @PathVariable UUID id,
+            Principal principal
+    ) {
+        return ResponseEntity.ok(unfollowClubService.unfollow(id, principal.getName()));
     }
 
     @GetMapping("/{id}/allmembers")
