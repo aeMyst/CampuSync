@@ -23,7 +23,7 @@ import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
 import PostModal from "@/components/common/post/PostModal";
 import "@/components/common/calendar/fade.css";
 
-const COLOR_CLUB_EVENT = "#39FF14";
+const COLOR_CLUB_EVENT = "#7fb685"; // --color-mint
 
 function buildRrule(recurringType: "Daily" | "Weekly" | "Monthly"): string {
   switch (recurringType) {
@@ -331,7 +331,7 @@ function PersonalCalendar() {
                   <div className="space-y-1">
                     <h2 className="text-lg font-bold">{selectedCalendarEvent.title}</h2>
                     {selectedCalendarEvent.isHoliday && (
-                      <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white" style={{ backgroundColor: "#D80621" }}>
+                      <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white" style={{ backgroundColor: "#ef4444" }}>
                         Federal Holiday
                       </span>
                     )}
