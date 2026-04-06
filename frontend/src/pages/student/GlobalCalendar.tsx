@@ -24,9 +24,9 @@ type GlobalEvent = GlobalCalendarEventExtended & {
   rawLocation: string | null;
 };
 
-const COLOR_MEMBER     = "#39FF14";
-const COLOR_NON_MEMBER = "#FFD700";
-const COLOR_HOLIDAY    = "#D80621";
+const COLOR_MEMBER     = "#7fb685"; // --color-mint
+const COLOR_NON_MEMBER = "#f2c57c"; // --color-sand
+const COLOR_HOLIDAY    = "#ef4444"; // red-500 (matches event preset palette)
 
 function isAlreadyInPersonal(
   event: GlobalEvent,
@@ -160,7 +160,7 @@ function GlobalCalendar() {
               <div className="space-y-1">
                 <h2 className="text-lg font-bold">{selectedEvent.title}</h2>
                 {selectedIsHoliday ? (
-                  <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white" style={{ backgroundColor: "#D80621" }}>
+                  <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white" style={{ backgroundColor: "#ef4444" }}>
                     Federal Holiday
                   </span>
                 ) : (
