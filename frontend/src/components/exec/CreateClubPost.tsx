@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import ConfirmationModal from "@/components/ui/confirmation-modal"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker"
@@ -58,6 +59,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
   const [isDragActive, setIsDragActive] = useState(false)
   const [errors, setErrors] = useState<CreateClubPostErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [confirmPostOpen, setConfirmPostOpen] = useState(false)
   const imageInputRef = useRef<HTMLInputElement>(null)
 
   // Pre-populate form fields when opening in edit mode
@@ -222,6 +224,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
   }
 
   const handlePost = async () => {
+    setConfirmPostOpen(false)
     if (!validateForm()) return
     setSubmitError(null)
 
@@ -273,6 +276,11 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     } catch {
       setSubmitError("Failed to create post. Please try again.")
     }
+  }
+
+  const handlePostClick = () => {
+    if (!validateForm()) return
+    setConfirmPostOpen(true)
   }
 
   const handleDraft = async () => {
@@ -561,7 +569,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                 {createPostMutation.isPending && !updatePostMutation.isPending ? "Saving…" : "Save as Draft"}
               </Button>
               <Button
-                onClick={handlePost}
+                onClick={handlePostClick}
                 disabled={createPostMutation.isPending || uploadPhotoMutation.isPending || updatePostMutation.isPending}
                 className="h-9 rounded-md bg-university-accent px-6 text-sm hover:bg-university-accent/90"
               >
@@ -572,6 +580,15 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
           {submitError ? <p className="text-xs text-red-500">{submitError}</p> : null}
         </div>
       </DialogContent>
+      <ConfirmationModal
+        open={confirmPostOpen}
+        title="Publish this post?"
+        message="Once published, this post cannot be edited or deleted. You can save it as a draft first if you'd like to review it later."
+        confirmLabel="Save as Draft"
+        cancelLabel="Publish"
+        onConfirm={() => { setConfirmPostOpen(false); handleDraft() }}
+        onCancel={() => handlePost()}
+      />
     </Dialog>
   )
 }
