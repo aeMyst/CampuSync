@@ -1,6 +1,5 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { Club, ClubMembershipRole } from "@/types/club";
 
@@ -35,12 +34,13 @@ export function ClubCard({ club, variant = "card" }: ClubCardProps) {
     return (
       <Link to={clubPath} className="block">
         <div className="flex items-center gap-4 px-6 py-4 hover:bg-university-accent/5 transition-colors">
-          <Avatar className="h-10 w-10 shrink-0">
-            <AvatarImage src={club.logoUrl ?? undefined} alt={club.name} className="object-cover" />
-            <AvatarFallback className="bg-university-accent text-white font-bold text-xs">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
+          <div className="h-10 w-10 shrink-0 rounded-full overflow-hidden border border-university-accent/20 bg-university-accent flex items-center justify-center">
+            {club.logoUrl ? (
+              <img src={club.logoUrl} alt={club.name} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-white font-bold text-xs leading-none">{initials}</span>
+            )}
+          </div>
           <p className="min-w-0 flex-1 truncate font-semibold text-sm text-gray-800">
             {club.name}
           </p>
@@ -53,12 +53,13 @@ export function ClubCard({ club, variant = "card" }: ClubCardProps) {
   return (
     <Link to={clubPath} className="block">
       <div className="flex items-center gap-4 rounded-xl border border-[var(--color-coral)]/30 bg-white p-4 hover:shadow-md hover:border-[var(--color-coral)]/60 transition-all">
-        <Avatar className="h-12 w-12 shrink-0">
-          <AvatarImage src={club.logoUrl ?? undefined} alt={club.name} className="object-cover" />
-          <AvatarFallback className="bg-university-accent text-white font-bold text-sm">
-            {initials}
-          </AvatarFallback>
-        </Avatar>
+        <div className="h-12 w-12 shrink-0 rounded-full overflow-hidden border border-university-accent/20 bg-university-accent flex items-center justify-center">
+          {club.logoUrl ? (
+            <img src={club.logoUrl} alt={club.name} className="w-full h-full object-cover" />
+          ) : (
+            <span className="text-white font-bold text-sm leading-none">{initials}</span>
+          )}
+        </div>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-gray-800">{club.name}</p>
           <Badge variant="outline" className="mt-1 border-[var(--color-coral)]/50 text-[var(--color-coral)] text-xs">
