@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, ExternalLink, MapPin, MessageSquare, Plus } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, ExternalLink, MapPin, MessageSquare, Plus } from "lucide-react";
 import EmojiPicker, { type EmojiClickData, Theme } from "emoji-picker-react";
 import { getPostPhotos } from "@/api/post/photoApi";
 import { getClubById } from "@/api/club/clubApi";
@@ -15,12 +15,7 @@ interface FeedCardProps {
 }
 
 function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+  return name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
 }
 
 function getPostAge(createdAt: string): string {
@@ -44,17 +39,10 @@ function getEventStatus(eventStartAt: string, eventEndAt: string | null): {
   const end = eventEndAt ? new Date(eventEndAt) : null;
 
   if (now >= start && (!end || now <= end)) {
-    return {
-      label: "Happening Now",
-      className: "bg-university-accent/25 text-university-accent border border-university-accent/10",
-    };
+    return { label: "Happening Now", className: "bg-university-accent/25 text-university-accent border border-university-accent/10" };
   }
-
   if (end ? now > end : now > start) {
-    return {
-      label: "Past Event",
-      className: "bg-university-accent/25 text-university-accent border border-university-accent/10",
-    };
+    return { label: "Past Event", className: "bg-university-accent/25 text-university-accent border border-university-accent/10" };
   }
 
   const nowDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -74,6 +62,7 @@ function getEventStatus(eventStartAt: string, eventEndAt: string | null): {
 
 export default function FeedCard({ post }: FeedCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState(0);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
 
@@ -94,7 +83,6 @@ export default function FeedCard({ post }: FeedCardProps) {
   const addReaction = useAddReaction();
   const removeReaction = useRemoveReaction();
 
-  const coverPhoto = photos[0]?.url ?? null;
   const clubName = club?.name ?? "Club";
 
   const eventStatus = post.eventStartAt
@@ -130,7 +118,7 @@ export default function FeedCard({ post }: FeedCardProps) {
     <>
       <div className="bg-white border-b border-gray-200 w-full pb-4 mb-2">
 
-        {/* Header */}
+        {/* ── Header ─────────────────────────────────────────── */}
         <div className="flex items-center justify-between px-4 py-3">
           <Link to={`/student/club/${post.ownerId}`} className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-gray-200 ring-2 ring-university-accent/30">
@@ -147,8 +135,6 @@ export default function FeedCard({ post }: FeedCardProps) {
               <p className="text-xs text-gray-400">{getPostAge(post.createdAt)}</p>
             </div>
           </Link>
-
-          {/* Event status badge */}
           {eventStatus && (
             <span className={`text-xs font-semibold px-3 py-1 rounded-full ${eventStatus.className}`}>
               {eventStatus.label}
@@ -156,18 +142,51 @@ export default function FeedCard({ post }: FeedCardProps) {
           )}
         </div>
 
-        {/* Photo */}
-        <div className="w-full bg-black flex items-center justify-center" style={{ aspectRatio: "4/5" }}>
-          {coverPhoto ? (
-            <img src={coverPhoto} alt={post.title} className="w-full h-full object-contain" />
-          ) : (
+        {/* ── Photo carousel ─────────────────────────────────── */}
+        <div className="relative w-full bg-black flex items-center justify-center" style={{ aspectRatio: "4/5" }}>
+          {photos.length === 0 ? (
             <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/30">
               <p className="text-sm font-medium">No image</p>
             </div>
+          ) : (
+            <>
+              <img
+                src={photos[photoIndex]?.url}
+                alt={post.title}
+                className="w-full h-full object-contain"
+              />
+              {photos.length > 1 && (
+                <>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setPhotoIndex((i) => Math.max(0, i - 1)); }}
+                    disabled={photoIndex === 0}
+                    className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center disabled:opacity-30 cursor-pointer"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setPhotoIndex((i) => Math.min(photos.length - 1, i + 1)); }}
+                    disabled={photoIndex === photos.length - 1}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center disabled:opacity-30 cursor-pointer"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                  <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-1.5">
+                    {photos.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={(e) => { e.stopPropagation(); setPhotoIndex(i); }}
+                        className={`w-1.5 h-1.5 rounded-full transition-colors cursor-pointer ${i === photoIndex ? "bg-white" : "bg-white/40"}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
           )}
         </div>
 
-        {/* Reactions */}
+        {/* ── Reactions ──────────────────────────────────────── */}
         <div className="pt-4 pb-2">
           <div className="flex items-center gap-2 flex-wrap">
             {reactions.filter((r) => r.count > 0).map((r) => (
@@ -189,8 +208,6 @@ export default function FeedCard({ post }: FeedCardProps) {
                 <span className="text-sm font-semibold text-gray-700">{r.count}</span>
               </button>
             ))}
-
-            {/* Emoji picker trigger */}
             <div ref={pickerRef} className="relative">
               <button
                 onClick={() => setIsPickerOpen((v) => !v)}
@@ -214,31 +231,18 @@ export default function FeedCard({ post }: FeedCardProps) {
           </div>
         </div>
 
-        {/* Post content */}
+        {/* ── Post content ───────────────────────────────────── */}
         <div className="px-4 pb-1 space-y-1.5">
           <p className="text-sm font-bold text-gray-900">{post.title}</p>
 
           {post.eventStartAt && (
             <p className="text-xs text-gray-500 flex items-center gap-1">
               <Calendar size={11} className="text-university-accent flex-shrink-0" />
-              {new Date(post.eventStartAt).toLocaleDateString(undefined, {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
+              {new Date(post.eventStartAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
               {" · "}
-              {new Date(post.eventStartAt).toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              {new Date(post.eventStartAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
               {post.eventEndAt && (
-                <>
-                  {" – "}
-                  {new Date(post.eventEndAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </>
+                <> {" – "}{new Date(post.eventEndAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</>
               )}
             </p>
           )}
