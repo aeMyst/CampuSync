@@ -4,6 +4,7 @@ import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.features.university.api.dto.UniversityListItemDto;
 import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +35,8 @@ public class ListUniversitiesService {
                         u.getRequestedUserId(),
                         u.getApprovedBy(),
                         u.getDenyReason(),
-                        u.getColor()
+                        u.getColor(),
+                        u.getRequestedAt() != null ? u.getRequestedAt().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME) : null
                 ))
                 .toList();
     }

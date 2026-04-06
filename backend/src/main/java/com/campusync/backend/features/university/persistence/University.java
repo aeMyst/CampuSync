@@ -7,6 +7,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 /**
@@ -47,10 +48,13 @@ public class University {
     @Column(name = "color", nullable = false)
     private String color;
 
+    @Column(name = "requested_at", nullable = false)
+    private OffsetDateTime requestedAt;
+
     protected University() {
     }
 
-    public University(UUID id, String universityName, ApprovalStatus approvalStatus, UUID approvedBy, String denyReason, String emailDomain, UUID requestedUserId, String color) {
+    public University(UUID id, String universityName, ApprovalStatus approvalStatus, UUID approvedBy, String denyReason, String emailDomain, UUID requestedUserId, String color, OffsetDateTime requestedAt) {
         this.id = id;
         this.universityName = universityName;
         this.approvalStatus = approvalStatus;
@@ -59,6 +63,7 @@ public class University {
         this.emailDomain = emailDomain;
         this.requestedUserId = requestedUserId;
         this.color = color;
+        this.requestedAt = requestedAt;
     }
 
     public UUID getId() {
@@ -119,5 +124,13 @@ public class University {
 
     public void setColor(String color) {
         this.color = color;
+    }
+
+    public OffsetDateTime getRequestedAt() {
+        return requestedAt;
+    }
+
+    public void setRequestedAt(OffsetDateTime requestedAt) {
+        this.requestedAt = requestedAt;
     }
 }

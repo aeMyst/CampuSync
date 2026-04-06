@@ -42,7 +42,8 @@ public class UpdateUniversityService {
                 saved.getRequestedUserId(),
                 saved.getApprovedBy(),
                 saved.getDenyReason(),
-                saved.getColor()
+                saved.getColor(),
+                saved.getRequestedAt() != null ? saved.getRequestedAt().format(java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME) : null
         );
     }
 }
