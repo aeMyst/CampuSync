@@ -1,6 +1,6 @@
 package com.campusync.backend.infrastructure.media;
 
-import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -37,7 +37,10 @@ public class SeaweedFsClient {
                     HttpHeaders headers = response.getHeaders();
                     String ct = headers.getFirst(HttpHeaders.CONTENT_TYPE);
                     if (ct == null) ct = "application/octet-stream";
-                    Resource body = new InputStreamResource(response.getBody());
+                    // Read all bytes eagerly before the connection closes
+                    byte[] bytes = response.getBody().readAllBytes();
+                    Resource body = new ByteArrayResource(bytes);
+
                     return ResponseEntity.ok()
                             .header(HttpHeaders.CONTENT_TYPE, ct)
                             .body(body);
