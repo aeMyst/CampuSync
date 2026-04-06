@@ -102,3 +102,4 @@ public class UploadClubBannerService {
         }
         return out.toByteArray();
     }
+}
