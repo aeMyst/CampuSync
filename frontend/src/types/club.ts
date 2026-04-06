@@ -5,9 +5,7 @@ export const ClubMembershipRole = {
   CLUB_EXEC: "CLUB_EXEC",
   CLUB_MEMBER: "CLUB_MEMBER",
 } as const;
-export type ClubMembershipRole =
-  | (typeof ClubMembershipRole)[keyof typeof ClubMembershipRole]
-  | "FOLLOWING";
+export type ClubMembershipRole = (typeof ClubMembershipRole)[keyof typeof ClubMembershipRole] | "FOLLOWING";
 
 // Backend enum: PENDING, APPROVED, DENIED
 export const ApprovalStatus = {
@@ -33,6 +31,10 @@ export interface Club {
   externalUrl: string | null;
   // Optional frontend-only extras kept for ClubCard backward compatibility
   logoUrl?: string;
+  // bannerUrl is included in ClubResponseDto and carries a ?v=timestamp suffix set
+  // at upload time. This means React re-renders with a new URL on every upload,
+  // which busts the browser cache without needing a hard refresh.
+  bannerUrl?: string;
   role?: ClubMembershipRole;
 }
 
