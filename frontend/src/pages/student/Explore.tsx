@@ -38,7 +38,6 @@ function getInitials(name: string) {
 
 function Explore() {
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
     "all",
   );
@@ -128,18 +127,9 @@ function Explore() {
       );
     }
 
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      result = result.filter(
-        (c) =>
-          c.name.toLowerCase().includes(q) ||
-          (c.description ?? "").toLowerCase().includes(q),
-      );
-    }
-
     if (sortBy === "name") result.sort((a, b) => a.name.localeCompare(b.name));
     return result;
-  }, [allClubs, selectedCategoryId, search, sortBy, clubTagMap]);
+  }, [allClubs, selectedCategoryId, sortBy, clubTagMap]);
 
   return (
     <>
