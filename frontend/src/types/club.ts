@@ -119,6 +119,12 @@ export interface ClubMemberResponse {
   role: Exclude<ClubMembershipRole, "FOLLOWING">;
 }
 
+// POST /clubs/{id}/follow, DELETE /clubs/{id}/follow - matches ClubFollowersResponseDto
+export interface ClubFollowersResponse {
+  members: ClubMemberResponse[];
+  memberCount: number;
+}
+
 // PATCH /clubs/{id}/links body
 export interface UpdateClubLinksRequest {
   discordUrl?: string;

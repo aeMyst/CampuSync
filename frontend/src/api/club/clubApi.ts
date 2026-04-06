@@ -5,6 +5,7 @@ import type {
   ApprovalStatus,
   ApproveClubResponse,
   Club,
+  ClubFollowersResponse,
   ClubMemberResponse,
   CreateClubRequest,
   CreateClubResponse,
@@ -114,5 +115,15 @@ export async function getClubTags(clubId: string): Promise<PostTagsResponse> {
 
 export async function getClubById(clubId: string): Promise<Club> {
   const { data } = await api.get<Club>(`/clubs/${clubId}`);
+  return data;
+}
+
+export async function followClub(clubId: string): Promise<ClubFollowersResponse> {
+  const { data } = await api.post<ClubFollowersResponse>(`/clubs/${clubId}/follow`);
+  return data;
+}
+
+export async function unfollowClub(clubId: string): Promise<ClubFollowersResponse> {
+  const { data } = await api.delete<ClubFollowersResponse>(`/clubs/${clubId}/follow`);
   return data;
 }
