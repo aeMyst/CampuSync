@@ -5,49 +5,7 @@ import { useQueries } from "@tanstack/react-query";
 import { useClubs } from "@/hooks/club/useClubs";
 import { getPosts } from "@/api/post/postApi";
 import { PostOwnerType, PostStatus } from "@/types/post";
-
-// const sampleCategories = [
-//   {
-//     id: "stem",
-//     title: "STEM",
-//     colorClass: "from-[var(--color-mint)] to-[var(--color-forest)]",
-//   },
-//   {
-//     id: "arts",
-//     title: "Arts",
-//     colorClass: "from-[var(--color-light-coral)] to-[var(--color-coral)]",
-//   },
-//   {
-//     id: "sports",
-//     title: "Sports",
-//     colorClass: "from-[var(--color-sand)] to-[var(--color-amber)]",
-//   },
-//   {
-//     id: "tech",
-//     title: "Tech",
-//     colorClass: "from-[var(--color-coral)] to-[var(--color-sand)]",
-//   },
-//   {
-//     id: "culture",
-//     title: "Culture",
-//     colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]",
-//   },
-//   {
-//     id: "community",
-//     title: "Community",
-//     colorClass: "from-[var(--color-amber)] to-[var(--color-coral)]",
-//   },
-//   {
-//     id: "hobby",
-//     title: "Social & Hobby",
-//     colorClass: "from-[var(--color-mint)] to-[var(--color-sand)]",
-//   },
-//   {
-//     id: "all",
-//     title: "All Clubs",
-//     colorClass: "from-[var(--color-forest)] to-[var(--color-mint)]",
-//   },
-// ];
+import { getClubTags } from "@/api/club/clubApi";
 
 const CATEGORIES = [
   { id: "all", label: "All Clubs" },
@@ -81,7 +39,6 @@ function getInitials(name: string) {
 function Explore() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
-  // const [appliedSearch, setAppliedSearch] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
     "all",
   );
@@ -90,6 +47,16 @@ function Explore() {
 
   const { data: allClubs = [] } = useClubs({ status: "APPROVED" });
 
+  // fetch tags for each club for category filtering
+  const clubTagQueries = useQueries({
+    queries: allClubs.map((club) => ({
+      queryKey: ["clubs", club.id, "tags"],
+      queryFn: () => getClubTags(club.id),
+      enabled: allClubs.length > 0,
+    })),
+  });
+
+  // fetch posts for events tab
   const clubPostQueries = useQueries({
     queries: allClubs.map((club) => ({
       queryKey: ["posts", "club", club.id, { status: PostStatus.PUBLISHED }],
@@ -103,23 +70,26 @@ function Explore() {
     })),
   });
 
-  // const exploreClubs = useMemo(
-  //   () => allClubs.map((c) => ({ id: c.id, name: c.name, description: c.description ?? undefined })),
-  //   [allClubs],
-  // );
+  // map clubId -> tag slugs for filtering
+  const clubTagMap = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    allClubs.forEach((club, i) => {
+      const tags = clubTagQueries[i]?.data?.tags ?? [];
+      map[club.id] = tags.map((t: { slug: string }) => t.slug.toLowerCase());
+    });
+    return map;
+  }, [allClubs, clubTagQueries]);
 
-  // const exploreEvents = useMemo(() => {
-  //   const now = new Date();
-  //   return clubPostQueries
-  //     .flatMap((q) => q.data ?? [])
-  //     .filter((post) => post.eventDate != null && new Date(post.eventDate) > now)
-  //     .sort((a, b) => new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime())
-  //     .map((post) => ({
-  //       id: post.id,
-  //       title: post.title,
-  //       date: new Date(post.eventDate!).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-  //     }));
-  // }, [clubPostQueries]);
+  // category counts based on tags
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: allClubs.length };
+    CATEGORIES.slice(1).forEach((cat) => {
+      counts[cat.id] = allClubs.filter((club) =>
+        clubTagMap[club.id]?.includes(cat.id.toLowerCase()),
+      ).length;
+    });
+    return counts;
+  }, [allClubs, clubTagMap]);
 
   const upcomingEvents = useMemo(() => {
     const now = new Date();
@@ -139,6 +109,13 @@ function Explore() {
           month: "short",
           day: "numeric",
         }),
+        location: post.location ?? undefined,
+        startAt: post.eventStartAt
+          ? new Date(post.eventStartAt).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : undefined,
       }));
   }, [clubPostQueries]);
 
