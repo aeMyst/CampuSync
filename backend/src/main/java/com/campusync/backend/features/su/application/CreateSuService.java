@@ -1,6 +1,8 @@
 package com.campusync.backend.features.su.application;
 
 import com.campusync.backend.common.enums.ApprovalStatus;
+import com.campusync.backend.features.activity.application.ActivityLogService;
+import com.campusync.backend.features.activity.persistence.ActivityType;
 import com.campusync.backend.features.su.api.dto.CreateSuRequestDto;
 import com.campusync.backend.features.su.api.dto.CreateSuResponseDto;
 import com.campusync.backend.features.su.exceptions.SuUniversityNotFoundException;
@@ -27,17 +29,20 @@ public class CreateSuService {
     private final UniversityRepository universityRepository;
     private final SuMembershipRepository suMembershipRepository;
     private final UserRepository userRepository;
+    private final ActivityLogService activityLogService;
 
     public CreateSuService(
             StudentUnionRepository studentUnionRepository,
             UniversityRepository universityRepository,
             SuMembershipRepository suMembershipRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            ActivityLogService activityLogService
     ) {
         this.studentUnionRepository = studentUnionRepository;
         this.universityRepository = universityRepository;
         this.suMembershipRepository = suMembershipRepository;
         this.userRepository = userRepository;
+        this.activityLogService = activityLogService;
     }
 
     @Transactional
@@ -63,6 +68,17 @@ public class CreateSuService {
         );
 
         StudentUnion saved = studentUnionRepository.save(studentUnion);
+
+        String actorName = caller.getFirstName() + (caller.getLastName() != null ? " " + caller.getLastName() : "");
+        activityLogService.log(
+                ActivityType.STUDENT_UNION_CREATED,
+                caller.getUserId(),
+                actorName,
+                saved.getId(),
+                saved.getName(),
+                university.getId(),
+                university.getUniversityName()
+        );
 
         // Seed the founding member as SU_PRESIDENT so the SU has an owner immediately.
         // Without this, the SU would exist but no one could manage its members until

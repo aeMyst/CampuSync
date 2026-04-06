@@ -2,6 +2,8 @@ package com.campusync.backend.features.university.application;
 
 import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.common.enums.UserVerificationStatus;
+import com.campusync.backend.features.activity.application.ActivityLogService;
+import com.campusync.backend.features.activity.persistence.ActivityType;
 import com.campusync.backend.features.calendar.persistence.Calendar;
 import com.campusync.backend.features.calendar.persistence.CalendarRepository;
 import com.campusync.backend.features.university.api.dto.CreateUniversityResponseDto;
@@ -38,6 +40,7 @@ public class VerifyUniversityEmailService {
     private final CalendarRepository calendarRepository;
     private final PasswordEncoder passwordEncoder;
     private final SmtpEmailService emailService;
+    private final ActivityLogService activityLogService;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public VerifyUniversityEmailService(
@@ -46,7 +49,8 @@ public class VerifyUniversityEmailService {
             UniversityRepository universityRepository,
             CalendarRepository calendarRepository,
             PasswordEncoder passwordEncoder,
-            SmtpEmailService emailService
+            SmtpEmailService emailService,
+            ActivityLogService activityLogService
     ) {
         this.verificationRepository = verificationRepository;
         this.userRepository = userRepository;
@@ -54,6 +58,7 @@ public class VerifyUniversityEmailService {
         this.calendarRepository = calendarRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.activityLogService = activityLogService;
     }
 
     @Transactional
@@ -121,6 +126,16 @@ public class VerifyUniversityEmailService {
                 OffsetDateTime.now()
         );
         University savedUniversity = universityRepository.save(university);
+
+        activityLogService.log(
+                ActivityType.UNIVERSITY_REQUESTED,
+                userId,
+                firstName,
+                savedUniversity.getId(),
+                savedUniversity.getUniversityName(),
+                savedUniversity.getId(),
+                savedUniversity.getUniversityName()
+        );
 
         return new CreateUniversityResponseDto(
                 savedUniversity.getId(),
