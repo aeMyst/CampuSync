@@ -90,7 +90,6 @@ export function useFollowClub(clubId: string) {
   >({
     mutationFn: () => followClub(clubId),
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ["users", "me", "memberships"] });
       await queryClient.cancelQueries({ queryKey: USER_MEMBERSHIPS_QUERY_KEY });
 
       const previousMemberships = queryClient.getQueryData<UserMembershipsResponse>(
@@ -118,7 +117,6 @@ export function useFollowClub(clubId: string) {
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["users", "me", "memberships"] });
       queryClient.invalidateQueries({ queryKey: USER_MEMBERSHIPS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] });
     },
@@ -135,7 +133,6 @@ export function useUnfollowClub(clubId: string) {
   >({
     mutationFn: () => unfollowClub(clubId),
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ["users", "me", "memberships"] });
       await queryClient.cancelQueries({ queryKey: USER_MEMBERSHIPS_QUERY_KEY });
 
       const previousMemberships = queryClient.getQueryData<UserMembershipsResponse>(
@@ -158,7 +155,6 @@ export function useUnfollowClub(clubId: string) {
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["users", "me", "memberships"] });
       queryClient.invalidateQueries({ queryKey: USER_MEMBERSHIPS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] });
     },
