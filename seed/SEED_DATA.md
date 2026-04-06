@@ -212,3 +212,26 @@ Each user has one calendar. Events are relative to the seed date and mix past (u
 | Screening Night: Spirited Away        | `alice@ualberta.ca` | —                     | Spirited Away is a classic, great choice!          |
 | Screening Night: Spirited Away        | `bob@ualberta.ca`   | —                     | The studio quality on the big screen was amazing.  |
 | Screening Night: Spirited Away        | `dave@ualberta.ca`  | alice (reply)         | Agreed — Miyazaki is a genius.                     |
+
+---
+
+## Activity Log
+
+12 historical entries written to the `activity_log` table, representing the platform actions that would have been produced if data were created through the API.
+
+All times are relative to the seed date. Displayed in the Admin Dashboard feed and `/admin/activity` history page (admin login required).
+
+| Activity Type          | Actor                   | Target                  | University            | Offset       |
+| ---------------------- | ----------------------- | ----------------------- | --------------------- | ------------ |
+| `UNIVERSITY_REQUESTED` | `president@ualberta.ca` | University of Alberta   | University of Alberta | −30 days     |
+| `UNIVERSITY_APPROVED`  | `admin@campusync.com`   | University of Alberta   | University of Alberta | −28 days     |
+| `STUDENT_UNION_CREATED`| `admin@campusync.com`   | UASU                    | University of Alberta | −28 days     |
+| `CLUB_REQUESTED`       | `alice@ualberta.ca`     | Pokemon Lovers Club     | University of Alberta | −20 days     |
+| `CLUB_APPROVED`        | `president@ualberta.ca` | Pokemon Lovers Club     | University of Alberta | −18 days     |
+| `CLUB_REQUESTED`       | `bob@ualberta.ca`       | Chess Club              | University of Alberta | −15 days     |
+| `CLUB_APPROVED`        | `president@ualberta.ca` | Chess Club              | University of Alberta | −13 days     |
+| `CLUB_REQUESTED`       | `carol@ualberta.ca`     | Anime Society           | University of Alberta | −12 days     |
+| `CLUB_APPROVED`        | `president@ualberta.ca` | Anime Society           | University of Alberta | −10 days     |
+| `CLUB_REQUESTED`       | `dave@ualberta.ca`      | Board Games Club        | University of Alberta | −5 days      |
+| `CLUB_REQUESTED`       | `eve@ualberta.ca`       | Hiking Club             | University of Alberta | −7 days      |
+| `CLUB_DENIED`          | `president@ualberta.ca` | Hiking Club             | University of Alberta | −4 days      |

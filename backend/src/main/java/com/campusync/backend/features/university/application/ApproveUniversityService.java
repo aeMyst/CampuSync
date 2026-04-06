@@ -1,5 +1,7 @@
 package com.campusync.backend.features.university.application;
 
+import com.campusync.backend.features.activity.application.ActivityLogService;
+import com.campusync.backend.features.activity.persistence.ActivityType;
 import com.campusync.backend.features.su.persistence.StudentUnion;
 import com.campusync.backend.features.su.persistence.StudentUnionRepository;
 import com.campusync.backend.features.su.persistence.SuMembership;
@@ -28,19 +30,22 @@ public class ApproveUniversityService {
     private final StudentUnionRepository studentUnionRepository;
     private final SuMembershipRepository suMembershipRepository;
     private final SmtpEmailService emailService;
+    private final ActivityLogService activityLogService;
 
     public ApproveUniversityService(
             UniversityRepository universityRepository,
             UserRepository userRepository,
             StudentUnionRepository studentUnionRepository,
             SuMembershipRepository suMembershipRepository,
-            SmtpEmailService emailService
+            SmtpEmailService emailService,
+            ActivityLogService activityLogService
     ) {
         this.universityRepository = universityRepository;
         this.userRepository = userRepository;
         this.studentUnionRepository = studentUnionRepository;
         this.suMembershipRepository = suMembershipRepository;
         this.emailService = emailService;
+        this.activityLogService = activityLogService;
     }
 
     @Transactional
@@ -59,6 +64,17 @@ public class ApproveUniversityService {
         university.setApprovedBy(approver.getUserId());
 
         University saved = universityRepository.save(university);
+
+        String actorName = approver.getFirstName() + (approver.getLastName() != null ? " " + approver.getLastName() : "");
+        activityLogService.log(
+                ActivityType.UNIVERSITY_APPROVED,
+                approver.getUserId(),
+                actorName,
+                saved.getId(),
+                saved.getUniversityName(),
+                saved.getId(),
+                saved.getUniversityName()
+        );
 
         // Bootstrapping: the first Student Union is created automatically on approval so
         // the SU president can immediately start configuring clubs without an extra admin step.

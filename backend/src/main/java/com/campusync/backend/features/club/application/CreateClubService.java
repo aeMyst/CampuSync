@@ -1,6 +1,8 @@
 package com.campusync.backend.features.club.application;
 
 import com.campusync.backend.common.enums.ApprovalStatus;
+import com.campusync.backend.features.activity.application.ActivityLogService;
+import com.campusync.backend.features.activity.persistence.ActivityType;
 import com.campusync.backend.features.club.api.dto.CreateClubRequestDto;
 import com.campusync.backend.features.club.api.dto.CreateClubResponseDto;
 import com.campusync.backend.features.club.exceptions.ClubStudentUnionNotFoundException;
@@ -12,6 +14,8 @@ import com.campusync.backend.features.club.persistence.ClubMembershipRole;
 import com.campusync.backend.features.club.persistence.ClubRepository;
 import com.campusync.backend.features.su.persistence.StudentUnion;
 import com.campusync.backend.features.su.persistence.StudentUnionRepository;
+import com.campusync.backend.features.university.persistence.University;
+import com.campusync.backend.features.university.persistence.UniversityRepository;
 import com.campusync.backend.features.user.persistence.User;
 import com.campusync.backend.features.user.persistence.UserRepository;
 import java.time.LocalDateTime;
@@ -27,17 +31,23 @@ public class CreateClubService {
     private final ClubMembershipRepository clubMembershipRepository;
     private final StudentUnionRepository studentUnionRepository;
     private final UserRepository userRepository;
+    private final UniversityRepository universityRepository;
+    private final ActivityLogService activityLogService;
 
     public CreateClubService(
             ClubRepository clubRepository,
             ClubMembershipRepository clubMembershipRepository,
             StudentUnionRepository studentUnionRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            UniversityRepository universityRepository,
+            ActivityLogService activityLogService
     ) {
         this.clubRepository = clubRepository;
         this.clubMembershipRepository = clubMembershipRepository;
         this.studentUnionRepository = studentUnionRepository;
         this.userRepository = userRepository;
+        this.universityRepository = universityRepository;
+        this.activityLogService = activityLogService;
     }
 
     @Transactional
@@ -67,6 +77,18 @@ public class CreateClubService {
         club.setInstagramUrl(request.instagramUrl());
         club.setExternalUrl(request.externalUrl());
         Club saved = clubRepository.save(club);
+
+        University university = universityRepository.findById(studentUnion.getUniversityId()).orElse(null);
+        String actorName = caller.getFirstName() + (caller.getLastName() != null ? " " + caller.getLastName() : "");
+        activityLogService.log(
+                ActivityType.CLUB_REQUESTED,
+                caller.getUserId(),
+                actorName,
+                saved.getId(),
+                saved.getName(),
+                university != null ? university.getId() : null,
+                university != null ? university.getUniversityName() : null
+        );
 
         // The requesting user is immediately granted the CLUB_PRESIDENT role
         ClubMembership presidentMembership = new ClubMembership(

@@ -5,6 +5,7 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import MainAppLayout from "@/components/layout/MainAppLayout";
 
 import AdminDashboard from "../pages/admin/AdminDashboard";
+import ActivityHistoryPage from "../pages/admin/ActivityHistoryPage";
 import ExecClubDashboard from "../pages/exec/ExecClubDashboard";
 import ExecDashboard from "../pages/exec/ExecDashboard";
 import About from "../pages/general/about";
@@ -78,6 +79,7 @@ export const router = createBrowserRouter([
         ),
       },
       { path: "dashboard", element: <AdminDashboard /> },
+      { path: "activity", element: <ActivityHistoryPage /> },
     ],
   },
   {

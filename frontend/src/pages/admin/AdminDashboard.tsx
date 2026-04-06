@@ -14,6 +14,10 @@ import { getUniversities, updateUniversity } from "@/api/university/universityAp
 import type { UniversityApprovalStatus, UniversityListItem } from "@/types/university";
 import { ArrowUpDown, BadgeMinus, Bell, Check, ChevronDown, Filter, GraduationCap, Hourglass, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { useActivityLog } from "@/hooks/activity/useActivityLog";
+import type { ActivityType } from "@/types/activity";
+import { formatDistanceToNow } from "date-fns";
 
 // ─── Shared style constants ──────────────────────────────────────────────────
 const triggerClass = "h-12 min-w-[8.5rem] rounded-full border-2 border-admin-accent bg-background px-6 text-admin-accent outline-none transition-all duration-200 hover:bg-admin-accent hover:text-white focus-visible:border-admin-accent focus-visible:ring-2 focus-visible:ring-admin-accent/30 focus-visible:ring-offset-0 data-[state=open]:bg-admin-accent data-[state=open]:text-white";
@@ -247,6 +251,7 @@ function PendingRequestsTab() {
           color={row.color}
           onSuccess={() => {
             void queryClient.invalidateQueries({ queryKey: ["universities"] });
+            void queryClient.invalidateQueries({ queryKey: ["activityLog"] });
           }}
         />
       ),
@@ -306,6 +311,32 @@ function PendingRequestsTab() {
   );
 }
 
+// ─── Activity feed helpers ────────────────────────────────────────────────────
+const ACTIVITY_TITLES: Record<ActivityType, string> = {
+  UNIVERSITY_REQUESTED: "New Request Submitted",
+  UNIVERSITY_APPROVED: "University Approved",
+  UNIVERSITY_DENIED: "University Declined",
+  CLUB_REQUESTED: "Club Request Submitted",
+  CLUB_APPROVED: "Club Approved",
+  CLUB_DENIED: "Club Declined",
+  STUDENT_UNION_CREATED: "Student Union Created",
+};
+
+function activityIcon(type: ActivityType) {
+  switch (type) {
+    case "UNIVERSITY_APPROVED":
+    case "CLUB_APPROVED":
+      return <Check />;
+    case "UNIVERSITY_DENIED":
+    case "CLUB_DENIED":
+      return <X />;
+    case "STUDENT_UNION_CREATED":
+      return <BadgeMinus />;
+    default:
+      return <Bell />;
+  }
+}
+
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 export default function AdminDashboard() {
   const { data: allUniversities = [] } = useQuery({
@@ -316,6 +347,7 @@ export default function AdminDashboard() {
     queryKey: ["universities", "PENDING"],
     queryFn: () => getUniversities("PENDING"),
   });
+  const { data: activityPage, isLoading: activityLoading } = useActivityLog(0, 10);
 
   const totalCount = allUniversities.filter((u) => u.approvalStatus === "APPROVED").length;
   const pendingCount = pendingUniversities.length;
@@ -365,59 +397,40 @@ export default function AdminDashboard() {
 
         {/* Right column: Recent Platform Activity feed */}
         <div className="order-2 flex min-h-0 flex-col gap-4 lg:order-2">
-          <h1 className="text-2xl font-bold text-gray-900">Recent Platform Activity</h1>
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold text-gray-900">Recent Platform Activity</h1>
+            <Link
+              to="/admin/activity"
+              className="text-sm text-admin-accent hover:underline"
+            >
+              View all activity →
+            </Link>
+          </div>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-200">
             <div className="flex-1 overflow-y-auto p-4">
-              {/* TODO: replace with actual activity feed data from API once connected */}
               <div className="flex flex-col gap-3">
-                <ActivityFeedItem
-                  icon={<Check />}
-                  title="University Approved"
-                  universityName="University of Waterloo"
-                  timestamp="2 hours ago"
-                />
-                <ActivityFeedItem
-                  icon={<Bell />}
-                  title="New Request Submitted"
-                  universityName="University of Waterloo"
-                  timestamp="3 hours ago"
-                />
-                <ActivityFeedItem
-                  icon={<Check />}
-                  title="University Approved"
-                  universityName="University of Toronto"
-                  timestamp="4 hours ago"
-                />
-                <ActivityFeedItem
-                  icon={<X />}
-                  title="University Declined"
-                  universityName="University of Pokemon"
-                  timestamp="1 day ago"
-                />
-                <ActivityFeedItem
-                  icon={<Bell />}
-                  title="New Request Submitted"
-                  universityName="University of Toronto"
-                  timestamp="1 day ago"
-                />
-                <ActivityFeedItem
-                  icon={<BadgeMinus />}
-                  title="Domain Deactivated"
-                  universityName="Mount Royal University"
-                  timestamp="1 day ago"
-                />
-                <ActivityFeedItem
-                  icon={<Check />}
-                  title="University Approved"
-                  universityName="McGill University"
-                  timestamp="2 days ago"
-                />
-                <ActivityFeedItem
-                  icon={<Bell />}
-                  title="New Request Submitted"
-                  universityName="University of Pokemon"
-                  timestamp="2 days ago"
-                />
+                {activityLoading && (
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-16 animate-pulse rounded-lg bg-gray-100"
+                    />
+                  ))
+                )}
+                {!activityLoading && activityPage?.content.map((item) => (
+                  <ActivityFeedItem
+                    key={item.id}
+                    icon={activityIcon(item.activityType)}
+                    activityType={item.activityType}
+                    title={ACTIVITY_TITLES[item.activityType]}
+                    subtitle={item.targetName}
+                    detail={item.universityName !== item.targetName ? (item.universityName ?? undefined) : undefined}
+                    timestamp={formatDistanceToNow(new Date(item.occurredAt), { addSuffix: true })}
+                  />
+                ))}
+                {!activityLoading && activityPage?.content.length === 0 && (
+                  <p className="text-center text-sm text-gray-500">No activity yet.</p>
+                )}
               </div>
             </div>
           </div>

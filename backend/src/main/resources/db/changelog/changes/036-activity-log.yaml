@@ -1,0 +1,63 @@
+databaseChangeLog:
+  - changeSet:
+      id: 036-activity-log
+      author: ryan
+      changes:
+        - createTable:
+            tableName: activity_log
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: activity_type
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actor_user_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_activity_log_actor
+                    references: users(user_id)
+              - column:
+                  name: actor_name
+                  type: VARCHAR(511)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: target_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: target_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: university_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_activity_log_university
+                    references: universities(id)
+              - column:
+                  name: university_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: occurred_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: activity_log
