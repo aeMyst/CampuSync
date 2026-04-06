@@ -5,6 +5,7 @@ import {
   approveClub,
   createClub,
   denyClub,
+  followClub,
   removeClubMember,
   transferPresident,
   updateClubLinks,
@@ -65,6 +66,17 @@ export function useRemoveClubMember(clubId: string) {
   return useMutation({
     mutationFn: (userId: string) => removeClubMember(clubId, userId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] }),
+  });
+}
+
+export function useFollowClub(clubId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => followClub(clubId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] });
+      queryClient.invalidateQueries({ queryKey: ["users", "me", "memberships"] });
+    },
   });
 }
 
