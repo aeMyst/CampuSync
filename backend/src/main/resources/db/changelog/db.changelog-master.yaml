@@ -75,3 +75,5 @@ databaseChangeLog:
       file: db/changelog/changes/034-university-color.yaml
   - include:
       file: db/changelog/changes/035-university-requested-at.yaml
+  - include:
+      file: db/changelog/changes/036-activity-log.yaml

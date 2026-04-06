@@ -196,7 +196,7 @@ MAIL_FROM=you@gmail.com
 
 ## Database Seeding
 
-The `seed/` directory contains a Python script that truncates all application tables and inserts a realistic development dataset: 8 users, 1 university, 1 student union, 5 clubs, club and SU memberships, 20 calendar events, 7 tags, 8 posts, post tags, reactions, and comments.
+The `seed/` directory contains a Python script that truncates all application tables and inserts a realistic development dataset: 8 users, 1 university, 1 student union, 5 clubs, club and SU memberships, 20 calendar events, 7 tags, 8 posts, post tags, reactions, comments, and 12 activity log entries.
 
 > ⚠️ **This wipes all existing data.**
 
@@ -240,6 +240,7 @@ Inserted 21 post reactions.
 Inserted 11 post comments.
 Inserted 8 calendars.
 Inserted 20 calendar events.
+Inserted 12 activity log entries.
 
 Seeding complete.
 ```
