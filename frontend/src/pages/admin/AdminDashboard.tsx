@@ -243,6 +243,8 @@ function PendingRequestsTab() {
         <RequestApprovalButton
           universityId={row.id}
           universityName={row.universityName}
+          requestedUserEmail={row.requestedUserEmail}
+          color={row.color}
           onSuccess={() => {
             void queryClient.invalidateQueries({ queryKey: ["universities"] });
           }}
