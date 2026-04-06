@@ -116,6 +116,24 @@ public class SmtpEmailService {
         send(to, "Your CampuSync Registration Code", html);
     }
 
+    public void sendPasswordResetEmail(String to, String resetUrl) {
+        if (!enabled) {
+            log.info("Email disabled — would have sent password reset link to {}", to);
+            return;
+        }
+        // resetUrl already contains the raw token as a query param, built by
+        // ForgotPasswordService. We embed it directly in the href — the token is
+        // never logged or exposed in any other way.
+        String html = """
+                <p>Hello,</p>
+                <p>We received a request to reset the password for your CampuSync account.</p>
+                <p><a href="%s">Click here to reset your password</a></p>
+                <p>This link expires in <strong>15 minutes</strong>.</p>
+                <p>If you did not request a password reset, please ignore this email — your account is safe.</p>
+                """.formatted(resetUrl);
+        send(to, "Reset Your CampuSync Password", html);
+    }
+
     private void send(String to, String subject, String html) {
         try {
             MimeMessage message = mailSender.createMimeMessage();

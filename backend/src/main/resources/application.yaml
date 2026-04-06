@@ -57,3 +57,8 @@ logging:
   level:
     com.campusync: DEBUG
     org.springframework.web: DEBUG
+
+app:
+  # Used by ForgotPasswordService to build the reset link embedded in the email.
+  # Override with APP_FRONTEND_URL in production so the link points at the real domain.
+  frontend-url: ${APP_FRONTEND_URL:http://localhost:5173}
