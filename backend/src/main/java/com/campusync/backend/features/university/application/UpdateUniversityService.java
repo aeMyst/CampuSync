@@ -5,6 +5,7 @@ import com.campusync.backend.features.university.api.dto.UpdateUniversityRequest
 import com.campusync.backend.features.university.exceptions.UniversityNotFoundException;
 import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
+import com.campusync.backend.features.user.persistence.UserRepository;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,9 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class UpdateUniversityService {
 
     private final UniversityRepository universityRepository;
+    private final UserRepository userRepository;
 
-    public UpdateUniversityService(UniversityRepository universityRepository) {
+    public UpdateUniversityService(UniversityRepository universityRepository, UserRepository userRepository) {
         this.universityRepository = universityRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
@@ -34,12 +37,17 @@ public class UpdateUniversityService {
 
         University saved = universityRepository.save(university);
 
+        String requesterEmail = userRepository.findById(saved.getRequestedUserId())
+                .map(user -> user.getEmail())
+                .orElse(null);
+
         return new UniversityListItemDto(
                 saved.getId(),
                 saved.getUniversityName(),
                 saved.getEmailDomain(),
                 saved.getApprovalStatus(),
                 saved.getRequestedUserId(),
+                requesterEmail,
                 saved.getApprovedBy(),
                 saved.getDenyReason(),
                 saved.getColor(),

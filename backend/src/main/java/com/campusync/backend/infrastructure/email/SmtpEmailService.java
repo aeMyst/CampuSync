@@ -84,6 +84,22 @@ public class SmtpEmailService {
         send(to, "Your University Has Been Approved – CampuSync", html);
     }
 
+    public void sendUniversityDeniedEmail(String to, String universityName, String denyReason) {
+        if (!enabled) {
+            log.info("Email disabled — would have sent denial notification to {}", to);
+            return;
+        }
+        String html = """
+                <p>Hello,</p>
+                <p>We regret to inform you that your university registration request for <strong>%s</strong> on CampuSync has been <strong>denied</strong>.</p>
+                <p><strong>Reason:</strong> %s</p>
+                <p>If you believe this decision was made in error, please review the reason above and submit a new request with the necessary corrections.</p>
+                <p>Thank you for your interest in CampuSync.</p>
+                """.formatted(universityName, denyReason);
+
+        send(to, "Your University Request Has Been Denied \u2013 CampuSync", html);
+    }
+
     public void sendUserRegistrationOtpEmail(String to, String otpCode) {
         if (!enabled) {
             log.info("Email disabled — would have sent registration OTP to {}", to);

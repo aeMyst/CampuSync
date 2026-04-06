@@ -1,15 +1,16 @@
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAuth } from "@/context/AuthContext";
 import { getMyUniversityRequest } from "@/api/university/universityApi";
 
 import campusyncLogo from "@/assets/campusync-logo.svg";
 
 export default function UniversityPending() {
+  const { logout } = useAuth();
   // Fetch the current user’s university request on load so the page reflects
   // the latest admin decision without requiring a manual refresh.
   const { data, isLoading } = useQuery({
@@ -56,18 +57,18 @@ export default function UniversityPending() {
                     />
                   </svg>
                 </div>
-                <h2 className="text-2xl font-extrabold text-university-accent">Request Declined</h2>
-                <p className="text-sm text-muted-foreground">Your university request was declined.</p>
+                <h2 className="text-2xl font-extrabold text-red-600">Request Denied</h2>
+                <p className="text-sm text-muted-foreground">Your university request has been denied. Check your email for more information about this decision.</p>
                 {data.denyReason && (
                   <div className="w-full rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                     <strong>Reason:</strong> {data.denyReason}
                   </div>
                 )}
                 <Button
-                  asChild
-                  className="h-12 w-full bg-university-accent font-bold text-white hover:bg-university-accent/90"
+                  className="h-12 w-full bg-red-600 font-bold text-white hover:bg-red-700"
+                  onClick={logout}
                 >
-                  <Link to="/university-request">Submit a New Request</Link>
+                  Submit a New Request
                 </Button>
               </>
             ) : (

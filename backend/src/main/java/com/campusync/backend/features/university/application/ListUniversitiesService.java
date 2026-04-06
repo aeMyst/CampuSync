@@ -4,6 +4,7 @@ import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.features.university.api.dto.UniversityListItemDto;
 import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
+import com.campusync.backend.features.user.persistence.UserRepository;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -13,9 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class ListUniversitiesService {
 
     private final UniversityRepository universityRepository;
+    private final UserRepository userRepository;
 
-    public ListUniversitiesService(UniversityRepository universityRepository) {
+    public ListUniversitiesService(UniversityRepository universityRepository, UserRepository userRepository) {
         this.universityRepository = universityRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -27,17 +30,23 @@ public class ListUniversitiesService {
                 : universityRepository.findAll();
 
         return universities.stream()
-                .map(u -> new UniversityListItemDto(
-                        u.getId(),
-                        u.getUniversityName(),
-                        u.getEmailDomain(),
-                        u.getApprovalStatus(),
-                        u.getRequestedUserId(),
-                        u.getApprovedBy(),
-                        u.getDenyReason(),
-                        u.getColor(),
-                        u.getRequestedAt() != null ? u.getRequestedAt().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME) : null
-                ))
+                .map(u -> {
+                    String requesterEmail = userRepository.findById(u.getRequestedUserId())
+                            .map(user -> user.getEmail())
+                            .orElse(null);
+                    return new UniversityListItemDto(
+                            u.getId(),
+                            u.getUniversityName(),
+                            u.getEmailDomain(),
+                            u.getApprovalStatus(),
+                            u.getRequestedUserId(),
+                            requesterEmail,
+                            u.getApprovedBy(),
+                            u.getDenyReason(),
+                            u.getColor(),
+                            u.getRequestedAt() != null ? u.getRequestedAt().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME) : null
+                    );
+                })
                 .toList();
     }
 }

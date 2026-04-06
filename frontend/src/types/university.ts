@@ -34,6 +34,7 @@ export interface UniversityListItem {
   emailDomain: string;
   approvalStatus: UniversityApprovalStatus;
   requestedUserId: string;
+  requestedUserEmail: string | null;
   approvedBy: string | null;
   denyReason: string | null;
   color: string;
