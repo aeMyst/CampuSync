@@ -40,7 +40,8 @@ public class GetMyUniversityRequestService {
                 university.getId(),
                 university.getUniversityName(),
                 university.getApprovalStatus(),
-                university.getDenyReason()
+                university.getDenyReason(),
+                university.getColor()
         );
     }
 }

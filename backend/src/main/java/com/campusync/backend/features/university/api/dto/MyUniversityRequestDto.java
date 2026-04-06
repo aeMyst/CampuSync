@@ -7,6 +7,7 @@ public record MyUniversityRequestDto(
         UUID universityId,
         String universityName,
         ApprovalStatus approvalStatus,
-        String denyReason
+        String denyReason,
+        String color
 ) {
 }

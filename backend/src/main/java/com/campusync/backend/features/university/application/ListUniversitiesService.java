@@ -33,7 +33,8 @@ public class ListUniversitiesService {
                         u.getApprovalStatus(),
                         u.getRequestedUserId(),
                         u.getApprovedBy(),
-                        u.getDenyReason()
+                        u.getDenyReason(),
+                        u.getColor()
                 ))
                 .toList();
     }
