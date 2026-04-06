@@ -7,8 +7,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ArrowUpDown, ChevronDown, Filter, Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getUniversities } from "@/api/university/universityApi";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getUniversities, updateUniversity } from "@/api/university/universityApi";
 import type { UniversityApprovalStatus, UniversityListItem } from "@/types/university";
 
 type SortOption = "university-az" | "university-za";
@@ -50,9 +50,18 @@ export default function Universities() {
   const [sort, setSort] = useState<SortOption>("university-az");
   const [filter, setFilter] = useState<FilterOption>("all");
 
+  const queryClient = useQueryClient();
+
   const { data: universities = [] } = useQuery({
     queryKey: ["universities"],
     queryFn: () => getUniversities(),
+  });
+
+  const updateColourMutation = useMutation({
+    mutationFn: ({ id, color }: { id: string; color: string }) => updateUniversity(id, { color }),
+    // Refetch the list so the pill displays the server-confirmed value rather
+    // than the optimistic local state, guarding against any backend rejection.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["universities"] }),
   });
 
   const filteredAndSorted = useMemo(() => {
@@ -89,10 +98,10 @@ export default function Universities() {
       header: "Accent",
       width: "narrow",
       align: "center",
-      render: () => (
+      render: (_, row) => (
         <AccentColourPill
-          colour="#3348FF"
-          onChange={() => undefined}
+          colour={row.color ?? "#3348FF"}
+          onChange={(hex) => updateColourMutation.mutate({ id: row.id, color: hex })}
         />
       ),
     },
