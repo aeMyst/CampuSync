@@ -133,33 +133,33 @@ function Explore() {
     return counts;
   }, [allEvents, eventTagMap]);
 
-  const upcomingEvents = useMemo(() => {
-    const now = new Date();
-    return clubPostQueries
-      .flatMap((q) => q.data ?? [])
-      .filter(
-        (post) => post.eventDate != null && new Date(post.eventDate) > now,
-      )
-      .sort(
-        (a, b) =>
-          new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime(),
-      )
-      .map((post) => ({
-        id: post.id,
-        title: post.title,
-        date: new Date(post.eventDate!).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-        }),
-        location: post.location ?? undefined,
-        startAt: post.eventStartAt
-          ? new Date(post.eventStartAt).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          : undefined,
-      }));
-  }, [clubPostQueries]);
+  // const upcomingEvents = useMemo(() => {
+  //   const now = new Date();
+  //   return clubPostQueries
+  //     .flatMap((q) => q.data ?? [])
+  //     .filter(
+  //       (post) => post.eventDate != null && new Date(post.eventDate) > now,
+  //     )
+  //     .sort(
+  //       (a, b) =>
+  //         new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime(),
+  //     )
+  //     .map((post) => ({
+  //       id: post.id,
+  //       title: post.title,
+  //       date: new Date(post.eventDate!).toLocaleDateString("en-US", {
+  //         month: "short",
+  //         day: "numeric",
+  //       }),
+  //       location: post.location ?? undefined,
+  //       startAt: post.eventStartAt
+  //         ? new Date(post.eventStartAt).toLocaleTimeString([], {
+  //             hour: "2-digit",
+  //             minute: "2-digit",
+  //           })
+  //         : undefined,
+  //     }));
+  // }, [clubPostQueries]);
 
   const filteredClubs = useMemo(() => {
     let result = [...allClubs];
@@ -344,35 +344,84 @@ function Explore() {
 
         {activeTab === "events" && (
           <>
-            {upcomingEvents.length === 0 ? (
+            <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">
+              Browse by category
+            </p>
+            {categoryButtons(
+              selectedEventCat,
+              setSelectedEventCat,
+              eventCategoryCounts,
+            )}
+
+            {selectedEventCat !== "all" && (
+              <div className="flex gap-2 flex-wrap mb-4">
+                <span className="flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-university-accent/10 text-university-accent border border-university-accent/20">
+                  {CATEGORIES.find((c) => c.id === selectedEventCat)?.label}
+                  <button
+                    onClick={() => setSelectedEventCat("all")}
+                    className="hover:opacity-70 text-sm leading-none"
+                  >
+                    ×
+                  </button>
+                </span>
+              </div>
+            )}
+
+            <span className="text-sm text-gray-500 block mb-4">
+              {filteredEvents.length} event
+              {filteredEvents.length !== 1 ? "s" : ""} found
+            </span>
+
+            {filteredEvents.length === 0 ? (
               <div className="text-center py-16 text-gray-400 text-sm">
                 No upcoming events found.
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {upcomingEvents.map((event) => (
-                  <div
-                    key={event.id}
-                    className="bg-white border border-gray-200 rounded-xl p-4 hover:border-university-accent transition-all"
-                  >
-                    <div className="text-xs font-medium text-university-accent mb-1">
-                      {event.date}
-                    </div>
-                    <div className="text-sm font-medium text-gray-900 mb-1">
-                      {event.title}
-                    </div>
-                    {event.startAt && (
-                      <div className="text-xs text-gray-400">
-                        {event.startAt}
+                {filteredEvents.map((event) => {
+                  const tags = eventTagMap[event.id] ?? [];
+                  return (
+                    <div
+                      key={event.id}
+                      className="bg-white border border-gray-200 rounded-xl p-4 hover:border-university-accent transition-all"
+                    >
+                      <div className="text-xs font-medium text-university-accent mb-1">
+                        {new Date(event.eventDate!).toLocaleDateString(
+                          "en-US",
+                          { month: "short", day: "numeric" },
+                        )}
                       </div>
-                    )}
-                    {event.location && (
-                      <div className="text-xs text-gray-400 mt-0.5">
-                        {event.location}
+                      <div className="text-sm font-medium text-gray-900 mb-1">
+                        {event.title}
                       </div>
-                    )}
-                  </div>
-                ))}
+                      {event.eventStartAt && (
+                        <div className="text-xs text-gray-400">
+                          {new Date(event.eventStartAt).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </div>
+                      )}
+                      {event.location && (
+                        <div className="text-xs text-gray-400 mt-0.5">
+                          {event.location}
+                        </div>
+                      )}
+                      {tags.length > 0 && (
+                        <div className="flex gap-1 flex-wrap mt-2">
+                          {tags.slice(0, 2).map((tag) => (
+                            <span
+                              key={tag}
+                              className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 capitalize"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </>
