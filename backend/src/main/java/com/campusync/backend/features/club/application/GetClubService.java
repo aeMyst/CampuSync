@@ -5,19 +5,22 @@ import com.campusync.backend.features.club.api.dto.ClubResponseDto;
 import com.campusync.backend.features.club.exceptions.ClubNotFoundException;
 import com.campusync.backend.features.club.persistence.Club;
 import com.campusync.backend.features.club.persistence.ClubRepository;
+import com.campusync.backend.features.su.persistence.StudentUnionRepository;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Read-only queries for club data. Supports optional filtering by Student Union and/or status. */
+/** Read-only queries for club data. Supports optional filtering by university, Student Union and/or status. */
 @Service
 public class GetClubService {
 
     private final ClubRepository clubRepository;
+    private final StudentUnionRepository studentUnionRepository;
 
-    public GetClubService(ClubRepository clubRepository) {
+    public GetClubService(ClubRepository clubRepository, StudentUnionRepository studentUnionRepository) {
         this.clubRepository = clubRepository;
+        this.studentUnionRepository = studentUnionRepository;
     }
 
     @Transactional(readOnly = true)
@@ -28,8 +31,18 @@ public class GetClubService {
     }
 
     @Transactional(readOnly = true)
-    public List<ClubResponseDto> getAll(UUID studentUnionId, ApprovalStatus status) {
-        // Apply whichever filters were provided; fall back to returning all clubs
+    public List<ClubResponseDto> getAll(UUID universityId, UUID studentUnionId, ApprovalStatus status) {
+        // Resolve studentUnionId from universityId when only the latter is provided
+        if (universityId != null && studentUnionId == null) {
+            studentUnionId = studentUnionRepository.findByUniversityId(universityId)
+                    .map(su -> su.getId())
+                    .orElse(null);
+            // University has no SU yet — return empty list
+            if (studentUnionId == null) {
+                return List.of();
+            }
+        }
+
         List<Club> clubs;
         if (studentUnionId != null && status != null) {
             clubs = clubRepository.findAllByStudentUnionIdAndStatus(studentUnionId, status);
