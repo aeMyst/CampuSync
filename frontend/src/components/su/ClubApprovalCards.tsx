@@ -20,8 +20,8 @@ const filterStyles: Record<ClubFilter, { active: string; inactive: string }> = {
     inactive: "bg-white text-green-700 border-green-300 hover:bg-green-50 hover:text-green-700",
   },
   pending: {
-    active: "bg-amber-100 text-amber-700 border-amber-300 hover:bg-amber-100 hover:text-amber-700",
-    inactive: "bg-white text-amber-700 border-amber-300 hover:bg-amber-50 hover:text-amber-700",
+    active: "bg-pending-subtle text-pending-fg border-pending-border hover:bg-pending-subtle hover:text-pending-fg",
+    inactive: "bg-white text-pending-fg border-pending-border hover:bg-pending-subtle/50 hover:text-pending-fg",
   },
   rejected: {
     active: "bg-red-100 text-red-700 border-red-300 hover:bg-red-100 hover:text-red-700",
@@ -44,7 +44,7 @@ const getStatusClass = (club: ClubApprovalItem) => {
   if (club.lifecycleStatus === "deactivated") return "bg-sky-100 text-sky-700";
   if (club.approvalStatus === "approved") return "bg-green-100 text-green-700";
   if (club.approvalStatus === "rejected") return "bg-red-100 text-red-700";
-  return "bg-amber-100 text-amber-700";
+  return "bg-pending-subtle text-pending-fg";
 };
 
 interface ClubApprovalCardsProps {
@@ -90,8 +90,8 @@ export default function ClubApprovalCards({
           </CardContent>
         </Card>
         <Card
-          className={`border-amber-200 bg-amber-50 cursor-pointer transition-colors ${
-            activeFilter === "pending" ? "ring-2 ring-amber-300" : "hover:bg-amber-100"
+          className={`border-pending-border bg-pending-subtle/50 cursor-pointer transition-colors ${
+            activeFilter === "pending" ? "ring-2 ring-pending-border" : "hover:bg-pending-subtle"
           }`}
           role="button"
           tabIndex={0}
@@ -104,12 +104,12 @@ export default function ClubApprovalCards({
           }}
         >
           <CardContent className="flex items-center justify-center gap-4 py-5">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-pending-subtle text-pending-fg">
               <Clock3 className="h-7 w-7" />
             </div>
             <div className="space-y-1 text-left">
-              <p className="text-base font-semibold leading-tight text-amber-700">Pending Requests</p>
-              <p className="text-4xl font-bold leading-none text-amber-700">{summary.pendingRequests}</p>
+              <p className="text-base font-semibold leading-tight text-pending-fg">Pending Requests</p>
+              <p className="text-4xl font-bold leading-none text-pending-fg">{summary.pendingRequests}</p>
             </div>
           </CardContent>
         </Card>
