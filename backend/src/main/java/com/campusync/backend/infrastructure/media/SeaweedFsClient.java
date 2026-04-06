@@ -41,7 +41,10 @@ public class SeaweedFsClient {
                     HttpHeaders headers = response.getHeaders();
                     String ct = headers.getFirst(HttpHeaders.CONTENT_TYPE);
                     if (ct == null) ct = "application/octet-stream";
+                    // Read all bytes eagerly before the connection closes
                     byte[] bytes = response.getBody().readAllBytes();
+                    Resource body = new ByteArrayResource(bytes);
+
                     return ResponseEntity.ok()
                             .header(HttpHeaders.CONTENT_TYPE, ct)
                             .body(new ByteArrayResource(bytes));

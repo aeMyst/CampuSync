@@ -1,4 +1,4 @@
-import { Calendar, ChevronRight, Clock, Globe, LayoutDashboard, MapPin, Search, Settings, X, Users } from "lucide-react";
+import { Calendar, ChevronRight, Clock, Globe, LayoutDashboard, MapPin, Search, Settings, X, Users, ChevronDown, ChevronUp } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useRole } from "@/context/RoleContext";
@@ -24,6 +24,7 @@ const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [postModalId, setPostModalId] = useState<string | null>(null);
   const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
+  const [showAllExec, setShowAllExec] = useState(false);
 
   const location = useLocation();
   const { canBeExec, canBeSU } = useRole();
@@ -44,6 +45,11 @@ const Navbar: React.FC = () => {
       name: m.clubName,
       role: m.role === "CLUB_PRESIDENT" ? "President" : "Executive",
     })) : [];
+
+  const MAX_VISIBLE = 3;
+  const allExecItems = [...execClubs, ...pendingClubs.map((c) => ({ ...c, isPending: true }))];
+  const visibleExecItems = showAllExec ? allExecItems : allExecItems.slice(0, MAX_VISIBLE);
+  const hasMore = allExecItems.length > MAX_VISIBLE;
 
   const closeMenu = () => setIsMenuOpen(false);
 
@@ -69,27 +75,21 @@ const Navbar: React.FC = () => {
   const groupedEvents = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-
     const groups: { [key: string]: typeof upcomingEvents } = {};
-
     upcomingEvents.forEach((event) => {
       const eventDate = new Date(event.start);
       eventDate.setHours(0, 0, 0, 0);
-
       const diffDays = Math.ceil(
         (eventDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
       );
-
       const groupKey =
         diffDays === 0 ? "Today"
         : diffDays === 1 ? "Tomorrow"
         : diffDays === 2 ? "Day After Tomorrow"
         : eventDate.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-
       if (!groups[groupKey]) groups[groupKey] = [];
       groups[groupKey].push(event);
     });
-
     return groups;
   }, [upcomingEvents]);
 
@@ -186,14 +186,9 @@ const Navbar: React.FC = () => {
                       className="w-full text-left cursor-pointer transition-all duration-200 ease-out hover:opacity-90 hover:translate-x-1 hover:bg-gray-50 -mx-2 px-2 py-1 rounded-lg"
                     >
                       <div className="text-university-accent text-sm font-bold">
-                        {event.start.toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {event.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </div>
-                      <div className="text-gray-700 text-xs font-medium truncate">
-                        {event.title}
-                      </div>
+                      <div className="text-gray-700 text-xs font-medium truncate">{event.title}</div>
                       {ge.ownerName && (
                         <div className="text-gray-400 text-xs flex items-center gap-1">
                           <span className="w-1 h-1 bg-gray-400 rounded-full" />
@@ -230,39 +225,64 @@ const Navbar: React.FC = () => {
       {/* Divider */}
       <div className="mx-4 border-t border-white border-opacity-20" />
 
-      {/* Executive Member Section (includes pending club requests) */}
+      {/* Executive Member Section */}
       {(canBeExec || pendingClubs.length > 0) && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           <h3 className="text-sm font-semibold text-white text-opacity-80 px-4 uppercase tracking-wide">
             Executive Member
           </h3>
-          <div className="mx-3 space-y-2">
-            {execClubs.map((club) => (
-              <Link
-                key={club.id}
-                to={`/exec/club/${club.id}`}
-                className="bg-white rounded-xl px-4 py-3 cursor-pointer h-20 flex flex-col justify-between transition-all duration-300 ease-out hover:bg-gray-50 hover:shadow-md hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.98]"
+          <div className="px-3 space-y-1.5">
+            {visibleExecItems.map((item: any) => {
+              if (item.isPending) {
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-400/20 transition-all duration-300 ease-out"
+                  >
+                    <span className="text-amber-200 text-sm font-medium truncate flex items-center gap-2">
+                      {item.name}
+                    </span>
+                    <span className="text-amber-300/80 text-xs bg-amber-400/20 rounded-full px-2 py-0.5 flex-shrink-0 whitespace-nowrap">
+                      Pending
+                    </span>
+                  </div>
+                );
+              }
+              return (
+                <Link
+                  key={item.id}
+                  to={`/exec/club/${item.id}`}
+                  onClick={closeMenu}
+                  className="group flex items-center bg-white justify-between gap-2 px-4 py-2.5 rounded-xl w-full transition-all duration-300 ease-out hover:translate-x-1 hover:scale-[1.02] active:scale-[0.98] hover:bg-white hover:shadow-md"
+                >
+                  <span className="text-sm text-university-accent font-medium truncate">{item.name}</span>
+                  <span className="text-xs text-university-accent rounded-full px-2 py-0.5 flex-shrink-0 bg-university-accent/20 transition-colors">
+                    {item.role}
+                  </span>
+                </Link>
+              );
+            })}
+
+            {/* View all / Show less toggle */}
+            {hasMore && (
+              <button
+                type="button"
+                onClick={() => setShowAllExec((v) => !v)}
+                className="flex items-center gap-2 px-4 py-2 text-xs text-white/60 hover:text-white transition-colors cursor-pointer w-full"
               >
-                <div className="text-university-accent text-sm font-medium truncate">
-                  {club.name}
-                </div>
-                <div className="text-gray-500 text-xs font-medium truncate">
-                  {club.role}
-                </div>
-              </Link>
-            ))}
-            {pendingClubs.map((club) => (
-              <div
-                key={club.id}
-                className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 h-20 flex flex-col justify-between"
-              >
-                <div className="flex items-center gap-1.5 text-amber-700 text-sm font-medium truncate">
-                  <Clock size={13} className="shrink-0" />
-                  <span className="truncate">{club.name}</span>
-                </div>
-                <div className="text-amber-600 text-xs">Pending SU approval</div>
-              </div>
-            ))}
+                {showAllExec ? (
+                  <>
+                    <ChevronUp size={13} />
+                    Show less
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown size={13} />
+                    View all {allExecItems.length - MAX_VISIBLE} more
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </div>
       )}
