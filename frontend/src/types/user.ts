@@ -1,3 +1,5 @@
+import type { ClubMembershipRole } from "@/types/club"
+
 export type ClubRole = "CLUB_PRESIDENT" | "CLUB_EXEC" | "CLUB_MEMBER"
 
 export interface User {
@@ -53,7 +55,7 @@ export interface UploadAvatarResponse {
 export interface ClubMembershipEntry {
 	clubId: string
 	clubName: string
-	role: string
+	role: ClubMembershipRole
 }
 
 export interface SuMembershipEntry {

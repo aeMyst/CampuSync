@@ -5,20 +5,32 @@ import {
   approveClub,
   createClub,
   denyClub,
+  followClub,
   removeClubMember,
   transferPresident,
+  unfollowClub,
   updateClubLinks,
   updateClubMemberRole,
   uploadClubLogo,
 } from "@/api/club/clubApi";
 import type {
   AddClubMemberRequest,
+  Club,
+  ClubFollowersResponse,
   CreateClubRequest,
   DenyClubRequest,
   TransferPresidentRequest,
   UpdateClubLinksRequest,
   UpdateClubMemberRoleRequest,
 } from "@/types/club";
+import type { UserMembershipsResponse } from "@/types/user";
+
+/** Cache key for GET /users/me/memberships (see useUserMemberships). */
+const USER_MEMBERSHIPS_QUERY_KEY = ["memberships", "me"] as const;
+
+type FollowMembershipMutationContext = {
+  previousMemberships: UserMembershipsResponse | undefined;
+};
 
 export function useCreateClub() {
   const queryClient = useQueryClient();
@@ -65,6 +77,87 @@ export function useRemoveClubMember(clubId: string) {
   return useMutation({
     mutationFn: (userId: string) => removeClubMember(clubId, userId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] }),
+  });
+}
+
+export function useFollowClub(clubId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<
+    ClubFollowersResponse,
+    Error,
+    void,
+    FollowMembershipMutationContext
+  >({
+    mutationFn: () => followClub(clubId),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: USER_MEMBERSHIPS_QUERY_KEY });
+
+      const previousMemberships = queryClient.getQueryData<UserMembershipsResponse>(
+        USER_MEMBERSHIPS_QUERY_KEY,
+      );
+
+      queryClient.setQueryData<UserMembershipsResponse>(USER_MEMBERSHIPS_QUERY_KEY, (old) => {
+        if (!old) return old;
+        if (old.clubMemberships.some((m) => m.clubId === clubId)) return old;
+        const clubName = queryClient.getQueryData<Club>(["clubs", clubId])?.name ?? "";
+        return {
+          ...old,
+          clubMemberships: [
+            ...old.clubMemberships,
+            { clubId, clubName, role: "CLUB_MEMBER" },
+          ],
+        };
+      });
+
+      return { previousMemberships };
+    },
+    onError: (_err, _variables, context) => {
+      if (context) {
+        queryClient.setQueryData(USER_MEMBERSHIPS_QUERY_KEY, context.previousMemberships);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: USER_MEMBERSHIPS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] });
+    },
+  });
+}
+
+export function useUnfollowClub(clubId: string) {
+  const queryClient = useQueryClient();
+  return useMutation<
+    ClubFollowersResponse,
+    Error,
+    void,
+    FollowMembershipMutationContext
+  >({
+    mutationFn: () => unfollowClub(clubId),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: USER_MEMBERSHIPS_QUERY_KEY });
+
+      const previousMemberships = queryClient.getQueryData<UserMembershipsResponse>(
+        USER_MEMBERSHIPS_QUERY_KEY,
+      );
+
+      queryClient.setQueryData<UserMembershipsResponse>(USER_MEMBERSHIPS_QUERY_KEY, (old) => {
+        if (!old) return old;
+        return {
+          ...old,
+          clubMemberships: old.clubMemberships.filter((m) => m.clubId !== clubId),
+        };
+      });
+
+      return { previousMemberships };
+    },
+    onError: (_err, _variables, context) => {
+      if (context) {
+        queryClient.setQueryData(USER_MEMBERSHIPS_QUERY_KEY, context.previousMemberships);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: USER_MEMBERSHIPS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] });
+    },
   });
 }
 
