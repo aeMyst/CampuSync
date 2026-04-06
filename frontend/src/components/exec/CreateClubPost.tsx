@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import ConfirmationModal from "@/components/ui/confirmation-modal"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker"
@@ -8,7 +9,7 @@ import { useUploadPhoto } from "@/hooks/post/usePostPhotos"
 import { useTags, useAddPostTags } from "@/hooks/tags/useTags"
 import { PostOwnerType, PostRecurrenceType, PostStatus } from "@/types/post"
 import type { Post } from "@/types/post"
-import { Pencil, Plus, Upload, X } from "lucide-react"
+import { Link, Pencil, Plus, Upload, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 interface CreateClubPostProps {
@@ -30,6 +31,7 @@ interface CreateClubPostErrors {
   location?: string
   description?: string
   image?: string
+  links?: string
 }
 
 export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImageUrl, initialPost, initialPhotoUrl }: CreateClubPostProps) {
@@ -45,6 +47,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
   const [recurringUnit, setRecurringUnit] = useState<"Daily" | "Weekly" | "Monthly">("Weekly")
   const [selectedTagSlugs, setSelectedTagSlugs] = useState<string[]>([])
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false)
+  const [links, setLinks] = useState<string[]>([""])
 
   const { data: availableTags = [] } = useTags()
   const createPostMutation = useCreatePost()
@@ -56,6 +59,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
   const [isDragActive, setIsDragActive] = useState(false)
   const [errors, setErrors] = useState<CreateClubPostErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [confirmPostOpen, setConfirmPostOpen] = useState(false)
   const imageInputRef = useRef<HTMLInputElement>(null)
 
   // Pre-populate form fields when opening in edit mode
@@ -87,6 +91,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     if (initialPhotoUrl && !imageFile) {
       setImagePreview(initialPhotoUrl)
     }
+    setLinks(initialPost.links?.length ? [...initialPost.links] : [""])
   }, [open])
 
   const setImageFromFile = (file: File | null) => {
@@ -126,6 +131,25 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     if (!description.trim()) nextErrors.description = "Description is required"
     if (!imageFile && !imagePreview) nextErrors.image = "Event image is required"
 
+    const trimmedLinks = links.map((l) => l.trim())
+    const hasAnyFilled = trimmedLinks.some(Boolean)
+    if (hasAnyFilled && trimmedLinks.some((l) => !l)) {
+      nextErrors.links = "Please fill in or remove all empty link fields"
+    } else {
+      for (const link of trimmedLinks.filter(Boolean)) {
+        try {
+          const parsed = new URL(link)
+          if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+            nextErrors.links = "Links must start with http:// or https://"
+            break
+          }
+        } catch {
+          nextErrors.links = "One or more links are not valid URLs (e.g. https://example.com)"
+          break
+        }
+      }
+    }
+
     if (startDate && startTime && endDate && endTime) {
       const start = new Date(`${startDate}T${startTime}`)
       const end = new Date(`${endDate}T${endTime}`)
@@ -164,6 +188,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     setRecurringUnit("Weekly")
     setSelectedTagSlugs([])
     setIsTagPickerOpen(false)
+    setLinks([""])
     setImageFromFile(null)
     setErrors({})
     setSubmitError(null)
@@ -183,18 +208,23 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     return map[unit] ?? PostRecurrenceType.WEEKLY
   }
 
-  const buildPostBody = (eventDate: string | undefined, recurrenceType: PostRecurrenceType) => ({
-    title: eventName,
-    content: description,
-    status: PostStatus.DRAFT,
-    eventStartAt: eventDate ?? null,
-    eventEndAt: endDate && endTime ? `${endDate}T${endTime}:00` : null,
-    location: location.trim() || null,
-    recurrenceType,
-    announceAt: recurrenceType !== PostRecurrenceType.NONE ? (eventDate ?? null) : null,
-  })
+  const buildPostBody = (eventDate: string | undefined, recurrenceType: PostRecurrenceType) => {
+    const filteredLinks = links.map((l) => l.trim()).filter(Boolean)
+    return {
+      title: eventName,
+      content: description,
+      status: PostStatus.DRAFT,
+      eventStartAt: eventDate ?? null,
+      eventEndAt: endDate && endTime ? `${endDate}T${endTime}:00` : null,
+      location: location.trim() || null,
+      recurrenceType,
+      announceAt: recurrenceType !== PostRecurrenceType.NONE ? (eventDate ?? null) : null,
+      links: filteredLinks.length > 0 ? filteredLinks : null,
+    }
+  }
 
   const handlePost = async () => {
+    setConfirmPostOpen(false)
     if (!validateForm()) return
     setSubmitError(null)
 
@@ -246,6 +276,11 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     } catch {
       setSubmitError("Failed to create post. Please try again.")
     }
+  }
+
+  const handlePostClick = () => {
+    if (!validateForm()) return
+    setConfirmPostOpen(true)
   }
 
   const handleDraft = async () => {
@@ -302,11 +337,11 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             ? <img src={clubImageUrl} alt={clubName} className="h-12 w-12 rounded-full border object-cover" />
             : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-university-accent text-sm font-semibold text-white">{clubInitials}</div>
           }
-          <p className="max-w-[70%] truncate text-xl font-semibold text-gray-900">{clubName}</p>
+          <p className="max-w-[70%] truncate text-xl font-semibold text-foreground">{clubName}</p>
         </div>
 
         <div className="space-y-4">
-          <div className="group flex items-center gap-2 border-b-2 border-transparent hover:border-gray-200 focus-within:border-university-accent/50 transition-colors pb-1">
+          <div className="group flex items-center gap-2 border-b-2 border-transparent hover:border-border focus-within:border-university-accent/50 transition-colors pb-1">
             <Pencil className="h-5 w-5 shrink-0 text-gray-300 group-focus-within:text-university-accent transition-colors" />
             <Input
               value={eventName}
@@ -315,13 +350,13 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                 clearError("eventName")
               }}
               placeholder="Event Name"
-              className="h-12 border-none px-0 text-4xl font-bold leading-none text-gray-900 shadow-none placeholder:text-gray-300 focus-visible:ring-0 sm:text-5xl"
+              className="h-12 border-none px-0 text-4xl font-bold leading-none text-foreground shadow-none placeholder:text-gray-300 focus-visible:ring-0 sm:text-5xl"
             />
           </div>
           {errors.eventName ? <p className="text-xs text-red-500">{errors.eventName}</p> : null}
           <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_1fr_auto_1fr]">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-gray-900">Starts</p>
+              <p className="text-sm font-semibold text-foreground">Starts</p>
               <div className="grid grid-cols-2 gap-1.5">
                 <ThemedDatePicker
                   value={startDate}
@@ -338,7 +373,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
               {errors.startDate || errors.startTime ? <p className="text-xs text-red-500">{errors.startDate || errors.startTime}</p> : null}
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-gray-900">Ends</p>
+              <p className="text-sm font-semibold text-foreground">Ends</p>
               <div className="grid grid-cols-2 gap-1.5">
                 <ThemedDatePicker
                   value={endDate}
@@ -355,12 +390,12 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
               {errors.endDate || errors.endTime ? <p className="text-xs text-red-500">{errors.endDate || errors.endTime}</p> : null}
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-gray-900">Location</p>
-              <Input value={location} onChange={(event) => { setLocation(event.target.value); clearError("location") }} placeholder="ENG 228" className="h-8 rounded-md border-gray-200 text-xs placeholder:text-gray-400 focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
+              <p className="text-sm font-semibold text-foreground">Location</p>
+              <Input value={location} onChange={(event) => { setLocation(event.target.value); clearError("location") }} placeholder="ENG 228" className="h-8 rounded-md border-border text-xs placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
               {errors.location ? <p className="text-xs text-red-500">{errors.location}</p> : null}
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-gray-900">Recurring</p>
+              <p className="text-sm font-semibold text-foreground">Recurring</p>
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="button"
@@ -371,7 +406,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                   <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${isRecurring ? "left-6" : "left-1"}`} />
                 </button>
               </div>
-              <div className={`flex min-h-8 rounded-md border bg-white p-0.5 transition-opacity ${isRecurring ? "border-university-accent/40" : "border-gray-200 opacity-40 pointer-events-none"}`}>
+              <div className={`flex min-h-8 rounded-md border bg-card p-0.5 transition-opacity ${isRecurring ? "border-university-accent/40" : "border-border opacity-40 pointer-events-none"}`}>
                 {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
                   <button
                     key={option}
@@ -400,21 +435,21 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                 <button
                   type="button"
                   onClick={handleRemoveImage}
-                  className="absolute right-3 top-3 rounded-full bg-white/90 p-1.5 text-gray-500 shadow-sm hover:text-university-accent"
+                  className="absolute right-3 top-3 rounded-full bg-white/90 p-1.5 text-muted-foreground shadow-sm hover:text-university-accent"
                   aria-label="Remove selected image"
                 >
                   <X className="h-4 w-4" />
                 </button>
                 <img src={imagePreview} alt="Preview" className="max-h-40 rounded-lg object-contain" />
-                <p className="text-xs text-gray-500">{imageFile?.name}</p>
+                <p className="text-xs text-muted-foreground">{imageFile?.name}</p>
               </>
             ) : (
               <>
-                <Upload className="h-8 w-8 text-gray-400" />
-                <p className="text-sm font-bold text-gray-700">Drag and Drop Image Here</p>
-                <p className="text-sm text-gray-500">or <span className="font-bold text-gray-700">browse files</span></p>
-                <p className="text-xs text-gray-400">PNG, JPG, JPEG accepted</p>
-                <p className="text-xs text-gray-400 mt-1">Best quality: <span className="font-semibold">1080 × 1080 px</span> (square) or <span className="font-semibold">1080 × 1350 px</span> (portrait)</p>
+                <Upload className="h-8 w-8 text-muted-foreground" />
+                <p className="text-sm font-bold text-foreground">Drag and Drop Image Here</p>
+                <p className="text-sm text-muted-foreground">or <span className="font-bold text-foreground">browse files</span></p>
+                <p className="text-xs text-muted-foreground">PNG, JPG, JPEG accepted</p>
+                <p className="text-xs text-muted-foreground mt-1">Best quality: <span className="font-semibold">1080 × 1080 px</span> (square) or <span className="font-semibold">1080 × 1350 px</span> (portrait)</p>
               </>
             )}
           </div>
@@ -436,6 +471,46 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             className="min-h-48 resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
           />
           {errors.description ? <p className="-mt-2 text-xs text-red-500">{errors.description}</p> : null}
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-foreground">Links <span className="font-normal text-muted-foreground">(optional)</span></p>
+            {links.map((link, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <Link className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <Input
+                  value={link}
+                  onChange={(e) => {
+                    const next = [...links]
+                    next[index] = e.target.value
+                    setLinks(next)
+                    clearError("links")
+                  }}
+                  placeholder="https://example.com"
+                  className="h-8 rounded-md border-border text-xs placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+                />
+                {(links.length > 1 || link !== "") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = links.filter((_, i) => i !== index)
+                      setLinks(next.length > 0 ? next : [""])
+                    }}
+                    aria-label="Remove link"
+                    className="rounded-full p-1 text-muted-foreground hover:text-university-accent"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            ))}
+            {errors.links ? <p className="text-xs text-red-500">{errors.links}</p> : null}
+            <button
+              type="button"
+              onClick={() => setLinks((prev) => [...prev, ""])}
+              className="flex items-center gap-1 text-xs text-university-accent hover:underline"
+            >
+              <Plus className="h-3 w-3" /> Add link
+            </button>
+          </div>
           {isTagPickerOpen && (
             <div className="flex flex-wrap gap-2 rounded-xl border border-university-accent/30 bg-university-accent/5 p-3">
               {availableTags.map((tag) => (
@@ -454,7 +529,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
               ))}
             </div>
           )}
-          <div className="border-t border-gray-100 pt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="border-t border-border pt-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -494,7 +569,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                 {createPostMutation.isPending && !updatePostMutation.isPending ? "Saving…" : "Save as Draft"}
               </Button>
               <Button
-                onClick={handlePost}
+                onClick={handlePostClick}
                 disabled={createPostMutation.isPending || uploadPhotoMutation.isPending || updatePostMutation.isPending}
                 className="h-9 rounded-md bg-university-accent px-6 text-sm hover:bg-university-accent/90"
               >
@@ -505,6 +580,15 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
           {submitError ? <p className="text-xs text-red-500">{submitError}</p> : null}
         </div>
       </DialogContent>
+      <ConfirmationModal
+        open={confirmPostOpen}
+        title="Publish this post?"
+        message="Once published, this post cannot be edited or deleted. You can save it as a draft first if you'd like to review it later."
+        confirmLabel="Save as Draft"
+        cancelLabel="Publish"
+        onConfirm={() => { setConfirmPostOpen(false); handleDraft() }}
+        onCancel={() => handlePost()}
+      />
     </Dialog>
   )
 }
