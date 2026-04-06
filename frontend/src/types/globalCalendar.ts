@@ -11,3 +11,13 @@ export interface GlobalCalendarEvent {
 }
 
 export type GlobalCalendarEventsResponse = GlobalCalendarEvent[]
+
+export interface CanadaHoliday {
+  id: string;
+  nameEn: string;
+  nameFr: string;
+  date: string; // "YYYY-MM-DD"
+  observedDate: string; // "YYYY-MM-DD"
+}
+
+export type CanadaHolidaysResponse = CanadaHoliday[]

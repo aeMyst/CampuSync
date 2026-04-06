@@ -7,6 +7,7 @@ import InteractiveCalendar, {
 import EventCard from "@/components/common/calendar/EventCard";
 import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvents";
 import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
+import { useGlobalHolidays } from "@/hooks/calendar/useGlobalHolidays";
 import { useCalendarEvents } from "@/hooks/calendar/useCalendarEvents";
 import { useCreateEvent } from "@/hooks/calendar/useCalendarMutations";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
@@ -25,6 +26,7 @@ type GlobalEvent = GlobalCalendarEventExtended & {
 
 const COLOR_MEMBER     = "#39FF14";
 const COLOR_NON_MEMBER = "#FFD700";
+const COLOR_HOLIDAY    = "#D80621";
 
 function isAlreadyInPersonal(
   event: GlobalEvent,
@@ -49,6 +51,7 @@ function GlobalCalendar() {
   const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
 
   const { data: globalEvents = [], isLoading, isError } = useGlobalCalendarEvents();
+  const { data: holidayEvents = [] } = useGlobalHolidays();
   const { data: personalEvents = [] } = useCalendarEvents();
   const { data: memberships } = useUserMemberships();
   const createEvent = useCreateEvent();
@@ -59,14 +62,18 @@ function GlobalCalendar() {
   );
 
   const coloredEvents = useMemo(
-    () =>
-      globalEvents.map((e) => ({
+    () => [
+      ...globalEvents.map((e) => ({
         ...e,
         color: myClubIds.has((e as GlobalCalendarEventExtended).ownerId)
           ? COLOR_MEMBER
           : COLOR_NON_MEMBER,
       })),
-    [globalEvents, myClubIds],
+      // Holidays are appended after club events; they carry their own color and
+      // isHoliday flag, so they don't need the membership color logic above.
+      ...holidayEvents,
+    ],
+    [globalEvents, holidayEvents, myClubIds],
   );
 
   const eventsForDay = coloredEvents.filter(
@@ -114,6 +121,9 @@ function GlobalCalendar() {
     setPostModalOwnerName(event.ownerName);
   };
 
+  // Derived outside the JSX so the holiday-specific popup branches read clearly.
+  const selectedIsHoliday = !!(selectedEvent as { isHoliday?: boolean } | null)?.isHoliday;
+
   return (
     <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
@@ -136,6 +146,10 @@ function GlobalCalendar() {
           <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: COLOR_NON_MEMBER }} />
           Other clubs & SUs
         </div>
+        <div className="flex items-center gap-1.5">
+          <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: COLOR_HOLIDAY }} />
+          Federal holidays
+        </div>
       </div>
 
       {/* Event detail popup */}
@@ -145,12 +159,18 @@ function GlobalCalendar() {
             <div className="flex items-start justify-between gap-2">
               <div className="space-y-1">
                 <h2 className="text-lg font-bold">{selectedEvent.title}</h2>
-                <span
-                  className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white"
-                  style={{ backgroundColor: selectedEvent.color ?? "#EF6F6C" }}
-                >
-                  {selectedEvent.ownerName}
-                </span>
+                {selectedIsHoliday ? (
+                  <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white" style={{ backgroundColor: "#D80621" }}>
+                    Federal Holiday
+                  </span>
+                ) : (
+                  <span
+                    className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white"
+                    style={{ backgroundColor: selectedEvent.color ?? "#EF6F6C" }}
+                  >
+                    {selectedEvent.ownerName}
+                  </span>
+                )}
               </div>
               <button
                 onClick={() => setSelectedEvent(null)}
@@ -160,38 +180,44 @@ function GlobalCalendar() {
               </button>
             </div>
             <p className="text-sm text-gray-600">
-              {selectedEvent.start.toLocaleString()} – {selectedEvent.end.toLocaleString()}
+              {selectedIsHoliday
+                ? "All day"
+                : `${selectedEvent.start.toLocaleString()} – ${selectedEvent.end.toLocaleString()}`}
             </p>
-            <p className="text-sm text-gray-500 flex items-center gap-1">
-              <span>📍</span>
-              <span>{selectedEvent.rawLocation ?? "Unknown"}</span>
-            </p>
-            {selectedEvent.content && (
+            {!selectedIsHoliday && (
+              <p className="text-sm text-gray-500 flex items-center gap-1">
+                <span>📍</span>
+                <span>{selectedEvent.rawLocation ?? "Unknown"}</span>
+              </p>
+            )}
+            {!selectedIsHoliday && selectedEvent.content && (
               <p className="text-sm text-gray-500 line-clamp-3">{selectedEvent.content}</p>
             )}
-            <div className="flex flex-col gap-2 pt-1">
-              <button
-                onClick={() => handleSeePost(selectedEvent)}
-                className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer hover:bg-university-accent/90"
-              >
-                See Post
-              </button>
-              <div className="flex gap-2">
-                {isAlreadyInPersonal(selectedEvent, personalEvents, myClubIds) ? (
-                  <div className="flex-1 py-2 bg-gray-100 text-gray-400 text-sm rounded-lg text-center">
-                    ✓ Already in calendar
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => handleAddToCalendar(selectedEvent)}
-                    disabled={createEvent.isPending}
-                    className="flex-1 py-2 bg-gray-800 text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
-                  >
-                    Add to Calendar
-                  </button>
-                )}
+            {!selectedIsHoliday && (
+              <div className="flex flex-col gap-2 pt-1">
+                <button
+                  onClick={() => handleSeePost(selectedEvent)}
+                  className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer hover:bg-university-accent/90"
+                >
+                  See Post
+                </button>
+                <div className="flex gap-2">
+                  {isAlreadyInPersonal(selectedEvent, personalEvents, myClubIds) ? (
+                    <div className="flex-1 py-2 bg-gray-100 text-gray-400 text-sm rounded-lg text-center">
+                      ✓ Already in calendar
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => handleAddToCalendar(selectedEvent)}
+                      disabled={createEvent.isPending}
+                      className="flex-1 py-2 bg-gray-800 text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
+                    >
+                      Add to Calendar
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -325,17 +351,19 @@ function GlobalCalendar() {
                           className="flex-shrink-0 w-12 h-7 rounded-md flex items-center justify-center text-white text-xs font-bold"
                           style={{ backgroundColor: e.color ?? "#EF6F6C" }}
                         >
-                          {ge.ownerName
-                            ? ge.ownerName.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 4)
-                            : e.title.slice(0, 4).toUpperCase()}
+                          {(e as any).isHoliday
+                            ? "🍁"
+                            : ge.ownerName
+                              ? ge.ownerName.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 4)
+                              : e.title.slice(0, 4).toUpperCase()}
                         </div>
                         <span className="flex-1 text-sm font-semibold text-gray-800 truncate">{e.title}</span>
                         <span className="text-sm text-gray-500 flex-shrink-0">
-                          {e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                          {" - "}
-                          {e.end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          {(e as any).isHoliday
+                            ? "All day"
+                            : `${e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} - ${e.end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
                         </span>
-                        {(e as GlobalEvent).rawLocation && (
+                        {!(e as any).isHoliday && (e as GlobalEvent).rawLocation && (
                           <span className="text-xs text-gray-400 flex-shrink-0 hidden sm:block">
                             {(e as GlobalEvent).rawLocation}
                           </span>

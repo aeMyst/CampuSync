@@ -11,6 +11,7 @@ import { findOverlappingEvents } from "@/utils/calendarUtils";
 import { useCalendarEvents } from "@/hooks/calendar/useCalendarEvents";
 import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvents";
 import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
+import { useGlobalHolidays } from "@/hooks/calendar/useGlobalHolidays";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import {
   useCreateEvent,
@@ -62,6 +63,7 @@ type EnrichedEvent = CalendarEvent & {
   isClubEvent?: boolean;
   ownerName?: string;
   postId?: string;
+  isHoliday?: boolean;
 };
 
 function PersonalCalendar() {
@@ -81,6 +83,7 @@ function PersonalCalendar() {
 
   const { data: personalEvents = [], isLoading, isError } = useCalendarEvents();
   const { data: globalEvents = [] } = useGlobalCalendarEvents();
+  const { data: holidayEvents = [] } = useGlobalHolidays();
   const { data: memberships } = useUserMemberships();
 
   const createEvent = useCreateEvent();
@@ -114,16 +117,25 @@ function PersonalCalendar() {
   }, [globalEvents, myClubIds]);
 
   const allEvents = useMemo(
-    () => [...personalEvents, ...clubEvents],
-    [personalEvents, clubEvents],
+    // Holidays are treated as read-only all-day entries — they appear on the personal
+    // calendar by default but cannot be edited, deleted, or added manually.
+    () => [...personalEvents, ...clubEvents, ...(holidayEvents as EnrichedEvent[])],
+    [personalEvents, clubEvents, holidayEvents],
   );
 
   const now = new Date();
+  // All-day holiday events are created at T00:00:00, so by any point during the day
+  // their start is already "in the past" relative to now. Use startOfToday as the
+  // lower bound for holidays so they remain visible in "this week" all day long.
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const oneWeekFromNow = new Date();
   oneWeekFromNow.setDate(now.getDate() + 7);
 
   const upcomingEvents = allEvents
-    .filter((e) => e.start >= now && e.start <= oneWeekFromNow)
+    .filter((e) => {
+      const lowerBound = (e as EnrichedEvent).isHoliday ? startOfToday : now;
+      return e.start >= lowerBound && e.start <= oneWeekFromNow;
+    })
     .sort((a, b) => a.start.getTime() - b.start.getTime());
 
   const eventsForDay = allEvents.filter(
@@ -318,7 +330,12 @@ function PersonalCalendar() {
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="space-y-1">
                     <h2 className="text-lg font-bold">{selectedCalendarEvent.title}</h2>
-                    {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.ownerName && (
+                    {selectedCalendarEvent.isHoliday && (
+                      <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white" style={{ backgroundColor: "#D80621" }}>
+                        Federal Holiday
+                      </span>
+                    )}
+                    {!selectedCalendarEvent.isHoliday && selectedCalendarEvent.isClubEvent && selectedCalendarEvent.ownerName && (
                       <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white bg-green-500">
                         {selectedCalendarEvent.ownerName}
                       </span>
@@ -332,56 +349,59 @@ function PersonalCalendar() {
                   </button>
                 </div>
                 <p className="text-sm text-gray-600">
-                  {selectedCalendarEvent.start.toLocaleString()} -{" "}
-                  {selectedCalendarEvent.end.toLocaleString()}
+                  {selectedCalendarEvent.isHoliday
+                    ? "All day"
+                    : `${selectedCalendarEvent.start.toLocaleString()} - ${selectedCalendarEvent.end.toLocaleString()}`}
                 </p>
-                {selectedCalendarEvent.location && (
+                {!selectedCalendarEvent.isHoliday && selectedCalendarEvent.location && (
                   <p className="mt-1 text-sm text-gray-500">
                     📍 {selectedCalendarEvent.location}
                   </p>
                 )}
-                {selectedCalendarEvent.desc && (
+                {!selectedCalendarEvent.isHoliday && selectedCalendarEvent.desc && (
                   <p className="mt-2 text-sm line-clamp-3">{selectedCalendarEvent.desc}</p>
                 )}
-                {selectedCalendarEvent.seriesId && (
+                {!selectedCalendarEvent.isHoliday && selectedCalendarEvent.seriesId && (
                   <p className="mt-1 text-xs text-university-accent">↻ Recurring event</p>
                 )}
-                {selectedCalendarEvent.isClubEvent && (
+                {!selectedCalendarEvent.isHoliday && selectedCalendarEvent.isClubEvent && (
                   <p className="mt-1 text-xs text-gray-400">
                     This is a club event — it cannot be edited or deleted here.
                   </p>
                 )}
-                <div className="mt-4 flex flex-col gap-2">
-                  {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.postId && (
-                    <button
-                      onClick={() => {
-                        setPostModalId(selectedCalendarEvent.postId!);
-                        setPostModalOwnerName(selectedCalendarEvent.ownerName);
-                        setSelectedCalendarEvent(null);
-                      }}
-                      className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer hover:bg-university-accent/90"
-                    >
-                      See Post
-                    </button>
-                  )}
-                  {!selectedCalendarEvent.isClubEvent && (
-                    <div className="flex gap-2">
+                {!selectedCalendarEvent.isHoliday && (
+                  <div className="mt-4 flex flex-col gap-2">
+                    {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.postId && (
                       <button
-                        onClick={() => handleEditEvent(selectedCalendarEvent)}
-                        className="flex-1 px-3 py-1 bg-university-accent text-white text-sm rounded cursor-pointer"
+                        onClick={() => {
+                          setPostModalId(selectedCalendarEvent.postId!);
+                          setPostModalOwnerName(selectedCalendarEvent.ownerName);
+                          setSelectedCalendarEvent(null);
+                        }}
+                        className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer hover:bg-university-accent/90"
                       >
-                        Edit
+                        See Post
                       </button>
-                      <button
-                        onClick={() => handleDeleteEvent(selectedCalendarEvent)}
-                        disabled={deleteEvent.isPending || deleteSeries.isPending}
-                        className="flex-1 px-3 py-1 bg-red-400 text-white text-sm rounded cursor-pointer disabled:opacity-60"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  )}
-                </div>
+                    )}
+                    {!selectedCalendarEvent.isClubEvent && (
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleEditEvent(selectedCalendarEvent)}
+                          className="flex-1 px-3 py-1 bg-university-accent text-white text-sm rounded cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteEvent(selectedCalendarEvent)}
+                          disabled={deleteEvent.isPending || deleteSeries.isPending}
+                          className="flex-1 px-3 py-1 bg-red-400 text-white text-sm rounded cursor-pointer disabled:opacity-60"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -417,15 +437,17 @@ function PersonalCalendar() {
                           className="flex-shrink-0 w-12 h-7 rounded-md flex items-center justify-center text-white text-xs font-bold"
                           style={{ backgroundColor: e.color ?? "#EF6F6C" }}
                         >
-                          {enriched.isClubEvent
-                            ? (enriched.ownerName?.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 4) ?? "CLUB")
-                            : e.title.slice(0, 4).toUpperCase()}
+                          {enriched.isHoliday
+                            ? "🍁"
+                            : enriched.isClubEvent
+                              ? (enriched.ownerName?.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 4) ?? "CLUB")
+                              : e.title.slice(0, 4).toUpperCase()}
                         </div>
                         <span className="flex-1 text-sm font-semibold text-gray-800 truncate">{e.title}</span>
                         <span className="text-sm text-gray-500 flex-shrink-0">
-                          {e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                          {" - "}
-                          {e.end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          {enriched.isHoliday
+                            ? "All day"
+                            : `${e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} - ${e.end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
                         </span>
                         {e.location && (
                           <span className="text-xs text-gray-400 flex-shrink-0 hidden sm:block">{e.location}</span>
