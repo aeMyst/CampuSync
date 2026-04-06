@@ -122,3 +122,8 @@ export async function followClub(clubId: string): Promise<ClubFollowersResponse>
   const { data } = await api.post<ClubFollowersResponse>(`/clubs/${clubId}/follow`);
   return data;
 }
+
+export async function unfollowClub(clubId: string): Promise<ClubFollowersResponse> {
+  const { data } = await api.delete<ClubFollowersResponse>(`/clubs/${clubId}/follow`);
+  return data;
+}
