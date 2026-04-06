@@ -4,6 +4,6 @@ import java.util.List;
 
 public record ClubFollowersResponseDto(
         List<ClubMemberResponseDto> members,
-        int followerCount
+        int memberCount
 ) {
 }
