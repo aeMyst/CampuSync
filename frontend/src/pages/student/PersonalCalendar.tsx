@@ -388,7 +388,8 @@ function PersonalCalendar() {
 
           {/* Day detail panel */}
           <div className="mt-4 rounded-2xl border border-university-accent/20 shadow-sm">
-            <div className="relative px-4 py-3 flex items-center gap-3 rounded-t-2xl bg-university-accent/35 overflow-hidden">
+            <div className="relative px-4 py-3 flex items-center gap-3 rounded-t-2xl overflow-hidden">
+                <div className="absolute inset-0 bg-university-accent/35"/>
               <h3 className="relative text-base font-bold text-university-accent">
                 {selectedDate.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
               </h3>

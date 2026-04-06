@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import * as Portal from "@radix-ui/react-portal";
 import { X } from "lucide-react";
 
 interface ConfirmationModalProps {
@@ -36,46 +37,48 @@ export default function ConfirmationModal({
       : "bg-university-accent text-white border-university-accent hover:bg-university-accent/90";
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-      <Card
-        className="w-full max-w-md border-university-accent/20"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className={`text-xl ${titleClass}`}>{title}</CardTitle>
-            <button
-              type="button"
-              className="rounded-sm text-gray-400 hover:text-gray-600"
-              onClick={onCancel}
-              aria-label="Close"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm text-gray-700">{message}</p>
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className={cancelClass}
-              onClick={onCancel}
-            >
-              {cancelLabel}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className={confirmClass}
-              onClick={onConfirm}
-            >
-              {confirmLabel}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <Portal.Root>
+      <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 p-4">
+        <Card
+          className="w-full max-w-md border-university-accent/20"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className={`text-xl ${titleClass}`}>{title}</CardTitle>
+              <button
+                type="button"
+                className="rounded-sm text-gray-400 hover:text-gray-600"
+                onClick={onCancel}
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-gray-700">{message}</p>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className={cancelClass}
+                onClick={onCancel}
+              >
+                {cancelLabel}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className={confirmClass}
+                onClick={onConfirm}
+              >
+                {confirmLabel}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </Portal.Root>
   );
 }
