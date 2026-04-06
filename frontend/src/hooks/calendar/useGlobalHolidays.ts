@@ -30,7 +30,7 @@ export function useGlobalHolidays() {
           // post/location/add-to-calendar actions that don't apply to holidays.
           isHoliday: true as const,
           nameFr: h.nameFr ?? null,
-          color: "#D80621",
+          color: "#ef4444", // red-500 (matches event preset palette)
         };
       });
     },
