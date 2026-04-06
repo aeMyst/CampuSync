@@ -31,6 +31,12 @@ public class StudentUnion {
     @Column(name = "status", nullable = false)
     private ApprovalStatus status;
 
+    @Column(name = "primary_email")
+    private String primaryEmail;
+
+    @Column(name = "contact_email")
+    private String contactEmail;
+
     /**
      * Optional social/external URLs for the student union. All four are independent — an SU
      * may populate any subset. NULL means the link has not been set (or was explicitly cleared).
@@ -84,6 +90,22 @@ public class StudentUnion {
 
     public void setStatus(ApprovalStatus status) {
         this.status = status;
+    }
+
+    public String getPrimaryEmail() {
+    return primaryEmail;
+    }
+
+    public void setPrimaryEmail(String primaryEmail) {
+        this.primaryEmail = primaryEmail;
+    }
+
+    public String getContactEmail() {
+        return contactEmail;
+    }
+
+    public void setContactEmail(String contactEmail) {
+        this.contactEmail = contactEmail;
     }
 
     public String getDiscordUrl() {

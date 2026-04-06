@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 027-su-contact-emails
+      author: campusync
+      changes:
+        - addColumn:
+            tableName: student_unions
+            columns:
+              - column:
+                  name: primary_email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: contact_email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
