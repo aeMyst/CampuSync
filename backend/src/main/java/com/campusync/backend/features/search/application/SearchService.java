@@ -96,7 +96,8 @@ public class SearchService {
                 c.getLinkedinUrl(),
                 c.getInstagramUrl(),
                 c.getExternalUrl(),
-                c.getLogoUrl()
+                c.getLogoUrl(),
+                c.getBannerUrl()
         );
     }
 }

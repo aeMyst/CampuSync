@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 039-club-banner
+      author: pg3
+      changes:
+        - addColumn:
+            tableName: clubs
+            columns:
+              - column:
+                  name: banner_url
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: banner_path
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true

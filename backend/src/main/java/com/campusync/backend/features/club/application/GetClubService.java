@@ -57,7 +57,8 @@ public class GetClubService {
                 club.getLinkedinUrl(),
                 club.getInstagramUrl(),
                 club.getExternalUrl(),
-                club.getLogoUrl()
+                club.getLogoUrl(),
+                club.getBannerUrl()
         );
     }
 }

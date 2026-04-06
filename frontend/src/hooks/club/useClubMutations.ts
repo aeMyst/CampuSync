@@ -1,28 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  addClubMember,
-  addClubTags,
-  approveClub,
-  createClub,
-  denyClub,
-  followClub,
-  removeClubMember,
-  transferPresident,
-  unfollowClub,
-  updateClubLinks,
-  updateClubMemberRole,
-  uploadClubLogo,
-} from "@/api/club/clubApi";
-import type {
-  AddClubMemberRequest,
-  Club,
-  ClubFollowersResponse,
-  CreateClubRequest,
-  DenyClubRequest,
-  TransferPresidentRequest,
-  UpdateClubLinksRequest,
-  UpdateClubMemberRoleRequest,
-} from "@/types/club";
+import { addClubMember, addClubTags, approveClub, createClub, denyClub, followClub, removeClubMember, transferPresident, unfollowClub, updateClubLinks, updateClubMemberRole, uploadClubLogo, uploadClubBanner } from "@/api/club/clubApi";
+import type { AddClubMemberRequest, Club, ClubFollowersResponse, CreateClubRequest, DenyClubRequest, TransferPresidentRequest, UpdateClubLinksRequest, UpdateClubMemberRoleRequest } from "@/types/club";
 import type { UserMembershipsResponse } from "@/types/user";
 
 /** Cache key for GET /users/me/memberships (see useUserMemberships). */
@@ -82,19 +60,12 @@ export function useRemoveClubMember(clubId: string) {
 
 export function useFollowClub(clubId: string) {
   const queryClient = useQueryClient();
-  return useMutation<
-    ClubFollowersResponse,
-    Error,
-    void,
-    FollowMembershipMutationContext
-  >({
+  return useMutation<ClubFollowersResponse, Error, void, FollowMembershipMutationContext>({
     mutationFn: () => followClub(clubId),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: USER_MEMBERSHIPS_QUERY_KEY });
 
-      const previousMemberships = queryClient.getQueryData<UserMembershipsResponse>(
-        USER_MEMBERSHIPS_QUERY_KEY,
-      );
+      const previousMemberships = queryClient.getQueryData<UserMembershipsResponse>(USER_MEMBERSHIPS_QUERY_KEY);
 
       queryClient.setQueryData<UserMembershipsResponse>(USER_MEMBERSHIPS_QUERY_KEY, (old) => {
         if (!old) return old;
@@ -102,10 +73,7 @@ export function useFollowClub(clubId: string) {
         const clubName = queryClient.getQueryData<Club>(["clubs", clubId])?.name ?? "";
         return {
           ...old,
-          clubMemberships: [
-            ...old.clubMemberships,
-            { clubId, clubName, role: "CLUB_MEMBER" },
-          ],
+          clubMemberships: [...old.clubMemberships, { clubId, clubName, role: "CLUB_MEMBER" }],
         };
       });
 
@@ -125,19 +93,12 @@ export function useFollowClub(clubId: string) {
 
 export function useUnfollowClub(clubId: string) {
   const queryClient = useQueryClient();
-  return useMutation<
-    ClubFollowersResponse,
-    Error,
-    void,
-    FollowMembershipMutationContext
-  >({
+  return useMutation<ClubFollowersResponse, Error, void, FollowMembershipMutationContext>({
     mutationFn: () => unfollowClub(clubId),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: USER_MEMBERSHIPS_QUERY_KEY });
 
-      const previousMemberships = queryClient.getQueryData<UserMembershipsResponse>(
-        USER_MEMBERSHIPS_QUERY_KEY,
-      );
+      const previousMemberships = queryClient.getQueryData<UserMembershipsResponse>(USER_MEMBERSHIPS_QUERY_KEY);
 
       queryClient.setQueryData<UserMembershipsResponse>(USER_MEMBERSHIPS_QUERY_KEY, (old) => {
         if (!old) return old;
@@ -172,8 +133,7 @@ export function useUpdateClubLinks(clubId: string) {
 export function useUpdateClubMemberRole(clubId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ userId, body }: { userId: string; body: UpdateClubMemberRoleRequest }) =>
-      updateClubMemberRole(clubId, userId, body),
+    mutationFn: ({ userId, body }: { userId: string; body: UpdateClubMemberRoleRequest }) => updateClubMemberRole(clubId, userId, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clubs", clubId, "members"] }),
   });
 }
@@ -181,19 +141,27 @@ export function useUpdateClubMemberRole(clubId: string) {
 export function useUploadClubLogo() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ clubId, file }: { clubId: string; file: File }) =>
-      uploadClubLogo(clubId, file),
-    onSuccess: (_data, { clubId }) =>
-      queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
+    mutationFn: ({ clubId, file }: { clubId: string; file: File }) => uploadClubLogo(clubId, file),
+    // Invalidating the club query causes the page to re-fetch the club DTO, which now
+    // contains a new logoUrl with a fresh ?v=timestamp — forcing the browser to load
+    // the new image instead of the cached one.
+    onSuccess: (_data, { clubId }) => queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
+  });
+}
+
+export function useUploadClubBanner() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ clubId, file }: { clubId: string; file: File }) => uploadClubBanner(clubId, file),
+    // Same cache-busting approach as useUploadClubLogo.
+    onSuccess: (_data, { clubId }) => queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
   });
 }
 
 export function useAddClubTags() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ clubId, slugs }: { clubId: string; slugs: string[] }) =>
-      addClubTags(clubId, slugs),
-    onSuccess: (_data, { clubId }) =>
-      queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
+    mutationFn: ({ clubId, slugs }: { clubId: string; slugs: string[] }) => addClubTags(clubId, slugs),
+    onSuccess: (_data, { clubId }) => queryClient.invalidateQueries({ queryKey: ["clubs", clubId] }),
   });
 }

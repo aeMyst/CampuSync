@@ -89,7 +89,29 @@ public class MediaController {
         ResponseEntity<Resource> upstream = seaweedFsClient.get(logoPath);
         return ResponseEntity.status(upstream.getStatusCode())
                 .headers(upstream.getHeaders())
-                .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic())
+                // no-store: club images are mutable (re-uploaded in place). The ?v=timestamp
+                // suffix on the stored URL acts as the cache-buster at the React Query layer;
+                // we must not also cache at the browser layer or stale images will reappear.
+                .cacheControl(CacheControl.noStore())
+                .body(upstream.getBody());
+    }
+
+    @GetMapping("/clubs/{clubId}/banner")
+    @Operation(summary = "Serve a club banner image (public)", security = {})
+    public ResponseEntity<Resource> clubBanner(@PathVariable UUID clubId) {
+        var club = clubRepository.findById(clubId)
+                .orElseThrow(() -> new ClubNotFoundException(clubId));
+
+        String bannerPath = club.getBannerPath();
+        if (bannerPath == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        ResponseEntity<Resource> upstream = seaweedFsClient.get(bannerPath);
+        return ResponseEntity.status(upstream.getStatusCode())
+                .headers(upstream.getHeaders())
+                // Same no-store reasoning as clubLogo above.
+                .cacheControl(CacheControl.noStore())
                 .body(upstream.getBody());
     }
 }
