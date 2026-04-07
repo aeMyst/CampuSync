@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo, useCallback } from "react";
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import type { EventPropGetter, View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
@@ -32,6 +32,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useToggleRsvp, useUserRsvps } from "@/hooks/post/useRsvp";
 import "@/components/common/calendar/fade.css";
 
 const COLOR_CLUB_EVENT = "#7fb685"; // --color-mint
@@ -99,11 +100,13 @@ function PersonalCalendar() {
   const { data: globalEvents = [] } = useGlobalCalendarEvents();
   const { data: holidayEvents = [] } = useGlobalHolidays();
   const { data: memberships } = useUserMemberships();
+  const { data: rsvpedPostIds } = useUserRsvps();
 
   const createEvent = useCreateEvent();
   const updateEvent = useUpdateEvent();
   const deleteEvent = useDeleteEvent();
   const deleteSeries = useDeleteSeries();
+  const toggleRsvp = useToggleRsvp();
 
   const personalCalendarEventPropGetter = useCallback<EventPropGetter<CalendarEvent>>(
     (event) => {
@@ -152,11 +155,6 @@ function PersonalCalendar() {
     [memberships],
   );
 
-  const mockRsvpedPostIds = useMemo(
-    () => new Set<string>(["mock-post-1", "mock-post-2"]),
-    [],
-  );
-
   const clubEvents = useMemo((): EnrichedEvent[] => {
     return globalEvents
       .filter((e) => myClubIds.has((e as GlobalCalendarEventExtended).ownerId))
@@ -176,10 +174,10 @@ function PersonalCalendar() {
           postId: String(ge.postId),
           isRsvped:
             execClubIds.has(ge.ownerId) ||
-            mockRsvpedPostIds.has(String(ge.postId)),
+            (rsvpedPostIds ?? new Set<string>()).has(String(ge.postId)),
         } satisfies EnrichedEvent;
       });
-  }, [globalEvents, myClubIds, execClubIds, mockRsvpedPostIds]);
+  }, [globalEvents, myClubIds, execClubIds, rsvpedPostIds]);
 
   const allEvents = useMemo(
     // Holidays are treated as read-only all-day entries — they appear on the personal
@@ -419,9 +417,20 @@ function PersonalCalendar() {
             </AlertDialogCancel>
             <AlertDialogAction
               className="bg-university-accent text-primary-foreground hover:bg-university-accent/90"
-              onClick={() => setShowRemoveRsvpDialog(false)}
+              onClick={() => {
+                const postId = selectedCalendarEvent?.postId;
+                if (postId) {
+                  toggleRsvp.mutate({ postId, isCurrentlyRsvped: true });
+                }
+                setShowRemoveRsvpDialog(false);
+              }}
+              disabled={toggleRsvp.isPending || !selectedCalendarEvent?.postId}
             >
-              Remove RSVP
+              {toggleRsvp.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                "Remove RSVP"
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

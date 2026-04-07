@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 034-drop-calendar-event-post-id
+      author: assistant
+      changes:
+        - dropColumn:
+            tableName: user_calendar_event
+            columnName: post_id
