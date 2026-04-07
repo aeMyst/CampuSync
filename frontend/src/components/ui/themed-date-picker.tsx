@@ -72,11 +72,21 @@ export function ThemedDatePicker({
     })
   }
 
+  const handleToggleOpen = () => {
+    setIsOpen((prev) => {
+      const next = !prev
+      // If opening with no committed value, immediately seed the parent with
+      // the defaulted-to-today parts so the selects are already in sync.
+      if (next && !value) onChange(toDateString(parts))
+      return next
+    })
+  }
+
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       <button
         type="button"
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={handleToggleOpen}
         className={`flex h-8 w-full items-center justify-between rounded-md border px-2 text-xs transition-colors hover:border-university-accent/50 ${
           value ? "border-gray-200 text-foreground" : "border-gray-200 text-muted-foreground"
         }`}
