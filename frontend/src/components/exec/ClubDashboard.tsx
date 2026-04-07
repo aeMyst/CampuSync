@@ -5,6 +5,7 @@ import TotalPostsStatCard from "@/components/exec/TotalPostsStatCard"
 import UpcomingEventsScroll from "@/components/exec/UpcomingEventsScroll"
 import UpcomingEventsStatCard from "@/components/exec/UpcomingEventsStatCard"
 import { Card } from "@/components/ui/card"
+import { useClubMemberGrowth } from "@/hooks/club/useClubMemberGrowth"
 import { useClubMembers } from "@/hooks/club/useClubMembers"
 import { useState } from "react"
 
@@ -19,6 +20,9 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
     : (members?.filter((m) => m.role === "CLUB_MEMBER").length ?? 0)
 
   const [newMembersPeriod, setNewMembersPeriod] = useState<"7d" | "30d" | "90d">("30d")
+  const newMembersPeriodToDays = { "7d": 7, "30d": 30, "90d": 90 } as const
+  const growthDays = newMembersPeriodToDays[newMembersPeriod]
+  const { data } = useClubMemberGrowth(clubId, growthDays)
 
   return (
     <div className="w-full min-w-0 pb-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
@@ -30,7 +34,7 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
             </div>
             <div className="flex min-w-0 w-full">
               <NewMembersStatCard
-                value={5}
+                value={data?.newMemberCount ?? 0}
                 period={newMembersPeriod}
                 onPeriodChange={setNewMembersPeriod}
               />
