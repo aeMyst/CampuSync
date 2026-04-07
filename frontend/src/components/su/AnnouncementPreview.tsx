@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
+import ConfirmationModal from "@/components/ui/confirmation-modal";
 import { type AnnouncementBuckets, type AnnouncementItem } from "@/types/su";
 import { Megaphone, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 interface AnnouncementPreviewProps {
 	announcements: AnnouncementBuckets;
@@ -112,37 +114,54 @@ export default function AnnouncementPreview({
 	onEditAnnouncement,
 	onDeleteAnnouncement,
 }: AnnouncementPreviewProps) {
+	const [pendingDelete, setPendingDelete] = useState<AnnouncementItem | null>(null);
+
 	return (
-		<div className="space-y-8">
-			<AnnouncementList
-				title="Drafts"
-				items={announcements.drafts}
-				onEdit={onEditAnnouncement}
-				onDelete={onDeleteAnnouncement}
-				headerAction={
-					<Button
-						type="button"
-						variant="outline"
-						size="lg"
-						className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-						onClick={onCreateAnnouncement}
-					>
-						<Megaphone className="h-5 w-5" />
-						Create Announcement
-					</Button>
-				}
+		<>
+			<div className="space-y-8">
+				<AnnouncementList
+					title="Drafts"
+					items={announcements.drafts}
+					onEdit={onEditAnnouncement}
+					onDelete={setPendingDelete}
+					headerAction={
+						<Button
+							type="button"
+							variant="outline"
+							size="lg"
+							className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+							onClick={onCreateAnnouncement}
+						>
+							<Megaphone className="h-5 w-5" />
+							Create Announcement
+						</Button>
+					}
+				/>
+				<AnnouncementList
+					title="Upcoming"
+					items={announcements.upcoming}
+					onEdit={onEditAnnouncement}
+					onDelete={setPendingDelete}
+				/>
+				<AnnouncementList
+					title="Published"
+					items={announcements.published}
+					onEdit={onEditAnnouncement}
+				/>
+			</div>
+			<ConfirmationModal
+				open={pendingDelete !== null}
+				title="Delete Announcement"
+				message={<>Are you sure you want to delete <strong>"{pendingDelete?.title}"</strong>? This action cannot be undone.</>}
+				confirmLabel="Delete"
+				cancelLabel="Cancel"
+				variant="danger"
+				onConfirm={() => {
+					if (pendingDelete) onDeleteAnnouncement(pendingDelete);
+					setPendingDelete(null);
+				}}
+				onCancel={() => setPendingDelete(null)}
 			/>
-			<AnnouncementList
-				title="Upcoming"
-				items={announcements.upcoming}
-				onEdit={onEditAnnouncement}
-				onDelete={onDeleteAnnouncement}
-			/>
-			<AnnouncementList
-				title="Published"
-				items={announcements.published}
-				onEdit={onEditAnnouncement}
-			/>
-		</div>
+		</>
 	);
 }
