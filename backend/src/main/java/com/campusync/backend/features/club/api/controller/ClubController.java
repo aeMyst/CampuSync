@@ -5,6 +5,7 @@ import com.campusync.backend.features.club.api.dto.AddClubMemberRequestDto;
 import com.campusync.backend.features.club.api.dto.AddClubMemberResponseDto;
 import com.campusync.backend.features.club.api.dto.ApproveClubResponseDto;
 import com.campusync.backend.features.club.api.dto.ClubFollowersResponseDto;
+import com.campusync.backend.features.club.api.dto.ClubMemberGrowthResponseDto;
 import com.campusync.backend.features.club.api.dto.ClubMemberResponseDto;
 import com.campusync.backend.features.club.api.dto.ClubResponseDto;
 import com.campusync.backend.features.club.api.dto.CreateClubRequestDto;
@@ -22,6 +23,7 @@ import com.campusync.backend.features.club.application.ApproveClubService;
 import com.campusync.backend.features.club.application.CreateClubService;
 import com.campusync.backend.features.club.application.DenyClubService;
 import com.campusync.backend.features.club.application.FollowClubService;
+import com.campusync.backend.features.club.application.GetClubMemberGrowthService;
 import com.campusync.backend.features.club.application.GetClubMembersService;
 import com.campusync.backend.features.club.application.UnfollowClubService;
 import com.campusync.backend.features.club.application.GetClubService;
@@ -60,6 +62,7 @@ public class ClubController {
     private final TransferPresidentService transferPresidentService;
     private final GetClubService getClubService;
     private final GetClubMembersService getClubMembersService;
+    private final GetClubMemberGrowthService getClubMemberGrowthService;
     private final AddClubMemberService addClubMemberService;
     private final RemoveClubMemberService removeClubMemberService;
     private final UpdateClubLinksService updateClubLinksService;
@@ -76,6 +79,7 @@ public class ClubController {
             TransferPresidentService transferPresidentService,
             GetClubService getClubService,
             GetClubMembersService getClubMembersService,
+            GetClubMemberGrowthService getClubMemberGrowthService,
             AddClubMemberService addClubMemberService,
             RemoveClubMemberService removeClubMemberService,
             UpdateClubLinksService updateClubLinksService,
@@ -91,6 +95,7 @@ public class ClubController {
         this.transferPresidentService = transferPresidentService;
         this.getClubService = getClubService;
         this.getClubMembersService = getClubMembersService;
+        this.getClubMemberGrowthService = getClubMemberGrowthService;
         this.addClubMemberService = addClubMemberService;
         this.removeClubMemberService = removeClubMemberService;
         this.updateClubLinksService = updateClubLinksService;
@@ -197,6 +202,15 @@ public class ClubController {
     @Operation(summary = "Get all active members of a club with their roles", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<List<ClubMemberResponseDto>> getMembers(@PathVariable UUID id) {
         return ResponseEntity.ok(getClubMembersService.getMembers(id));
+    }
+
+    @GetMapping("/{id}/members/growth")
+    @Operation(summary = "Get new member count for a club within a rolling window", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<ClubMemberGrowthResponseDto> getMemberGrowth(
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "30") int days
+    ) {
+        return ResponseEntity.ok(getClubMemberGrowthService.execute(id, days));
     }
 
     @GetMapping
