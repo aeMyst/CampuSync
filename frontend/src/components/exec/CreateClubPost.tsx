@@ -380,10 +380,10 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                   >
                     <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${isRecurring ? "left-6" : "left-1"}`} />
                   </button>
-                  <div className={`flex flex-1 min-h-8 rounded-md border bg-card p-0.5 transition-opacity ${isRecurring ? "border-university-accent/40" : "border-border opacity-40 pointer-events-none"}`}>
+                  <div className={`flex flex-1 min-h-9 rounded-md border bg-card p-0.5 transition-opacity ${isRecurring ? "border-university-accent/40" : "border-border opacity-40 pointer-events-none"}`}>
                     {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
                       <button key={option} type="button" onClick={() => setRecurringUnit(option)}
-                        className={`flex-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}>
+                        className={`flex-1 rounded-sm px-2.5 py-1 text-sm font-medium transition-colors ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}>
                         {option}
                       </button>
                     ))}
@@ -408,6 +408,8 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             </div>
 
             {/* ── Description ───────────────────────────────────── */}
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-foreground">Description</p>
             <Textarea
               value={description}
               onChange={(e) => { setDescription(e.target.value); clearError("description") }}
@@ -415,6 +417,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
               className="min-h-36 resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
             />
             {errors.description ? <p className="-mt-2 text-xs text-red-500">{errors.description}</p> : null}
+            </div>
 
             {/* ── Image upload area ──────────────────────────────── */}
             <div
