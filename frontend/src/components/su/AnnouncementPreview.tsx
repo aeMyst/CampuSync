@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import ConfirmationModal from "@/components/ui/confirmation-modal";
 import { type AnnouncementBuckets, type AnnouncementItem } from "@/types/su";
-import { Megaphone, Pencil, Trash2 } from "lucide-react";
+import { ExternalLink, Megaphone, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 interface AnnouncementPreviewProps {
@@ -70,6 +70,23 @@ const AnnouncementList = ({
 							<p className="text-sm italic text-gray-500">
 								{announcement.status} · {formatAnnouncementDate(announcement.announceAt)}
 							</p>
+							{announcement.links && announcement.links.length > 0 && (
+								<div className="mt-1 space-y-0.5">
+									{announcement.links.map((link, i) => (
+										<a
+											key={i}
+											href={link}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="flex items-center gap-1.5 text-xs text-university-accent hover:underline truncate"
+											onClick={(e) => e.stopPropagation()}
+										>
+											<ExternalLink className="h-3 w-3 flex-shrink-0" />
+											{link}
+										</a>
+									))}
+								</div>
+							)}
 						</div>
 						{!isPublished && (
 							<div className="flex shrink-0 gap-2">

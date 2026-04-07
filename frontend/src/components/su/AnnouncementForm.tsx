@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, Link, Plus, X } from "lucide-react";
 import { type AnnouncementDraftInput, type AnnouncementItem } from "@/types/su";
 
 const splitAnnounceAt = (value: string) => {
@@ -30,8 +30,9 @@ export default function AnnouncementForm({
   const today = new Date().toISOString().slice(0, 10);
   const [date, setDate] = useState(() => splitAnnounceAt(announcement?.announceAt ?? "").date);
   const [time, setTime] = useState(() => splitAnnounceAt(announcement?.announceAt ?? "").time);
-  const [links, setLinks] = useState<string[]>(announcement?.links ?? []);
-  const [linkInput, setLinkInput] = useState("");
+  const [links, setLinks] = useState<string[]>(
+    announcement?.links?.length ? [...announcement.links] : [""]
+  );
   const [showPostConfirm, setShowPostConfirm] = useState(false);
   const [postError, setPostError] = useState<string | null>(null);
 
@@ -41,19 +42,8 @@ export default function AnnouncementForm({
     const parts = splitAnnounceAt(announcement?.announceAt ?? "");
     setDate(parts.date);
     setTime(parts.time);
-    setLinks(announcement?.links ?? []);
-    setLinkInput("");
+    setLinks(announcement?.links?.length ? [...announcement.links] : [""]);
   }, [announcement]);
-
-  const addLink = () => {
-    if (!linkInput.trim()) return;
-    setLinks((prev) => [...prev, linkInput.trim()]);
-    setLinkInput("");
-  };
-
-  const removeLink = (index: number) => {
-    setLinks((prev) => prev.filter((_, i) => i !== index));
-  };
 
   const announceAt = date && time ? `${date}T${time}` : "";
 
@@ -70,7 +60,7 @@ export default function AnnouncementForm({
     title,
     description,
     announceAt,
-    links,
+    links: links.map((l) => l.trim()).filter(Boolean),
   };
 
   return (
@@ -126,40 +116,42 @@ export default function AnnouncementForm({
             </div>
           </div>
 
-          <div className="space-y-3">
-            <Label className="text-university-accent">Links</Label>
-            <div className="flex flex-wrap gap-2">
-              {links.map((link, index) => (
-                <div
-                  key={`${link}-${index}`}
-                  className="inline-flex items-center gap-2 rounded-md border border-university-accent/40 px-3 py-1.5 text-sm text-university-accent"
-                >
-                  <span className="max-w-56 truncate">{link}</span>
+          <div className="space-y-2">
+            <Label className="text-university-accent">Links <span className="font-normal text-gray-400">(optional)</span></Label>
+            {links.map((link, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <Link className="h-4 w-4 shrink-0 text-university-accent" />
+                <Input
+                  value={link}
+                  onChange={(event) => {
+                    const next = [...links];
+                    next[index] = event.target.value;
+                    setLinks(next);
+                  }}
+                  placeholder="https://example.com"
+                />
+                {(links.length > 1 || link !== "") && (
                   <button
                     type="button"
                     aria-label={`Remove link ${index + 1}`}
-                    className="inline-flex h-5 w-5 items-center justify-center rounded text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-                    onClick={() => removeLink(index)}
+                    className="rounded-full p-1 text-gray-400 hover:text-university-accent"
+                    onClick={() => {
+                      const next = links.filter((_, i) => i !== index);
+                      setLinks(next.length > 0 ? next : [""]);
+                    }}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
-                </div>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                value={linkInput}
-                onChange={(event) => setLinkInput(event.target.value)}
-                placeholder="https://..."
-              />
-              <Button
-                type="button"
-                className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
-                onClick={addLink}
-              >
-                Add
-              </Button>
-            </div>
+                )}
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setLinks((prev) => [...prev, ""])}
+              className="flex items-center gap-1 text-xs text-university-accent hover:underline"
+            >
+              <Plus className="h-3 w-3" /> Add link
+            </button>
           </div>
 
           <div className="flex flex-wrap justify-end gap-2">
