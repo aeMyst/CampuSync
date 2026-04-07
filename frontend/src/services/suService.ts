@@ -62,6 +62,10 @@ const byAnnounceAtDesc = (a: AnnouncementItem, b: AnnouncementItem) =>
 const bucketAnnouncements = (
   items: AnnouncementItem[],
 ): AnnouncementBuckets => {
+  const drafts = items
+    .filter((announcement) => announcement.status === "draft")
+    .sort(byAnnounceAtDesc);
+
   const current = items
     .filter((announcement) => announcement.status === "scheduled")
     .sort(byAnnounceAtDesc);
@@ -74,7 +78,7 @@ const bucketAnnouncements = (
     )
     .sort(byAnnounceAtDesc);
 
-  return { current, past };
+  return { drafts, current, past };
 };
 
 // const mapNextStatusToBackendStatus = (
@@ -267,16 +271,17 @@ export const saveAnnouncementDraftAsync = async (
   input: AnnouncementDraftInput,
 ) => {
   try {
+    const body = {
+      title: input.title,
+      content: input.description,
+      announceAt: input.announceAt ? input.announceAt.replace("T", "T").padEnd(19, ":00") : null,
+      links: input.links,
+      status: "DRAFT",
+    };
     if (input.id) {
-      await api.put(SU_ENDPOINTS.suPost(suId, input.id), {
-        ...input,
-        status: "DRAFT",
-      });
+      await api.put(SU_ENDPOINTS.suPost(suId, input.id), body);
     } else {
-      await api.post(SU_ENDPOINTS.suPosts(suId), {
-        ...input,
-        status: "DRAFT",
-      });
+      await api.post(SU_ENDPOINTS.suPosts(suId), body);
     }
   } catch {
     // backend not ready yet, continue with local mock update
