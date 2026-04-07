@@ -2,7 +2,7 @@ import MembersStatCard from "@/components/exec/MembersStatCard"
 import NewMembersStatCard from "@/components/exec/NewMembersStatCard"
 import TopPostsCard from "@/components/exec/TopPostsCard"
 import TotalPostsStatCard from "@/components/exec/TotalPostsStatCard"
-import UpcomingEventsScroll from "@/components/exec/UpcomingEventsScroll"
+import UpcomingEventsScroll, { type UpcomingEventPreview } from "@/components/exec/UpcomingEventsScroll"
 import UpcomingEventsStatCard from "@/components/exec/UpcomingEventsStatCard"
 import { Card } from "@/components/ui/card"
 import { useClubMemberGrowth } from "@/hooks/club/useClubMemberGrowth"
@@ -33,6 +33,16 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
     ? 0
     : (posts?.filter((p) => p.eventDate != null && new Date(p.eventDate) >= now).length ?? 0)
 
+  const upcomingEventsPreviews: UpcomingEventPreview[] = (posts ?? [])
+    .filter((p) => p.eventDate != null && new Date(p.eventDate) >= now)
+    .sort((a, b) => new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime())
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      date: new Date(p.eventDate!).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      location: p.location,
+    }))
+
   return (
     <div className="w-full min-w-0 pb-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
       <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:gap-4">
@@ -58,7 +68,7 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
             </div>
           </div>
           <div className="flex min-h-0 w-full min-w-0 flex-1">
-            <UpcomingEventsScroll />
+            <UpcomingEventsScroll events={upcomingEventsPreviews} />
           </div>
         </div>
 
