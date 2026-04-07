@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -7,6 +7,7 @@ import { Upload, Users, AlertCircle, Loader2, CheckCircle2, Link } from "lucide-
 import { useCreateClub, useUploadClubLogo, useAddClubTags } from "@/hooks/club/useClubMutations";
 import { useAuth } from "@/context/AuthContext";
 import { useSuByUniversity } from "@/hooks/su/useSu";
+import { useApprovedUniversities } from "@/hooks/university/useApprovedUniversities";
 
 const CATEGORIES = ["Gaming", "Anime", "Chess", "Social", "Study", "Events", "Sports"];
 const URL_RE = /^https?:\/\/.+/;
@@ -37,8 +38,20 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
   const createClub = useCreateClub();
   const uploadLogo = useUploadClubLogo();
   const addTags = useAddClubTags();
-  const { universityId } = useAuth();
-  const { data: su } = useSuByUniversity(universityId);
+  const { universityId, user } = useAuth();
+  const { data: approvedUniversities } = useApprovedUniversities();
+
+  // universityId from auth context is only set for the account that originally
+  // registered the university. For all other students, derive it from their
+  // email domain by matching against the approved universities list.
+  const resolvedUniversityId = useMemo(() => {
+    if (universityId) return universityId;
+    if (!user?.email || !approvedUniversities) return null;
+    const domain = user.email.split("@")[1]?.toLowerCase();
+    return approvedUniversities.find((u) => u.emailDomain.toLowerCase() === domain)?.id ?? null;
+  }, [universityId, user?.email, approvedUniversities]);
+
+  const { data: su } = useSuByUniversity(resolvedUniversityId);
   const studentUnionId = su?.id;
 
   const toggleCategory = (cat: string) => {
