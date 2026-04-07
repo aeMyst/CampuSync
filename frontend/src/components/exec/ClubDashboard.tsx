@@ -1,6 +1,6 @@
 import MembersStatCard from "@/components/exec/MembersStatCard"
 import NewMembersStatCard from "@/components/exec/NewMembersStatCard"
-import TopPostsCard from "@/components/exec/TopPostsCard"
+import TopPostsCard, { type TopPostEngagementRow } from "@/components/exec/TopPostsCard"
 import TotalPostsStatCard from "@/components/exec/TotalPostsStatCard"
 import UpcomingEventsScroll, { type UpcomingEventPreview } from "@/components/exec/UpcomingEventsScroll"
 import UpcomingEventsStatCard from "@/components/exec/UpcomingEventsStatCard"
@@ -8,7 +8,10 @@ import { Card } from "@/components/ui/card"
 import { useClubMemberGrowth } from "@/hooks/club/useClubMemberGrowth"
 import { useClubMembers } from "@/hooks/club/useClubMembers"
 import { useClubPosts } from "@/hooks/post/usePosts"
-import { PostStatus } from "@/types/post"
+import { getComments } from "@/api/post/commentApi"
+import { getReactions } from "@/api/post/reactionApi"
+import { PostStatus, type Comment, type ReactionSummary } from "@/types/post"
+import { useQueries } from "@tanstack/react-query"
 import { useState } from "react"
 
 interface ClubDashboardProps {
@@ -27,6 +30,51 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
   const { data } = useClubMemberGrowth(clubId, growthDays)
 
   const { data: posts, isLoading: postsLoading } = useClubPosts(clubId, { status: PostStatus.PUBLISHED })
+  const publishedPosts = posts ?? []
+  const engagementQueries = useQueries({
+    queries: publishedPosts.flatMap((post) => [
+      {
+        queryKey: ["reactions", post.id],
+        queryFn: () => getReactions(post.id),
+        enabled: !postsLoading && publishedPosts.length > 0,
+      },
+      {
+        queryKey: ["comments", post.id],
+        queryFn: () => getComments(post.id),
+        enabled: !postsLoading && publishedPosts.length > 0,
+      },
+    ]),
+  })
+  const engagementLoading =
+    publishedPosts.length > 0 && engagementQueries.some((q) => q.isLoading)
+
+  const topPostsForCard: TopPostEngagementRow[] | undefined = (() => {
+    if (postsLoading) return undefined
+    if (publishedPosts.length === 0) return []
+    if (engagementLoading) return undefined
+    return publishedPosts
+      .map((post, i) => {
+        const reactionSummaries = (engagementQueries[i * 2]?.data ?? []) as ReactionSummary[]
+        const commentList = (engagementQueries[i * 2 + 1]?.data ?? []) as Comment[]
+        const reactionsCount = reactionSummaries.reduce((sum, r) => sum + r.count, 0)
+        const commentsCount = commentList.length
+        return {
+          post,
+          totalEngagement: reactionsCount + commentsCount,
+          reactionsCount,
+          commentsCount,
+        }
+      })
+      .sort((a, b) => b.totalEngagement - a.totalEngagement)
+      .slice(0, 5)
+      .map((row) => ({
+        id: row.post.id,
+        title: row.post.title,
+        reactions: row.reactionsCount,
+        comments: row.commentsCount,
+      }))
+  })()
+
   const now = new Date()
   const totalPostsCount = postsLoading ? 0 : (posts?.length ?? 0)
   const upcomingEventsCount = postsLoading
@@ -74,7 +122,7 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
 
         <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
           <div className="flex min-h-0 w-full min-w-0 flex-1">
-            <TopPostsCard onPostClick={() => {}} />
+            <TopPostsCard onPostClick={() => {}} posts={topPostsForCard} />
           </div>
           <div className="flex min-h-0 w-full min-w-0 flex-1">
             <Card className="group/rsvp flex h-full w-full items-center justify-center rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-university-accent/50 motion-safe:hover:shadow-xl motion-safe:hover:shadow-university-accent/10">
