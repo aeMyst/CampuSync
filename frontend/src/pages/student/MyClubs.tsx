@@ -61,10 +61,7 @@ function MyClubs() {
       <div className="mx-auto max-w-2xl space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h1 className="flex items-center gap-2.5 text-2xl font-bold text-foreground">
-            <MapPin size={26} />
-            My Clubs
-          </h1>
+          <h1 className="text-2xl font-semibold">My Clubs</h1>
           <Button
             onClick={() => setCreateOpen(true)}
             className="bg-white border border-university-accent text-university-accent hover:bg-university-accent hover:text-white px-5 py-2 text-sm font-semibold shadow-sm"
@@ -91,9 +88,9 @@ function MyClubs() {
           /* Empty state */
           <div className="flex flex-col items-center justify-center gap-3 py-24 text-university-accent/50">
             <MapPin
-              size={48}
-              strokeWidth={1.5}
-            />
+            size={48}
+            strokeWidth={1.5}
+          />
             <p className="text-sm font-medium">You haven't joined any clubs yet.</p>
             <p className="text-xs">Explore to find one!</p>
           </div>
