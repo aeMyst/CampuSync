@@ -345,7 +345,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
               <Input
                 value={eventName}
                 onChange={(event) => { setEventName(event.target.value); clearError("eventName") }}
-                placeholder="Event Name"
+                placeholder="Event Name *"
                 className="h-12 border-none px-0 text-4xl font-bold leading-none text-foreground shadow-none placeholder:text-muted-foreground/40 focus-visible:ring-0 sm:text-5xl"
               />
             </div>
@@ -354,7 +354,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             {/* ── Start / End / Recurring ───────────────────────── */}
             <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-3">
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">Starts</p>
+                <p className="text-sm font-semibold text-foreground">Starts <span className="text-university-accent">*</span></p>
                 <div className="grid grid-cols-2 gap-1.5">
                   <ThemedDatePicker value={startDate} onChange={(v) => { setStartDate(v); clearError("startDate") }} />
                   <ThemedTimePicker value={startTime} onChange={(v) => { setStartTime(v); clearError("startTime") }} />
@@ -362,7 +362,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                 {errors.startDate || errors.startTime ? <p className="text-xs text-red-500">{errors.startDate || errors.startTime}</p> : null}
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">Ends</p>
+                <p className="text-sm font-semibold text-foreground">Ends <span className="text-university-accent">*</span></p>
                 <div className="grid grid-cols-2 gap-1.5">
                   <ThemedDatePicker value={endDate} onChange={(v) => { setEndDate(v); clearError("endDate") }} />
                   <ThemedTimePicker value={endTime} onChange={(v) => { setEndTime(v); clearError("endTime") }} />
@@ -394,7 +394,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
 
             {/* ── Location ──────────────────────────────────────── */}
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-foreground">Location</p>
+              <p className="text-sm font-semibold text-foreground">Location <span className="text-university-accent">*</span></p>
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 shrink-0 text-university-accent" />
                 <Input
@@ -409,11 +409,11 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
 
             {/* ── Description ───────────────────────────────────── */}
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-foreground">Description</p>
+              <p className="text-sm font-semibold text-foreground">Description <span className="text-university-accent">*</span></p>
             <Textarea
               value={description}
               onChange={(e) => { setDescription(e.target.value); clearError("description") }}
-              placeholder="Give a detailed description of your event, including any important information attendees should know!"
+              placeholder="Give a brief description of your event, including any details that attendees should know!"
               className="min-h-36 resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
             />
             {errors.description ? <p className="-mt-2 text-xs text-red-500">{errors.description}</p> : null}
@@ -421,7 +421,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
 
             {/* ── Image upload area ──────────────────────────────── */}
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-foreground">Event Image</p>
+              <p className="text-sm font-semibold text-foreground">Event Image <span className="text-university-accent">*</span></p>
             <div
               onClick={() => imageInputRef.current?.click()}
               onDragOver={(e) => { e.preventDefault(); setIsDragActive(true) }}
