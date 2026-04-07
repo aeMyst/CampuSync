@@ -13,6 +13,7 @@ import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvent
 import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
 import { useGlobalHolidays } from "@/hooks/calendar/useGlobalHolidays";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
+import { ClubMembershipRole } from "@/types/club";
 import {
   useCreateEvent,
   useUpdateEvent,
@@ -64,6 +65,7 @@ type EnrichedEvent = CalendarEvent & {
   ownerName?: string;
   postId?: string;
   isHoliday?: boolean;
+  isRsvped?: boolean;
 };
 
 function PersonalCalendar() {
@@ -96,6 +98,25 @@ function PersonalCalendar() {
     [memberships],
   );
 
+  const execClubIds = useMemo(
+    () =>
+      new Set(
+        (memberships?.clubMemberships ?? [])
+          .filter(
+            (m) =>
+              m.role === ClubMembershipRole.CLUB_EXEC ||
+              m.role === ClubMembershipRole.CLUB_PRESIDENT,
+          )
+          .map((m) => m.clubId),
+      ),
+    [memberships],
+  );
+
+  const mockRsvpedPostIds = useMemo(
+    () => new Set<string>(["mock-post-1", "mock-post-2"]),
+    [],
+  );
+
   const clubEvents = useMemo((): EnrichedEvent[] => {
     return globalEvents
       .filter((e) => myClubIds.has((e as GlobalCalendarEventExtended).ownerId))
@@ -112,9 +133,12 @@ function PersonalCalendar() {
           isClubEvent: true,
           ownerName: ge.ownerName,
           postId: String(ge.postId),
+          isRsvped:
+            execClubIds.has(ge.ownerId) ||
+            mockRsvpedPostIds.has(String(ge.postId)),
         } satisfies EnrichedEvent;
       });
-  }, [globalEvents, myClubIds]);
+  }, [globalEvents, myClubIds, execClubIds, mockRsvpedPostIds]);
 
   const allEvents = useMemo(
     // Holidays are treated as read-only all-day entries — they appear on the personal

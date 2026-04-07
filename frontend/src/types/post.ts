@@ -40,6 +40,7 @@ export interface Post {
   eventStartAt: string | null
   eventEndAt: string | null
   location: string | null
+  maxAttendees: number | null
 }
 
 export interface CreatePostRequest {
