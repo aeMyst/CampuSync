@@ -4,6 +4,7 @@ public record UpdateClubLinksRequestDto(
         String discordUrl,
         String linkedinUrl,
         String instagramUrl,
-        String externalUrl
+        String externalUrl,
+        String description
 ) {
 }
