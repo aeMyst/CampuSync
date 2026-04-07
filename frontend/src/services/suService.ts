@@ -120,10 +120,12 @@ export const saveAnnouncementDraft = (input: AnnouncementDraftInput) => {
 };
 
 export const postAnnouncement = (input: AnnouncementDraftInput) => {
+  const isFuture = input.announceAt ? new Date(input.announceAt) > new Date() : false;
+  const localStatus = isFuture ? "scheduled" as const : "published" as const;
   if (input.id) {
     announcementsStore = announcementsStore.map((announcement) =>
       announcement.id === input.id
-        ? { ...announcement, ...input, status: "scheduled" as const }
+        ? { ...announcement, ...input, status: localStatus }
         : announcement,
     );
     return;
@@ -136,7 +138,7 @@ export const postAnnouncement = (input: AnnouncementDraftInput) => {
       description: input.description,
       announceAt: input.announceAt,
       links: input.links,
-      status: "scheduled",
+      status: localStatus,
     },
     ...announcementsStore,
   ];
@@ -297,17 +299,20 @@ export const postAnnouncementAsync = async (
   suId: string,
   input: AnnouncementDraftInput,
 ) => {
+  const isFuture = input.announceAt ? new Date(input.announceAt) > new Date() : false;
+  const backendStatus = isFuture ? "SCHEDULED" : "PUBLISHED";
   try {
+    const body = {
+      title: input.title,
+      content: input.description,
+      announceAt: input.announceAt ? input.announceAt.padEnd(19, ":00") : null,
+      links: input.links,
+      status: backendStatus,
+    };
     if (input.id) {
-      await api.put(SU_ENDPOINTS.suPost(suId, input.id), {
-        ...input,
-        status: "SCHEDULED",
-      });
+      await api.put(SU_ENDPOINTS.suPost(suId, input.id), body);
     } else {
-      await api.post(SU_ENDPOINTS.suPosts(suId), {
-        ...input,
-        status: "SCHEDULED",
-      });
+      await api.post(SU_ENDPOINTS.suPosts(suId), body);
     }
   } catch {
     // backend not ready yet, continue with local mock update
