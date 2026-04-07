@@ -122,10 +122,15 @@ function ClubProfile() {
 
   return (
     <div className="w-full">
-      <div
-        className="h-32 md:h-40 bg-university-accent bg-cover bg-center rounded-t-lg"
-        style={bannerImage ? { backgroundImage: `url(${bannerImage})` } : undefined}
-      />
+      <div className="w-full aspect-[1500/325] bg-university-accent rounded-t-lg overflow-hidden">
+        {bannerImage && (
+          <img
+            src={bannerImage}
+            alt="Club banner"
+            className="w-full h-full object-cover object-top"
+          />
+        )}
+      </div>
 
       {/* Header Card */}
       <div className="bg-white border border-gray-200 rounded-b-lg shadow-md">
@@ -472,10 +477,16 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
             <div className="relative mb-8">
               <div
                 onClick={() => bannerInputRef.current?.click()}
-                className="h-24 rounded-lg bg-university-accent bg-cover bg-center cursor-pointer group overflow-hidden"
-                style={displayBanner ? { backgroundImage: `url(${displayBanner})` } : undefined}
+                className="relative h-24 rounded-lg bg-university-accent cursor-pointer group overflow-hidden"
               >
-                <div className="h-full flex flex-col items-center justify-center gap-1 bg-black/0 group-hover:bg-black/30 transition-colors">
+                {displayBanner && (
+                  <img
+                    src={displayBanner}
+                    alt="Banner preview"
+                    className="absolute inset-0 w-full h-full object-cover object-center"
+                  />
+                )}
+                <div className="relative h-full flex flex-col items-center justify-center gap-1 bg-black/0 group-hover:bg-black/30 transition-colors">
                   <Upload className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                   <span className="text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">Change Banner</span>
                 </div>
