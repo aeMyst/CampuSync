@@ -39,7 +39,10 @@ function Explore() {
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
 
   const { universityId } = useAuth();
-  const { data: allClubs = [] } = useClubs({ universityId: universityId ?? undefined, status: "APPROVED" });
+  const { data: allClubs = [] } = useClubs({
+    universityId: universityId ?? undefined,
+    status: "APPROVED",
+  });
 
   // create categories
   const { data: allTags = [] } = useQuery({
@@ -47,7 +50,13 @@ function Explore() {
     queryFn: getTags,
   });
 
-  const CATEGORIES = useMemo(() => [{ id: "all", label: "All" }, ...allTags.map((tag) => ({ id: tag.slug, label: tag.name }))], [allTags]);
+  const CATEGORIES = useMemo(
+    () => [
+      { id: "all", label: "All" },
+      ...allTags.map((tag) => ({ id: tag.slug, label: tag.name })),
+    ],
+    [allTags],
+  );
 
   // fetch tags for each club for category filtering
   const clubTagQueries = useQueries({
@@ -82,13 +91,19 @@ function Explore() {
     return map;
   }, [allClubs, clubTagQueries]);
 
-  // flatten all published posts with eventDate
   const allEvents = useMemo(() => {
     const now = new Date();
     return clubPostQueries
       .flatMap((q) => q.data ?? [])
-      .filter((post) => post.eventDate != null && new Date(post.eventDate) > now)
-      .sort((a, b) => new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime());
+      .filter(
+        (post) =>
+          post.eventStartAt != null && new Date(post.eventStartAt) > now,
+      )
+      .sort(
+        (a, b) =>
+          new Date(a.eventStartAt!).getTime() -
+          new Date(b.eventStartAt!).getTime(),
+      );
   }, [clubPostQueries]);
 
   // fetch tags for each event post
@@ -114,7 +129,9 @@ function Explore() {
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: allClubs.length };
     CATEGORIES.slice(1).forEach((cat) => {
-      counts[cat.id] = allClubs.filter((club) => clubTagMap[club.id]?.includes(cat.id.toLowerCase())).length;
+      counts[cat.id] = allClubs.filter((club) =>
+        clubTagMap[club.id]?.includes(cat.id.toLowerCase()),
+      ).length;
     });
     return counts;
   }, [allClubs, clubTagMap, CATEGORIES]);
@@ -122,43 +139,19 @@ function Explore() {
   const eventCategoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: allEvents.length };
     CATEGORIES.slice(1).forEach((cat) => {
-      counts[cat.id] = allEvents.filter((post) => eventTagMap[post.id]?.includes(cat.id.toLowerCase())).length;
+      counts[cat.id] = allEvents.filter((post) =>
+        eventTagMap[post.id]?.includes(cat.id.toLowerCase()),
+      ).length;
     });
     return counts;
   }, [allEvents, eventTagMap, CATEGORIES]);
 
-  // const upcomingEvents = useMemo(() => {
-  //   const now = new Date();
-  //   return clubPostQueries
-  //     .flatMap((q) => q.data ?? [])
-  //     .filter(
-  //       (post) => post.eventDate != null && new Date(post.eventDate) > now,
-  //     )
-  //     .sort(
-  //       (a, b) =>
-  //         new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime(),
-  //     )
-  //     .map((post) => ({
-  //       id: post.id,
-  //       title: post.title,
-  //       date: new Date(post.eventDate!).toLocaleDateString("en-US", {
-  //         month: "short",
-  //         day: "numeric",
-  //       }),
-  //       location: post.location ?? undefined,
-  //       startAt: post.eventStartAt
-  //         ? new Date(post.eventStartAt).toLocaleTimeString([], {
-  //             hour: "2-digit",
-  //             minute: "2-digit",
-  //           })
-  //         : undefined,
-  //     }));
-  // }, [clubPostQueries]);
-
   const filteredClubs = useMemo(() => {
     let result = [...allClubs];
     if (selectedClubCat !== "all") {
-      result = result.filter((club) => clubTagMap[club.id]?.includes(selectedClubCat.toLowerCase()));
+      result = result.filter((club) =>
+        clubTagMap[club.id]?.includes(selectedClubCat.toLowerCase()),
+      );
     }
     if (sortBy === "name") result.sort((a, b) => a.name.localeCompare(b.name));
     return result;
@@ -166,10 +159,16 @@ function Explore() {
 
   const filteredEvents = useMemo(() => {
     if (selectedEventCat === "all") return allEvents;
-    return allEvents.filter((post) => eventTagMap[post.id]?.includes(selectedEventCat.toLowerCase()));
+    return allEvents.filter((post) =>
+      eventTagMap[post.id]?.includes(selectedEventCat.toLowerCase()),
+    );
   }, [allEvents, selectedEventCat, eventTagMap]);
 
-  const categoryButtons = (selected: string, onSelect: (id: string) => void, counts: Record<string, number>) => (
+  const categoryButtons = (
+    selected: string,
+    onSelect: (id: string) => void,
+    counts: Record<string, number>,
+  ) => (
     <div className="grid grid-cols-4 gap-2 mb-6 sm:grid-cols-8">
       {CATEGORIES.map((cat) => (
         <button
@@ -177,19 +176,29 @@ function Explore() {
           onClick={() => onSelect(cat.id)}
           className={`p-3 rounded-xl border text-left transition-all ${selected === cat.id ? "bg-university-accent border-university-accent text-white" : "bg-white border-gray-200 hover:border-university-accent"}`}
         >
-          <div className={`text-xs font-medium truncate ${selected === cat.id ? "text-white" : "text-gray-800"}`}>{cat.label}</div>
-          <div className={`text-xs mt-0.5 ${selected === cat.id ? "text-white/70" : "text-gray-400"}`}>{counts[cat.id] ?? 0}</div>
+          <div
+            className={`text-xs font-medium truncate ${selected === cat.id ? "text-white" : "text-gray-800"}`}
+          >
+            {cat.label}
+          </div>
+          <div
+            className={`text-xs mt-0.5 ${selected === cat.id ? "text-white/70" : "text-gray-400"}`}
+          >
+            {counts[cat.id] ?? 0}
+          </div>
         </button>
       ))}
     </div>
   );
   return (
     <>
-      <div className="p-6 max-w-6xl">
+      <div className="p-6 max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-2xl font-semibold text-gray-900">Explore</h1>
-          <p className="text-sm text-gray-500 mt-1">Discover clubs and events happening across campus</p>
+          <p className="text-sm text-gray-500 mt-1">
+            Discover clubs and events happening across campus
+          </p>
         </div>
 
         <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-xl w-fit">
@@ -206,8 +215,14 @@ function Explore() {
 
         {activeTab === "clubs" && (
           <>
-            <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">Browse by category</p>
-            {categoryButtons(selectedClubCat, setSelectedClubCat, categoryCounts)}
+            <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">
+              Browse by category
+            </p>
+            {categoryButtons(
+              selectedClubCat,
+              setSelectedClubCat,
+              categoryCounts,
+            )}
 
             {selectedClubCat !== "all" && (
               <div className="flex gap-2 flex-wrap mb-4">
@@ -230,7 +245,9 @@ function Explore() {
               </span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as "name" | "members")}
+                onChange={(e) =>
+                  setSortBy(e.target.value as "name" | "members")
+                }
                 className="text-sm border border-gray-200 rounded-lg px-2 py-1 text-gray-600"
               >
                 <option value="name">Sort: A-Z</option>
@@ -239,7 +256,9 @@ function Explore() {
             </div>
 
             {filteredClubs.length === 0 ? (
-              <div className="text-center py-16 text-gray-400 text-sm">No clubs found in this category.</div>
+              <div className="text-center py-16 text-gray-400 text-sm">
+                No clubs found in this category.
+              </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {filteredClubs.map((club, i) => {
@@ -252,13 +271,33 @@ function Explore() {
                       onClick={() => navigate(`/student/club/${club.id}`)}
                     >
                       <div className="flex items-center gap-3 mb-3">
-                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-sm font-medium flex-shrink-0 ${avatar.bg} ${avatar.text}`}>{getInitials(club.name)}</div>
+                        <div
+                          className={`w-11 h-11 rounded-xl flex items-center justify-center text-sm font-medium flex-shrink-0 overflow-hidden ${avatar.bg} ${avatar.text}`}
+                        >
+                          {club.logoUrl ? (
+                            <img
+                              src={club.logoUrl}
+                              alt={club.name}
+                              className="w-full h-full object-cover rounded-xl"
+                            />
+                          ) : (
+                            getInitials(club.name)
+                          )}
+                        </div>
                         <div>
-                          <div className="text-sm font-medium text-gray-900">{club.name}</div>
-                          <div className="text-xs text-gray-400">Active club</div>
+                          <div className="text-sm font-medium text-gray-900">
+                            {club.name}
+                          </div>
+                          <div className="text-xs text-gray-400">
+                            Active club
+                          </div>
                         </div>
                       </div>
-                      {club.description && <p className="text-xs text-gray-500 line-clamp-2 mb-3 leading-relaxed">{club.description}</p>}
+                      {club.description && (
+                        <p className="text-xs text-gray-500 line-clamp-2 mb-3 leading-relaxed">
+                          {club.description}
+                        </p>
+                      )}
                       <div className="flex items-center justify-between">
                         <div className="flex gap-1 flex-wrap">
                           {tags.slice(0, 2).map((tag) => (
@@ -290,8 +329,14 @@ function Explore() {
 
         {activeTab === "events" && (
           <>
-            <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">Browse by category</p>
-            {categoryButtons(selectedEventCat, setSelectedEventCat, eventCategoryCounts)}
+            <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">
+              Browse by category
+            </p>
+            {categoryButtons(
+              selectedEventCat,
+              setSelectedEventCat,
+              eventCategoryCounts,
+            )}
 
             {selectedEventCat !== "all" && (
               <div className="flex gap-2 flex-wrap mb-4">
@@ -313,7 +358,9 @@ function Explore() {
             </span>
 
             {filteredEvents.length === 0 ? (
-              <div className="text-center py-16 text-gray-400 text-sm">No upcoming events found.</div>
+              <div className="text-center py-16 text-gray-400 text-sm">
+                No upcoming events found.
+              </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {filteredEvents.map((event) => {
@@ -324,8 +371,15 @@ function Explore() {
                       onClick={() => setSelectedPostId(event.id)}
                       className="bg-white border border-gray-200 rounded-xl p-4 hover:border-university-accent transition-all"
                     >
-                      <div className="text-xs font-medium text-university-accent mb-1">{new Date(event.eventDate!).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div>
-                      <div className="text-sm font-medium text-gray-900 mb-1">{event.title}</div>
+                      <div className="text-xs font-medium text-university-accent mb-1">
+                        {new Date(event.eventStartAt!).toLocaleDateString(
+                          "en-US",
+                          { month: "short", day: "numeric" },
+                        )}
+                      </div>
+                      <div className="text-sm font-medium text-gray-900 mb-1">
+                        {event.title}
+                      </div>
                       {event.eventStartAt && (
                         <div className="text-xs text-gray-400">
                           {new Date(event.eventStartAt).toLocaleTimeString([], {
@@ -334,7 +388,11 @@ function Explore() {
                           })}
                         </div>
                       )}
-                      {event.location && <div className="text-xs text-gray-400 mt-0.5">{event.location}</div>}
+                      {event.location && (
+                        <div className="text-xs text-gray-400 mt-0.5">
+                          {event.location}
+                        </div>
+                      )}
                       {tags.length > 0 && (
                         <div className="flex gap-1 flex-wrap mt-2">
                           {tags.slice(0, 2).map((tag) => (

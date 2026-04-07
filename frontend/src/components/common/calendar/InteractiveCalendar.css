@@ -10,6 +10,8 @@
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
     "Cantarell", "sans-serif";
   color: #333;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 /* Header Navigation */
@@ -62,6 +64,18 @@
 
 .interactive-calendar .rbc-month-row {
   min-height: 100px;
+  overflow: hidden;
+}
+
+.interactive-calendar .rbc-month-view,
+.interactive-calendar .rbc-time-view,
+.interactive-calendar .rbc-agenda-view {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.interactive-calendar .rbc-row-content {
+  overflow: hidden;
 }
 
 /* Day Header */
@@ -125,10 +139,10 @@
 }
 
 .interactive-calendar .rbc-event-content {
-  font-size: 0.75rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 /* Slot Selection */
@@ -263,7 +277,7 @@
 /* Header */
 .interactive-calendar .rbc-agenda-view table thead th {
   padding: 0.6rem 0.75rem;
-  font-size: 1.0rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -316,7 +330,9 @@
 }
 
 .interactive-calendar .rbc-agenda-view table tbody tr td {
-  transition: transform 0.15s ease, padding 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    padding 0.15s ease;
 }
 
 .interactive-calendar .rbc-agenda-view table tbody tr:hover td {
