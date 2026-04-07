@@ -151,7 +151,7 @@ export default function FeedCard({ post }: FeedCardProps) {
         {/* Photo carousel */}
         <div
           className="relative w-full overflow-hidden"
-          style={{ aspectRatio: "1/1" }}
+          style={{ aspectRatio: "4/5" }}
         >
           {photos.length === 0 ? (
             <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-black text-gray-400">
