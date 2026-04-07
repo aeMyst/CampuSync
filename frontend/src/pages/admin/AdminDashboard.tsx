@@ -1,3 +1,4 @@
+import { useAuth } from "@/context/AuthContext";
 import AccentColourPill from "@/components/admin/AccentColourPill";
 import ActivityFeedItem from "@/components/admin/ActivityFeedItem";
 import type { AdminTableColumn } from "@/components/admin/AdminTable";
@@ -351,6 +352,7 @@ export default function AdminDashboard() {
 
   const totalCount = allUniversities.filter((u) => u.approvalStatus === "APPROVED").length;
   const pendingCount = pendingUniversities.length;
+  const { logout } = useAuth();
 
   return (
     <div className="h-full overflow-y-auto p-6 lg:overflow-hidden">
@@ -405,6 +407,13 @@ export default function AdminDashboard() {
             >
               View all activity →
             </Link>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="flex items-center gap-2 rounded-full border border-admin-accent px-4 py-1.5 text-sm text-admin-accent hover:bg-admin-accent hover:text-white transition-colors cursor-pointer"
+                >
+                  Log Out
+                </button>
           </div>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-200">
             <div className="flex-1 overflow-y-auto p-4">
