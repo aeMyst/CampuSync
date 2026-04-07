@@ -13,9 +13,9 @@ export default function ExecStatCard({ icon: Icon, label, value, variant }: Exec
   return (
     <Card
       className={cn(
-        "rounded-lg border-2 shadow-none",
-        variant === "filled" && "border-university-accent bg-university-accent",
-        variant === "outlined" && "border-university-accent bg-transparent",
+        "rounded-xl border-2 transition-all duration-200",
+        variant === "filled" && "border-university-accent bg-university-accent shadow-md",
+        variant === "outlined" && "border-university-accent bg-transparent shadow-sm",
       )}
     >
       <CardContent className="flex items-center gap-4 px-4 py-3">
