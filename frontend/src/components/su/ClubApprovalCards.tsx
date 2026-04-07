@@ -7,7 +7,7 @@ import {
   type ClubFilter,
 } from "@/types/su";
 
-const filters: ClubFilter[] = ["all", "approved", "pending", "rejected", "deactivated"];
+const filters: ClubFilter[] = ["all", "approved", "pending", "rejected"];
 
 const filterStyles: Record<ClubFilter, { active: string; inactive: string }> = {
   all: {
@@ -27,21 +27,15 @@ const filterStyles: Record<ClubFilter, { active: string; inactive: string }> = {
     active: "bg-red-100 text-red-700 border-red-300 hover:bg-red-100 hover:text-red-700",
     inactive: "bg-white text-red-700 border-red-300 hover:bg-red-50 hover:text-red-700",
   },
-  deactivated: {
-    active: "bg-sky-100 text-sky-700 border-sky-300 hover:bg-sky-100 hover:text-sky-700",
-    inactive: "bg-white text-sky-700 border-sky-300 hover:bg-sky-50 hover:text-sky-700",
-  },
 };
 
 const getStatusLabel = (club: ClubApprovalItem) => {
-  if (club.lifecycleStatus === "deactivated") return "Deactivated";
   if (club.approvalStatus === "approved") return "Approved";
   if (club.approvalStatus === "rejected") return "Rejected";
   return "Pending";
 };
 
 const getStatusClass = (club: ClubApprovalItem) => {
-  if (club.lifecycleStatus === "deactivated") return "bg-sky-100 text-sky-700";
   if (club.approvalStatus === "approved") return "bg-green-100 text-green-700";
   if (club.approvalStatus === "rejected") return "bg-red-100 text-red-700";
   return "bg-pending-subtle text-pending-fg";

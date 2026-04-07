@@ -2,11 +2,10 @@ export type ClubFilter =
   | "all"
   | "approved"
   | "pending"
-  | "rejected"
-  | "deactivated";
+  | "rejected";
 
 export type ClubApprovalStatus = "approved" | "pending" | "rejected";
-export type ClubLifecycleStatus = "active" | "deactivated";
+export type ClubLifecycleStatus = "active";
 
 export interface SocialLink {
   id: string;

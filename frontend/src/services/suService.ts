@@ -42,8 +42,6 @@ export const filterClubApprovals = (
       return clubs.filter((club) => club.approvalStatus === "pending");
     case "rejected":
       return clubs.filter((club) => club.approvalStatus === "rejected");
-    case "deactivated":
-      return clubs.filter((club) => club.lifecycleStatus === "deactivated");
     default:
       return clubs;
   }
@@ -193,7 +191,7 @@ export const fetchClubApprovals = async (
             },
           ].filter(Boolean),
         approvalStatus: mapApprovalStatus(club.status),
-        lifecycleStatus: club.lifecycleStatus?.toLowerCase() ?? "active",
+        lifecycleStatus: "active",
       }));
     }
   } catch {
