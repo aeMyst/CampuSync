@@ -1,10 +1,6 @@
 package com.campusync.backend.features.post.application;
 
 import com.campusync.backend.common.exceptions.InsufficientPermissionsException;
-import com.campusync.backend.features.calendar.persistence.Calendar;
-import com.campusync.backend.features.calendar.persistence.CalendarEvent;
-import com.campusync.backend.features.calendar.persistence.CalendarEventRepository;
-import com.campusync.backend.features.calendar.persistence.CalendarRepository;
 import com.campusync.backend.features.club.persistence.ClubMembership;
 import com.campusync.backend.features.club.persistence.ClubMembershipRepository;
 import com.campusync.backend.features.club.persistence.ClubMembershipRole;
@@ -18,8 +14,6 @@ import com.campusync.backend.features.post.persistence.PostRsvp;
 import com.campusync.backend.features.post.persistence.PostRsvpRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
@@ -30,14 +24,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PostRsvpService {
-
-    private static final String RSVP_SOURCE_TYPE = "RSVP";
-
     private final PostRepository postRepository;
     private final PostRsvpRepository postRsvpRepository;
     private final ClubMembershipRepository clubMembershipRepository;
-    private final CalendarRepository calendarRepository;
-    private final CalendarEventRepository calendarEventRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -45,15 +34,11 @@ public class PostRsvpService {
     public PostRsvpService(
             PostRepository postRepository,
             PostRsvpRepository postRsvpRepository,
-            ClubMembershipRepository clubMembershipRepository,
-            CalendarRepository calendarRepository,
-            CalendarEventRepository calendarEventRepository
+            ClubMembershipRepository clubMembershipRepository
     ) {
         this.postRepository = postRepository;
         this.postRsvpRepository = postRsvpRepository;
         this.clubMembershipRepository = clubMembershipRepository;
-        this.calendarRepository = calendarRepository;
-        this.calendarEventRepository = calendarEventRepository;
     }
 
     @Transactional
@@ -77,51 +62,11 @@ public class PostRsvpService {
         }
 
         postRsvpRepository.save(new PostRsvp(UUID.randomUUID(), postId, userId, java.time.LocalDateTime.now()));
-
-        Calendar calendar = calendarRepository.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Calendar not found"));
-
-        if (post.getEventStartAt() == null) {
-            throw new IllegalArgumentException("Post does not have an event start time");
-        }
-
-        OffsetDateTime startAt = post.getEventStartAt().atZone(ZoneId.systemDefault()).toOffsetDateTime();
-        OffsetDateTime endAt = post.getEventEndAt() != null
-                ? post.getEventEndAt().atZone(ZoneId.systemDefault()).toOffsetDateTime()
-                : startAt.plusHours(1);
-
-        CalendarEvent event = new CalendarEvent(
-                UUID.randomUUID(),
-                calendar,
-                post.getTitle(),
-                post.getLocation(),
-                post.getContent(),
-                null,
-                RSVP_SOURCE_TYPE,
-                false,
-                null,
-                null,
-                startAt,
-                endAt
-        );
-        event.setPostId(postId);
-        calendarEventRepository.save(event);
     }
 
     @Transactional
     public void unrsvp(UUID userId, UUID postId) {
         postRsvpRepository.deleteByPostIdAndUserId(postId, userId);
-
-        entityManager.createQuery(
-                        """
-                        DELETE FROM CalendarEvent ce
-                        WHERE ce.postId = :postId
-                          AND ce.calendar.userId = :userId
-                        """
-                )
-                .setParameter("postId", postId)
-                .setParameter("userId", userId)
-                .executeUpdate();
     }
 
     @Transactional(readOnly = true)
