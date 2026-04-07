@@ -37,42 +37,6 @@ const toDisplayString = ({ year, month, day }: DateParts) => {
   return `${monthLabel} ${day}, ${year}`
 }
 
-interface TimeParts {
-  hour: number
-  minute: number
-}
-
-interface ThemedTimePickerProps {
-  value: string
-  onChange: (value: string) => void
-  placeholder?: string
-  className?: string
-}
-
-const toTimeParts = (value: string): TimeParts => {
-  if (!value) {
-    const now = new Date()
-    return { hour: now.getHours(), minute: now.getMinutes() }
-  }
-  const [hourText = "", minuteText = ""] = value.split(":")
-  const hour = Number(hourText)
-  const minute = Number(minuteText)
-  if (Number.isNaN(hour) || Number.isNaN(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-    const now = new Date()
-    return { hour: now.getHours(), minute: now.getMinutes() }
-  }
-  return { hour, minute }
-}
-
-const toTimeString = ({ hour, minute }: TimeParts) =>
-  `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`
-
-const toTimeDisplayString = ({ hour, minute }: TimeParts) => {
-  const period = hour >= 12 ? "PM" : "AM"
-  const hour12 = hour % 12 === 0 ? 12 : hour % 12
-  return `${hour12}:${String(minute).padStart(2, "0")} ${period}`
-}
-
 export function ThemedDatePicker({
   value,
   onChange,
@@ -113,17 +77,19 @@ export function ThemedDatePicker({
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="flex h-8 w-full items-center justify-between rounded-md border border-gray-200 px-2 text-xs text-gray-700 hover:border-university-accent/50"
+        className={`flex h-8 w-full items-center justify-between rounded-md border px-2 text-xs transition-colors hover:border-university-accent/50 ${
+          value ? "border-gray-200 text-foreground" : "border-gray-200 text-muted-foreground"
+        }`}
       >
         <span>{value ? toDisplayString(parts) : placeholder}</span>
-        <CalendarDays className="h-3.5 w-3.5 text-university-accent" />
+        <CalendarDays className="h-3.5 w-3.5 shrink-0 text-university-accent" />
       </button>
 
       {isOpen && (
-        <div className="absolute z-30 mt-1 w-full min-w-[220px] rounded-lg border border-university-accent/30 bg-white p-2 shadow-md">
+        <div className="absolute z-30 mt-1 w-full min-w-[220px] rounded-lg border border-university-accent/30 bg-white p-2 shadow-lg">
           <div className="grid grid-cols-3 gap-1.5">
             <select
-              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-foreground"
               value={parts.month}
               onChange={(event) => updateParts({ month: Number(event.target.value) })}
             >
@@ -132,7 +98,7 @@ export function ThemedDatePicker({
               ))}
             </select>
             <select
-              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-foreground"
               value={parts.day}
               onChange={(event) => updateParts({ day: Number(event.target.value) })}
             >
@@ -141,7 +107,7 @@ export function ThemedDatePicker({
               ))}
             </select>
             <select
-              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-foreground"
               value={parts.year}
               onChange={(event) => updateParts({ year: Number(event.target.value) })}
             >
@@ -156,6 +122,38 @@ export function ThemedDatePicker({
   )
 }
 
+interface ThemedTimePickerProps {
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  className?: string
+}
+
+// 48 half-hour slots across 24 hours (12:00 AM … 11:30 PM)
+const TIME_SLOTS: { value: string; display: string }[] = Array.from({ length: 48 }, (_, i) => {
+  const hour = Math.floor(i / 2)
+  const minute = i % 2 === 0 ? 0 : 30
+  const period = hour >= 12 ? "PM" : "AM"
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12
+  return {
+    value: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+    display: `${hour12}:${String(minute).padStart(2, "0")} ${period}`,
+  }
+})
+
+// Snap an arbitrary HH:MM string to the nearest 30-min boundary
+const snapToHalfHour = (raw: string): string => {
+  if (!raw) return ""
+  const [hourText = "", minuteText = ""] = raw.split(":")
+  const hour = Number(hourText)
+  const minute = Number(minuteText)
+  if (Number.isNaN(hour) || Number.isNaN(minute)) return ""
+  if (minute < 15) return `${String(hour).padStart(2, "0")}:00`
+  if (minute < 45) return `${String(hour).padStart(2, "0")}:30`
+  const nextHour = (hour + 1) % 24
+  return `${String(nextHour).padStart(2, "0")}:00`
+}
+
 export function ThemedTimePicker({
   value,
   onChange,
@@ -163,10 +161,11 @@ export function ThemedTimePicker({
   className = "",
 }: ThemedTimePickerProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [parts, setParts] = useState<TimeParts>(() => toTimeParts(value))
   const rootRef = useRef<HTMLDivElement>(null)
+  const selectedRef = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => setParts(toTimeParts(value)), [value])
+  const snapped = snapToHalfHour(value)
+  const displayValue = TIME_SLOTS.find((s) => s.value === snapped)?.display ?? placeholder
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -176,71 +175,49 @@ export function ThemedTimePicker({
     return () => document.removeEventListener("mousedown", handleOutsideClick)
   }, [])
 
-  const updateParts = (changes: Partial<TimeParts>) => {
-    setParts((previous) => {
-      const next = { ...previous, ...changes }
-      onChange(toTimeString(next))
-      return next
-    })
-  }
-
-  const period = parts.hour >= 12 ? "PM" : "AM"
-  const hour12 = parts.hour % 12 === 0 ? 12 : parts.hour % 12
+  // Scroll selected slot into view when dropdown opens
+  useEffect(() => {
+    if (isOpen && selectedRef.current) {
+      selectedRef.current.scrollIntoView({ block: "nearest" })
+    }
+  }, [isOpen])
 
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="flex h-8 w-full items-center justify-between rounded-md border border-gray-200 px-2 text-xs text-gray-700 hover:border-university-accent/50"
+        className={`flex h-8 w-full items-center justify-between rounded-md border px-2 text-xs transition-colors hover:border-university-accent/50 ${
+          snapped ? "border-gray-200 text-foreground" : "border-gray-200 text-muted-foreground"
+        }`}
       >
-        <span>{value ? toTimeDisplayString(parts) : placeholder}</span>
-        <Clock3 className="h-3.5 w-3.5 text-university-accent" />
+        <span>{displayValue}</span>
+        <Clock3 className="h-3.5 w-3.5 shrink-0 text-university-accent" />
       </button>
 
       {isOpen && (
-        <div className="absolute z-30 mt-1 w-full min-w-[220px] rounded-lg border border-university-accent/30 bg-white p-2 shadow-md">
-          <div className="grid grid-cols-3 gap-1.5">
-            <select
-              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
-              value={hour12}
-              onChange={(event) => {
-                const nextHour12 = Number(event.target.value)
-                const nextHour = period === "PM"
-                  ? (nextHour12 === 12 ? 12 : nextHour12 + 12)
-                  : (nextHour12 === 12 ? 0 : nextHour12)
-                updateParts({ hour: nextHour })
-              }}
-            >
-              {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => (
-                <option key={hour} value={hour}>{hour}</option>
-              ))}
-            </select>
-            <select
-              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
-              value={parts.minute}
-              onChange={(event) => updateParts({ minute: Number(event.target.value) })}
-            >
-              {Array.from({ length: 60 }, (_, i) => i).map((minute) => (
-                <option key={minute} value={minute}>{String(minute).padStart(2, "0")}</option>
-              ))}
-            </select>
-            <select
-              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-university-accent"
-              value={period}
-              onChange={(event) => {
-                const nextPeriod = event.target.value as "AM" | "PM"
-                const baseHour12 = parts.hour % 12 === 0 ? 12 : parts.hour % 12
-                const nextHour = nextPeriod === "PM"
-                  ? (baseHour12 === 12 ? 12 : baseHour12 + 12)
-                  : (baseHour12 === 12 ? 0 : baseHour12)
-                updateParts({ hour: nextHour })
-              }}
-            >
-              <option value="AM">AM</option>
-              <option value="PM">PM</option>
-            </select>
-          </div>
+        <div className="absolute z-30 mt-1 max-h-52 w-full min-w-[110px] overflow-y-auto rounded-lg border border-university-accent/30 bg-white py-1 shadow-lg">
+          {TIME_SLOTS.map((slot) => {
+            const isSelected = slot.value === snapped
+            return (
+              <button
+                key={slot.value}
+                ref={isSelected ? selectedRef : undefined}
+                type="button"
+                onClick={() => {
+                  onChange(slot.value)
+                  setIsOpen(false)
+                }}
+                className={`w-full px-3 py-1.5 text-left text-xs transition-colors ${
+                  isSelected
+                    ? "bg-university-accent font-medium text-white"
+                    : "text-foreground hover:bg-university-accent/10"
+                }`}
+              >
+                {slot.display}
+              </button>
+            )
+          })}
         </div>
       )}
     </div>
