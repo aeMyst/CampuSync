@@ -16,8 +16,8 @@ export default function NewMembersStatCard({
   onPeriodChange,
 }: NewMembersStatCardProps) {
   return (
-    <div className="overflow-hidden rounded-xl border-2 border-university-accent bg-transparent shadow-sm">
-      <div className="[&>div[data-slot=card]]:rounded-none [&>div[data-slot=card]]:border-0 [&>div[data-slot=card]]:shadow-none">
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-xl border-2 border-university-accent bg-transparent shadow-sm">
+      <div className="flex-1 [&>div[data-slot=card]]:h-full [&>div[data-slot=card]]:rounded-none [&>div[data-slot=card]]:border-0 [&>div[data-slot=card]]:shadow-none">
         <ExecStatCard
           icon={TrendingUp}
           label="New Members"

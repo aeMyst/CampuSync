@@ -51,26 +51,26 @@ export default function UpcomingEventsScroll({
   const isEmpty = events.length === 0
 
   return (
-    <Card className="rounded-xl border-2 border-university-accent/30 bg-white shadow-sm">
-      <CardHeader className="flex flex-row items-center gap-2 space-y-0 pb-2 pt-5">
+    <Card className="h-full w-full gap-0 overflow-hidden rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm">
+      <CardHeader className="flex flex-row items-center gap-2 space-y-0 px-4 pb-1 pt-3">
         <CalendarDays className="h-5 w-5 shrink-0 text-university-accent" aria-hidden />
         <CardTitle className="text-base font-semibold text-gray-900">Upcoming Events</CardTitle>
       </CardHeader>
-      <CardContent className="pb-4 pt-0">
+      <CardContent className="px-4 pb-3 pt-0">
         {isEmpty ? (
-          <p className="py-8 text-center text-sm text-gray-500">No upcoming events</p>
+          <p className="py-4 text-center text-sm text-gray-400">No upcoming events</p>
         ) : (
-          <div className="flex flex-nowrap gap-3 overflow-x-auto pb-2">
+          <div className="flex flex-nowrap gap-3 overflow-x-auto pb-1">
             {events.map((event) => (
               <div
                 key={event.id}
-                className="min-w-[140px] shrink-0 rounded-lg bg-university-accent/10 px-3 py-2.5"
+                className="min-w-[190px] shrink-0 rounded-xl border border-university-accent/20 bg-university-accent/10 p-4"
               >
-                <p className="truncate text-sm font-medium text-gray-900">{event.title}</p>
-                <p className="mt-1 text-xs text-gray-600">{event.date}</p>
+                <p className="truncate text-sm font-semibold text-gray-900">{event.title}</p>
+                <p className="mt-1.5 text-xs font-medium text-university-accent">{event.date}</p>
                 {event.location ? (
-                  <p className="mt-1 flex min-w-0 items-start gap-1 text-xs text-gray-600">
-                    <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-university-accent/80" aria-hidden />
+                  <p className="mt-1 flex min-w-0 items-center gap-1 text-xs text-gray-500">
+                    <MapPin className="h-3 w-3 shrink-0 text-university-accent/70" aria-hidden />
                     <span className="min-w-0 truncate">{event.location}</span>
                   </p>
                 ) : null}

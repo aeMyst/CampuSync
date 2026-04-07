@@ -41,23 +41,25 @@ const MOCK_TOP_POSTS = [
 
 export default function TopPostsCard({ onPostClick }: TopPostsCardProps) {
   return (
-    <Card className="flex h-full min-h-0 flex-col gap-0 rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm">
-      <CardHeader className="flex flex-row items-center gap-2 space-y-0 px-3 pb-2 pt-5">
+    <Card className="flex h-full min-h-0 w-full flex-col gap-0 rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm">
+      <CardHeader className="flex shrink-0 flex-row items-center gap-2 space-y-0 px-4 pb-2 pt-5">
         <BarChart2 className="h-5 w-5 shrink-0 text-university-accent" aria-hidden />
         <CardTitle className="text-base font-semibold text-gray-900">Top Posts</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col px-0 pb-4 pt-0">
-        {MOCK_TOP_POSTS.map((post, index) => (
-          <TopPostRow
-            key={post.id}
-            rank={index + 1}
-            title={post.title}
-            reactions={post.reactions}
-            comments={post.comments}
-            onClick={() => onPostClick(post.id)}
-            isLast={index === 4}
-          />
-        ))}
+      <CardContent className="flex min-h-0 flex-1 flex-col px-0 pb-0 pt-0">
+        <div className="flex min-h-0 flex-1 flex-col">
+          {MOCK_TOP_POSTS.map((post, index) => (
+            <TopPostRow
+              key={post.id}
+              rank={index + 1}
+              title={post.title}
+              reactions={post.reactions}
+              comments={post.comments}
+              onClick={() => onPostClick(post.id)}
+              isLast={index === 4}
+            />
+          ))}
+        </div>
       </CardContent>
     </Card>
   )

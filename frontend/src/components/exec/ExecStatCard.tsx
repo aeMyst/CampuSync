@@ -13,12 +13,12 @@ export default function ExecStatCard({ icon: Icon, label, value, variant }: Exec
   return (
     <Card
       className={cn(
-        "rounded-xl border-2 transition-all duration-200",
+        "h-full w-full rounded-xl border-2 transition-all duration-200",
         variant === "filled" && "border-university-accent bg-university-accent shadow-md",
         variant === "outlined" && "border-university-accent bg-transparent shadow-sm",
       )}
     >
-      <CardContent className="flex items-center gap-4 px-4 py-3">
+      <CardContent className="flex h-full items-center gap-4 px-4 py-3">
         <div
           className={cn(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-full [&>svg]:h-5 [&>svg]:w-5",

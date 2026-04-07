@@ -17,33 +17,50 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
   const [newMembersPeriod, setNewMembersPeriod] = useState<"7d" | "30d" | "90d">("30d")
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
-      <div className="lg:col-start-1 lg:row-start-1">
-        <MembersStatCard value={24} />
-      </div>
-      <div className="lg:col-start-2 lg:row-start-1">
-        <NewMembersStatCard
-          value={5}
-          period={newMembersPeriod}
-          onPeriodChange={setNewMembersPeriod}
-        />
-      </div>
-      <div className="flex h-full min-h-0 flex-col lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
-        <TopPostsCard onPostClick={() => {}} />
-      </div>
-      <div className="lg:col-start-1 lg:row-start-2">
-        <TotalPostsStatCard value={12} />
-      </div>
-      <div className="lg:col-start-2 lg:row-start-2">
-        <UpcomingEventsStatCard value={3} />
-      </div>
-      <div className="lg:col-span-2 lg:col-start-1 lg:row-start-3">
-        <UpcomingEventsScroll />
-      </div>
-      <div className="lg:col-start-3 lg:row-start-3">
-        <Card className="flex h-full min-h-[120px] items-center justify-center rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm">
-          <p className="px-4 py-8 text-center text-sm text-gray-500">Top 5 RSVP — coming soon</p>
-        </Card>
+    <div className="w-full min-w-0 pb-8">
+      <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:gap-4">
+        {/* Left half: stat rows + upcoming events scroll */}
+        <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
+          {/* Row 1: Members 35% | New Members 65% */}
+          <div className="grid w-full min-w-0 grid-cols-[35fr_65fr] items-stretch gap-2">
+            <div className="flex min-w-0 w-full">
+              <MembersStatCard value={24} />
+            </div>
+            <div className="flex min-w-0 w-full">
+              <NewMembersStatCard
+                value={5}
+                period={newMembersPeriod}
+                onPeriodChange={setNewMembersPeriod}
+              />
+            </div>
+          </div>
+          {/* Row 2: Total Posts 65% | Upcoming Events 35% */}
+          <div className="grid w-full min-w-0 grid-cols-[65fr_35fr] items-stretch gap-2">
+            <div className="flex min-w-0 w-full">
+              <TotalPostsStatCard value={12} />
+            </div>
+            <div className="flex min-w-0 w-full">
+              <UpcomingEventsStatCard value={3} />
+            </div>
+          </div>
+          <div className="flex min-h-0 w-full min-w-0 flex-1">
+            <UpcomingEventsScroll />
+          </div>
+        </div>
+
+        {/* Right half: Top Posts + RSVP */}
+        <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
+          <div className="flex min-h-0 w-full min-w-0 flex-1">
+            <TopPostsCard onPostClick={() => {}} />
+          </div>
+          <div className="flex min-h-0 w-full min-w-0 flex-1">
+            <Card className="flex h-full w-full items-center justify-center rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm">
+              <p className="px-4 py-8 text-center text-sm text-gray-500">
+                Top 5 RSVP — coming soon
+              </p>
+            </Card>
+          </div>
+        </div>
       </div>
     </div>
   )
