@@ -8,11 +8,7 @@ import EventCard from "@/components/common/calendar/EventCard";
 import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvents";
 import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
 import { useGlobalHolidays } from "@/hooks/calendar/useGlobalHolidays";
-import { useCalendarEvents } from "@/hooks/calendar/useCalendarEvents";
-import { useCreateEvent } from "@/hooks/calendar/useCalendarMutations";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
-import { findOverlappingEvents } from "@/utils/calendarUtils";
-import type { CreateEventRequest } from "@/types/calendar";
 import PostModal from "@/components/common/post/PostModal";
 import "@/components/common/calendar/fade.css";
 
@@ -28,33 +24,17 @@ const COLOR_MEMBER     = "#7fb685"; // --color-mint
 const COLOR_NON_MEMBER = "#f2c57c"; // --color-sand
 const COLOR_HOLIDAY    = "#ef4444"; // red-500 (matches event preset palette)
 
-function isAlreadyInPersonal(
-  event: GlobalEvent,
-  personalEvents: CalendarEvent[],
-  myClubIds: Set<string>,
-): boolean {
-  if (myClubIds.has(event.ownerId)) return true;
-  return personalEvents.some(
-    (p) =>
-      p.title === event.title &&
-      Math.abs(p.start.getTime() - event.start.getTime()) < 60_000,
-  );
-}
-
 function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [view, setView] = useState<View>("month");
   const [selectedEvent, setSelectedEvent] = useState<GlobalEvent | null>(null);
-  const [conflictEvent, setConflictEvent] = useState<GlobalEvent | null>(null);
-  const [confirmEvent, setConfirmEvent] = useState<GlobalEvent | null>(null);
+  const [mockIsRsvped, setMockIsRsvped] = useState(false);
   const [postModalId, setPostModalId] = useState<string | null>(null);
   const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
 
   const { data: globalEvents = [], isLoading, isError } = useGlobalCalendarEvents();
   const { data: holidayEvents = [] } = useGlobalHolidays();
-  const { data: personalEvents = [] } = useCalendarEvents();
   const { data: memberships } = useUserMemberships();
-  const createEvent = useCreateEvent();
 
   const myClubIds = useMemo(
     () => new Set((memberships?.clubMemberships ?? []).map((c) => c.clubId)),
@@ -88,31 +68,6 @@ function GlobalCalendar() {
   const handleSelectEvent = (event: CalendarEvent) => {
     const full = coloredEvents.find((e) => e.id === event.id);
     setSelectedEvent((full ?? event) as GlobalEvent);
-  };
-
-  const handleAddToCalendar = (event: GlobalEvent) => {
-    const overlaps = findOverlappingEvents(event, personalEvents);
-    if (overlaps.length > 0) {
-      setSelectedEvent(null);
-      setConflictEvent(event);
-    } else {
-      setSelectedEvent(null);
-      setConfirmEvent(event);
-    }
-  };
-
-  const commitAddToCalendar = (event: GlobalEvent) => {
-    const request: CreateEventRequest = {
-      title: event.title,
-      description: event.content,
-      location: event.rawLocation ?? undefined,
-      startAt: event.start.toISOString(),
-      endAt: event.end.toISOString(),
-      isRecurring: false,
-    };
-    createEvent.mutate(request);
-    setConflictEvent(null);
-    setConfirmEvent(null);
   };
 
   const handleSeePost = (event: GlobalEvent) => {
@@ -202,107 +157,19 @@ function GlobalCalendar() {
                   See Post
                 </button>
                 <div className="flex gap-2">
-                  {isAlreadyInPersonal(selectedEvent, personalEvents, myClubIds) ? (
-                    <div className="flex-1 py-2 bg-gray-100 text-gray-400 text-sm rounded-lg text-center">
-                      ✓ Already in calendar
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => handleAddToCalendar(selectedEvent)}
-                      disabled={createEvent.isPending}
-                      className="flex-1 py-2 bg-gray-800 text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
-                    >
-                      Add to Calendar
-                    </button>
-                  )}
+                  <button
+                    onClick={() => setMockIsRsvped((prev) => !prev)}
+                    className={`flex-1 py-2 text-sm rounded-lg cursor-pointer transition-colors ${
+                      mockIsRsvped
+                        ? "bg-gray-100 text-gray-400"
+                        : "bg-gray-800 text-white"
+                    }`}
+                  >
+                    {mockIsRsvped ? "RSVPed ✓" : "RSVP"}
+                  </button>
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Scheduling conflict popup */}
-      {conflictEvent && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="text-lg font-bold text-red-500">⚠ Scheduling Conflict</h2>
-              <button
-                onClick={() => setConflictEvent(null)}
-                className="p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
-              >
-                <X size={16} className="text-gray-500" />
-              </button>
-            </div>
-            <p className="text-sm text-gray-600">
-              <span className="font-medium">{conflictEvent.title}</span> overlaps
-              with an existing event on your calendar.
-            </p>
-            <div className="flex gap-2">
-              <button
-                onClick={() => commitAddToCalendar(conflictEvent)}
-                disabled={createEvent.isPending}
-                className="flex-1 py-2 bg-red-400 text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
-              >
-                Add Anyway
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Confirmation popup */}
-      {confirmEvent && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4 shadow-lg space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="text-lg font-bold">Add to My Calendar?</h2>
-              <button
-                onClick={() => setConfirmEvent(null)}
-                className="p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
-              >
-                <X size={16} className="text-gray-500" />
-              </button>
-            </div>
-            <p className="text-sm text-gray-600">
-              Add <span className="font-medium">{confirmEvent.title}</span> to
-              your personal calendar?
-            </p>
-            <p className="text-xs text-gray-400 flex items-center gap-1">
-              <span>🏛</span>
-              <span>{confirmEvent.ownerName}</span>
-            </p>
-            <p className="text-xs text-gray-400">
-              {confirmEvent.start.toLocaleDateString(undefined, {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
-              {" · "}
-              {confirmEvent.start.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-              {" – "}
-              {confirmEvent.end.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </p>
-            <p className="text-xs text-gray-500 flex items-center gap-1">
-              <span>📍</span>
-              <span>{confirmEvent.rawLocation ?? "Unknown"}</span>
-            </p>
-            <div className="flex gap-2">
-              <button
-                onClick={() => commitAddToCalendar(confirmEvent)}
-                disabled={createEvent.isPending}
-                className="flex-1 py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer disabled:opacity-60"
-              >
-                Add
-              </button>
-            </div>
           </div>
         </div>
       )}
@@ -341,6 +208,8 @@ function GlobalCalendar() {
                   .sort((a, b) => a.start.getTime() - b.start.getTime())
                   .map((e) => {
                     const ge = e as GlobalCalendarEventExtended;
+                    const eventWithHoliday = e as CalendarEvent & { isHoliday?: boolean };
+                    const isHoliday = Boolean(eventWithHoliday.isHoliday);
                     return (
                       <li
                         key={e.id}
@@ -351,7 +220,7 @@ function GlobalCalendar() {
                           className="flex-shrink-0 w-12 h-7 rounded-md flex items-center justify-center text-white text-xs font-bold"
                           style={{ backgroundColor: e.color ?? "#EF6F6C" }}
                         >
-                          {(e as any).isHoliday
+                          {isHoliday
                             ? "🍁"
                             : ge.ownerName
                               ? ge.ownerName.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 4)
@@ -359,11 +228,11 @@ function GlobalCalendar() {
                         </div>
                         <span className="flex-1 text-sm font-semibold text-gray-800 truncate">{e.title}</span>
                         <span className="text-sm text-gray-500 flex-shrink-0">
-                          {(e as any).isHoliday
+                          {isHoliday
                             ? "All day"
                             : `${e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} - ${e.end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
                         </span>
-                        {!(e as any).isHoliday && (e as GlobalEvent).rawLocation && (
+                        {!isHoliday && (e as GlobalEvent).rawLocation && (
                           <span className="text-xs text-gray-400 flex-shrink-0 hidden sm:block">
                             {(e as GlobalEvent).rawLocation}
                           </span>

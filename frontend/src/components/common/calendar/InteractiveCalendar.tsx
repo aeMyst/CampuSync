@@ -45,7 +45,7 @@ interface InteractiveCalendarProps {
   markedDates?: Date[];
   view: View;
   onViewChange: (View: View) => void;
-  eventPropGetter?: EventPropGetter<CalendarEvent>; //Overrides default event pill styles (e.g. RSVP striping on the personal calendar)
+  eventPropGetter?: EventPropGetter<CalendarEvent>;
 }
 
 const locales = { "en-US": enUS };
