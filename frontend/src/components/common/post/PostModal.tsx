@@ -1,18 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  X,
-  MapPin,
-  Calendar,
-  ExternalLink,
-  Send,
-  ChevronLeft,
-  ChevronRight,
-  CalendarPlus,
-  CalendarDays,
-  Plus,
-  MessageSquare,
-  CornerDownRight,
-} from "lucide-react";
+import { X, MapPin, Calendar, ExternalLink, Send, ChevronLeft, ChevronRight, CalendarPlus, CalendarDays, Plus, MessageSquare, CornerDownRight } from "lucide-react";
 import EmojiPicker, { type EmojiClickData, Theme } from "emoji-picker-react";
 import { usePost } from "@/hooks/post/usePosts";
 import { useComments, useCreateComment, useDeleteComment } from "@/hooks/post/useComments";
@@ -57,13 +44,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
   const removeReaction = useRemoveReaction();
   const createEvent = useCreateEvent();
 
-  const isAlreadyInCalendar =
-    !!post?.eventStartAt &&
-    personalEvents.some(
-      (e) =>
-        e.title === post.title &&
-        Math.abs(e.start.getTime() - new Date(post.eventStartAt!).getTime()) < 60_000,
-    );
+  const isAlreadyInCalendar = !!post?.eventStartAt && personalEvents.some((e) => e.title === post.title && Math.abs(e.start.getTime() - new Date(post.eventStartAt!).getTime()) < 60_000);
 
   // Close emoji picker on outside click
   useEffect(() => {
@@ -88,10 +69,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
 
   const handleSubmitComment = () => {
     if (!commentText.trim() || !postId) return;
-    createComment.mutate(
-      { postId, body: { content: commentText.trim() } },
-      { onSuccess: () => setCommentText("") },
-    );
+    createComment.mutate({ postId, body: { content: commentText.trim() } }, { onSuccess: () => setCommentText("") });
   };
 
   const handleSubmitReply = () => {
@@ -140,9 +118,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
       description: post.content,
       location: post.location ?? undefined,
       startAt: new Date(post.eventStartAt).toISOString(),
-      endAt: post.eventEndAt
-        ? new Date(post.eventEndAt).toISOString()
-        : new Date(new Date(post.eventStartAt).getTime() + 3600_000).toISOString(),
+      endAt: post.eventEndAt ? new Date(post.eventEndAt).toISOString() : new Date(new Date(post.eventStartAt).getTime() + 3600_000).toISOString(),
       isRecurring: false,
     };
     createEvent.mutate(request);
@@ -158,11 +134,13 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
     return (
       <div className={`${sizeClass} rounded-full bg-university-accent/20 flex items-center justify-center flex-shrink-0 overflow-hidden`}>
         {avatarUrl ? (
-          <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
+          <img
+            src={avatarUrl}
+            alt={name}
+            className="w-full h-full object-cover"
+          />
         ) : (
-          <span className="text-xs font-bold text-university-accent">
-            {name?.charAt(0).toUpperCase()}
-          </span>
+          <span className="text-xs font-bold text-university-accent">{name?.charAt(0).toUpperCase()}</span>
         )}
       </div>
     );
@@ -189,7 +167,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
               <img
                 src={photos[photoIndex]?.url}
                 alt={`Photo ${photoIndex + 1}`}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
               {photos.length > 1 && (
                 <>
@@ -228,24 +206,17 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
           <div className="px-5 py-4 border-b border-gray-100 flex-shrink-0">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                {ownerName && (
-                  <p className="text-xs font-semibold text-university-accent uppercase tracking-wide mb-0.5">
-                    {ownerName}
-                  </p>
-                )}
-                {postLoading ? (
-                  <div className="h-5 w-40 bg-gray-200 rounded animate-pulse" />
-                ) : (
-                  <h2 className="text-base font-bold text-gray-900 leading-tight">
-                    {post?.title ?? "Post"}
-                  </h2>
-                )}
+                {ownerName && <p className="text-xs font-semibold text-university-accent uppercase tracking-wide mb-0.5">{ownerName}</p>}
+                {postLoading ? <div className="h-5 w-40 bg-gray-200 rounded animate-pulse" /> : <h2 className="text-base font-bold text-gray-900 leading-tight">{post?.title ?? "Post"}</h2>}
               </div>
               <button
                 onClick={onClose}
                 className="p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
               >
-                <X size={18} className="text-gray-500" />
+                <X
+                  size={18}
+                  className="text-gray-500"
+                />
               </button>
             </div>
           </div>
@@ -260,16 +231,17 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
               </div>
             )}
 
-            {postError && (
-              <p className="text-sm text-red-400">Failed to load post. Please try again.</p>
-            )}
+            {postError && <p className="text-sm text-red-400">Failed to load post. Please try again.</p>}
 
             {post && (
               <>
                 {/* Event date/time */}
                 {post.eventStartAt && (
                   <div className="flex items-center gap-2 text-xs text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
-                    <Calendar size={13} className="text-university-accent flex-shrink-0" />
+                    <Calendar
+                      size={13}
+                      className="text-university-accent flex-shrink-0"
+                    />
                     <span>
                       {new Date(post.eventStartAt).toLocaleDateString(undefined, {
                         weekday: "short",
@@ -298,23 +270,33 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                 {/* Location */}
                 {post.location && (
                   <div className="flex items-center gap-2 text-xs text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
-                    <MapPin size={13} className="text-university-accent flex-shrink-0" />
+                    <MapPin
+                      size={13}
+                      className="text-university-accent flex-shrink-0"
+                    />
                     <span>{post.location}</span>
                   </div>
                 )}
 
                 {/* Content */}
-                <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
-                  {post.content}
-                </p>
+                <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{post.content}</p>
 
                 {/* Links */}
                 {post.links && post.links.length > 0 && (
                   <div className="space-y-1">
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Links</p>
                     {post.links.map((link, i) => (
-                      <a key={i} href={link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs text-university-accent hover:underline truncate">
-                        <ExternalLink size={11} className="flex-shrink-0" />
+                      <a
+                        key={i}
+                        href={link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 text-xs text-university-accent hover:underline truncate"
+                      >
+                        <ExternalLink
+                          size={11}
+                          className="flex-shrink-0"
+                        />
                         {link}
                       </a>
                     ))}
@@ -323,27 +305,28 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
 
                 {/* Reactions row  */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {reactions.filter((r) => r.count > 0).map((r) => (
-                    <button
-                      key={r.emoji}
-                      onClick={() => handleReaction(r.emoji)}
-                      className={`flex items-center gap-2 px-3 py-1 rounded-full border-2 transition-all cursor-pointer ${
-                        r.didReact
-                          ? "bg-university-accent/10 border-university-accent font-semibold scale-105"
-                          : "bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300"
-                      }`}
-                    >
-                      <span
-                        className="flex items-center justify-center"
-                        style={{ fontSize: "15px", width: "10px", height: "10px", lineHeight: 1 }}
+                  {reactions
+                    .filter((r) => r.count > 0)
+                    .map((r) => (
+                      <button
+                        key={r.emoji}
+                        onClick={() => handleReaction(r.emoji)}
+                        className={`flex items-center gap-2 px-3 py-1 rounded-full border-2 transition-all cursor-pointer ${r.didReact ? "bg-university-accent/10 border-university-accent font-semibold scale-105" : "bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300"}`}
                       >
-                        {r.emoji}
-                      </span>
-                      <span className="text-sm font-semibold text-gray-700">{r.count}</span>
-                    </button>
-                  ))}
+                        <span
+                          className="flex items-center justify-center"
+                          style={{ fontSize: "15px", width: "10px", height: "10px", lineHeight: 1 }}
+                        >
+                          {r.emoji}
+                        </span>
+                        <span className="text-sm font-semibold text-gray-700">{r.count}</span>
+                      </button>
+                    ))}
 
-                  <div ref={pickerRef} className="relative">
+                  <div
+                    ref={pickerRef}
+                    className="relative"
+                  >
                     <button
                       onClick={() => setIsPickerOpen((v) => !v)}
                       className="flex items-center justify-center w-7 h-7 rounded-full border-2 border-dashed border-gray-300 text-gray-400 hover:border-university-accent hover:text-university-accent transition-all cursor-pointer"
@@ -352,7 +335,10 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                       <Plus size={16} />
                     </button>
                     {isPickerOpen && (
-                      <div className="fixed z-[100]" style={{ bottom: "120px", left: "50%" }}>
+                      <div
+                        className="fixed z-[100]"
+                        style={{ bottom: "120px", left: "50%" }}
+                      >
                         <EmojiPicker
                           reactionsDefaultOpen
                           allowExpandReactions
@@ -402,16 +388,17 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                         const isReplying = replyingTo?.id === comment.id;
 
                         return (
-                          <div key={comment.id} className="space-y-2">
+                          <div
+                            key={comment.id}
+                            className="space-y-2"
+                          >
                             {/* Top-level comment */}
                             <div className="flex gap-2 group">
                               {renderAvatar(comment.authorAvatarUrl, comment.authorName, "sm")}
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-baseline gap-2">
                                   <span className="text-xs font-semibold text-gray-800">{comment.authorName}</span>
-                                  <span className="text-xs text-gray-400">
-                                    {new Date(comment.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-                                  </span>
+                                  <span className="text-xs text-gray-400">{new Date(comment.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
                                 </div>
                                 <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">{comment.content}</p>
                                 <button
@@ -473,14 +460,15 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                             {replies.length > 0 && (
                               <div className="pl-9 space-y-2">
                                 {replies.map((reply) => (
-                                  <div key={reply.id} className="flex gap-2 group">
+                                  <div
+                                    key={reply.id}
+                                    className="flex gap-2 group"
+                                  >
                                     {renderAvatar(reply.authorAvatarUrl, reply.authorName, "xs")}
                                     <div className="flex-1 min-w-0">
                                       <div className="flex items-baseline gap-2">
                                         <span className="text-xs font-semibold text-gray-800">{reply.authorName}</span>
-                                        <span className="text-xs text-gray-400">
-                                          {new Date(reply.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-                                        </span>
+                                        <span className="text-xs text-gray-400">{new Date(reply.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
                                       </div>
                                       <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">{reply.content}</p>
                                     </div>
