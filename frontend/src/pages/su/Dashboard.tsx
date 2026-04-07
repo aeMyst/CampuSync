@@ -6,8 +6,9 @@ import ClubApprovalForm, {
 } from "@/components/su/ClubApprovalForm";
 import ClubApprovalCards from "@/components/su/ClubApprovalCards";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
+  deleteAnnouncementAsync,
   fetchAnnouncementBuckets,
   fetchClubApprovals,
   filterClubApprovals,
@@ -138,9 +139,6 @@ export default function Dashboard() {
 
       <Card className="border-university-accent/15">
         <CardHeader className="space-y-4">
-          <CardTitle className="text-xl text-university-accent">
-            Management
-          </CardTitle>
           <div className="flex gap-2">
             <Button
               type="button"
@@ -190,6 +188,13 @@ export default function Dashboard() {
               onEditAnnouncement={(announcement) => {
                 setSelectedAnnouncement(announcement);
                 setIsAnnouncementFormOpen(true);
+              }}
+              onDeleteAnnouncement={(announcement) => {
+                void (async () => {
+                  if (!suId) return;
+                  await deleteAnnouncementAsync(suId, announcement.id);
+                  await refreshAnnouncementData();
+                })();
               }}
             />
           )}

@@ -259,7 +259,7 @@ export const fetchAnnouncementBuckets = async (
         id: post.id,
         title: post.title,
         description: post.content ?? "",
-        announceAt: post.publishedAt ?? post.createdAt,
+        announceAt: post.announceAt ?? post.publishedAt ?? post.createdAt,
         links: post.links ?? [],
         status: post.status?.toLowerCase() ?? "draft",
       }));
@@ -319,6 +319,19 @@ export const postAnnouncementAsync = async (
   }
 
   postAnnouncement(input);
+};
+
+export const deleteAnnouncementAsync = async (
+  suId: string,
+  announcementId: string,
+) => {
+  try {
+    await api.delete(SU_ENDPOINTS.suPost(suId, announcementId));
+  } catch {
+    // backend not ready yet, continue with local mock update
+  }
+
+  announcementsStore = announcementsStore.filter((a) => a.id !== announcementId);
 };
 
 export const getSu = async (suId: string) => {

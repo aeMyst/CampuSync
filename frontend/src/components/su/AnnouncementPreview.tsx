@@ -1,11 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { type AnnouncementBuckets, type AnnouncementItem } from "@/types/su";
-import { Megaphone, Pencil } from "lucide-react";
+import { Megaphone, Pencil, Trash2 } from "lucide-react";
 
 interface AnnouncementPreviewProps {
 	announcements: AnnouncementBuckets;
 	onCreateAnnouncement: () => void;
 	onEditAnnouncement: (announcement: AnnouncementItem) => void;
+	onDeleteAnnouncement: (announcement: AnnouncementItem) => void;
 }
 
 const formatAnnouncementDate = (dateTime: string) =>
@@ -19,11 +20,13 @@ const AnnouncementList = ({
 	title,
 	items,
 	onEdit,
+	onDelete,
 	headerAction,
 }: {
 	title: string;
 	items: AnnouncementItem[];
 	onEdit: (announcement: AnnouncementItem) => void;
+	onDelete?: (announcement: AnnouncementItem) => void;
 	headerAction?: React.ReactNode;
 }) => (
 	<div className="space-y-3">
@@ -67,18 +70,34 @@ const AnnouncementList = ({
 							</p>
 						</div>
 						{!isPublished && (
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-								onClick={(event) => {
-									event.stopPropagation();
-									onEdit(announcement);
-								}}
-							>
-								<Pencil className="h-4 w-4" />
-							</Button>
+							<div className="flex shrink-0 gap-2">
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+									onClick={(event) => {
+										event.stopPropagation();
+										onEdit(announcement);
+									}}
+								>
+									<Pencil className="h-4 w-4" />
+								</Button>
+								{onDelete && (
+									<Button
+										type="button"
+										variant="outline"
+										size="sm"
+										className="border-red-400 text-red-500 hover:bg-red-50 hover:text-red-600"
+										onClick={(event) => {
+											event.stopPropagation();
+											onDelete(announcement);
+										}}
+									>
+										<Trash2 className="h-4 w-4" />
+									</Button>
+								)}
+							</div>
 						)}
 					</div>
 				);
@@ -91,6 +110,7 @@ export default function AnnouncementPreview({
 	announcements,
 	onCreateAnnouncement,
 	onEditAnnouncement,
+	onDeleteAnnouncement,
 }: AnnouncementPreviewProps) {
 	return (
 		<div className="space-y-8">
@@ -98,6 +118,7 @@ export default function AnnouncementPreview({
 				title="Drafts"
 				items={announcements.drafts}
 				onEdit={onEditAnnouncement}
+				onDelete={onDeleteAnnouncement}
 				headerAction={
 					<Button
 						type="button"
@@ -115,6 +136,7 @@ export default function AnnouncementPreview({
 				title="Upcoming Announcements"
 				items={announcements.upcoming}
 				onEdit={onEditAnnouncement}
+				onDelete={onDeleteAnnouncement}
 			/>
 			<AnnouncementList
 				title="Published Announcements"
