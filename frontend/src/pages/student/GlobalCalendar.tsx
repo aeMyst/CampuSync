@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import type { View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
@@ -9,7 +9,18 @@ import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvent
 import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
 import { useGlobalHolidays } from "@/hooks/calendar/useGlobalHolidays";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
+import { useToggleRsvp, useUserRsvps } from "@/hooks/post/useRsvp";
 import PostModal from "@/components/common/post/PostModal";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import "@/components/common/calendar/fade.css";
 
 type GlobalEvent = GlobalCalendarEventExtended & {
@@ -28,7 +39,8 @@ function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [view, setView] = useState<View>("month");
   const [selectedEvent, setSelectedEvent] = useState<GlobalEvent | null>(null);
-  const [mockIsRsvped, setMockIsRsvped] = useState(false);
+  const [rsvpDialogOpen, setRsvpDialogOpen] = useState(false);
+  const [unrsvpDialogOpen, setUnrsvpDialogOpen] = useState(false);
   const [postModalId, setPostModalId] = useState<string | null>(null);
   const [postModalOwnerName, setPostModalOwnerName] = useState<
     string | undefined
@@ -41,6 +53,8 @@ function GlobalCalendar() {
   } = useGlobalCalendarEvents();
   const { data: holidayEvents = [] } = useGlobalHolidays();
   const { data: memberships } = useUserMemberships();
+  const { data: rsvpedPostIds } = useUserRsvps();
+  const toggleRsvp = useToggleRsvp();
 
   const myClubIds = useMemo(
     () => new Set((memberships?.clubMemberships ?? []).map((c) => c.clubId)),
@@ -84,6 +98,8 @@ function GlobalCalendar() {
 
   // Derived outside the JSX so the holiday-specific popup branches read clearly.
   const selectedIsHoliday = !!(selectedEvent as { isHoliday?: boolean } | null)?.isHoliday;
+  const selectedPostId = selectedEvent?.postId ? String(selectedEvent.postId) : null;
+  const isRsvped = selectedPostId != null && (rsvpedPostIds ?? new Set<string>()).has(selectedPostId);
 
   return (
     <div className="p-4 space-y-4">
@@ -179,14 +195,23 @@ function GlobalCalendar() {
                 </button>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => setMockIsRsvped((prev) => !prev)}
+                    onClick={() =>
+                      isRsvped ? setUnrsvpDialogOpen(true) : setRsvpDialogOpen(true)
+                    }
+                    disabled={toggleRsvp.isPending}
                     className={`flex-1 py-2 text-sm rounded-lg cursor-pointer transition-colors ${
-                      mockIsRsvped
+                      isRsvped
                         ? "bg-gray-100 text-gray-400"
                         : "bg-gray-800 text-white"
                     }`}
                   >
-                    {mockIsRsvped ? "RSVPed ✓" : "RSVP"}
+                    {toggleRsvp.isPending ? (
+                      <Loader2 className="mx-auto h-4 w-4 animate-spin" />
+                    ) : isRsvped ? (
+                      "RSVPed ✓"
+                    ) : (
+                      "RSVP"
+                    )}
                   </button>
                 </div>
               </div>
@@ -194,6 +219,54 @@ function GlobalCalendar() {
           </div>
         </div>
       )}
+      <AlertDialog open={rsvpDialogOpen} onOpenChange={setRsvpDialogOpen}>
+        <AlertDialogContent className="z-[80] border-university-accent/25 sm:rounded-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm RSVP</AlertDialogTitle>
+            <AlertDialogDescription>
+              You&apos;ll be added to the attendee list for this event.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-border hover:bg-muted/80">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-university-accent text-primary-foreground hover:bg-university-accent/90"
+              onClick={() => {
+                if (!selectedPostId) return;
+                toggleRsvp.mutate({ postId: selectedPostId, isCurrentlyRsvped: false });
+              }}
+            >
+              Confirm
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={unrsvpDialogOpen} onOpenChange={setUnrsvpDialogOpen}>
+        <AlertDialogContent className="z-[80] border-university-accent/25 sm:rounded-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel RSVP</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to remove your RSVP?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-border hover:bg-muted/80">
+              Keep RSVP
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="border-university-accent text-university-accent hover:bg-university-accent/10"
+              onClick={() => {
+                if (!selectedPostId) return;
+                toggleRsvp.mutate({ postId: selectedPostId, isCurrentlyRsvped: true });
+              }}
+            >
+              Remove RSVP
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Calendar */}
         <div className="flex-1 min-w-0">

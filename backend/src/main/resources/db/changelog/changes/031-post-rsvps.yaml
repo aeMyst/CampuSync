@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: 031-post-rsvps
+      author: pg3
+      changes:
+        - createTable:
+            tableName: post_rsvps
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: post_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            constraintName: fk_post_rsvps_post
+            baseTableName: post_rsvps
+            baseColumnNames: post_id
+            referencedTableName: posts
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            constraintName: fk_post_rsvps_user
+            baseTableName: post_rsvps
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: user_id
+
+        - addUniqueConstraint:
+            tableName: post_rsvps
+            columnNames: post_id, user_id
+            constraintName: uq_post_rsvps_post_user

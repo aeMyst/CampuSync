@@ -1,6 +1,6 @@
 import { Calendar, ChevronRight, Globe, LayoutDashboard, MapPin, Search, Settings, X, Users, ChevronDown, ChevronUp } from "lucide-react";
 import React, { useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useRole } from "@/context/RoleContext";
 import { useAuth } from "@/context/AuthContext";
 import { getExecClubs, useUserMemberships } from "@/hooks/user/useUserMemberships";
@@ -27,6 +27,7 @@ const Navbar: React.FC = () => {
   const [showAllExec, setShowAllExec] = useState(false);
 
   const location = useLocation();
+  const navigate = useNavigate();
   const { canBeExec, canBeSU } = useRole();
   const { user, universityId, universityName } = useAuth();
   const { data: memberships } = useUserMemberships();
@@ -52,6 +53,10 @@ const Navbar: React.FC = () => {
   const hasMore = allExecItems.length > MAX_VISIBLE;
 
   const closeMenu = () => setIsMenuOpen(false);
+  const handleTabClick = (href: string) => {
+    closeMenu();
+    navigate(href, { state: { navReloadTs: Date.now() } });
+  };
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -175,7 +180,10 @@ const Navbar: React.FC = () => {
           <Link
             key={item.href}
             to={item.href}
-            onClick={closeMenu}
+            onClick={(e) => {
+              e.preventDefault();
+              handleTabClick(item.href);
+            }}
             className={`group ${getLinkClass(item.href)}`}
           >
             <span className="w-5 flex justify-center text-current">{item.icon}</span>
@@ -239,7 +247,10 @@ const Navbar: React.FC = () => {
           <Link
             key={item.href}
             to={item.href}
-            onClick={closeMenu}
+            onClick={(e) => {
+              e.preventDefault();
+              handleTabClick(item.href);
+            }}
             className={`group ${getLinkClass(item.href)}`}
           >
             <span className="w-5 flex justify-center text-current">{item.icon}</span>
@@ -272,7 +283,10 @@ const Navbar: React.FC = () => {
                 <Link
                   key={item.id}
                   to={`/exec/club/${item.id}`}
-                  onClick={closeMenu}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleTabClick(`/exec/club/${item.id}`);
+                  }}
                   className="group flex items-center bg-white justify-between gap-2 px-4 py-2.5 rounded-xl w-full transition-all duration-300 ease-out hover:translate-x-1 hover:scale-[1.02] active:scale-[0.98] hover:bg-white hover:shadow-md"
                 >
                   <span className="text-sm text-university-accent font-medium truncate">{item.name}</span>
@@ -312,7 +326,10 @@ const Navbar: React.FC = () => {
           <div className="mx-3 space-y-2">
             <Link
               to="/su/dashboard"
-              onClick={closeMenu}
+              onClick={(e) => {
+                e.preventDefault();
+                handleTabClick("/su/dashboard");
+              }}
               className={`group ${getLinkClass("/su/dashboard")}`}
             >
               <span className="w-5 flex justify-center text-current">
@@ -325,7 +342,10 @@ const Navbar: React.FC = () => {
             </Link>
             <Link
               to="/su/settings"
-              onClick={closeMenu}
+              onClick={(e) => {
+                e.preventDefault();
+                handleTabClick("/su/settings");
+              }}
               className={`group ${getLinkClass("/su/settings")}`}
             >
               <span className="w-5 flex justify-center text-current">
