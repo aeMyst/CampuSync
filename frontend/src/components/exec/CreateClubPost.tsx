@@ -413,7 +413,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             <Textarea
               value={description}
               onChange={(e) => { setDescription(e.target.value); clearError("description") }}
-              placeholder="Description..."
+              placeholder="Give a detailed description of your event, including any important information attendees should know!"
               className="min-h-36 resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
             />
             {errors.description ? <p className="-mt-2 text-xs text-red-500">{errors.description}</p> : null}
