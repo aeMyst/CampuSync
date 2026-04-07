@@ -18,6 +18,7 @@ import Register from "../pages/general/register";
 import UniversityPending from "../pages/general/UniversityPending";
 import UniversityRequest from "../pages/general/UniversityRequest";
 import VerifyEmailPage from "../pages/general/VerifyEmailPage";
+import Announcements from "../pages/student/Announcements";
 import ClubProfile from "../pages/student/ClubProfile";
 import Explore from "../pages/student/Explore";
 import GlobalCalendar from "../pages/student/GlobalCalendar";
@@ -105,6 +106,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { path: "/student/following", element: <Following /> },
+      { path: "/student/announcements", element: <Announcements /> },
       {
         path: "/student/global-calendar",
         element: <GlobalCalendar />,
