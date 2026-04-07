@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import PostFeedCard from "@/components/common/club/PostFeedCard";
 import { useClubPosts } from "@/hooks/post/usePosts";
 import { PostStatus } from "@/types/post";
@@ -412,6 +413,16 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
     };
   }, [logoPreviewUrl, bannerPreviewUrl]);
 
+  // Sync form fields whenever the modal opens so reopening always shows current values.
+  useEffect(() => {
+    if (isOpen) {
+      setEditDescription(currentDescription);
+      setEditDiscordUrl(currentDiscordUrl);
+      setEditInstagramUrl(currentInstagramUrl);
+      setEditExternalUrl(currentExternalUrl);
+    }
+  }, [isOpen, currentDescription, currentDiscordUrl, currentInstagramUrl, currentExternalUrl]);
+
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -430,7 +441,7 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
     setBannerPreviewUrl(URL.createObjectURL(file));
   };
 
-  const uploadBtnClass = "flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md border-2 border-university-accent text-university-accent text-sm font-medium hover:bg-university-accent/10 transition-colors";
+  const isSaving = uploadLogo.isPending || uploadBanner.isPending || updateLinks.isPending;
 
   const handleSave = async () => {
     // Upload images first so that by the time updateLinks invalidates the club
@@ -466,14 +477,14 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
         if (!open) handleCancel();
       }}
     >
-      <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto rounded-xl border-university-accent bg-card p-6 shadow-sm">
         <DialogHeader>
           <DialogTitle>Edit Club Profile</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6 pt-2">
           <div className="space-y-3">
-            <label className="text-sm font-bold text-gray-700">Banner & Profile Picture</label>
+            <Label className="font-semibold">Banner & Profile Picture</Label>
             <div className="relative mb-8">
               <div
                 onClick={() => bannerInputRef.current?.click()}
@@ -507,22 +518,24 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
             </div>
 
             <div className="flex justify-center gap-2 pt-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => bannerInputRef.current?.click()}
-                className={uploadBtnClass}
+                className="flex-1 gap-2 border-university-accent/40 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
               >
                 <Upload className="w-4 h-4" />
                 Upload Banner
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => profileInputRef.current?.click()}
-                className={uploadBtnClass}
+                className="flex-1 gap-2 border-university-accent/40 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
               >
                 <Upload className="w-4 h-4" />
                 Upload Profile Picture
-              </button>
+              </Button>
             </div>
             <p className="text-xs text-gray-400 text-center">Banner: 1500 × 500 px recommended &nbsp;|&nbsp; Profile: 400 × 400 px recommended &nbsp;|&nbsp; Max 5 MB</p>
 
@@ -543,7 +556,7 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-bold text-gray-700">Description</label>
+            <Label className="font-semibold">Description</Label>
             <Textarea
               value={editDescription}
               onChange={(e) => setEditDescription(e.target.value)}
@@ -554,7 +567,7 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-bold text-gray-700">Discord URL</label>
+            <Label className="font-semibold">Discord URL</Label>
             <Input
               value={editDiscordUrl}
               onChange={(e) => setEditDiscordUrl(e.target.value)}
@@ -564,7 +577,7 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-bold text-gray-700">Instagram URL</label>
+            <Label className="font-semibold">Instagram URL</Label>
             <Input
               value={editInstagramUrl}
               onChange={(e) => setEditInstagramUrl(e.target.value)}
@@ -574,7 +587,7 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-bold text-gray-700">External Link</label>
+            <Label className="font-semibold">External Link</Label>
             <Input
               value={editExternalUrl}
               onChange={(e) => setEditExternalUrl(e.target.value)}
@@ -584,21 +597,22 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={handleCancel}
-              className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+              className="h-9 px-4 text-sm border-university-accent/40 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={handleSave}
-              disabled={uploadLogo.isPending || uploadBanner.isPending || updateLinks.isPending}
-              className="px-4 py-2 rounded-md bg-university-accent text-white hover:bg-university-accent/90 transition-colors disabled:opacity-60"
+              disabled={isSaving}
+              className="h-9 px-6 text-sm bg-university-accent text-white hover:bg-university-accent/90 disabled:opacity-60"
             >
-              {uploadLogo.isPending || uploadBanner.isPending || updateLinks.isPending ? "Saving..." : "Save"}
-            </button>
+              {isSaving ? "Saving..." : "Save"}
+            </Button>
           </div>
         </div>
       </DialogContent>
