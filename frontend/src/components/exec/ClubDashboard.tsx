@@ -11,9 +11,20 @@ import { useClubMembers } from "@/hooks/club/useClubMembers"
 import { useClubPosts } from "@/hooks/post/usePosts"
 import { getComments } from "@/api/post/commentApi"
 import { getReactions } from "@/api/post/reactionApi"
-import { PostStatus, type Comment, type ReactionSummary } from "@/types/post"
+import { PostStatus, type Comment, type Post, type ReactionSummary } from "@/types/post"
 import { useQueries } from "@tanstack/react-query"
 import { useState } from "react"
+
+/** Prefer {@link Post.eventDate}, fall back to {@link Post.eventStartAt}. */
+function getPrimaryEventInstant(post: Post): Date | null {
+  const raw = post.eventDate ?? post.eventStartAt
+  return raw != null ? new Date(raw) : null
+}
+
+function isUpcomingEventPost(post: Post, now: Date): boolean {
+  const d = getPrimaryEventInstant(post)
+  return d != null && d >= now
+}
 
 interface ClubDashboardProps {
   clubId: string
@@ -82,15 +93,18 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
   const totalPostsCount = postsLoading ? 0 : (posts?.length ?? 0)
   const upcomingEventsCount = postsLoading
     ? 0
-    : (posts?.filter((p) => p.eventDate != null && new Date(p.eventDate) >= now).length ?? 0)
+    : (posts?.filter((p) => isUpcomingEventPost(p, now)).length ?? 0)
 
   const upcomingEventsPreviews: UpcomingEventPreview[] = (posts ?? [])
-    .filter((p) => p.eventDate != null && new Date(p.eventDate) >= now)
-    .sort((a, b) => new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime())
+    .filter((p) => isUpcomingEventPost(p, now))
+    .sort(
+      (a, b) =>
+        getPrimaryEventInstant(a)!.getTime() - getPrimaryEventInstant(b)!.getTime(),
+    )
     .map((p) => ({
       id: p.id,
       title: p.title,
-      date: new Date(p.eventDate!).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      date: getPrimaryEventInstant(p)!.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
       location: p.location,
     }))
 
