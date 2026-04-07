@@ -347,7 +347,7 @@ export default function PostModal({ postId, ownerName, onClose, isCalendarContex
                   </div>
                 </div>
 
-                {/*  RSVP row (replaces Add to Calendar UI)  */}
+                {/* RSVP row */}
                 {post.eventStartAt && !isCalendarContext && (
                   <RsvpSection
                     postId={post.id}
