@@ -1,27 +1,48 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { getMemberships } from "@/api/user/userApi";
 import { getSu } from "@/services/suService";
 import { useEffect, useState } from "react";
+import api from "@/services/api";
 
 export default function Settings() {
+  const [suId, setSuId] = useState<string | null>(null);
   const [suName, setSuName] = useState("Student Union");
   const [primaryEmail, setPrimaryEmail] = useState("");
   const [contactEmail, setContactEmail] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     getMemberships()
       .then(async (m) => {
         const su = m.suMemberships[0];
         if (!su) return;
+        setSuId(su.suId);
         setSuName(su.suName);
         const suData = await getSu(su.suId);
-        setPrimaryEmail(suData.primaryEmail ?? "Not set");
-        setContactEmail(suData.contactEmail ?? "Not set");
+        setPrimaryEmail(suData.primaryEmail ?? "");
+        setContactEmail(suData.contactEmail ?? "");
       })
       .catch(() => {});
   }, []);
+
+  // save updated emails
+  const handleSave = async () => {
+    if (!suId) return;
+    setSaving(true);
+    try {
+      await api.patch(`/su/${suId}/emails`, { primaryEmail, contactEmail });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch {
+      // handle error
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="p-4 space-y-6">
@@ -30,8 +51,7 @@ export default function Settings() {
           {suName} Settings
         </h1>
         <p className="mt-2 text-gray-600">
-          Review student union contact details and operating preferences for
-          club approvals and announcements.
+          Manage your student union contact details.
         </p>
       </div>
 
@@ -43,7 +63,8 @@ export default function Settings() {
                 <Label className="text-white">Primary SU Email</Label>
                 <Input
                   value={primaryEmail}
-                  readOnly
+                  onChange={(e) => setPrimaryEmail(e.target.value)}
+                  placeholder="e.g. uasu@ualberta.ca"
                   className="border-white/70 bg-white text-gray-800 read-only:cursor-default read-only:opacity-100"
                 />
               </div>
@@ -52,9 +73,25 @@ export default function Settings() {
                 <Label className="text-white">SU Contact Email</Label>
                 <Input
                   value={contactEmail}
-                  readOnly
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder="e.g. uasu.contact@ualberta.ca"
                   className="border-white/70 bg-white text-gray-800 read-only:cursor-default read-only:opacity-100"
                 />
+              </div>
+
+              <div className="flex items-center gap-3">
+                <Button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="bg-university-accent text-white hover:bg-university-accent/90"
+                >
+                  {saving ? "Saving..." : "Save Changes"}
+                </Button>
+                {saved && (
+                  <span className="text-sm text-green-600 font-medium">
+                    Saved successfully!
+                  </span>
+                )}
               </div>
             </div>
           </div>
