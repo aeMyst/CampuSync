@@ -9,7 +9,7 @@ import { useUploadPhoto } from "@/hooks/post/usePostPhotos"
 import { useTags, useAddPostTags } from "@/hooks/tags/useTags"
 import { PostOwnerType, PostRecurrenceType, PostStatus } from "@/types/post"
 import type { Post } from "@/types/post"
-import { ChevronLeft, ChevronRight, Link, Pencil, Plus, Upload, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, Link, MapPin, Pencil, Plus, Upload, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 interface CreateClubPostProps {
@@ -341,19 +341,20 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
 
           <div className="space-y-4">
             <div className="group flex items-center gap-2 border-b-2 border-transparent hover:border-border focus-within:border-university-accent/50 transition-colors pb-1">
-              <Pencil className="h-5 w-5 shrink-0 text-gray-300 group-focus-within:text-university-accent transition-colors" />
+              <Pencil className="h-5 w-5 shrink-0 text-muted-foreground/50 group-focus-within:text-university-accent transition-colors" />
               <Input
                 value={eventName}
                 onChange={(event) => { setEventName(event.target.value); clearError("eventName") }}
-                placeholder="Event Name"
-                className="h-12 border-none px-0 text-4xl font-bold leading-none text-foreground shadow-none placeholder:text-gray-300 focus-visible:ring-0 sm:text-5xl"
+                placeholder="Event Name *"
+                className="h-12 border-none px-0 text-4xl font-bold leading-none text-foreground shadow-none placeholder:text-muted-foreground/40 focus-visible:ring-0 sm:text-5xl"
               />
             </div>
             {errors.eventName ? <p className="text-xs text-red-500">{errors.eventName}</p> : null}
 
-            <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-[1fr_1fr_auto_1fr]">
+            {/* ── Start / End / Recurring ───────────────────────── */}
+            <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-3">
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">Starts</p>
+                <p className="text-sm font-semibold text-foreground">Starts <span className="text-university-accent">*</span></p>
                 <div className="grid grid-cols-2 gap-1.5">
                   <ThemedDatePicker value={startDate} onChange={(v) => { setStartDate(v); clearError("startDate") }} />
                   <ThemedTimePicker value={startTime} onChange={(v) => { setStartTime(v); clearError("startTime") }} />
@@ -361,7 +362,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                 {errors.startDate || errors.startTime ? <p className="text-xs text-red-500">{errors.startDate || errors.startTime}</p> : null}
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">Ends</p>
+                <p className="text-sm font-semibold text-foreground">Ends <span className="text-university-accent">*</span></p>
                 <div className="grid grid-cols-2 gap-1.5">
                   <ThemedDatePicker value={endDate} onChange={(v) => { setEndDate(v); clearError("endDate") }} />
                   <ThemedTimePicker value={endTime} onChange={(v) => { setEndTime(v); clearError("endTime") }} />
@@ -369,34 +370,58 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                 {errors.endDate || errors.endTime ? <p className="text-xs text-red-500">{errors.endDate || errors.endTime}</p> : null}
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">Location</p>
-                <Input value={location} onChange={(e) => { setLocation(e.target.value); clearError("location") }} placeholder="ENG 228" className="h-8 rounded-md border-border text-xs placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20" />
-                {errors.location ? <p className="text-xs text-red-500">{errors.location}</p> : null}
-              </div>
-              <div className="space-y-1">
                 <p className="text-sm font-semibold text-foreground">Recurring</p>
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setIsRecurring((v) => !v)}
-                    className={`relative h-7 w-12 overflow-hidden rounded-full transition-colors ${isRecurring ? "bg-university-accent" : "bg-gray-300"}`}
+                    className={`relative h-7 w-12 shrink-0 overflow-hidden rounded-full transition-colors ${isRecurring ? "bg-university-accent" : "bg-muted-foreground/30"}`}
                     aria-pressed={isRecurring}
                   >
                     <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${isRecurring ? "left-6" : "left-1"}`} />
                   </button>
-                </div>
-                <div className={`flex min-h-8 rounded-md border bg-card p-0.5 transition-opacity ${isRecurring ? "border-university-accent/40" : "border-border opacity-40 pointer-events-none"}`}>
-                  {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
-                    <button key={option} type="button" onClick={() => setRecurringUnit(option)}
-                      className={`flex-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}>
-                      {option}
-                    </button>
-                  ))}
+                  <div className={`flex flex-1 min-h-9 rounded-md border bg-card p-0.5 transition-opacity ${isRecurring ? "border-university-accent/40" : "border-border opacity-40 pointer-events-none"}`}>
+                    {(["Daily", "Weekly", "Monthly"] as const).map((option) => (
+                      <button key={option} type="button" onClick={() => setRecurringUnit(option)}
+                        className={`flex-1 rounded-sm px-2.5 py-1 text-sm font-medium transition-colors ${recurringUnit === option && isRecurring ? "bg-university-accent text-white" : "text-university-accent/80 hover:bg-university-accent/10"}`}>
+                        {option}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
 
+            {/* ── Location ──────────────────────────────────────── */}
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-foreground">Location <span className="text-university-accent">*</span></p>
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 shrink-0 text-university-accent" />
+                <Input
+                  value={location}
+                  onChange={(e) => { setLocation(e.target.value); clearError("location") }}
+                  placeholder="ENG 228"
+                  className="h-9 rounded-md border-border text-sm placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+                />
+              </div>
+              {errors.location ? <p className="text-xs text-red-500">{errors.location}</p> : null}
+            </div>
+
+            {/* ── Description ───────────────────────────────────── */}
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-foreground">Description <span className="text-university-accent">*</span></p>
+            <Textarea
+              value={description}
+              onChange={(e) => { setDescription(e.target.value); clearError("description") }}
+              placeholder="Give a brief description of your event, including any details that attendees should know!"
+              className="min-h-36 resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+            />
+            {errors.description ? <p className="-mt-2 text-xs text-red-500">{errors.description}</p> : null}
+            </div>
+
             {/* ── Image upload area ──────────────────────────────── */}
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-foreground">Event Image <span className="text-university-accent">*</span></p>
             <div
               onClick={() => imageInputRef.current?.click()}
               onDragOver={(e) => { e.preventDefault(); setIsDragActive(true) }}
@@ -415,7 +440,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                     <button
                       type="button"
                       onClick={(e) => removeImageAt(carouselIndex, e)}
-                      className="absolute top-1 right-1 rounded-full bg-white/90 p-1.5 text-gray-500 shadow-sm hover:text-red-400"
+                      className="absolute top-1 right-1 rounded-full bg-card/90 p-1.5 text-muted-foreground shadow-sm hover:text-university-accent"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -425,7 +450,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setCarouselIndex((i) => Math.max(0, i - 1)) }}
                           disabled={carouselIndex === 0}
-                          className="absolute left-1 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-1 shadow disabled:opacity-30 cursor-pointer"
+                          className="absolute left-1 top-1/2 -translate-y-1/2 rounded-full bg-card/90 p-1 shadow disabled:opacity-30 cursor-pointer"
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </button>
@@ -433,7 +458,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setCarouselIndex((i) => Math.min(imagePreviews.length - 1, i + 1)) }}
                           disabled={carouselIndex === imagePreviews.length - 1}
-                          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-1 shadow disabled:opacity-30 cursor-pointer"
+                          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-card/90 p-1 shadow disabled:opacity-30 cursor-pointer"
                         >
                           <ChevronRight className="h-4 w-4" />
                         </button>
@@ -465,7 +490,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                 </div>
               ) : (
                 <>
-                  <Upload className="h-8 w-8 text-muted-foreground" />
+                  <Upload className="h-8 w-8 text-university-accent" />
                   <p className="text-sm font-bold text-foreground">Drag and Drop Images Here</p>
                   <p className="text-sm text-muted-foreground">or <span className="font-bold text-foreground">browse files</span></p>
                   <p className="text-xs text-muted-foreground">PNG, JPG, JPEG accepted</p>
@@ -475,25 +500,18 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             </div>
             <input ref={imageInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
             {errors.image ? <p className="text-xs text-red-500">{errors.image}</p> : null}
-
-            <Textarea
-              value={description}
-              onChange={(e) => { setDescription(e.target.value); clearError("description") }}
-              placeholder="Description..."
-              className="min-h-48 resize-none text-sm focus-visible:border-university-accent focus-visible:ring-university-accent/20"
-            />
-            {errors.description ? <p className="-mt-2 text-xs text-red-500">{errors.description}</p> : null}
+            </div>
 
             <div className="space-y-2">
               <p className="text-sm font-semibold text-foreground">Links <span className="font-normal text-muted-foreground">(optional)</span></p>
               {links.map((link, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  <Link className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <Link className="h-4 w-4 shrink-0 text-university-accent" />
                   <Input
                     value={link}
                     onChange={(e) => { const next = [...links]; next[index] = e.target.value; setLinks(next); clearError("links") }}
                     placeholder="https://example.com"
-                    className="h-8 rounded-md border-border text-xs placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+                    className="h-9 rounded-md border-border text-sm placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
                   />
                   {(links.length > 1 || link !== "") && (
                     <button
