@@ -205,10 +205,11 @@ public class CalendarEventService {
         User user = requireUserByEmail(email);
         Calendar calendar = requireCalendarForUser(user.getUserId());
 
-        long deleted = eventRepository.deleteByEventIdAndCalendar_CalendarId(eventId, calendar.getCalendarId());
-        if (deleted == 0) {
-            throw new IllegalArgumentException("Event not found");
-        }
+        CalendarEvent event = eventRepository
+                .findByEventIdAndCalendar_CalendarId(eventId, calendar.getCalendarId())
+                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+
+        eventRepository.delete(event);
     }
 
     @Transactional

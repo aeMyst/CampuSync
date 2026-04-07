@@ -85,3 +85,11 @@ databaseChangeLog:
       file: db/changelog/changes/039-club-banner.yaml
   - include:
       file: db/changelog/changes/040-su-contact-emails.yaml
+  - include:
+      file: db/changelog/changes/031-post-rsvps.yaml
+  - include:
+      file: db/changelog/changes/032-post-max-attendees.yaml
+  - include:
+      file: db/changelog/changes/033-calendar-event-post-id.yaml
+  - include:
+      file: db/changelog/changes/034-drop-calendar-event-post-id.yaml
