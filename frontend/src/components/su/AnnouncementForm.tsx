@@ -81,7 +81,7 @@ export default function AnnouncementForm({
             <X className="h-6 w-6" />
           </Button>
           <CardTitle className="text-3xl text-center text-university-accent">
-            Student Union Announcement
+            Create Announcement
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
