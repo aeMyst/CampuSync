@@ -28,5 +28,6 @@ public record CreatePostRequestDto(
         LocalDateTime eventStartAt,
         /** End date/time of the event — used by the global calendar. */
         LocalDateTime eventEndAt,
-        String location
+        String location,
+        Integer maxAttendees
 ) {}

@@ -153,6 +153,7 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
             </div>
             <div className="flex min-h-0 w-full min-w-0 flex-1">
               <TopRsvpCard
+                clubId={clubId}
                 onPostClick={(postId) => setSelectedPostId(postId)}
               />
             </div>

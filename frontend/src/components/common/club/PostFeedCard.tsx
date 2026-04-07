@@ -116,7 +116,7 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
             )}
             {post.eventStartAt && (
               <div
-                className="mt-2 rounded-md bg-white/95 px-2 py-1"
+                className="mt-2 w-full min-w-0 rounded-md bg-white/95 px-2 py-1"
                 onClick={(e) => e.stopPropagation()}
               >
                 <RsvpSection
@@ -125,6 +125,7 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
                   maxAttendees={post.maxAttendees}
                   isExec={Boolean(isExecMember)}
                   onSeeAttendees={() => setShowAttendeesModal(true)}
+                  compactCount
                   eventTitle={post.title}
                   eventStartAt={post.eventStartAt}
                   eventEndAt={post.eventEndAt}

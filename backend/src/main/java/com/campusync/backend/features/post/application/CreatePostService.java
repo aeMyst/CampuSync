@@ -90,6 +90,7 @@ public class CreatePostService {
         post.setEventStartAt(request.eventStartAt());
         post.setEventEndAt(request.eventEndAt());
         post.setLocation(request.location());
+        post.setMaxAttendees(request.maxAttendees());
 
         post.setEventStartAt(request.eventStartAt());
         post.setEventEndAt(request.eventEndAt());
