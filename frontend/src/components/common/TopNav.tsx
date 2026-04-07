@@ -23,10 +23,7 @@ export type UserRole = "Student" | "Executive" | "Student Union";
 function emailDomain(email: string): string {
   const at = email.lastIndexOf("@");
   if (at === -1) return "";
-  return email
-    .slice(at + 1)
-    .trim()
-    .toLowerCase();
+  return email.slice(at + 1).trim().toLowerCase();
 }
 
 interface TopNavProps {
@@ -199,7 +196,7 @@ export default function TopNav({
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [_searchFocused, setSearchFocused] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
   const [postModalId, setPostModalId] = useState<string | null>(null);
   const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -224,7 +221,7 @@ export default function TopNav({
 
   const { data: searchResults } = useSearch(debouncedQuery);
 
-  const showResults = debouncedQuery.trim().length >= 2 && !!searchResults;
+  const showResults = searchFocused && debouncedQuery.trim().length >= 2 && !!searchResults;
 
   const handleRoleSelect = (nextRole: UserRole) => {
     setRole(nextRole);
@@ -256,11 +253,7 @@ export default function TopNav({
         {/* Left: Logo */}
         <div className="flex min-w-0 shrink-0 items-center">
           <Link to="/student/following">
-            <img
-              src={logoSrc}
-              alt="CampuSync Logo"
-              className="h-22 w-auto"
-            />
+            <img src={logoSrc} alt="CampuSync Logo" className="h-22 w-auto" />
           </Link>
         </div>
 
@@ -287,11 +280,23 @@ export default function TopNav({
                   <X size={14} />
                 </button>
               )}
+
+              {/* search dropdown */}
+              {showResults && (
+                <div className="absolute top-full left-0 right-0 mt-2 z-50">
+                  <SearchDropdown
+                    debouncedQuery={debouncedQuery}
+                    searchResults={searchResults}
+                    onClubClick={handleClubClick}
+                    onPostClick={handlePostClick}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Mobile search + Role Badge + Avatar */}
+        {/* Role Badge + Avatar */}
         <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 md:gap-3">
           {/* Announcements bell (Executive only) */}
           {isExec && (
@@ -388,11 +393,7 @@ export default function TopNav({
                 className="h-12 w-12 shrink-0 rounded-full bg-university-accent cursor-pointer flex items-center justify-center text-white text-sm font-semibold overflow-hidden"
               >
                 {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt={userName}
-                    className="h-full w-full object-cover"
-                  />
+                  <img src={avatarUrl} alt={userName} className="h-full w-full object-cover" />
                 ) : (
                   initials
                 )}
@@ -405,11 +406,7 @@ export default function TopNav({
               <div className="flex items-center gap-3 px-3 py-2">
                 <div className="h-10 w-10 rounded-full bg-university-accent border-2 border-white flex items-center justify-center text-white text-sm font-semibold shrink-0 overflow-hidden">
                   {avatarUrl ? (
-                    <img
-                      src={avatarUrl}
-                      alt={userName}
-                      className="h-full w-full object-cover"
-                    />
+                    <img src={avatarUrl} alt={userName} className="h-full w-full object-cover" />
                   ) : (
                     initials
                   )}
@@ -475,10 +472,7 @@ export default function TopNav({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="group flex items-center gap-3 rounded-full border border-white px-5 py-2.5 text-white transition-colors hover:bg-white hover:text-university-accent focus:bg-white focus:text-university-accent"
-                  onSelect={(e) => {
-                    e.preventDefault();
-                    logout();
-                  }}
+                  onSelect={(e) => { e.preventDefault(); logout(); }}
                 >
                   <LogOut className="h-4 w-4 text-white transition-colors group-hover:text-university-accent group-focus:text-university-accent" />
                   <span>Log Out</span>
@@ -492,7 +486,6 @@ export default function TopNav({
       {/* Mobile search panel */}
       <div className={`md:hidden w-full transition-all duration-300 ease-out ${mobileSearchOpen ? "max-h-screen opacity-100" : "max-h-0 opacity-0 pointer-events-none overflow-hidden"}`}>
         <div className="border-t border-university-accent/20 px-4 py-3 space-y-3">
-          {/* Search input */}
           <div className="relative w-full">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <Input
@@ -515,7 +508,6 @@ export default function TopNav({
             )}
           </div>
 
-          {/* Results stacked on mobile */}
           {showResults && (
             <SearchDropdown
               debouncedQuery={debouncedQuery}
