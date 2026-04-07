@@ -21,10 +21,8 @@ let clubApprovalsStore: ClubApprovalItem[] = [];
 export const getClubApprovals = () => [...clubApprovalsStore];
 
 export const getClubSummary = (): ClubApprovalSummary => ({
-  totalClubs: clubApprovalsStore.length,
-  pendingRequests: clubApprovalsStore.filter(
-    (club) => club.approvalStatus === "pending",
-  ).length,
+  approvedClubs: clubApprovalsStore.filter((club) => club.approvalStatus === "approved").length,
+  pendingRequests: clubApprovalsStore.filter((club) => club.approvalStatus === "pending").length,
 });
 
 export const filterClubApprovals = (
@@ -42,8 +40,6 @@ export const filterClubApprovals = (
       return clubs.filter((club) => club.approvalStatus === "pending");
     case "rejected":
       return clubs.filter((club) => club.approvalStatus === "rejected");
-    case "deactivated":
-      return clubs.filter((club) => club.lifecycleStatus === "deactivated");
     default:
       return clubs;
   }
@@ -63,22 +59,23 @@ let announcementsStore: AnnouncementItem[] = [];
 const byAnnounceAtDesc = (a: AnnouncementItem, b: AnnouncementItem) =>
   new Date(b.announceAt).getTime() - new Date(a.announceAt).getTime();
 
+
 const bucketAnnouncements = (
   items: AnnouncementItem[],
 ): AnnouncementBuckets => {
-  const current = items
-    .filter((announcement) => announcement.status === "scheduled")
+  const drafts = items
+    .filter((a) => a.status === "draft")
     .sort(byAnnounceAtDesc);
 
-  const past = items
-    .filter(
-      (announcement) =>
-        announcement.status === "published" ||
-        announcement.status === "expired",
-    )
+  const upcoming = items
+    .filter((a) => a.status === "scheduled")
     .sort(byAnnounceAtDesc);
 
-  return { current, past };
+  const published = items
+    .filter((a) => a.status === "published" || a.status === "expired")
+    .sort(byAnnounceAtDesc);
+
+  return { drafts, upcoming, published };
 };
 
 // const mapNextStatusToBackendStatus = (
@@ -133,7 +130,7 @@ export const postAnnouncement = (input: AnnouncementDraftInput) => {
       description: input.description,
       announceAt: input.announceAt,
       links: input.links,
-      status: "scheduled",
+      status: "scheduled" as const,
     },
     ...announcementsStore,
   ];
@@ -193,7 +190,8 @@ export const fetchClubApprovals = async (
             },
           ].filter(Boolean),
         approvalStatus: mapApprovalStatus(club.status),
-        lifecycleStatus: club.lifecycleStatus?.toLowerCase() ?? "active",
+        lifecycleStatus: "active",
+        logoUrl: club.logoUrl ?? undefined,
       }));
     }
   } catch {
@@ -253,7 +251,7 @@ export const fetchAnnouncementBuckets = async (
         id: post.id,
         title: post.title,
         description: post.content ?? "",
-        announceAt: post.publishedAt ?? post.createdAt,
+        announceAt: post.announceAt ?? post.publishedAt ?? post.createdAt,
         links: post.links ?? [],
         status: post.status?.toLowerCase() ?? "draft",
       }));
@@ -270,16 +268,17 @@ export const saveAnnouncementDraftAsync = async (
   input: AnnouncementDraftInput,
 ) => {
   try {
+    const body = {
+      title: input.title,
+      content: input.description,
+      announceAt: input.announceAt ? input.announceAt.replace("T", "T").padEnd(19, ":00") : null,
+      links: input.links,
+      status: "DRAFT",
+    };
     if (input.id) {
-      await api.put(SU_ENDPOINTS.suPost(suId, input.id), {
-        ...input,
-        status: "DRAFT",
-      });
+      await api.put(SU_ENDPOINTS.suPost(suId, input.id), body);
     } else {
-      await api.post(SU_ENDPOINTS.suPosts(suId), {
-        ...input,
-        status: "DRAFT",
-      });
+      await api.post(SU_ENDPOINTS.suPosts(suId), body);
     }
   } catch {
     // backend not ready yet, continue with local mock update
@@ -293,22 +292,31 @@ export const postAnnouncementAsync = async (
   input: AnnouncementDraftInput,
 ) => {
   try {
+    const body = {
+      title: input.title,
+      content: input.description,
+      announceAt: input.announceAt ? input.announceAt.padEnd(19, ":00") : null,
+      links: input.links,
+      status: "SCHEDULED",
+    };
     if (input.id) {
-      await api.put(SU_ENDPOINTS.suPost(suId, input.id), {
-        ...input,
-        status: "SCHEDULED",
-      });
+      await api.put(SU_ENDPOINTS.suPost(suId, input.id), body);
     } else {
-      await api.post(SU_ENDPOINTS.suPosts(suId), {
-        ...input,
-        status: "SCHEDULED",
-      });
+      await api.post(SU_ENDPOINTS.suPosts(suId), body);
     }
   } catch {
     // backend not ready yet, continue with local mock update
   }
 
   postAnnouncement(input);
+};
+
+export const deleteAnnouncementAsync = async (
+  suId: string,
+  announcementId: string,
+) => {
+  await api.delete(SU_ENDPOINTS.suPost(suId, announcementId));
+  announcementsStore = announcementsStore.filter((a) => a.id !== announcementId);
 };
 
 export const getSu = async (suId: string) => {

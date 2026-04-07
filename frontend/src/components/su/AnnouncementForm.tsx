@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker";
-import { X } from "lucide-react";
+import { AlertTriangle, Link, Plus, X } from "lucide-react";
 import { type AnnouncementDraftInput, type AnnouncementItem } from "@/types/su";
 
 const splitAnnounceAt = (value: string) => {
@@ -15,20 +15,26 @@ const splitAnnounceAt = (value: string) => {
 interface AnnouncementFormProps {
   announcement: AnnouncementItem | null;
   onPost: (payload: AnnouncementDraftInput) => void;
+  onSaveDraft: (payload: AnnouncementDraftInput) => void;
   onClose: () => void;
 }
 
 export default function AnnouncementForm({
   announcement,
   onPost,
+  onSaveDraft,
   onClose,
 }: AnnouncementFormProps) {
   const [title, setTitle] = useState(announcement?.title ?? "");
   const [description, setDescription] = useState(announcement?.description ?? "");
+  const today = new Date().toISOString().slice(0, 10);
   const [date, setDate] = useState(() => splitAnnounceAt(announcement?.announceAt ?? "").date);
   const [time, setTime] = useState(() => splitAnnounceAt(announcement?.announceAt ?? "").time);
-  const [links, setLinks] = useState<string[]>(announcement?.links ?? []);
-  const [linkInput, setLinkInput] = useState("");
+  const [links, setLinks] = useState<string[]>(
+    announcement?.links?.length ? [...announcement.links] : [""]
+  );
+  const [showPostConfirm, setShowPostConfirm] = useState(false);
+  const [postError, setPostError] = useState<string | null>(null);
 
   useEffect(() => {
     setTitle(announcement?.title ?? "");
@@ -36,28 +42,25 @@ export default function AnnouncementForm({
     const parts = splitAnnounceAt(announcement?.announceAt ?? "");
     setDate(parts.date);
     setTime(parts.time);
-    setLinks(announcement?.links ?? []);
-    setLinkInput("");
+    setLinks(announcement?.links?.length ? [...announcement.links] : [""]);
   }, [announcement]);
 
-  const addLink = () => {
-    if (!linkInput.trim()) return;
-    setLinks((prev) => [...prev, linkInput.trim()]);
-    setLinkInput("");
-  };
-
-  const removeLink = (index: number) => {
-    setLinks((prev) => prev.filter((_, i) => i !== index));
-  };
-
   const announceAt = date && time ? `${date}T${time}` : "";
+
+  const validateForPost = (): string | null => {
+    if (!date || !time) return "Please set a date and time before posting.";
+    const t = new Date(`${date}T${time}`);
+    if (isNaN(t.getTime())) return "Invalid date or time.";
+    if (t <= new Date()) return "The announcement time must be in the future.";
+    return null;
+  };
 
   const payload: AnnouncementDraftInput = {
     id: announcement?.id,
     title,
     description,
     announceAt,
-    links,
+    links: links.map((l) => l.trim()).filter(Boolean),
   };
 
   return (
@@ -81,7 +84,7 @@ export default function AnnouncementForm({
             <X className="h-6 w-6" />
           </Button>
           <CardTitle className="text-3xl text-center text-university-accent">
-            Student Union Announcement
+            Create Announcement
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -105,64 +108,75 @@ export default function AnnouncementForm({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-university-accent">Announcement Time</Label>
+            <Label className="text-university-accent">Scheduled Announcement Time</Label>
             <div className="grid grid-cols-2 gap-2">
-              <ThemedDatePicker value={date} onChange={setDate} />
+              <ThemedDatePicker
+                  minDate={today} value={date} onChange={setDate} />
               <ThemedTimePicker value={time} onChange={setTime} />
             </div>
           </div>
 
-          <div className="space-y-3">
-            <Label className="text-university-accent">Links</Label>
-            <div className="flex flex-wrap gap-2">
-              {links.map((link, index) => (
-                <div
-                  key={`${link}-${index}`}
-                  className="inline-flex items-center gap-2 rounded-md border border-university-accent/40 px-3 py-1.5 text-sm text-university-accent"
-                >
-                  <span className="max-w-56 truncate">{link}</span>
+          <div className="space-y-2">
+            <Label className="text-university-accent">Links <span className="font-normal text-gray-400">(optional)</span></Label>
+            {links.map((link, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <Link className="h-4 w-4 shrink-0 text-university-accent" />
+                <Input
+                  value={link}
+                  onChange={(event) => {
+                    const next = [...links];
+                    next[index] = event.target.value;
+                    setLinks(next);
+                  }}
+                  placeholder="https://example.com"
+                />
+                {(links.length > 1 || link !== "") && (
                   <button
                     type="button"
                     aria-label={`Remove link ${index + 1}`}
-                    className="inline-flex h-5 w-5 items-center justify-center rounded text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-                    onClick={() => removeLink(index)}
+                    className="rounded-full p-1 text-gray-400 hover:text-university-accent"
+                    onClick={() => {
+                      const next = links.filter((_, i) => i !== index);
+                      setLinks(next.length > 0 ? next : [""]);
+                    }}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
-                </div>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                value={linkInput}
-                onChange={(event) => setLinkInput(event.target.value)}
-                placeholder="https://..."
-              />
-              <Button
-                type="button"
-                className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
-                onClick={addLink}
-              >
-                Add
-              </Button>
-            </div>
+                )}
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setLinks((prev) => [...prev, ""])}
+              className="flex items-center gap-1 text-xs text-university-accent hover:underline"
+            >
+              <Plus className="h-3 w-3" /> Add link
+            </button>
           </div>
 
           <div className="flex flex-wrap justify-end gap-2">
+            {postError && (
+              <p className="w-full text-right text-sm text-red-500">{postError}</p>
+            )}
             <Button
               type="button"
               variant="outline"
               className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-              onClick={onClose}
+              onClick={() => {
+                onSaveDraft(payload);
+                onClose();
+              }}
             >
-              Cancel
+              Save as Draft
             </Button>
             <Button
               type="button"
               className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
               onClick={() => {
-                onPost(payload);
-                onClose();
+                const err = validateForPost();
+                if (err) { setPostError(err); return; }
+                setPostError(null);
+                setShowPostConfirm(true);
               }}
             >
               Post Announcement
@@ -170,6 +184,52 @@ export default function AnnouncementForm({
           </div>
         </CardContent>
       </Card>
+
+      {/* Post confirmation modal */}
+      {showPostConfirm && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setShowPostConfirm(false)}
+        >
+          <Card
+            className="w-full max-w-md border-university-accent"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-university-accent">
+                <AlertTriangle className="h-5 w-5" />
+                Confirm Post
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-gray-700">
+                Once an announcement is posted it <span className="font-semibold">cannot be edited or deleted</span>. Are you sure you want to post this announcement?
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+                  onClick={() => setShowPostConfirm(false)}
+                >
+                  Go Back
+                </Button>
+                <Button
+                  type="button"
+                  className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
+                  onClick={() => {
+                    setShowPostConfirm(false);
+                    onPost(payload);
+                    onClose();
+                  }}
+                >
+                  Yes, Post It
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

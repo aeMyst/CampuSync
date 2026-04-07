@@ -16,4 +16,7 @@ public interface UniversityRepository extends JpaRepository<University, UUID> {
 
     /** Looks up the university whose registration was submitted by the given user. One-to-one by design. */
     Optional<University> findByRequestedUserId(UUID requestedUserId);
+
+    /** Looks up a university by its email domain (e.g. "cs.ucalgary.ca"). */
+    Optional<University> findByEmailDomain(String emailDomain);
 }
