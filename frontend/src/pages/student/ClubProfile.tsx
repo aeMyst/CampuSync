@@ -14,7 +14,7 @@ import { useClub } from "@/hooks/club/useClub";
 import { useClubMembers } from "@/hooks/club/useClubMembers";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { useFollowClub, useUnfollowClub, useUpdateClubLinks, useUploadClubLogo, useUploadClubBanner } from "@/hooks/club/useClubMutations";
-import { Check, Link as LinkIcon, Pencil, Plus, Upload, Users } from "lucide-react";
+import { Check, Link as LinkIcon, Pencil, Plus, Upload, Users, CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
@@ -441,14 +441,25 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
     setBannerPreviewUrl(URL.createObjectURL(file));
   };
 
-  const isSaving = uploadLogo.isPending || uploadBanner.isPending || updateLinks.isPending;
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const handleSave = async () => {
-    // Upload images first so that by the time updateLinks invalidates the club
-    // query, the new bannerUrl/logoUrl (with fresh ?v=timestamp) are already in the DB.
-    if (bannerFile) await uploadBanner.mutateAsync({ clubId, file: bannerFile });
-    if (logoFile) await uploadLogo.mutateAsync({ clubId, file: logoFile });
-    updateLinks.mutate({ discordUrl: editDiscordUrl || undefined, instagramUrl: editInstagramUrl || undefined, externalUrl: editExternalUrl || undefined, description: editDescription || undefined }, { onSuccess: onClose });
+    setIsSubmitting(true);
+    const minDelay = new Promise<void>((res) => setTimeout(res, 1000));
+    try {
+      await Promise.all([
+        (async () => {
+          if (bannerFile) await uploadBanner.mutateAsync({ clubId, file: bannerFile });
+          if (logoFile) await uploadLogo.mutateAsync({ clubId, file: logoFile });
+          await updateLinks.mutateAsync({ discordUrl: editDiscordUrl || undefined, instagramUrl: editInstagramUrl || undefined, externalUrl: editExternalUrl || undefined, description: editDescription || undefined });
+        })(),
+        minDelay,
+      ]);
+      setShowSuccess(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCancel = () => {
@@ -471,18 +482,28 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
   const displayLogo = logoPreviewUrl ?? currentLogoUrl;
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) handleCancel();
-      }}
-    >
-      <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto rounded-xl border-university-accent bg-card p-6 shadow-sm">
+    <>
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) handleCancel();
+        }}
+      >
+        <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto rounded-xl border-university-accent bg-card p-6 shadow-sm">
         <DialogHeader>
           <DialogTitle>Edit Club Profile</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 pt-2">
+        <div className="relative space-y-6 pt-2">
+          {/* Saving overlay */}
+          {isSubmitting && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl">
+              <Loader2 size={44} className="animate-spin text-university-accent" />
+              <p className="text-sm font-semibold text-university-accent">Saving changes…</p>
+            </div>
+          )}
+
+          <div className={`space-y-6 transition-opacity duration-200 ${isSubmitting ? "opacity-30 pointer-events-none select-none" : ""}`}>
           <div className="space-y-3">
             <Label className="font-semibold">Banner & Profile Picture</Label>
             <div className="relative mb-8">
@@ -608,15 +629,33 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
             <Button
               type="button"
               onClick={handleSave}
-              disabled={isSaving}
+              disabled={isSubmitting}
               className="h-9 px-6 text-sm bg-university-accent text-white hover:bg-university-accent/90 disabled:opacity-60"
             >
-              {isSaving ? "Saving..." : "Save"}
+              {isSubmitting ? "Saving..." : "Save"}
             </Button>
+          </div>
           </div>
         </div>
       </DialogContent>
-    </Dialog>
+      </Dialog>
+
+      <Dialog open={showSuccess} onOpenChange={(open) => { if (!open) { setShowSuccess(false); onClose(); } }}>
+        <DialogContent className="max-w-sm rounded-xl border-university-accent/20 p-6 text-center">
+          <div className="flex flex-col items-center gap-3 py-2">
+            <CheckCircle2 size={52} className="text-university-accent" />
+            <DialogTitle className="text-lg font-bold text-foreground">Changes Saved!</DialogTitle>
+            <p className="text-sm text-muted-foreground leading-relaxed">Your club profile has been updated successfully.</p>
+          </div>
+          <Button
+            onClick={() => { setShowSuccess(false); onClose(); }}
+            className="mt-4 w-full h-9 rounded-md bg-university-accent text-sm text-white hover:bg-university-accent/90"
+          >
+            Got it
+          </Button>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
