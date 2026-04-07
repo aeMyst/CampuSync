@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   AlertDialog,
@@ -10,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { usePostRsvpCount, useToggleRsvp, useUserRsvps } from "@/hooks/post/useRsvp"
 import { cn } from "@/lib/utils"
 
 export interface RsvpSectionProps {
@@ -18,42 +20,49 @@ export interface RsvpSectionProps {
   maxAttendees: number | null
   isExec: boolean
   onSeeAttendees: () => void
+  showCount?: boolean
+  compactCount?: boolean
   eventTitle?: string
   eventStartAt?: string | null
   eventEndAt?: string | null
   location?: string | null
 }
 
-const MOCK_RSVP_COUNT = 12
-
 const accentOutlineButton =
   "border-university-accent text-university-accent hover:bg-university-accent/10"
 
 export default function RsvpSection({
   postId,
-  ownerId,
   maxAttendees,
   isExec,
   onSeeAttendees,
+  showCount = true,
+  compactCount = false,
   eventTitle,
   eventStartAt,
   eventEndAt,
   location,
 }: RsvpSectionProps) {
-  void postId
-  void ownerId
-
-  const [mockIsRsvped, setMockIsRsvped] = useState(false)
   const [rsvpDialogOpen, setRsvpDialogOpen] = useState(false)
   const [unrsvpDialogOpen, setUnrsvpDialogOpen] = useState(false)
+  const { data } = usePostRsvpCount(postId)
+  const { data: rsvpedPostIds } = useUserRsvps()
+  const toggleRsvp = useToggleRsvp()
 
-  const isFull =
-    maxAttendees != null && MOCK_RSVP_COUNT >= maxAttendees
+  const rsvpCount = data?.rsvpCount ?? 0
+  const isRsvped = (rsvpedPostIds ?? new Set<string>()).has(postId)
+  const isPending = toggleRsvp.isPending
+
+  const isFull = maxAttendees != null && rsvpCount >= maxAttendees
 
   const countLabel =
-    maxAttendees != null
-      ? `${MOCK_RSVP_COUNT} / ${maxAttendees} attending`
-      : `${MOCK_RSVP_COUNT} attending`
+    compactCount
+      ? maxAttendees != null
+        ? `${rsvpCount}/${maxAttendees}`
+        : `${rsvpCount}/∞`
+      : maxAttendees != null
+        ? `${rsvpCount} / ${maxAttendees} attending`
+        : `${rsvpCount} attending`
   const eventDateLabel = eventStartAt
     ? new Date(eventStartAt).toLocaleDateString(undefined, {
         weekday: "short",
@@ -77,8 +86,8 @@ export default function RsvpSection({
     : null
 
   return (
-    <div className="flex flex-row items-center justify-between gap-3 py-1">
-      <div className="min-w-0">
+    <div className="flex min-w-0 flex-row items-center gap-3 py-1">
+      <div className="shrink-0">
         {isExec ? (
           <Button
             type="button"
@@ -90,14 +99,15 @@ export default function RsvpSection({
           </Button>
         ) : (
           <>
-            {!mockIsRsvped && !isFull && (
+            {!isRsvped && !isFull && (
               <>
                 <Button
                   type="button"
                   className="w-auto min-w-24 bg-university-accent text-primary-foreground shadow-sm hover:bg-university-accent/90"
                   onClick={() => setRsvpDialogOpen(true)}
+                  disabled={isPending}
                 >
-                  RSVP
+                  {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "RSVP"}
                 </Button>
                 <AlertDialog open={rsvpDialogOpen} onOpenChange={setRsvpDialogOpen}>
                   <AlertDialogContent className="z-[80] border-university-accent/25 sm:rounded-xl">
@@ -119,7 +129,9 @@ export default function RsvpSection({
                       </AlertDialogCancel>
                       <AlertDialogAction
                         className="bg-university-accent text-primary-foreground hover:bg-university-accent/90"
-                        onClick={() => setMockIsRsvped(true)}
+                        onClick={() =>
+                          toggleRsvp.mutate({ postId, isCurrentlyRsvped: isRsvped })
+                        }
                       >
                         Confirm
                       </AlertDialogAction>
@@ -129,15 +141,16 @@ export default function RsvpSection({
               </>
             )}
 
-            {mockIsRsvped && (
+            {isRsvped && (
               <>
                 <Button
                   type="button"
                   variant="outline"
                   className="w-auto border-border bg-muted/60 text-muted-foreground hover:bg-muted"
                   onClick={() => setUnrsvpDialogOpen(true)}
+                  disabled={isPending}
                 >
-                  RSVPed ✓
+                  {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "RSVPed ✓"}
                 </Button>
                 <AlertDialog open={unrsvpDialogOpen} onOpenChange={setUnrsvpDialogOpen}>
                   <AlertDialogContent className="z-[80] border-university-accent/25 sm:rounded-xl">
@@ -156,7 +169,9 @@ export default function RsvpSection({
                           type="button"
                           variant="outline"
                           className={accentOutlineButton}
-                          onClick={() => setMockIsRsvped(false)}
+                          onClick={() =>
+                            toggleRsvp.mutate({ postId, isCurrentlyRsvped: isRsvped })
+                          }
                         >
                           Remove RSVP
                         </Button>
@@ -167,7 +182,7 @@ export default function RsvpSection({
               </>
             )}
 
-            {!mockIsRsvped && isFull && (
+            {!isRsvped && isFull && (
               <Button
                 type="button"
                 variant="secondary"
@@ -180,7 +195,11 @@ export default function RsvpSection({
           </>
         )}
       </div>
-      <p className="shrink-0 text-sm text-muted-foreground">{countLabel}</p>
+      {showCount ? (
+        <p className="min-w-0 flex-1 truncate text-right text-sm text-muted-foreground">
+          {countLabel}
+        </p>
+      ) : null}
     </div>
   )
 }
