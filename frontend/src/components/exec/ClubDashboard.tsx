@@ -96,56 +96,56 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
 
   return (
     <>
-    <div className="w-full min-w-0 pb-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
-      <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:gap-4">
-        <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
-          <div className="grid w-full min-w-0 grid-cols-[35fr_65fr] items-stretch gap-2">
-            <div className="flex min-w-0 w-full">
-              <MembersStatCard value={membersCount} />
+      <div className="w-full min-w-0 pb-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
+        <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:gap-4">
+          <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
+            <div className="grid w-full min-w-0 grid-cols-[35fr_65fr] items-stretch gap-2">
+              <div className="flex min-w-0 w-full">
+                <MembersStatCard value={membersCount} />
+              </div>
+              <div className="flex min-w-0 w-full">
+                <NewMembersStatCard
+                  value={data?.newMemberCount ?? 0}
+                  period={newMembersPeriod}
+                  onPeriodChange={setNewMembersPeriod}
+                />
+              </div>
             </div>
-            <div className="flex min-w-0 w-full">
-              <NewMembersStatCard
-                value={data?.newMemberCount ?? 0}
-                period={newMembersPeriod}
-                onPeriodChange={setNewMembersPeriod}
+            <div className="grid w-full min-w-0 grid-cols-[65fr_35fr] items-stretch gap-2">
+              <div className="flex min-w-0 w-full">
+                <TotalPostsStatCard value={totalPostsCount} />
+              </div>
+              <div className="flex min-w-0 w-full">
+                <UpcomingEventsStatCard value={upcomingEventsCount} />
+              </div>
+            </div>
+            <div className="flex min-h-0 w-full min-w-0 flex-1">
+              <UpcomingEventsScroll events={upcomingEventsPreviews} />
+            </div>
+          </div>
+
+          <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
+            <div className="flex min-h-0 w-full min-w-0 flex-1">
+              <TopPostsCard
+                onPostClick={(postId) => setSelectedPostId(postId)}
+                posts={topPostsForCard}
               />
             </div>
-          </div>
-          <div className="grid w-full min-w-0 grid-cols-[65fr_35fr] items-stretch gap-2">
-            <div className="flex min-w-0 w-full">
-              <TotalPostsStatCard value={totalPostsCount} />
+            <div className="flex min-h-0 w-full min-w-0 flex-1">
+              <Card className="group/rsvp flex h-full w-full items-center justify-center rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-university-accent/50 motion-safe:hover:shadow-xl motion-safe:hover:shadow-university-accent/10">
+                <p className="px-4 py-8 text-center text-base text-gray-500 transition-colors duration-300 motion-safe:group-hover/rsvp:text-university-accent/80">
+                  Top 5 RSVP — coming soon
+                </p>
+              </Card>
             </div>
-            <div className="flex min-w-0 w-full">
-              <UpcomingEventsStatCard value={upcomingEventsCount} />
-            </div>
-          </div>
-          <div className="flex min-h-0 w-full min-w-0 flex-1">
-            <UpcomingEventsScroll events={upcomingEventsPreviews} />
-          </div>
-        </div>
-
-        <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
-          <div className="flex min-h-0 w-full min-w-0 flex-1">
-            <TopPostsCard
-              onPostClick={(postId) => setSelectedPostId(postId)}
-              posts={topPostsForCard}
-            />
-          </div>
-          <div className="flex min-h-0 w-full min-w-0 flex-1">
-            <Card className="group/rsvp flex h-full w-full items-center justify-center rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-university-accent/50 motion-safe:hover:shadow-xl motion-safe:hover:shadow-university-accent/10">
-              <p className="px-4 py-8 text-center text-base text-gray-500 transition-colors duration-300 motion-safe:group-hover/rsvp:text-university-accent/80">
-                Top 5 RSVP — coming soon
-              </p>
-            </Card>
           </div>
         </div>
       </div>
-    </div>
-    <PostModal
-      postId={selectedPostId}
-      ownerName=""
-      onClose={() => setSelectedPostId(null)}
-    />
+      <PostModal
+        postId={selectedPostId}
+        ownerName=""
+        onClose={() => setSelectedPostId(null)}
+      />
     </>
   )
 }
