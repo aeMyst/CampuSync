@@ -8,7 +8,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Read-only query to retrieve a Student Union by its associated university. */
 @Service
 public class GetSuService {
 
@@ -24,12 +23,21 @@ public class GetSuService {
                 .map(this::toDto);
     }
 
+    @Transactional(readOnly = true)
+    public SuResponseDto getById(UUID id) {
+        StudentUnion su = studentUnionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Student Union not found"));
+        return toDto(su);
+    }
+
     private SuResponseDto toDto(StudentUnion su) {
         return new SuResponseDto(
                 su.getId(),
                 su.getName(),
                 su.getUniversityId(),
                 su.getStatus().name(),
+                su.getPrimaryEmail(),
+                su.getContactEmail(),
                 su.getDiscordUrl(),
                 su.getLinkedinUrl(),
                 su.getInstagramUrl(),
