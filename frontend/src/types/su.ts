@@ -51,6 +51,6 @@ export interface AnnouncementDraftInput {
 
 export interface AnnouncementBuckets {
   drafts: AnnouncementItem[];
-  current: AnnouncementItem[];
-  past: AnnouncementItem[];
+  upcoming: AnnouncementItem[];
+  published: AnnouncementItem[];
 }

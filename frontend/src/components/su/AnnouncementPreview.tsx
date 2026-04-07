@@ -95,8 +95,8 @@ export default function AnnouncementPreview({
 	return (
 		<div className="space-y-8">
 			<AnnouncementList
-				title="Current Announcements"
-				items={announcements.current}
+				title="Drafts"
+				items={announcements.drafts}
 				onEdit={onEditAnnouncement}
 				headerAction={
 					<Button
@@ -112,13 +112,13 @@ export default function AnnouncementPreview({
 				}
 			/>
 			<AnnouncementList
-				title="Drafts"
-				items={announcements.drafts}
+				title="Upcoming Announcements"
+				items={announcements.upcoming}
 				onEdit={onEditAnnouncement}
 			/>
 			<AnnouncementList
-				title="Past Announcements"
-				items={announcements.past}
+				title="Published Announcements"
+				items={announcements.published}
 				onEdit={onEditAnnouncement}
 			/>
 		</div>

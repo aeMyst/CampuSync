@@ -62,23 +62,26 @@ const byAnnounceAtDesc = (a: AnnouncementItem, b: AnnouncementItem) =>
 const bucketAnnouncements = (
   items: AnnouncementItem[],
 ): AnnouncementBuckets => {
+  const now = new Date();
+
   const drafts = items
-    .filter((announcement) => announcement.status === "draft")
+    .filter((a) => a.status === "draft")
     .sort(byAnnounceAtDesc);
 
-  const current = items
-    .filter((announcement) => announcement.status === "scheduled")
+  const upcoming = items
+    .filter((a) => a.status === "scheduled" && new Date(a.announceAt) > now)
     .sort(byAnnounceAtDesc);
 
-  const past = items
+  const published = items
     .filter(
-      (announcement) =>
-        announcement.status === "published" ||
-        announcement.status === "expired",
+      (a) =>
+        a.status === "published" ||
+        a.status === "expired" ||
+        (a.status === "scheduled" && new Date(a.announceAt) <= now),
     )
     .sort(byAnnounceAtDesc);
 
-  return { drafts, current, past };
+  return { drafts, upcoming, published };
 };
 
 // const mapNextStatusToBackendStatus = (

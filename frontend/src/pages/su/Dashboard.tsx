@@ -41,8 +41,8 @@ export default function Dashboard() {
 
   const [announcements, setAnnouncements] = useState<AnnouncementBuckets>({
     drafts: [],
-    current: [],
-    past: [],
+    upcoming: [],
+    published: [],
   });
   const [isAnnouncementFormOpen, setIsAnnouncementFormOpen] = useState(false);
   const [selectedAnnouncement, setSelectedAnnouncement] =
