@@ -13,6 +13,36 @@ const MOCK_TOP_POSTS = [
     reactions: 47,
     comments: 14,
   },
+  {
+    id: "mock-post-2",
+    title: "Pokemon Trading Night",
+    reactions: 36,
+    comments: 11,
+  },
+  {
+    id: "mock-post-3",
+    title: "Gym Leader Challenge: Water Types",
+    reactions: 29,
+    comments: 8,
+  },
+  {
+    id: "mock-post-4",
+    title: "Oshawott Meet and Greet",
+    reactions: 47,
+    comments: 14,
+  },
+  {
+    id: "mock-post-5",
+    title: "Pokemon Trading Night",
+    reactions: 36,
+    comments: 11,
+  },
+  {
+    id: "mock-post-6",
+    title: "Gym Leader Challenge: Water Types",
+    reactions: 29,
+    comments: 8,
+  },
 ] as const
 
 export default function TopPostsCard({ onPostClick }: TopPostsCardProps) {
