@@ -59,26 +59,20 @@ let announcementsStore: AnnouncementItem[] = [];
 const byAnnounceAtDesc = (a: AnnouncementItem, b: AnnouncementItem) =>
   new Date(b.announceAt).getTime() - new Date(a.announceAt).getTime();
 
+
 const bucketAnnouncements = (
   items: AnnouncementItem[],
 ): AnnouncementBuckets => {
-  const now = new Date();
-
   const drafts = items
     .filter((a) => a.status === "draft")
     .sort(byAnnounceAtDesc);
 
   const upcoming = items
-    .filter((a) => a.status === "scheduled" && new Date(a.announceAt) > now)
+    .filter((a) => a.status === "scheduled")
     .sort(byAnnounceAtDesc);
 
   const published = items
-    .filter(
-      (a) =>
-        a.status === "published" ||
-        a.status === "expired" ||
-        (a.status === "scheduled" && new Date(a.announceAt) <= now),
-    )
+    .filter((a) => a.status === "published" || a.status === "expired")
     .sort(byAnnounceAtDesc);
 
   return { drafts, upcoming, published };
@@ -120,12 +114,10 @@ export const saveAnnouncementDraft = (input: AnnouncementDraftInput) => {
 };
 
 export const postAnnouncement = (input: AnnouncementDraftInput) => {
-  const isFuture = input.announceAt ? new Date(input.announceAt) > new Date() : false;
-  const localStatus = isFuture ? "scheduled" as const : "published" as const;
   if (input.id) {
     announcementsStore = announcementsStore.map((announcement) =>
       announcement.id === input.id
-        ? { ...announcement, ...input, status: localStatus }
+        ? { ...announcement, ...input, status: "scheduled" as const }
         : announcement,
     );
     return;
@@ -138,7 +130,7 @@ export const postAnnouncement = (input: AnnouncementDraftInput) => {
       description: input.description,
       announceAt: input.announceAt,
       links: input.links,
-      status: localStatus,
+      status: "scheduled" as const,
     },
     ...announcementsStore,
   ];
@@ -299,15 +291,13 @@ export const postAnnouncementAsync = async (
   suId: string,
   input: AnnouncementDraftInput,
 ) => {
-  const isFuture = input.announceAt ? new Date(input.announceAt) > new Date() : false;
-  const backendStatus = isFuture ? "SCHEDULED" : "PUBLISHED";
   try {
     const body = {
       title: input.title,
       content: input.description,
       announceAt: input.announceAt ? input.announceAt.padEnd(19, ":00") : null,
       links: input.links,
-      status: backendStatus,
+      status: "SCHEDULED",
     };
     if (input.id) {
       await api.put(SU_ENDPOINTS.suPost(suId, input.id), body);
@@ -325,12 +315,7 @@ export const deleteAnnouncementAsync = async (
   suId: string,
   announcementId: string,
 ) => {
-  try {
-    await api.delete(SU_ENDPOINTS.suPost(suId, announcementId));
-  } catch {
-    // backend not ready yet, continue with local mock update
-  }
-
+  await api.delete(SU_ENDPOINTS.suPost(suId, announcementId));
   announcementsStore = announcementsStore.filter((a) => a.id !== announcementId);
 };
 
