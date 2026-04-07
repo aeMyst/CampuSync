@@ -88,6 +88,7 @@ public class UpdatePostService {
         if (request.eventStartAt() != null) post.setEventStartAt(request.eventStartAt());
         if (request.eventEndAt() != null) post.setEventEndAt(request.eventEndAt());
         if (request.location() != null) post.setLocation(request.location());
+        if (request.maxAttendees() != null) post.setMaxAttendees(request.maxAttendees());
         post.setUpdatedAt(LocalDateTime.now());
     }
 

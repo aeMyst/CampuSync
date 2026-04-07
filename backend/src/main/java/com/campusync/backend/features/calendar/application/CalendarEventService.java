@@ -7,6 +7,7 @@ import com.campusync.backend.features.calendar.persistence.Calendar;
 import com.campusync.backend.features.calendar.persistence.CalendarEvent;
 import com.campusync.backend.features.calendar.persistence.CalendarEventRepository;
 import com.campusync.backend.features.calendar.persistence.CalendarRepository;
+import com.campusync.backend.features.post.persistence.PostRsvpRepository;
 import com.campusync.backend.features.user.persistence.User;
 import com.campusync.backend.features.user.persistence.UserRepository;
 import com.github.f4b6a3.uuid.UuidCreator;
@@ -31,18 +32,22 @@ import org.springframework.web.multipart.MultipartFile;
 public class CalendarEventService {
 
     private static final int MAX_RECURRING_OCCURRENCES = 200;
+    private static final String RSVP_SOURCE_TYPE = "RSVP";
 
     private final CalendarRepository calendarRepository;
     private final CalendarEventRepository eventRepository;
+    private final PostRsvpRepository postRsvpRepository;
     private final UserRepository userRepository;
 
     public CalendarEventService(
             CalendarRepository calendarRepository,
             CalendarEventRepository eventRepository,
+            PostRsvpRepository postRsvpRepository,
             UserRepository userRepository
     ) {
         this.calendarRepository = calendarRepository;
         this.eventRepository = eventRepository;
+        this.postRsvpRepository = postRsvpRepository;
         this.userRepository = userRepository;
     }
 
@@ -205,10 +210,15 @@ public class CalendarEventService {
         User user = requireUserByEmail(email);
         Calendar calendar = requireCalendarForUser(user.getUserId());
 
-        long deleted = eventRepository.deleteByEventIdAndCalendar_CalendarId(eventId, calendar.getCalendarId());
-        if (deleted == 0) {
-            throw new IllegalArgumentException("Event not found");
+        CalendarEvent event = eventRepository
+                .findByEventIdAndCalendar_CalendarId(eventId, calendar.getCalendarId())
+                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+
+        if (RSVP_SOURCE_TYPE.equals(event.getSourceType()) && event.getPostId() != null) {
+            postRsvpRepository.deleteByPostIdAndUserId(event.getPostId(), user.getUserId());
         }
+
+        eventRepository.delete(event);
     }
 
     @Transactional

@@ -44,6 +44,9 @@ public class CalendarEvent {
     @Column(name = "source_type", nullable = false)
     private String sourceType;
 
+    @Column(name = "post_id")
+    private UUID postId;
+
     @Column(name = "is_recurring", nullable = false)
     private boolean recurring;
 
@@ -143,6 +146,14 @@ public class CalendarEvent {
 
     public void setSourceType(String sourceType) {
         this.sourceType = sourceType;
+    }
+
+    public UUID getPostId() {
+        return postId;
+    }
+
+    public void setPostId(UUID postId) {
+        this.postId = postId;
     }
 
     public boolean isRecurring() {

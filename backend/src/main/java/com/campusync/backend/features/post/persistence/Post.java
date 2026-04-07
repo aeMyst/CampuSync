@@ -68,6 +68,9 @@ public class Post {
     @Column(name = "location", length = 512)
     private String location;
 
+    @Column(name = "max_attendees")
+    private Integer maxAttendees;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -144,4 +147,6 @@ public class Post {
     public void setEventEndAt(LocalDateTime eventEndAt) { this.eventEndAt = eventEndAt; }
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
+    public Integer getMaxAttendees() { return maxAttendees; }
+    public void setMaxAttendees(Integer maxAttendees) { this.maxAttendees = maxAttendees; }
 }

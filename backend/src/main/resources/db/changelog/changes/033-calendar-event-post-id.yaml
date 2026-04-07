@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 033-calendar-event-post-id
+      author: pg3
+      changes:
+        - addColumn:
+            tableName: user_calendar_event
+            columns:
+              - column:
+                  name: post_id
+                  type: UUID
+                  constraints:
+                    nullable: true
