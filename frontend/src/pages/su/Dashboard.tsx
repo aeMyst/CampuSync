@@ -86,11 +86,19 @@ export default function Dashboard() {
 
   const filteredClubs = filterClubApprovals(clubs, clubFilter);
 
+  const filterCounts: Record<ClubFilter, number> = {
+    all: clubs.length,
+    approved: clubs.filter((c) => c.approvalStatus === "approved").length,
+    pending: clubs.filter((c) => c.approvalStatus === "pending").length,
+    rejected: clubs.filter((c) => c.approvalStatus === "rejected").length,
+  };
+
   const refreshClubData = async () => {
     if (!suId) return;
     const clubData = await fetchClubApprovals(suId);
     const summaryData: ClubApprovalSummary = {
-      totalClubs: clubData.length,
+      approvedClubs: clubData.filter((c) => c.approvalStatus === "approved")
+        .length,
       pendingRequests: clubData.filter((c) => c.approvalStatus === "pending")
         .length,
     };
@@ -155,6 +163,7 @@ export default function Dashboard() {
             <ClubApprovalCards
               clubs={filteredClubs}
               summary={clubSummary}
+              filterCounts={filterCounts}
               activeFilter={clubFilter}
               onFilterChange={setClubFilter}
               onOpenClub={async (club) => {

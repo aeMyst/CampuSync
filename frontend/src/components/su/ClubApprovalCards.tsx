@@ -29,6 +29,25 @@ const filterStyles: Record<ClubFilter, { active: string; inactive: string }> = {
   },
 };
 
+const filterCountStyles: Record<ClubFilter, { active: string; inactive: string }> = {
+  all: {
+    active: "bg-white/20 text-white",
+    inactive: "bg-university-accent/10 text-university-accent",
+  },
+  approved: {
+    active: "bg-green-200 text-green-700",
+    inactive: "bg-green-100 text-green-700",
+  },
+  pending: {
+    active: "bg-pending-border/50 text-pending-fg",
+    inactive: "bg-pending-subtle text-pending-fg",
+  },
+  rejected: {
+    active: "bg-red-200 text-red-700",
+    inactive: "bg-red-100 text-red-700",
+  },
+};
+
 const getStatusLabel = (club: ClubApprovalItem) => {
   if (club.approvalStatus === "approved") return "Approved";
   if (club.approvalStatus === "rejected") return "Rejected";
@@ -44,6 +63,7 @@ const getStatusClass = (club: ClubApprovalItem) => {
 interface ClubApprovalCardsProps {
   clubs: ClubApprovalItem[];
   summary: ClubApprovalSummary;
+  filterCounts: Record<ClubFilter, number>;
   activeFilter: ClubFilter;
   onFilterChange: (filter: ClubFilter) => void;
   onOpenClub: (club: ClubApprovalItem) => void;
@@ -52,6 +72,7 @@ interface ClubApprovalCardsProps {
 export default function ClubApprovalCards({
   clubs,
   summary,
+  filterCounts,
   activeFilter,
   onFilterChange,
   onOpenClub,
@@ -60,26 +81,26 @@ export default function ClubApprovalCards({
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2">
         <Card
-          className={`border-university-accent/20 bg-university-accent/5 cursor-pointer transition-colors ${
-            activeFilter === "all" ? "ring-2 ring-university-accent/40" : "hover:bg-university-accent/10"
+          className={`border-green-300 bg-green-50 cursor-pointer transition-colors ${
+            activeFilter === "approved" ? "ring-2 ring-green-300" : "hover:bg-green-100"
           }`}
           role="button"
           tabIndex={0}
-          onClick={() => onFilterChange("all")}
+          onClick={() => onFilterChange("approved")}
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === " ") {
               event.preventDefault();
-              onFilterChange("all");
+              onFilterChange("approved");
             }
           }}
         >
           <CardContent className="flex items-center justify-center gap-4 py-5">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-university-accent/15 text-university-accent">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
               <Users className="h-7 w-7" />
             </div>
             <div className="space-y-1 text-left">
-              <p className="text-base font-semibold leading-tight text-university-accent">Total Clubs</p>
-              <p className="text-4xl font-bold leading-none text-university-accent">{summary.totalClubs}</p>
+              <p className="text-base font-semibold leading-tight text-green-700">Approved Clubs</p>
+              <p className="text-4xl font-bold leading-none text-green-700">{summary.approvedClubs}</p>
             </div>
           </CardContent>
         </Card>
@@ -128,6 +149,15 @@ export default function ClubApprovalCards({
               >
                 {activeFilter === filter && <Check className="mr-1 h-3.5 w-3.5" />}
                 {filter}
+                <span
+                  className={`ml-1.5 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none ${
+                    activeFilter === filter
+                      ? filterCountStyles[filter].active
+                      : filterCountStyles[filter].inactive
+                  }`}
+                >
+                  {filterCounts[filter]}
+                </span>
               </Button>
             ))}
           </div>
