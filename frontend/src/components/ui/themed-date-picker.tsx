@@ -101,7 +101,7 @@ export function ThemedDatePicker({
         <div className="absolute z-30 mt-1 w-full min-w-[220px] rounded-lg border border-university-accent/30 bg-card p-2 shadow-lg">
           <div className="grid grid-cols-3 gap-1.5">
             <select
-              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-foreground"
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-sm text-foreground"
               value={parts.month}
               onChange={(event) => updateParts({ month: Number(event.target.value) })}
             >
@@ -110,7 +110,7 @@ export function ThemedDatePicker({
               ))}
             </select>
             <select
-              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-foreground"
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-sm text-foreground"
               value={parts.day}
               onChange={(event) => updateParts({ day: Number(event.target.value) })}
             >
@@ -119,7 +119,7 @@ export function ThemedDatePicker({
               ))}
             </select>
             <select
-              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-foreground"
+              className="h-8 rounded-md border border-university-accent/30 px-1.5 text-sm text-foreground"
               value={parts.year}
               onChange={(event) => updateParts({ year: Number(event.target.value) })}
             >
