@@ -420,6 +420,8 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             </div>
 
             {/* ── Image upload area ──────────────────────────────── */}
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-foreground">Event Image</p>
             <div
               onClick={() => imageInputRef.current?.click()}
               onDragOver={(e) => { e.preventDefault(); setIsDragActive(true) }}
@@ -498,6 +500,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             </div>
             <input ref={imageInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
             {errors.image ? <p className="text-xs text-red-500">{errors.image}</p> : null}
+            </div>
 
             <div className="space-y-2">
               <p className="text-sm font-semibold text-foreground">Links <span className="font-normal text-muted-foreground">(optional)</span></p>
