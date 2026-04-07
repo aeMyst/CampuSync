@@ -2,13 +2,13 @@ import { Button } from "@/components/ui/button"
 import ConfirmationModal from "@/components/ui/confirmation-modal"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker"
 import { Textarea } from "@/components/ui/textarea"
+import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker"
 import { useCreatePost, useUpdatePost } from "@/hooks/post/usePostMutations"
 import { useUploadPhoto } from "@/hooks/post/usePostPhotos"
-import { useTags, useAddPostTags } from "@/hooks/tags/useTags"
-import { PostOwnerType, PostRecurrenceType, PostStatus } from "@/types/post"
+import { useAddPostTags, useTags } from "@/hooks/tags/useTags"
 import type { Post } from "@/types/post"
+import { PostOwnerType, PostRecurrenceType, PostStatus } from "@/types/post"
 import { ChevronLeft, ChevronRight, Link, MapPin, Pencil, Plus, Upload, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
@@ -42,6 +42,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
   const [endDate, setEndDate] = useState("")
   const [endTime, setEndTime] = useState("")
   const [location, setLocation] = useState("")
+  const [maxAttendees, setMaxAttendees] = useState<number | null>(null)
   const [description, setDescription] = useState("")
   const [isRecurring, setIsRecurring] = useState(true)
   const [recurringUnit, setRecurringUnit] = useState<"Daily" | "Weekly" | "Monthly">("Weekly")
@@ -69,6 +70,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     setEventName(initialPost.title)
     setDescription(initialPost.content)
     setLocation(initialPost.location ?? "")
+    setMaxAttendees(initialPost.maxAttendees ?? null)
 
     if (initialPost.eventStartAt ?? initialPost.eventDate) {
       const startDt = new Date((initialPost.eventStartAt ?? initialPost.eventDate)!)
@@ -190,6 +192,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
     setEndDate("")
     setEndTime("")
     setLocation("")
+    setMaxAttendees(null)
     setDescription("")
     setIsRecurring(true)
     setRecurringUnit("Weekly")
@@ -230,6 +233,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
       recurrenceType,
       announceAt: recurrenceType !== PostRecurrenceType.NONE ? (eventDate ?? null) : null,
       links: filteredLinks.length > 0 ? filteredLinks : null,
+      maxAttendees: eventDate ? maxAttendees : null,
     }
   }
 
@@ -406,6 +410,34 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
               </div>
               {errors.location ? <p className="text-xs text-red-500">{errors.location}</p> : null}
             </div>
+
+            {startDate && startTime && (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-foreground">Max Attendees</p>
+                <Input
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={maxAttendees ?? ""}
+                  onChange={(e) => {
+                    const next = e.target.value
+                    if (!next) {
+                      setMaxAttendees(null)
+                      return
+                    }
+                    const parsed = Number.parseInt(next, 10)
+                    if (Number.isNaN(parsed)) {
+                      setMaxAttendees(null)
+                      return
+                    }
+                    setMaxAttendees(Math.max(1, parsed))
+                  }}
+                  placeholder="Unlimited"
+                  className="h-9 rounded-md border-border text-sm placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+                />
+                <p className="text-xs text-muted-foreground">Leave blank for no limit</p>
+              </div>
+            )}
 
             {/* ── Description ───────────────────────────────────── */}
             <div className="space-y-2">
