@@ -12,6 +12,7 @@ import {
   fetchClubApprovals,
   filterClubApprovals,
   postAnnouncementAsync,
+  saveAnnouncementDraftAsync,
   setClubApprovalStatus,
 } from "@/services/suService";
 import {
@@ -39,6 +40,7 @@ export default function Dashboard() {
   );
 
   const [announcements, setAnnouncements] = useState<AnnouncementBuckets>({
+    drafts: [],
     current: [],
     past: [],
   });
@@ -209,6 +211,13 @@ export default function Dashboard() {
           onClose={() => {
             setIsAnnouncementFormOpen(false);
             setSelectedAnnouncement(null);
+          }}
+          onSaveDraft={(payload) => {
+            void (async () => {
+              if (!suId) return;
+              await saveAnnouncementDraftAsync(suId, payload);
+              await refreshAnnouncementData();
+            })();
           }}
           onPost={(payload) => {
             void (async () => {

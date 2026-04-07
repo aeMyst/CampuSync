@@ -112,6 +112,11 @@ export default function AnnouncementPreview({
 				}
 			/>
 			<AnnouncementList
+				title="Drafts"
+				items={announcements.drafts}
+				onEdit={onEditAnnouncement}
+			/>
+			<AnnouncementList
 				title="Past Announcements"
 				items={announcements.past}
 				onEdit={onEditAnnouncement}

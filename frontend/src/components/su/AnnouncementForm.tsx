@@ -15,12 +15,14 @@ const splitAnnounceAt = (value: string) => {
 interface AnnouncementFormProps {
   announcement: AnnouncementItem | null;
   onPost: (payload: AnnouncementDraftInput) => void;
+  onSaveDraft: (payload: AnnouncementDraftInput) => void;
   onClose: () => void;
 }
 
 export default function AnnouncementForm({
   announcement,
   onPost,
+  onSaveDraft,
   onClose,
 }: AnnouncementFormProps) {
   const [title, setTitle] = useState(announcement?.title ?? "");
@@ -153,9 +155,12 @@ export default function AnnouncementForm({
               type="button"
               variant="outline"
               className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-              onClick={onClose}
+              onClick={() => {
+                onSaveDraft(payload);
+                onClose();
+              }}
             >
-              Cancel
+              Save as Draft
             </Button>
             <Button
               type="button"
