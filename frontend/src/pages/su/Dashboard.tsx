@@ -60,7 +60,7 @@ export default function Dashboard() {
 
         setSuId(suMembership.suId);
 
-        const clubData = await fetchClubApprovals();
+        const clubData = await fetchClubApprovals(suMembership.suId);
         const summaryData: ClubApprovalSummary = {
           totalClubs: clubData.length,
           pendingRequests: clubData.filter(
@@ -85,7 +85,8 @@ export default function Dashboard() {
   const filteredClubs = filterClubApprovals(clubs, clubFilter);
 
   const refreshClubData = async () => {
-    const clubData = await fetchClubApprovals();
+    if (!suId) return;
+    const clubData = await fetchClubApprovals(suId);
     const summaryData: ClubApprovalSummary = {
       totalClubs: clubData.length,
       pendingRequests: clubData.filter((c) => c.approvalStatus === "pending")
