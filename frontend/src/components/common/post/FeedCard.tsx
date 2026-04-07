@@ -7,7 +7,11 @@ import { getPostPhotos } from "@/api/post/photoApi";
 import { getClubById } from "@/api/club/clubApi";
 import { useReactions, useAddReaction, useRemoveReaction } from "@/hooks/post/useReactions";
 import { useComments } from "@/hooks/post/useComments";
+import { useUserMemberships } from "@/hooks/user/useUserMemberships";
+import { ClubMembershipRole } from "@/types/club";
 import PostModal from "@/components/common/post/PostModal";
+import RsvpSection from "@/components/common/post/RsvpSection";
+import RsvpAttendeesModal from "@/components/common/post/RsvpAttendeesModal";
 import type { Post } from "@/types/post";
 
 interface FeedCardProps {
@@ -72,6 +76,7 @@ export default function FeedCard({ post }: FeedCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [showAttendeesModal, setShowAttendeesModal] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
 
   const { data: photos = [] } = useQuery({
@@ -88,10 +93,17 @@ export default function FeedCard({ post }: FeedCardProps) {
 
   const { data: reactions = [] } = useReactions(post.id);
   const { data: comments = [] } = useComments(post.id);
+  const { data: memberships } = useUserMemberships();
   const addReaction = useAddReaction();
   const removeReaction = useRemoveReaction();
 
   const clubName = club?.name ?? "Club";
+  const isExec = memberships?.clubMemberships.some(
+    (membership) =>
+      membership.clubId === post.ownerId &&
+      (membership.role === ClubMembershipRole.CLUB_EXEC ||
+        membership.role === ClubMembershipRole.CLUB_PRESIDENT),
+  ) ?? false;
 
   const eventStatus = post.eventStartAt ? getEventStatus(post.eventStartAt, post.eventEndAt) : null;
 
@@ -317,6 +329,22 @@ export default function FeedCard({ post }: FeedCardProps) {
             <MessageSquare size={12} />
             {comments.length > 0 ? `View all ${comments.length} comment${comments.length !== 1 ? "s" : ""}` : "Add a comment…"}
           </button>
+
+          {post.eventStartAt && (
+            <div className="pt-1">
+              <RsvpSection
+                postId={post.id}
+                ownerId={post.ownerId}
+                maxAttendees={post.maxAttendees}
+                isExec={isExec}
+                onSeeAttendees={() => setShowAttendeesModal(true)}
+                eventTitle={post.title}
+                eventStartAt={post.eventStartAt}
+                eventEndAt={post.eventEndAt}
+                location={post.location}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -325,6 +353,14 @@ export default function FeedCard({ post }: FeedCardProps) {
         ownerName={clubName}
         onClose={() => setModalOpen(false)}
       />
+      {showAttendeesModal && (
+        <RsvpAttendeesModal
+          postId={post.id}
+          rsvpCount={12}
+          maxAttendees={post.maxAttendees}
+          onClose={() => setShowAttendeesModal(false)}
+        />
+      )}
     </>
   );
 }

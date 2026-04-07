@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPostPhotos } from "@/api/post/photoApi";
 import PostModal from "@/components/common/post/PostModal";
+import RsvpSection from "@/components/common/post/RsvpSection";
+import RsvpAttendeesModal from "@/components/common/post/RsvpAttendeesModal";
 import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { Calendar, MapPin, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -18,6 +20,7 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
   const [modalOpen, setModalOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showAttendeesModal, setShowAttendeesModal] = useState(false);
   const deletePost = useDeletePost();
 
   const { data: photos = [] } = useQuery({
@@ -65,9 +68,16 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
       {/* Card */}
       <div className="group relative w-full aspect-square rounded-xl overflow-hidden bg-gray-100 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.03] cursor-pointer">
         {/* Clickable area — opens post modal */}
-        <button
-          type="button"
+        <div
+          role="button"
+          tabIndex={0}
           onClick={() => setModalOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setModalOpen(true);
+            }
+          }}
           className="absolute inset-0 w-full h-full text-left"
         >
           {coverPhoto ? (
@@ -104,8 +114,26 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
                 </span>
               </p>
             )}
+            {post.eventStartAt && (
+              <div
+                className="mt-2 rounded-md bg-white/95 px-2 py-1"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <RsvpSection
+                  postId={post.id}
+                  ownerId={post.ownerId}
+                  maxAttendees={post.maxAttendees}
+                  isExec={Boolean(isExecMember)}
+                  onSeeAttendees={() => setShowAttendeesModal(true)}
+                  eventTitle={post.title}
+                  eventStartAt={post.eventStartAt}
+                  eventEndAt={post.eventEndAt}
+                  location={post.location}
+                />
+              </div>
+            )}
           </div>
-        </button>
+        </div>
 
         {/* Exec action buttons */}
         {isExecMember && post.status !== "PUBLISHED" && (
@@ -136,6 +164,15 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
         ownerName={clubName}
         onClose={() => setModalOpen(false)}
       />
+
+      {showAttendeesModal && (
+        <RsvpAttendeesModal
+          postId={post.id}
+          rsvpCount={12}
+          maxAttendees={post.maxAttendees}
+          onClose={() => setShowAttendeesModal(false)}
+        />
+      )}
 
       {/* Edit modal */}
       {isExecMember && post.status !== "PUBLISHED" && (
