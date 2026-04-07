@@ -1,53 +1,59 @@
-import { cn } from "@/lib/utils";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+const CATEGORY_GRADIENTS = [
+  "from-green-300 to-green-500",
+  "from-red-300 to-rose-500",
+  "from-purple-300 to-violet-500",
+  "from-slate-400 to-slate-600",
+  "from-blue-300 to-blue-500",
+  "from-amber-300 to-orange-500",
+  "from-pink-300 to-pink-500",
+  "from-teal-300 to-teal-500",
+];
 
-export type ExploreCategory = {
+type Category = {
   id: string;
-  title: string;
-  colorClass?: string;
+  label: string;
 };
 
-export type ExploreCategoryGridProps = {
-  categories?: ExploreCategory[];
-  selectedCategoryId?: string | null;
-  emptyMessage?: string;
-  onSelect?: (id: string) => void;
+type ExploreCategoryGridProps = {
+  categories: Category[];
+  selectedId: string;
+  counts: Record<string, number>;
+  onSelect: (id: string) => void;
 };
 
 export function ExploreCategoryGrid({
-  categories = [],
-  selectedCategoryId,
-  emptyMessage = "No categories available.",
+  categories,
+  selectedId,
+  counts,
   onSelect,
 }: ExploreCategoryGridProps) {
   return (
-    <section className="mb-8">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-        {categories.length === 0 ? (
-          <Card className="col-span-full">
-            <CardContent className="py-6 text-center text-sm text-muted-foreground">
-              {emptyMessage}
-            </CardContent>
-          </Card>
-        ) : (
-          categories.map((category) => (
-            <Card
-              key={category.id}
-              onClick={() => onSelect?.(category.id)}
-              className={cn(
-                "cursor-pointer overflow-hidden rounded-2xl text-white shadow-sm transition",
-                "focus:outline-none focus:ring-2 focus:ring-white/50 hover:brightness-110",
-                selectedCategoryId === category.id && "ring-2 ring-white ring-offset-2 ring-offset-transparent",
-                category.colorClass ? `bg-gradient-to-br ${category.colorClass}` : "bg-slate-300"
-              )}
-            >
-              <CardContent className="flex min-h-24 items-center justify-center px-4 py-6 text-center">
-                <CardTitle className="text-center text-sm font-semibold">{category.title}</CardTitle>
-              </CardContent>
-            </Card>
-          ))
-        )}
-      </div>
-    </section>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {categories.map((cat, i) => {
+        const isSelected = selectedId === cat.id;
+        const gradient = CATEGORY_GRADIENTS[i % CATEGORY_GRADIENTS.length];
+
+        return (
+          <button
+            key={cat.id}
+            type="button"
+            onClick={() => onSelect(cat.id)}
+            className={`
+              relative h-28 rounded-2xl flex flex-col items-center justify-center gap-1
+              font-semibold text-sm transition-all duration-200 overflow-hidden
+              bg-gradient-to-br ${gradient} text-white
+              ${isSelected
+                ? "ring-4 ring-white ring-offset-2 ring-offset-transparent shadow-lg scale-[1.04]"
+                : "opacity-75 hover:opacity-100 hover:scale-[1.02]"
+              }
+            `}
+          >
+            <span className="text-base font-bold leading-tight text-center px-3">
+              {cat.label}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
