@@ -401,7 +401,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                   value={location}
                   onChange={(e) => { setLocation(e.target.value); clearError("location") }}
                   placeholder="ENG 228"
-                  className="h-8 rounded-md border-border text-xs placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+                  className="h-9 rounded-md border-border text-sm placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
                 />
               </div>
               {errors.location ? <p className="text-xs text-red-500">{errors.location}</p> : null}
@@ -505,7 +505,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                     value={link}
                     onChange={(e) => { const next = [...links]; next[index] = e.target.value; setLinks(next); clearError("links") }}
                     placeholder="https://example.com"
-                    className="h-8 rounded-md border-border text-xs placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+                    className="h-9 rounded-md border-border text-sm placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
                   />
                   {(links.length > 1 || link !== "") && (
                     <button
