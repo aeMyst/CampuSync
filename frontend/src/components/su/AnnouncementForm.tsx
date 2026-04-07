@@ -108,7 +108,7 @@ export default function AnnouncementForm({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-university-accent">Announcement Time</Label>
+            <Label className="text-university-accent">Scheduled Announcement Time</Label>
             <div className="grid grid-cols-2 gap-2">
               <ThemedDatePicker
                   minDate={today} value={date} onChange={setDate} />
