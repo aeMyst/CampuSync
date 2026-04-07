@@ -48,8 +48,6 @@ const MOCK_EVENTS: UpcomingEventPreview[] = [
 export default function UpcomingEventsScroll({
   events = MOCK_EVENTS,
 }: UpcomingEventsScrollProps) {
-  const isEmpty = events.length === 0
-
   return (
     <Card className="group/upcoming h-full w-full gap-0 rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-shadow duration-300 motion-safe:hover:shadow-lg motion-safe:hover:shadow-university-accent/10">
       <CardHeader className="flex flex-row items-center gap-2 space-y-0 px-4 pb-1 pt-3">
@@ -60,7 +58,7 @@ export default function UpcomingEventsScroll({
         <CardTitle className="text-lg font-semibold text-gray-900">Upcoming Events</CardTitle>
       </CardHeader>
       <CardContent className="overflow-visible px-4 pb-3 pt-0">
-        {isEmpty ? (
+        {events.length === 0 ? (
           <p className="py-4 text-center text-base text-gray-400">No upcoming events</p>
         ) : (
           <div className="-mx-1 flex snap-x snap-mandatory flex-nowrap gap-3 overflow-x-auto overflow-y-visible scroll-smooth px-1 py-2 [scrollbar-width:thin] motion-safe:[&::-webkit-scrollbar]:h-1.5 motion-safe:[&::-webkit-scrollbar-thumb]:rounded-full motion-safe:[&::-webkit-scrollbar-thumb]:bg-university-accent/35">

@@ -19,9 +19,7 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
   return (
     <div className="w-full min-w-0 pb-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
       <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:gap-4">
-        {/* Left half: stat rows + upcoming events scroll */}
         <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
-          {/* Row 1: Members 35% | New Members 65% */}
           <div className="grid w-full min-w-0 grid-cols-[35fr_65fr] items-stretch gap-2">
             <div className="flex min-w-0 w-full">
               <MembersStatCard value={24} />
@@ -34,7 +32,6 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
               />
             </div>
           </div>
-          {/* Row 2: Total Posts 65% | Upcoming Events 35% */}
           <div className="grid w-full min-w-0 grid-cols-[65fr_35fr] items-stretch gap-2">
             <div className="flex min-w-0 w-full">
               <TotalPostsStatCard value={12} />
@@ -48,7 +45,6 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
           </div>
         </div>
 
-        {/* Right half: Top Posts + RSVP */}
         <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
           <div className="flex min-h-0 w-full min-w-0 flex-1">
             <TopPostsCard onPostClick={() => {}} />

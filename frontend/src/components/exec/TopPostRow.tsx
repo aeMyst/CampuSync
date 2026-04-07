@@ -12,8 +12,9 @@ interface TopPostRowProps {
 
 function rankClassName(rank: number) {
   if (rank === 1) return "font-bold tabular-nums text-university-accent"
-  if (rank <= 3) return "font-semibold tabular-nums text-university-accent/70"
-  return "font-semibold tabular-nums text-gray-500"
+  const base = "font-semibold tabular-nums"
+  if (rank <= 3) return `${base} text-university-accent/70`
+  return `${base} text-gray-500`
 }
 
 export default function TopPostRow({

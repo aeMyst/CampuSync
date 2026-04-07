@@ -16,7 +16,7 @@ export default function NewMembersStatCard({
   onPeriodChange,
 }: NewMembersStatCardProps) {
   return (
-    <div className="group/newmem flex h-full w-full flex-col overflow-hidden rounded-xl border-2 border-university-accent bg-transparent shadow-sm transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-lg motion-safe:hover:shadow-university-accent/15">
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-xl border-2 border-university-accent bg-transparent shadow-sm transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-lg motion-safe:hover:shadow-university-accent/15">
       <div className="flex-1 [&>div[data-slot=card]]:h-full [&>div[data-slot=card]]:rounded-none [&>div[data-slot=card]]:border-0 [&>div[data-slot=card]]:shadow-none">
         <ExecStatCard
           icon={TrendingUp}

@@ -20,7 +20,13 @@ export default function ExecStatCard({ icon: Icon, label, value, variant }: Exec
           "border-university-accent bg-transparent shadow-sm motion-safe:hover:border-university-accent motion-safe:hover:bg-university-accent/[0.04] motion-safe:hover:shadow-md",
       )}
     >
-      <CardContent className="flex h-full items-center gap-4 px-4 py-3">
+      <CardContent
+        className={cn(
+          "flex h-full items-center justify-center px-4 py-3",
+          variant === "filled" && "gap-6",
+          variant === "outlined" && "gap-8",
+        )}
+      >
         <div
           className={cn(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ease-out motion-safe:group-hover/stat:scale-110 [&>svg]:h-5 [&>svg]:w-5",
@@ -30,7 +36,7 @@ export default function ExecStatCard({ icon: Icon, label, value, variant }: Exec
         >
           <Icon />
         </div>
-        <div>
+        <div className="text-left">
           <p
             className={cn(
               "text-base font-semibold leading-snug",
