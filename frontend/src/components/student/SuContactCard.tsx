@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/dialog";
 import type { SuResponse } from "@/api/su/suApi";
 import {
-  Bell,
+  BookOpen,
   CircleHelp,
   ExternalLink,
   Globe,
@@ -103,7 +103,7 @@ export default function SuContactCard({ su, isLoading }: SuContactCardProps) {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="text-university-accent flex items-center gap-2">
-            <Bell className="h-5 w-5" />
+            <BookOpen className="h-5 w-5" />
             About Announcements
           </DialogTitle>
         </DialogHeader>
