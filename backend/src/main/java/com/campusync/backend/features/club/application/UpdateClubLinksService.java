@@ -57,6 +57,7 @@ public class UpdateClubLinksService {
         club.setLinkedinUrl(request.linkedinUrl());
         club.setInstagramUrl(request.instagramUrl());
         club.setExternalUrl(request.externalUrl());
+        if (request.description() != null) club.setDescription(request.description());
         Club saved = clubRepository.save(club);
 
         return new ClubResponseDto(
