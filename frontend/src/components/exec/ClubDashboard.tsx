@@ -7,6 +7,8 @@ import UpcomingEventsStatCard from "@/components/exec/UpcomingEventsStatCard"
 import { Card } from "@/components/ui/card"
 import { useClubMemberGrowth } from "@/hooks/club/useClubMemberGrowth"
 import { useClubMembers } from "@/hooks/club/useClubMembers"
+import { useClubPosts } from "@/hooks/post/usePosts"
+import { PostStatus } from "@/types/post"
 import { useState } from "react"
 
 interface ClubDashboardProps {
@@ -23,6 +25,13 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
   const newMembersPeriodToDays = { "7d": 7, "30d": 30, "90d": 90 } as const
   const growthDays = newMembersPeriodToDays[newMembersPeriod]
   const { data } = useClubMemberGrowth(clubId, growthDays)
+
+  const { data: posts, isLoading: postsLoading } = useClubPosts(clubId, { status: PostStatus.PUBLISHED })
+  const now = new Date()
+  const totalPostsCount = postsLoading ? 0 : (posts?.length ?? 0)
+  const upcomingEventsCount = postsLoading
+    ? 0
+    : (posts?.filter((p) => p.eventDate != null && new Date(p.eventDate) >= now).length ?? 0)
 
   return (
     <div className="w-full min-w-0 pb-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
@@ -42,10 +51,10 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
           </div>
           <div className="grid w-full min-w-0 grid-cols-[65fr_35fr] items-stretch gap-2">
             <div className="flex min-w-0 w-full">
-              <TotalPostsStatCard value={12} />
+              <TotalPostsStatCard value={totalPostsCount} />
             </div>
             <div className="flex min-w-0 w-full">
-              <UpcomingEventsStatCard value={3} />
+              <UpcomingEventsStatCard value={upcomingEventsCount} />
             </div>
           </div>
           <div className="flex min-h-0 w-full min-w-0 flex-1">
