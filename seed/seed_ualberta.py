@@ -1,0 +1,667 @@
+"""
+seed_ualberta.py — Seeds the University of Alberta dataset.
+
+Called by seed.py after truncating all tables.
+All UUIDs are fixed constants from seed_common so upload_media.py can
+resolve SeaweedFS paths without querying the DB.
+"""
+
+import uuid
+from datetime import datetime, timedelta, timezone
+
+from seed_common import (
+    now_utc, days_ago, days_ahead, expand_weekly_class, PLAIN_PASSWORD, hash_password,
+    # Users
+    ADMIN_ID, PRESIDENT_UA_ID, JORDAN_UA_ID, ALICE_UA_ID, BOB_UA_ID,
+    CAROL_UA_ID, DAVE_UA_ID, EVE_UA_ID,
+    # University / SU
+    UNIV_UA_ID, SU_UA_ID,
+    # Tags
+    TAG_GAMING_ID, TAG_ANIME_ID, TAG_CHESS_ID, TAG_SOCIAL_ID,
+    TAG_STUDY_ID, TAG_EVENTS_ID, TAG_SPORTS_ID,
+    # Clubs
+    CLUB_PLC_ID, CLUB_CHESS_UA_ID, CLUB_ANIME_UA_ID, CLUB_BGC_UA_ID, CLUB_HC_UA_ID,
+    # Posts (regular)
+    POST_UA_WELCOME_ID, POST_UA_FAIR_ID, POST_UA_SPRING_UPDATE_ID,
+    POST_UA_PLC_TRADING_ID, POST_UA_PLC_TOURNEY_ID, POST_UA_PLC_BATTLE_ID,
+    POST_UA_CHESS_RESULTS_ID, POST_UA_ANIME_SCREENING_ID,
+    # Posts (event)
+    POST_UA_EV_ENG_WEEK_ID, POST_UA_EV_PLC_TOURNEY_ID, POST_UA_EV_CHESS_CHAMP_ID,
+    POST_UA_EV_ANIME_ID, POST_UA_EV_CLEANUP_ID,
+)
+
+
+def seed_ualberta(cur):
+    _seed_users(cur)
+    _seed_university(cur)
+    _seed_su(cur)
+    _seed_su_memberships(cur)
+    _seed_clubs(cur)
+    _seed_club_memberships(cur)
+    _seed_tags(cur)
+    _seed_club_tags(cur)
+    _seed_posts(cur)
+    _seed_post_tags(cur)
+    _seed_post_reactions(cur)
+    _seed_post_comments(cur)
+    _seed_calendars(cur)
+    _seed_calendar_events(cur)
+    _seed_activity_log(cur)
+
+
+# ---------------------------------------------------------------------------
+# Users  (admin + UAlberta-specific)
+# ---------------------------------------------------------------------------
+
+_USERS = [
+    {"user_id": ADMIN_ID,        "first_name": "Admin",   "last_name": "User",      "email": "admin@campusync.com",  "role": "ADMIN"},
+    {"user_id": PRESIDENT_UA_ID, "first_name": "Sam",     "last_name": "President", "email": "president@ualberta.ca", "role": "USER"},
+    {"user_id": JORDAN_UA_ID,    "first_name": "Jordan",  "last_name": "Exec",      "email": "jordan@ualberta.ca",   "role": "USER"},
+    {"user_id": ALICE_UA_ID,     "first_name": "Alice",   "last_name": "Smith",     "email": "alice@ualberta.ca",    "role": "USER"},
+    {"user_id": BOB_UA_ID,       "first_name": "Bob",     "last_name": "Jones",     "email": "bob@ualberta.ca",      "role": "USER"},
+    {"user_id": CAROL_UA_ID,     "first_name": "Carol",   "last_name": "White",     "email": "carol@ualberta.ca",    "role": "USER"},
+    {"user_id": DAVE_UA_ID,      "first_name": "Dave",    "last_name": "Brown",     "email": "dave@ualberta.ca",     "role": "USER"},
+    {"user_id": EVE_UA_ID,       "first_name": "Eve",     "last_name": "Taylor",    "email": "eve@ualberta.ca",      "role": "USER"},
+]
+
+def _u(email: str) -> dict:
+    return next(u for u in _USERS if u["email"] == email)
+
+
+def _seed_users(cur):
+    hashed = hash_password(PLAIN_PASSWORD)
+    for u in _USERS:
+        cur.execute(
+            """
+            INSERT INTO users (user_id, first_name, last_name, email, password, role)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (str(u["user_id"]), u["first_name"], u["last_name"], u["email"], hashed, u["role"]),
+        )
+    print(f"[UA] Inserted {len(_USERS)} users.")
+
+
+# ---------------------------------------------------------------------------
+# University
+# ---------------------------------------------------------------------------
+
+def _seed_university(cur):
+    cur.execute(
+        """
+        INSERT INTO universities (id, university_name, email_domain, approval_status,
+                                  approved_by, requested_user_id, requested_at, color)
+        VALUES (%s, %s, %s, %s, %s, %s, NOW() - INTERVAL '30 days', %s)
+        """,
+        (
+            str(UNIV_UA_ID),
+            "University of Alberta",
+            "ualberta.ca",
+            "APPROVED",
+            str(ADMIN_ID),
+            str(PRESIDENT_UA_ID),
+            "#275D38",
+        ),
+    )
+    print("[UA] Inserted university.")
+
+
+# ---------------------------------------------------------------------------
+# Student Union
+# ---------------------------------------------------------------------------
+
+def _seed_su(cur):
+    cur.execute(
+        """
+        INSERT INTO student_unions (id, name, university_id, status, discord_url, instagram_url, linkedin_url, external_url)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        """,
+        (
+            str(SU_UA_ID), "UASU", str(UNIV_UA_ID), "APPROVED",
+            "https://discord.gg/uasu", "https://instagram.com/ualbertasu", None, "https://su.ualberta.ca",
+        ),
+    )
+    print("[UA] Inserted student union.")
+
+
+def _seed_su_memberships(cur):
+    rows = [
+        (PRESIDENT_UA_ID, "SU_PRESIDENT"),
+        (JORDAN_UA_ID,    "SU_EXEC"),
+        (ALICE_UA_ID,     "SU_MEMBER"),
+    ]
+    for uid, role in rows:
+        cur.execute(
+            """
+            INSERT INTO student_unions_memberships (id, student_union_id, user_id, role, join_at)
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            (str(uuid.uuid4()), str(SU_UA_ID), str(uid), role, days_ago(60)),
+        )
+    print(f"[UA] Inserted {len(rows)} SU memberships.")
+
+
+# ---------------------------------------------------------------------------
+# Clubs
+# ---------------------------------------------------------------------------
+
+_CLUBS = [
+    {
+        "id": CLUB_PLC_ID,
+        "name": "Pokemon Lovers Club", "acronym": "PLC",
+        "description": "A club for Pokemon fans to battle, trade, and discuss everything Pokemon.",
+        "status": "APPROVED", "requested_by": "alice@ualberta.ca", "deny_reason": None,
+        "discord_url": "https://discord.gg/pokemon-uofa",
+        "instagram_url": "https://instagram.com/pokemonuofa",
+    },
+    {
+        "id": CLUB_CHESS_UA_ID,
+        "name": "Chess Club", "acronym": "CC",
+        "description": "Competitive and casual chess for all skill levels.",
+        "status": "APPROVED", "requested_by": "bob@ualberta.ca", "deny_reason": None,
+        "discord_url": "https://discord.gg/chess-uofa", "instagram_url": None,
+    },
+    {
+        "id": CLUB_ANIME_UA_ID,
+        "name": "Anime Society", "acronym": "AS",
+        "description": "Weekly screenings and discussions of Japanese animation.",
+        "status": "APPROVED", "requested_by": "carol@ualberta.ca", "deny_reason": None,
+        "discord_url": "https://discord.gg/anime-uofa",
+        "instagram_url": "https://instagram.com/animesocietyuofa",
+    },
+    {
+        "id": CLUB_BGC_UA_ID,
+        "name": "Board Games Club", "acronym": "BGC",
+        "description": "Board game nights every Friday.",
+        "status": "PENDING", "requested_by": "dave@ualberta.ca", "deny_reason": None,
+        "discord_url": None, "instagram_url": None,
+    },
+    {
+        "id": CLUB_HC_UA_ID,
+        "name": "Hiking Club", "acronym": "HC",
+        "description": "Weekend hikes around Edmonton and the Rockies.",
+        "status": "DENIED", "requested_by": "eve@ualberta.ca",
+        "deny_reason": "Insufficient member count",
+        "discord_url": None, "instagram_url": None,
+    },
+]
+
+def _club(name: str) -> dict:
+    return next(c for c in _CLUBS if c["name"] == name)
+
+
+def _seed_clubs(cur):
+    for c in _CLUBS:
+        cur.execute(
+            """
+            INSERT INTO clubs (id, name, acronym, description, student_union_id, status,
+                               requested_user_id, deny_reason, discord_url, instagram_url,
+                               linkedin_url, external_url, logo_url, logo_path, banner_url, banner_path)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (
+                str(c["id"]), c["name"], c["acronym"], c["description"],
+                str(SU_UA_ID), c["status"],
+                str(_u(c["requested_by"])["user_id"]), c["deny_reason"],
+                c["discord_url"], c["instagram_url"], None, None, None, None, None, None,
+            ),
+        )
+    print(f"[UA] Inserted {len(_CLUBS)} clubs.")
+
+
+def _seed_club_memberships(cur):
+    rows = [
+        (CLUB_PLC_ID,      ALICE_UA_ID,    "CLUB_PRESIDENT"),
+        (CLUB_PLC_ID,      BOB_UA_ID,      "CLUB_EXEC"),
+        (CLUB_PLC_ID,      CAROL_UA_ID,    "CLUB_MEMBER"),
+        (CLUB_PLC_ID,      DAVE_UA_ID,     "CLUB_MEMBER"),
+        (CLUB_CHESS_UA_ID, BOB_UA_ID,      "CLUB_PRESIDENT"),
+        (CLUB_CHESS_UA_ID, DAVE_UA_ID,     "CLUB_EXEC"),
+        (CLUB_CHESS_UA_ID, CAROL_UA_ID,    "CLUB_MEMBER"),
+        (CLUB_ANIME_UA_ID, CAROL_UA_ID,    "CLUB_PRESIDENT"),
+        (CLUB_ANIME_UA_ID, ALICE_UA_ID,    "CLUB_EXEC"),
+    ]
+    for cid, uid, role in rows:
+        cur.execute(
+            """
+            INSERT INTO club_memberships (id, club_id, user_id, role, join_at)
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            (str(uuid.uuid4()), str(cid), str(uid), role, days_ago(30)),
+        )
+    print(f"[UA] Inserted {len(rows)} club memberships.")
+
+
+# ---------------------------------------------------------------------------
+# Tags
+# ---------------------------------------------------------------------------
+
+_TAGS = [
+    {"id": TAG_GAMING_ID, "name": "Gaming",  "slug": "gaming"},
+    {"id": TAG_ANIME_ID,  "name": "Anime",   "slug": "anime"},
+    {"id": TAG_CHESS_ID,  "name": "Chess",   "slug": "chess"},
+    {"id": TAG_SOCIAL_ID, "name": "Social",  "slug": "social"},
+    {"id": TAG_STUDY_ID,  "name": "Study",   "slug": "study"},
+    {"id": TAG_EVENTS_ID, "name": "Events",  "slug": "events"},
+    {"id": TAG_SPORTS_ID, "name": "Sports",  "slug": "sports"},
+]
+
+_TAG_BY_SLUG = {t["slug"]: t for t in _TAGS}
+
+
+def _seed_tags(cur):
+    for t in _TAGS:
+        cur.execute(
+            "INSERT INTO tags (id, name, slug) VALUES (%s, %s, %s)",
+            (str(t["id"]), t["name"], t["slug"]),
+        )
+    print(f"[UA] Inserted {len(_TAGS)} tags.")
+
+
+def _seed_club_tags(cur):
+    rows = [
+        (CLUB_PLC_ID,      TAG_GAMING_ID),
+        (CLUB_PLC_ID,      TAG_SOCIAL_ID),
+        (CLUB_CHESS_UA_ID, TAG_CHESS_ID),
+        (CLUB_CHESS_UA_ID, TAG_SOCIAL_ID),
+        (CLUB_ANIME_UA_ID, TAG_ANIME_ID),
+        (CLUB_ANIME_UA_ID, TAG_SOCIAL_ID),
+    ]
+    for cid, tid in rows:
+        cur.execute(
+            "INSERT INTO club_tags (id, club_id, tag_id, created_at) VALUES (%s, %s, %s, %s)",
+            (str(uuid.uuid4()), str(cid), str(tid), days_ago(30)),
+        )
+    print(f"[UA] Inserted {len(rows)} club tags.")
+
+
+# ---------------------------------------------------------------------------
+# Posts (regular + event)
+# ---------------------------------------------------------------------------
+
+def _ev(y, mo, d, h, mi=0):
+    """Fixed UTC datetime for event timestamps."""
+    return datetime(y, mo, d, h, mi, 0, tzinfo=timezone.utc)
+
+
+_POSTS = [
+    # ---- SU posts ----
+    {
+        "id": POST_UA_WELCOME_ID, "owner_type": "SU", "owner_id": SU_UA_ID,
+        "author": "president@ualberta.ca",
+        "title": "Fall Welcome Week Recap",
+        "content": "What an incredible week! Thank you to everyone who participated in the Fall Welcome activities. We hope you made new friends and discovered clubs you're excited about. See you at the next event!",
+        "status": "PUBLISHED", "tags": ["social", "events"], "created_at": days_ago(5),
+    },
+    {
+        "id": POST_UA_FAIR_ID, "owner_type": "SU", "owner_id": SU_UA_ID,
+        "author": "jordan@ualberta.ca",
+        "title": "Upcoming Club Fair 2025",
+        "content": "The annual Club Fair is coming on April 15th in MacHall! Over 30 clubs will be tabling. Come explore, sign up, and connect with your community. Free food while supplies last.",
+        "status": "PUBLISHED", "tags": ["social", "events"], "created_at": days_ago(2),
+        "links": '["https://ualberta.ca/events/club-fair"]',
+    },
+    {
+        "id": POST_UA_SPRING_UPDATE_ID, "owner_type": "SU", "owner_id": SU_UA_ID,
+        "author": "president@ualberta.ca",
+        "title": "Spring Semester Update",
+        "content": "Draft: This post will cover upcoming SU initiatives for the spring semester, including new club support programs and funding opportunities.",
+        "status": "DRAFT", "tags": ["social"], "created_at": days_ago(1),
+    },
+    # ---- Pokemon Lovers Club posts ----
+    {
+        "id": POST_UA_PLC_TRADING_ID, "owner_type": "CLUB", "owner_id": CLUB_PLC_ID,
+        "author": "alice@ualberta.ca",
+        "title": "Trading Session Recap \u2014 Week 4",
+        "content": "Another fantastic trading night! We saw some rare Pok\u00e9mon change hands and everyone brought their A-game. Shoutout to Dave for his legendary trades. Next session is in two weeks.",
+        "status": "PUBLISHED", "tags": ["gaming", "social"], "created_at": days_ago(8),
+    },
+    {
+        "id": POST_UA_PLC_TOURNEY_ID, "owner_type": "CLUB", "owner_id": CLUB_PLC_ID,
+        "author": "bob@ualberta.ca",
+        "title": "Monthly Pok\u00e9mon Tournament \u2014 Sign Up Now!",
+        "content": "Our monthly in-person tournament is happening April 20th at ICT 102. Single-elimination, bring your best team. Prizes for top 3 finishers! Sign up link below.",
+        "status": "PUBLISHED", "tags": ["gaming", "events"], "created_at": days_ago(3),
+        "links": '["https://forms.google.com/pokemon-tournament"]',
+    },
+    {
+        "id": POST_UA_PLC_BATTLE_ID, "owner_type": "CLUB", "owner_id": CLUB_PLC_ID,
+        "author": "alice@ualberta.ca",
+        "title": "Members-Only Battle Night",
+        "content": "Exclusive battle night for club members only. Bring your strongest teams \u2014 this one\u2019s competitive. Location: ICT 120. RSVP required.",
+        "status": "SCHEDULED", "announce_at": days_ahead(7), "tags": ["gaming"], "created_at": days_ago(1),
+    },
+    # ---- Chess Club post ----
+    {
+        "id": POST_UA_CHESS_RESULTS_ID, "owner_type": "CLUB", "owner_id": CLUB_CHESS_UA_ID,
+        "author": "bob@ualberta.ca",
+        "title": "Inter-Club Chess Tournament \u2014 Results",
+        "content": "The tournament was a huge success with 24 participants across 6 clubs. Congratulations to our own Dave Brown for reaching the semi-finals! Full bracket and standings posted on the Discord.",
+        "status": "PUBLISHED", "tags": ["chess", "events"], "created_at": days_ago(10),
+    },
+    # ---- Anime Society post ----
+    {
+        "id": POST_UA_ANIME_SCREENING_ID, "owner_type": "CLUB", "owner_id": CLUB_ANIME_UA_ID,
+        "author": "carol@ualberta.ca",
+        "title": "Screening Night: Spirited Away",
+        "content": "Last week\u2019s Miyazaki night was magical! We watched Spirited Away on the big screen with 30+ members attending. Next screening: Princess Mononoke \u2014 April 18th, EEEL 161, 7 PM.",
+        "status": "PUBLISHED", "tags": ["anime", "social"], "created_at": days_ago(6),
+    },
+    # ---- Event posts ----
+    {
+        "id": POST_UA_EV_ENG_WEEK_ID, "owner_type": "SU", "owner_id": SU_UA_ID,
+        "author": "president@ualberta.ca",
+        "title": "Engineering Week Social",
+        "content": "Join us for the annual Engineering Week Social! Meet fellow engineers, enjoy activities, and celebrate the week together. All engineering students welcome.",
+        "status": "PUBLISHED", "tags": ["social", "events"], "created_at": days_ago(2),
+        "event_start_at": _ev(2026, 4, 10, 18), "event_end_at": _ev(2026, 4, 10, 20),
+        "location": "Students' Union Building, Main Hall",
+    },
+    {
+        "id": POST_UA_EV_PLC_TOURNEY_ID, "owner_type": "CLUB", "owner_id": CLUB_PLC_ID,
+        "author": "alice@ualberta.ca",
+        "title": "Pokemon Lovers Spring Tournament",
+        "content": "Our biggest tournament of the year! Single and double elimination brackets. Bring your best deck. Registration at the door — limited spots available.",
+        "status": "PUBLISHED", "tags": ["gaming", "events"], "created_at": days_ago(1),
+        "event_start_at": _ev(2026, 4, 14, 18), "event_end_at": _ev(2026, 4, 14, 22),
+        "location": "CCIS L2-190",
+    },
+    {
+        "id": POST_UA_EV_CHESS_CHAMP_ID, "owner_type": "CLUB", "owner_id": CLUB_CHESS_UA_ID,
+        "author": "bob@ualberta.ca",
+        "title": "Annual Chess Championship",
+        "content": "The annual UAlberta Chess Championship returns! Open to all skill levels. Trophy and prizes for top three finishers. Sign up via Discord.",
+        "status": "PUBLISHED", "tags": ["chess", "events"], "created_at": days_ago(1),
+        "event_start_at": _ev(2026, 4, 15, 14), "event_end_at": _ev(2026, 4, 15, 18),
+        "location": "ETLC Atrium",
+    },
+    {
+        "id": POST_UA_EV_ANIME_ID, "owner_type": "CLUB", "owner_id": CLUB_ANIME_UA_ID,
+        "author": "carol@ualberta.ca",
+        "title": "Anime Society Year-End Screening",
+        "content": "A spectacular year-end screening to cap off the semester! We\u2019ll be showing a fan-voted film lineup. Bring snacks and friends for a cozy night of anime.",
+        "status": "PUBLISHED", "tags": ["anime", "social"], "created_at": days_ago(3),
+        "event_start_at": _ev(2026, 4, 18, 18), "event_end_at": _ev(2026, 4, 18, 21, 30),
+        "location": "CAB 235",
+    },
+    {
+        "id": POST_UA_EV_CLEANUP_ID, "owner_type": "SU", "owner_id": SU_UA_ID,
+        "author": "jordan@ualberta.ca",
+        "title": "UASU Campus Cleanup",
+        "content": "Join UASU in making our campus beautiful! Gloves and bags provided. Participate to earn volunteer hours. All are welcome — bring friends!",
+        "status": "PUBLISHED", "tags": ["social", "events"], "created_at": days_ago(4),
+        "event_start_at": _ev(2026, 4, 25, 10), "event_end_at": _ev(2026, 4, 25, 14),
+        "location": "University of Alberta Main Quad",
+    },
+]
+
+
+def _post(pid) -> dict:
+    return next(p for p in _POSTS if p["id"] == pid)
+
+
+def _seed_posts(cur):
+    for p in _POSTS:
+        cur.execute(
+            """
+            INSERT INTO posts (id, owner_type, owner_id, author_id, title, content, announce_at,
+                               status, links, recurrence_type, recurrence_interval, recurrence_end_at,
+                               parent_post_id, created_at, updated_at,
+                               event_start_at, event_end_at, location)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (
+                str(p["id"]),
+                p["owner_type"],
+                str(p["owner_id"]),
+                str(_u(p["author"])["user_id"]),
+                p["title"],
+                p["content"],
+                p.get("announce_at"),
+                p["status"],
+                p.get("links"),
+                "NONE",
+                None, None, None,
+                p["created_at"],
+                p["created_at"],
+                p.get("event_start_at"),
+                p.get("event_end_at"),
+                p.get("location"),
+            ),
+        )
+    print(f"[UA] Inserted {len(_POSTS)} posts.")
+
+
+# ---------------------------------------------------------------------------
+# Post Tags
+# ---------------------------------------------------------------------------
+
+def _seed_post_tags(cur):
+    count = 0
+    for p in _POSTS:
+        for slug in p.get("tags", []):
+            cur.execute(
+                "INSERT INTO post_tags (id, post_id, tag_id) VALUES (%s, %s, %s)",
+                (str(uuid.uuid4()), str(p["id"]), str(_TAG_BY_SLUG[slug]["id"])),
+            )
+            count += 1
+    print(f"[UA] Inserted {count} post tags.")
+
+
+# ---------------------------------------------------------------------------
+# Post Reactions
+# ---------------------------------------------------------------------------
+
+def _seed_post_reactions(cur):
+    reactions = [
+        (POST_UA_WELCOME_ID,         ALICE_UA_ID,     "\U0001f44d"),
+        (POST_UA_WELCOME_ID,         BOB_UA_ID,       "\U0001f44d"),
+        (POST_UA_WELCOME_ID,         CAROL_UA_ID,     "\u2764\ufe0f"),
+        (POST_UA_WELCOME_ID,         DAVE_UA_ID,      "\U0001f389"),
+        (POST_UA_FAIR_ID,            ALICE_UA_ID,     "\U0001f389"),
+        (POST_UA_FAIR_ID,            CAROL_UA_ID,     "\U0001f44d"),
+        (POST_UA_FAIR_ID,            DAVE_UA_ID,      "\U0001f389"),
+        (POST_UA_FAIR_ID,            EVE_UA_ID,       "\U0001f44d"),
+        (POST_UA_PLC_TRADING_ID,     BOB_UA_ID,       "\U0001f44d"),
+        (POST_UA_PLC_TRADING_ID,     CAROL_UA_ID,     "\u2764\ufe0f"),
+        (POST_UA_PLC_TRADING_ID,     DAVE_UA_ID,      "\U0001f389"),
+        (POST_UA_PLC_TOURNEY_ID,     BOB_UA_ID,       "\U0001f389"),
+        (POST_UA_PLC_TOURNEY_ID,     CAROL_UA_ID,     "\U0001f44d"),
+        (POST_UA_PLC_TOURNEY_ID,     DAVE_UA_ID,      "\U0001f389"),
+        (POST_UA_PLC_TOURNEY_ID,     PRESIDENT_UA_ID, "\U0001f44d"),
+        (POST_UA_CHESS_RESULTS_ID,   ALICE_UA_ID,     "\U0001f44d"),
+        (POST_UA_CHESS_RESULTS_ID,   CAROL_UA_ID,     "\U0001f44d"),
+        (POST_UA_CHESS_RESULTS_ID,   PRESIDENT_UA_ID, "\U0001f3c6"),
+        (POST_UA_ANIME_SCREENING_ID, ALICE_UA_ID,     "\u2764\ufe0f"),
+        (POST_UA_ANIME_SCREENING_ID, BOB_UA_ID,       "\U0001f44d"),
+        (POST_UA_ANIME_SCREENING_ID, DAVE_UA_ID,      "\U0001f602"),
+    ]
+    for post_id, user_id, emoji in reactions:
+        cur.execute(
+            """
+            INSERT INTO post_reactions (id, post_id, user_id, emoji, created_at)
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            (str(uuid.uuid4()), str(post_id), str(user_id), emoji, now_utc()),
+        )
+    print(f"[UA] Inserted {len(reactions)} post reactions.")
+
+
+# ---------------------------------------------------------------------------
+# Post Comments
+# ---------------------------------------------------------------------------
+
+def _seed_post_comments(cur):
+    comment_ids: dict = {}
+    top_level = [
+        ("c_welcome_alice", POST_UA_WELCOME_ID,         ALICE_UA_ID,  "Great event! Can't wait for more.",                      days_ago(4)),
+        ("c_welcome_bob",   POST_UA_WELCOME_ID,         BOB_UA_ID,    "Agreed! The activities were really well organised.",      days_ago(4)),
+        ("c_trade_bob",     POST_UA_PLC_TRADING_ID,     BOB_UA_ID,    "Got a shiny Eevee finally! Thanks for the session.",     days_ago(7)),
+        ("c_trade_carol",   POST_UA_PLC_TRADING_ID,     CAROL_UA_ID,  "Looking forward to the next trade night.",               days_ago(7)),
+        ("c_chess_alice",   POST_UA_CHESS_RESULTS_ID,   ALICE_UA_ID,  "Well played everyone!",                                  days_ago(9)),
+        ("c_chess_carol",   POST_UA_CHESS_RESULTS_ID,   CAROL_UA_ID,  "The matches were intense, great turnout.",               days_ago(8)),
+        ("c_anime_alice",   POST_UA_ANIME_SCREENING_ID, ALICE_UA_ID,  "Spirited Away is a classic, great choice!",              days_ago(5)),
+        ("c_anime_bob",     POST_UA_ANIME_SCREENING_ID, BOB_UA_ID,    "The studio quality on the big screen was amazing.",      days_ago(5)),
+    ]
+    replies = [
+        (POST_UA_WELCOME_ID,         CAROL_UA_ID,  "c_welcome_alice", "I had so much fun too!",             days_ago(3)),
+        (POST_UA_PLC_TRADING_ID,     DAVE_UA_ID,   "c_trade_bob",     "No way! Lucky!",                     days_ago(6)),
+        (POST_UA_ANIME_SCREENING_ID, DAVE_UA_ID,   "c_anime_alice",   "Agreed \u2014 Miyazaki is a genius.", days_ago(4)),
+    ]
+    for key, post_id, user_id, content, created_at in top_level:
+        cid = uuid.uuid4()
+        comment_ids[key] = cid
+        cur.execute(
+            """
+            INSERT INTO post_comments (id, post_id, author_id, parent_comment_id, content, created_at)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (str(cid), str(post_id), str(user_id), None, content, created_at),
+        )
+    for post_id, user_id, parent_key, content, created_at in replies:
+        cur.execute(
+            """
+            INSERT INTO post_comments (id, post_id, author_id, parent_comment_id, content, created_at)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (str(uuid.uuid4()), str(post_id), str(user_id), str(comment_ids[parent_key]), content, created_at),
+        )
+    total = len(top_level) + len(replies)
+    print(f"[UA] Inserted {total} post comments.")
+
+
+# ---------------------------------------------------------------------------
+# Calendars & Events
+# ---------------------------------------------------------------------------
+
+def _seed_calendars(cur):
+    global _UA_CALENDARS
+    _UA_CALENDARS = {}
+    for u in _USERS:
+        cal_id = uuid.uuid4()
+        _UA_CALENDARS[u["email"]] = cal_id
+        cur.execute(
+            "INSERT INTO user_calendar (calendar_id, user_id) VALUES (%s, %s)",
+            (str(cal_id), str(u["user_id"])),
+        )
+    print(f"[UA] Inserted {len(_UA_CALENDARS)} calendars.")
+
+
+_UA_CALENDARS: dict = {}
+
+
+def _seed_calendar_events(cur):
+    # Regular one-off events
+    one_off = [
+        ("admin@campusync.com",      "Platform Launch Planning",    "Boardroom A",   days_ago(10),  days_ago(10)  + _h(2),    "Planning session for the platform launch."),
+        ("admin@campusync.com",      "Admin Review Meeting",        "Online",         days_ahead(5), days_ahead(5) + _h(1),    "Monthly platform review."),
+        ("admin@campusync.com",      "System Maintenance Window",   "Server Room",    days_ahead(14),days_ahead(14)+ _h(3),    "Scheduled downtime for upgrades."),
+        ("president@ualberta.ca",    "UASU General Assembly",       "MacEwan Hall",   days_ago(7),   days_ago(7)   + _h(2),    "Quarterly general assembly."),
+        ("president@ualberta.ca",    "Welcome Event Planning",      "SU Office",      days_ahead(3), days_ahead(3) + _h(1, 30),"Plan the semester welcome event."),
+        ("president@ualberta.ca",    "Budget Review",               "SU Boardroom",   days_ahead(10),days_ahead(10)+ _h(2),    "Annual budget review with executives."),
+        ("jordan@ualberta.ca",       "Club Liaison Meeting",        "SU Room 201",    days_ago(5),   days_ago(5)   + _h(1),    "Check in with club presidents."),
+        ("jordan@ualberta.ca",       "Event Coordination",          "Online",         days_ahead(7), days_ahead(7) + _h(1, 30),"Coordinating inter-club events."),
+        ("alice@ualberta.ca",        "Pokemon Lovers Club Meeting", "ICT 102",        days_ago(3),   days_ago(3)   + _h(2),    "Weekly club meeting and trading session."),
+        ("alice@ualberta.ca",        "SU Member Briefing",          "SU Lounge",      days_ahead(2), days_ahead(2) + _h(1),    "SU membership briefing."),
+        ("alice@ualberta.ca",        "Exam Prep Session",           "Library",        days_ahead(20),days_ahead(20)+ _h(3),    "Group study for finals."),
+        ("bob@ualberta.ca",          "Chess Tournament Prep",       "MSC 325",        days_ago(14),  days_ago(14)  + _h(2),    "Practice rounds before the tournament."),
+        ("bob@ualberta.ca",          "Chess Club Exec Meeting",     "ICT 108",        days_ahead(4), days_ahead(4) + _h(1),    "Exec planning for next semester."),
+        ("carol@ualberta.ca",        "Anime Society Screening",     "EEEL 161",       days_ago(2),   days_ago(2)   + _h(3),    "Weekly anime screening night."),
+        ("carol@ualberta.ca",        "Club Treasurer Workshop",     "SU Office",      days_ahead(6), days_ahead(6) + _h(1, 30),"Budgeting workshop for club executives."),
+        ("carol@ualberta.ca",        "Trivia Night",                "MacHall",        days_ahead(12),days_ahead(12)+ _h(2),    "Inter-club trivia night."),
+        ("dave@ualberta.ca",         "Board Games Club Kickoff",    "SU Games Room",  days_ahead(1), days_ahead(1) + _h(3),    "First meeting for the new club."),
+        ("dave@ualberta.ca",         "Chess Club Practice",         "MSC 325",        days_ago(4),   days_ago(4)   + _h(2),    "Regular practice session."),
+        ("eve@ualberta.ca",          "Study Group - CPSC 331",      "Library Room 4", days_ago(1),   days_ago(1)   + _h(2),    "Study session for algorithms midterm."),
+        ("eve@ualberta.ca",          "Hiking Trip Planning",        "Online",         days_ahead(8), days_ahead(8) + _h(1),    "Plan the spring hiking trip."),
+    ]
+    for email, title, location, start_at, end_at, description in one_off:
+        cur.execute(
+            """
+            INSERT INTO user_calendar_event
+                (event_id, calendar_id, title, location, start_at, end_at, description, source_type,
+                 is_recurring, recurrence_group_id, rrule)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (str(uuid.uuid4()), str(_UA_CALENDARS[email]), title, location,
+             start_at, end_at, description, "manual", False, None, None),
+        )
+
+    # Recurring class events — alice
+    # MST = UTC-7 (winter), class times in UTC
+    # One DB row per occurrence mirrors the backend's row-per-occurrence model.
+    alice_classes = [
+        # CMPUT 301 MWF 9:00-9:50 AM MST = 16:00-16:50 UTC
+        ("alice@ualberta.ca", "CMPUT 301 — Software Process and Product Management", "ETLC E1-013",
+         expand_weekly_class(["MO", "WE", "FR"], 16, 0, timedelta(minutes=50)), "rg-alice-cmput301", "#3B82F6"),
+        # MATH 214 TuTh 11:00 AM-12:20 PM MST = 18:00-19:20 UTC
+        ("alice@ualberta.ca", "MATH 214 — Intermediate Calculus", "CCIS 1-140",
+         expand_weekly_class(["TU", "TH"], 18, 0, timedelta(minutes=80)), "rg-alice-math214", "#22C55E"),
+        # ENGL 102 MWF 1:00-1:50 PM MST = 20:00-20:50 UTC
+        ("alice@ualberta.ca", "ENGL 102 — Rhetoric and Writing", "HUB 23",
+         expand_weekly_class(["MO", "WE", "FR"], 20, 0, timedelta(minutes=50)), "rg-alice-engl102", "#EAB308"),
+    ]
+    # Recurring class events — eve
+    eve_classes = [
+        # BIOL 207 TuTh 9:00-10:20 AM MST = 16:00-17:20 UTC
+        ("eve@ualberta.ca", "BIOL 207 — Genetics", "BIOL 146",
+         expand_weekly_class(["TU", "TH"], 16, 0, timedelta(minutes=80)), "rg-eve-biol207", "#22C55E"),
+        # PSYC 104 MWF 11:00-11:50 AM MST = 18:00-18:50 UTC
+        ("eve@ualberta.ca", "PSYC 104 — Introduction to Psychology", "ECHA L1-060",
+         expand_weekly_class(["MO", "WE", "FR"], 18, 0, timedelta(minutes=50)), "rg-eve-psyc104", "#A855F7"),
+        # STAT 151 TuTh 1:00-2:20 PM MST = 20:00-21:20 UTC
+        ("eve@ualberta.ca", "STAT 151 — Introduction to Applied Statistics I", "MATH 160",
+         expand_weekly_class(["TU", "TH"], 20, 0, timedelta(minutes=80)), "rg-eve-stat151", "#06B6D4"),
+    ]
+    count_recurring = 0
+    for email, title, location, occurrences, rg_id, color in alice_classes + eve_classes:
+        for start_at, end_at in occurrences:
+            cur.execute(
+                """
+                INSERT INTO user_calendar_event
+                    (event_id, calendar_id, title, location, start_at, end_at, description, source_type,
+                     is_recurring, recurrence_group_id, rrule, color)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (str(uuid.uuid4()), str(_UA_CALENDARS[email]), title, location,
+                 start_at, end_at, "Class", "manual", True, rg_id, None, color),
+            )
+            count_recurring += 1
+
+    total = len(one_off) + count_recurring
+    print(f"[UA] Inserted {total} calendar events ({count_recurring} recurring).")
+
+
+def _h(hours: int, minutes: int = 0):
+    return timedelta(hours=hours, minutes=minutes)
+
+
+# ---------------------------------------------------------------------------
+# Activity Log
+# ---------------------------------------------------------------------------
+
+def _seed_activity_log(cur):
+    entries = [
+        ("UNIVERSITY_REQUESTED", PRESIDENT_UA_ID, "Sam President",   UNIV_UA_ID,       "University of Alberta", UNIV_UA_ID, "University of Alberta", days_ago(30)),
+        ("UNIVERSITY_APPROVED",  ADMIN_ID,         "Admin User",      UNIV_UA_ID,       "University of Alberta", UNIV_UA_ID, "University of Alberta", days_ago(28)),
+        ("STUDENT_UNION_CREATED",ADMIN_ID,         "Admin User",      SU_UA_ID,         "UASU",                  UNIV_UA_ID, "University of Alberta", days_ago(28)),
+        ("CLUB_REQUESTED",       ALICE_UA_ID,      "Alice Smith",     CLUB_PLC_ID,      "Pokemon Lovers Club",   UNIV_UA_ID, "University of Alberta", days_ago(20)),
+        ("CLUB_APPROVED",        PRESIDENT_UA_ID,  "Sam President",   CLUB_PLC_ID,      "Pokemon Lovers Club",   UNIV_UA_ID, "University of Alberta", days_ago(18)),
+        ("CLUB_REQUESTED",       BOB_UA_ID,        "Bob Jones",       CLUB_CHESS_UA_ID, "Chess Club",            UNIV_UA_ID, "University of Alberta", days_ago(15)),
+        ("CLUB_APPROVED",        PRESIDENT_UA_ID,  "Sam President",   CLUB_CHESS_UA_ID, "Chess Club",            UNIV_UA_ID, "University of Alberta", days_ago(13)),
+        ("CLUB_REQUESTED",       CAROL_UA_ID,      "Carol White",     CLUB_ANIME_UA_ID, "Anime Society",         UNIV_UA_ID, "University of Alberta", days_ago(12)),
+        ("CLUB_APPROVED",        PRESIDENT_UA_ID,  "Sam President",   CLUB_ANIME_UA_ID, "Anime Society",         UNIV_UA_ID, "University of Alberta", days_ago(10)),
+        ("CLUB_REQUESTED",       DAVE_UA_ID,       "Dave Brown",      CLUB_BGC_UA_ID,   "Board Games Club",      UNIV_UA_ID, "University of Alberta", days_ago(5)),
+        ("CLUB_REQUESTED",       EVE_UA_ID,        "Eve Taylor",      CLUB_HC_UA_ID,    "Hiking Club",           UNIV_UA_ID, "University of Alberta", days_ago(7)),
+        ("CLUB_DENIED",          PRESIDENT_UA_ID,  "Sam President",   CLUB_HC_UA_ID,    "Hiking Club",           UNIV_UA_ID, "University of Alberta", days_ago(4)),
+    ]
+    for (activity_type, actor_id, actor_name, target_id, target_name, univ_id, univ_name, occurred_at) in entries:
+        cur.execute(
+            """
+            INSERT INTO activity_log
+                (id, activity_type, actor_user_id, actor_name,
+                 target_id, target_name, university_id, university_name, occurred_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (str(uuid.uuid4()), activity_type, str(actor_id), actor_name,
+             str(target_id), target_name, str(univ_id), univ_name, occurred_at),
+        )
+    print(f"[UA] Inserted {len(entries)} activity log entries.")

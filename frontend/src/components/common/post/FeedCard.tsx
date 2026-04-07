@@ -15,7 +15,12 @@ interface FeedCardProps {
 }
 
 function getInitials(name: string): string {
-  return name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
+  return name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
 }
 
 function getPostAge(createdAt: string): string {
@@ -30,7 +35,10 @@ function getPostAge(createdAt: string): string {
   return `${Math.floor(diffDays / 30)}mo`;
 }
 
-function getEventStatus(eventStartAt: string, eventEndAt: string | null): {
+function getEventStatus(
+  eventStartAt: string,
+  eventEndAt: string | null,
+): {
   label: string;
   className: string;
 } {
@@ -85,9 +93,7 @@ export default function FeedCard({ post }: FeedCardProps) {
 
   const clubName = club?.name ?? "Club";
 
-  const eventStatus = post.eventStartAt
-    ? getEventStatus(post.eventStartAt, post.eventEndAt)
-    : null;
+  const eventStatus = post.eventStartAt ? getEventStatus(post.eventStartAt, post.eventEndAt) : null;
 
   useEffect(() => {
     if (!isPickerOpen) return;
@@ -117,17 +123,21 @@ export default function FeedCard({ post }: FeedCardProps) {
   return (
     <>
       <div className="bg-white border-b border-gray-200 w-full pb-4 mb-2">
-
         {/* ── Header ─────────────────────────────────────────── */}
         <div className="flex items-center justify-between px-4 py-3">
-          <Link to={`/student/club/${post.ownerId}`} className="flex items-center gap-2.5">
+          <Link
+            to={`/student/club/${post.ownerId}`}
+            className="flex items-center gap-2.5"
+          >
             <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-gray-200 ring-2 ring-university-accent/30">
               {club?.logoUrl ? (
-                <img src={club.logoUrl} alt={clubName} className="w-full h-full object-cover" />
+                <img
+                  src={club.logoUrl}
+                  alt={clubName}
+                  className="w-full h-full object-cover"
+                />
               ) : (
-                <div className="w-full h-full bg-university-accent flex items-center justify-center text-white text-xs font-bold">
-                  {getInitials(clubName)}
-                </div>
+                <div className="w-full h-full bg-university-accent flex items-center justify-center text-white text-xs font-bold">{getInitials(clubName)}</div>
               )}
             </div>
             <div>
@@ -135,17 +145,16 @@ export default function FeedCard({ post }: FeedCardProps) {
               <p className="text-xs text-gray-400">{getPostAge(post.createdAt)}</p>
             </div>
           </Link>
-          {eventStatus && (
-            <span className={`text-xs font-semibold px-3 py-1 rounded-full ${eventStatus.className}`}>
-              {eventStatus.label}
-            </span>
-          )}
+          {eventStatus && <span className={`text-xs font-semibold px-3 py-1 rounded-full ${eventStatus.className}`}>{eventStatus.label}</span>}
         </div>
 
         {/* ── Photo carousel ─────────────────────────────────── */}
-        <div className="relative w-full bg-black flex items-center justify-center" style={{ aspectRatio: "4/5" }}>
+        <div
+          className="relative w-full overflow-hidden"
+          style={{ aspectRatio: "1/1" }}
+        >
           {photos.length === 0 ? (
-            <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-white/30">
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gray-100 text-gray-400">
               <p className="text-sm font-medium">No image</p>
             </div>
           ) : (
@@ -153,19 +162,25 @@ export default function FeedCard({ post }: FeedCardProps) {
               <img
                 src={photos[photoIndex]?.url}
                 alt={post.title}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
               />
               {photos.length > 1 && (
                 <>
                   <button
-                    onClick={(e) => { e.stopPropagation(); setPhotoIndex((i) => Math.max(0, i - 1)); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPhotoIndex((i) => Math.max(0, i - 1));
+                    }}
                     disabled={photoIndex === 0}
                     className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center disabled:opacity-30 cursor-pointer"
                   >
                     <ChevronLeft size={16} />
                   </button>
                   <button
-                    onClick={(e) => { e.stopPropagation(); setPhotoIndex((i) => Math.min(photos.length - 1, i + 1)); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPhotoIndex((i) => Math.min(photos.length - 1, i + 1));
+                    }}
                     disabled={photoIndex === photos.length - 1}
                     className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center disabled:opacity-30 cursor-pointer"
                   >
@@ -175,7 +190,10 @@ export default function FeedCard({ post }: FeedCardProps) {
                     {photos.map((_, i) => (
                       <button
                         key={i}
-                        onClick={(e) => { e.stopPropagation(); setPhotoIndex(i); }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPhotoIndex(i);
+                        }}
                         className={`w-1.5 h-1.5 rounded-full transition-colors cursor-pointer ${i === photoIndex ? "bg-white" : "bg-white/40"}`}
                       />
                     ))}
@@ -189,26 +207,27 @@ export default function FeedCard({ post }: FeedCardProps) {
         {/* ── Reactions ──────────────────────────────────────── */}
         <div className="pt-4 pb-2">
           <div className="flex items-center gap-2 flex-wrap">
-            {reactions.filter((r) => r.count > 0).map((r) => (
-              <button
-                key={r.emoji}
-                onClick={() => handleReaction(r.emoji)}
-                className={`flex items-center gap-2 px-3 py-1 rounded-full border-2 transition-all cursor-pointer ${
-                  r.didReact
-                    ? "bg-university-accent/10 border-university-accent font-semibold scale-105"
-                    : "bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300"
-                }`}
-              >
-                <span
-                  className="flex items-center justify-center"
-                  style={{ fontSize: "15px", width: "10px", height: "10px", lineHeight: 1 }}
+            {reactions
+              .filter((r) => r.count > 0)
+              .map((r) => (
+                <button
+                  key={r.emoji}
+                  onClick={() => handleReaction(r.emoji)}
+                  className={`flex items-center gap-2 px-3 py-1 rounded-full border-2 transition-all cursor-pointer ${r.didReact ? "bg-university-accent/10 border-university-accent font-semibold scale-105" : "bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300"}`}
                 >
-                  {r.emoji}
-                </span>
-                <span className="text-sm font-semibold text-gray-700">{r.count}</span>
-              </button>
-            ))}
-            <div ref={pickerRef} className="relative">
+                  <span
+                    className="flex items-center justify-center"
+                    style={{ fontSize: "15px", width: "10px", height: "10px", lineHeight: 1 }}
+                  >
+                    {r.emoji}
+                  </span>
+                  <span className="text-sm font-semibold text-gray-700">{r.count}</span>
+                </button>
+              ))}
+            <div
+              ref={pickerRef}
+              className="relative"
+            >
               <button
                 onClick={() => setIsPickerOpen((v) => !v)}
                 className="flex items-center justify-center w-7 h-7 rounded-full border-2 border-dashed border-gray-300 text-gray-400 hover:border-university-accent hover:text-university-accent transition-all cursor-pointer"
@@ -237,19 +256,29 @@ export default function FeedCard({ post }: FeedCardProps) {
 
           {post.eventStartAt && (
             <p className="text-xs text-gray-500 flex items-center gap-1">
-              <Calendar size={11} className="text-university-accent flex-shrink-0" />
+              <Calendar
+                size={11}
+                className="text-university-accent flex-shrink-0"
+              />
               {new Date(post.eventStartAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
               {" · "}
               {new Date(post.eventStartAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
               {post.eventEndAt && (
-                <> {" – "}{new Date(post.eventEndAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</>
+                <>
+                  {" "}
+                  {" – "}
+                  {new Date(post.eventEndAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                </>
               )}
             </p>
           )}
 
           {post.location && (
             <p className="text-xs text-gray-500 flex items-center gap-1">
-              <MapPin size={12} className="text-university-accent flex-shrink-0" />
+              <MapPin
+                size={12}
+                className="text-university-accent flex-shrink-0"
+              />
               {post.location}
             </p>
           )}
@@ -264,8 +293,17 @@ export default function FeedCard({ post }: FeedCardProps) {
           {post.links && post.links.length > 0 && (
             <div className="space-y-1 pt-0.5">
               {post.links.map((link, i) => (
-                <a key={i} href={link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs text-university-accent hover:underline truncate">
-                  <ExternalLink size={11} className="flex-shrink-0" />
+                <a
+                  key={i}
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 text-xs text-university-accent hover:underline truncate"
+                >
+                  <ExternalLink
+                    size={11}
+                    className="flex-shrink-0"
+                  />
                   {link}
                 </a>
               ))}
@@ -277,9 +315,7 @@ export default function FeedCard({ post }: FeedCardProps) {
             className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-university-accent transition-colors cursor-pointer pt-0.5"
           >
             <MessageSquare size={12} />
-            {comments.length > 0
-              ? `View all ${comments.length} comment${comments.length !== 1 ? "s" : ""}`
-              : "Add a comment…"}
+            {comments.length > 0 ? `View all ${comments.length} comment${comments.length !== 1 ? "s" : ""}` : "Add a comment…"}
           </button>
         </div>
       </div>
