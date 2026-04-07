@@ -37,12 +37,6 @@ const MOCK_TOP_POSTS = [
     reactions: 36,
     comments: 11,
   },
-  {
-    id: "mock-post-6",
-    title: "Gym Leader Challenge: Water Types",
-    reactions: 29,
-    comments: 8,
-  },
 ] as const
 
 export default function TopPostsCard({ onPostClick }: TopPostsCardProps) {
