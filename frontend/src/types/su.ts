@@ -25,7 +25,7 @@ export interface ClubApprovalItem {
 }
 
 export interface ClubApprovalSummary {
-  totalClubs: number;
+  approvedClubs: number;
   pendingRequests: number;
 }
 

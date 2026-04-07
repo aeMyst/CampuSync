@@ -30,7 +30,7 @@ type DashboardTab = "club-approvals" | "announcements";
 export default function Dashboard() {
   const [clubs, setClubs] = useState<ClubApprovalItem[]>([]);
   const [clubSummary, setClubSummary] = useState<ClubApprovalSummary>({
-    totalClubs: 0,
+    approvedClubs: 0,
     pendingRequests: 0,
   });
   const [clubFilter, setClubFilter] = useState<ClubFilter>("all");
@@ -62,7 +62,9 @@ export default function Dashboard() {
 
         const clubData = await fetchClubApprovals(suMembership.suId);
         const summaryData: ClubApprovalSummary = {
-          totalClubs: clubData.length,
+          approvedClubs: clubData.filter(
+            (c) => c.approvalStatus === "approved",
+          ).length,
           pendingRequests: clubData.filter(
             (c) => c.approvalStatus === "pending",
           ).length,
