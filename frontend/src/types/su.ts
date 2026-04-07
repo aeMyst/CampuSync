@@ -2,11 +2,10 @@ export type ClubFilter =
   | "all"
   | "approved"
   | "pending"
-  | "rejected"
-  | "deactivated";
+  | "rejected";
 
 export type ClubApprovalStatus = "approved" | "pending" | "rejected";
-export type ClubLifecycleStatus = "active" | "deactivated";
+export type ClubLifecycleStatus = "active";
 
 export interface SocialLink {
   id: string;
@@ -23,10 +22,11 @@ export interface ClubApprovalItem {
   socialLinks: SocialLink[];
   approvalStatus: ClubApprovalStatus;
   lifecycleStatus: ClubLifecycleStatus;
+  logoUrl?: string;
 }
 
 export interface ClubApprovalSummary {
-  totalClubs: number;
+  approvedClubs: number;
   pendingRequests: number;
 }
 
@@ -50,6 +50,7 @@ export interface AnnouncementDraftInput {
 }
 
 export interface AnnouncementBuckets {
-  current: AnnouncementItem[];
-  past: AnnouncementItem[];
+  drafts: AnnouncementItem[];
+  upcoming: AnnouncementItem[];
+  published: AnnouncementItem[];
 }

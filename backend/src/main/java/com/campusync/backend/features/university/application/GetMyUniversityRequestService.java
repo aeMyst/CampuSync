@@ -6,6 +6,7 @@ import com.campusync.backend.features.university.persistence.University;
 import com.campusync.backend.features.university.persistence.UniversityRepository;
 import com.campusync.backend.features.user.persistence.User;
 import com.campusync.backend.features.user.persistence.UserRepository;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -33,7 +34,22 @@ public class GetMyUniversityRequestService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + requesterEmail));
 
         UUID userId = requester.getUserId();
-        University university = universityRepository.findByRequestedUserId(userId)
+
+        // Primary lookup: find the university this user originally registered.
+        Optional<University> universityOpt = universityRepository.findByRequestedUserId(userId);
+
+        // Fallback: regular students who didn't submit the university request are
+        // identified by their email domain (e.g. "cs.ucalgary.ca").
+        if (universityOpt.isEmpty()) {
+            String email = requester.getEmail();
+            int atIdx = email.indexOf('@');
+            if (atIdx >= 0) {
+                String domain = email.substring(atIdx + 1).toLowerCase();
+                universityOpt = universityRepository.findByEmailDomain(domain);
+            }
+        }
+
+        University university = universityOpt
                 .orElseThrow(() -> new UniversityNotFoundException(userId));
 
         return new MyUniversityRequestDto(
