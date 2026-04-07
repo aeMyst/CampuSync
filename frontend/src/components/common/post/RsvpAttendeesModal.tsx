@@ -47,7 +47,7 @@ export default function RsvpAttendeesModal({
       <DialogContent
         showCloseButton
         className={cn(
-          "max-h-[min(90vh,32rem)] gap-0 overflow-hidden border-university-accent/20 p-0 sm:max-w-md",
+          "z-[80] max-h-[min(90vh,32rem)] gap-0 overflow-hidden border-university-accent/20 p-0 sm:max-w-md",
         )}
       >
         <DialogHeader className="space-y-1 border-b border-border px-6 py-4 text-left">
