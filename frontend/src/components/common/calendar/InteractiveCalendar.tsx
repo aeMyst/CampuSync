@@ -22,7 +22,7 @@ export interface CalendarEvent {
   isRsvped?: boolean;
 }
 
-export function defaultCalendarEventPropGetter(
+function defaultCalendarEventPropGetter(
   event: CalendarEvent,
 ): ReturnType<EventPropGetter<CalendarEvent>> {
   return {

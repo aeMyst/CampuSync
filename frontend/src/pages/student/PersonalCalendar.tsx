@@ -3,7 +3,6 @@ import { X } from "lucide-react";
 import type { EventPropGetter, View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
-  defaultCalendarEventPropGetter,
 } from "@/components/common/calendar/InteractiveCalendar";
 import EventCard from "@/components/common/calendar/EventCard";
 import AddEventForm from "@/components/common/calendar/AddEventForm";
@@ -108,7 +107,16 @@ function PersonalCalendar() {
           },
         };
       }
-      return defaultCalendarEventPropGetter(event);
+      return {
+        style: {
+          backgroundColor: event.color ?? "#EF6F6C",
+          borderRadius: "4px",
+          opacity: 0.8,
+          color: "white",
+          border: "0px",
+          display: "block",
+        },
+      };
     },
     [],
   );
