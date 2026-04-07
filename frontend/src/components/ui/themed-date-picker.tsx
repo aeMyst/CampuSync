@@ -87,7 +87,9 @@ export function ThemedDatePicker({
       <button
         type="button"
         onClick={handleToggleOpen}
-        className={`flex h-8 w-full items-center justify-between rounded-md border px-2 text-xs transition-colors hover:border-university-accent/50 ${
+        className={`flex h-9 w-full items-center justify-between rounded-md border px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] hover:border-university-accent/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 ${
+          isOpen ? "border-university-accent ring-[3px] ring-university-accent/20" : ""
+        } ${
           value ? "border-border text-foreground" : "border-border text-muted-foreground"
         }`}
       >
@@ -197,7 +199,9 @@ export function ThemedTimePicker({
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className={`flex h-8 w-full items-center justify-between rounded-md border px-2 text-xs transition-colors hover:border-university-accent/50 ${
+        className={`flex h-9 w-full items-center justify-between rounded-md border px-3 text-sm shadow-xs outline-none transition-[color,box-shadow] hover:border-university-accent/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 ${
+          isOpen ? "border-university-accent ring-[3px] ring-university-accent/20" : ""
+        } ${
           snapped ? "border-border text-foreground" : "border-border text-muted-foreground"
         }`}
       >
