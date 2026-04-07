@@ -85,8 +85,11 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
   };
 
   return (
-    <div className="w-full bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
-      <div className="interactive-calendar">
+    <div className="w-full min-w-0 bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+      <div
+        className="interactive-calendar"
+        style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}
+      >
         <Calendar
           localizer={localizer}
           events={events}
@@ -95,7 +98,7 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
           view={view}
           views={["month", "week", "day", "agenda"]}
           onView={onViewChange}
-          style={{ height: 650 }}
+          style={{ height: view === "month" ? 750 : 650 }}
           date={value}
           onNavigate={onChange}
           onSelectSlot={handleSelectSlot}

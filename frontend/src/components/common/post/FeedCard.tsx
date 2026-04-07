@@ -135,7 +135,7 @@ export default function FeedCard({ post }: FeedCardProps) {
   return (
     <>
       <div className="bg-white border-b border-gray-200 w-full pb-4 mb-2">
-        {/* ── Header ─────────────────────────────────────────── */}
+        {/* Header */}
         <div className="flex items-center justify-between px-4 py-3">
           <Link
             to={`/student/club/${post.ownerId}`}
@@ -160,13 +160,13 @@ export default function FeedCard({ post }: FeedCardProps) {
           {eventStatus && <span className={`text-xs font-semibold px-3 py-1 rounded-full ${eventStatus.className}`}>{eventStatus.label}</span>}
         </div>
 
-        {/* ── Photo carousel ─────────────────────────────────── */}
+        {/* Photo carousel */}
         <div
           className="relative w-full overflow-hidden"
-          style={{ aspectRatio: "1/1" }}
+          style={{ aspectRatio: "4/5" }}
         >
           {photos.length === 0 ? (
-            <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gray-100 text-gray-400">
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-black text-gray-400">
               <p className="text-sm font-medium">No image</p>
             </div>
           ) : (
@@ -216,7 +216,7 @@ export default function FeedCard({ post }: FeedCardProps) {
           )}
         </div>
 
-        {/* ── Reactions ──────────────────────────────────────── */}
+        {/* Reactions */}
         <div className="pt-4 pb-2">
           <div className="flex items-center gap-2 flex-wrap">
             {reactions
@@ -262,7 +262,7 @@ export default function FeedCard({ post }: FeedCardProps) {
           </div>
         </div>
 
-        {/* ── Post content ───────────────────────────────────── */}
+        {/* Post content */}
         <div className="px-4 pb-1 space-y-1.5">
           <p className="text-sm font-bold text-gray-900">{post.title}</p>
 

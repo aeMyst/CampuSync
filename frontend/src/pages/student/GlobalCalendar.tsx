@@ -30,9 +30,15 @@ function GlobalCalendar() {
   const [selectedEvent, setSelectedEvent] = useState<GlobalEvent | null>(null);
   const [mockIsRsvped, setMockIsRsvped] = useState(false);
   const [postModalId, setPostModalId] = useState<string | null>(null);
-  const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
+  const [postModalOwnerName, setPostModalOwnerName] = useState<
+    string | undefined
+  >(undefined);
 
-  const { data: globalEvents = [], isLoading, isError } = useGlobalCalendarEvents();
+  const {
+    data: globalEvents = [],
+    isLoading,
+    isError,
+  } = useGlobalCalendarEvents();
   const { data: holidayEvents = [] } = useGlobalHolidays();
   const { data: memberships } = useUserMemberships();
 
@@ -84,25 +90,38 @@ function GlobalCalendar() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Global Calendar</h1>
         {isLoading && (
-          <span className="text-sm text-gray-400 animate-pulse">Loading events…</span>
+          <span className="text-sm text-gray-400 animate-pulse">
+            Loading events…
+          </span>
         )}
         {isError && (
-          <span className="text-sm text-red-400">Failed to load events. Please refresh.</span>
+          <span className="text-sm text-red-400">
+            Failed to load events. Please refresh.
+          </span>
         )}
       </div>
 
       {/* Legend */}
       <div className="flex items-center gap-4 text-xs text-gray-500">
         <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: COLOR_MEMBER }} />
+          <span
+            className="w-3 h-3 rounded-full inline-block"
+            style={{ backgroundColor: COLOR_MEMBER }}
+          />
           Your clubs
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: COLOR_NON_MEMBER }} />
+          <span
+            className="w-3 h-3 rounded-full inline-block"
+            style={{ backgroundColor: COLOR_NON_MEMBER }}
+          />
           Other clubs & SUs
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: COLOR_HOLIDAY }} />
+          <span
+            className="w-3 h-3 rounded-full inline-block"
+            style={{ backgroundColor: COLOR_HOLIDAY }}
+          />
           Federal holidays
         </div>
       </div>
@@ -146,7 +165,9 @@ function GlobalCalendar() {
               </p>
             )}
             {!selectedIsHoliday && selectedEvent.content && (
-              <p className="text-sm text-gray-500 line-clamp-3">{selectedEvent.content}</p>
+              <p className="text-sm text-gray-500 line-clamp-3">
+                {selectedEvent.content}
+              </p>
             )}
             {!selectedIsHoliday && (
               <div className="flex flex-col gap-2 pt-1">
@@ -173,10 +194,9 @@ function GlobalCalendar() {
           </div>
         </div>
       )}
-
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Calendar */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <InteractiveCalendar
             value={selectedDate}
             onChange={setSelectedDate}
@@ -192,10 +212,15 @@ function GlobalCalendar() {
             <div className="relative px-4 py-3 flex items-center gap-3 overflow-hidden">
               <div className="absolute inset-0 bg-university-accent/35"/>
               <h3 className="relative text-base font-bold text-university-accent">
-                {selectedDate.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+                {selectedDate.toLocaleDateString(undefined, {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                })}
               </h3>
               <span className="relative text-sm text-university-accent/70 font-medium">
-                {eventsForDay.length} Event{eventsForDay.length !== 1 ? "s" : ""}
+                {eventsForDay.length} Event
+                {eventsForDay.length !== 1 ? "s" : ""}
               </span>
             </div>
             {eventsForDay.length === 0 ? (
@@ -226,7 +251,9 @@ function GlobalCalendar() {
                               ? ge.ownerName.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 4)
                               : e.title.slice(0, 4).toUpperCase()}
                         </div>
-                        <span className="flex-1 text-sm font-semibold text-gray-800 truncate">{e.title}</span>
+                        <span className="flex-1 text-sm font-semibold text-gray-800 truncate">
+                          {e.title}
+                        </span>
                         <span className="text-sm text-gray-500 flex-shrink-0">
                           {isHoliday
                             ? "All day"
@@ -251,13 +278,16 @@ function GlobalCalendar() {
             <div className="flex items-center justify-between mb-2 flex-shrink-0">
               <h2 className="font-semibold">Upcoming Events</h2>
               <span className="text-xs text-gray-400">
-                {upcomingEvents.length} event{upcomingEvents.length !== 1 ? "s" : ""}
+                {upcomingEvents.length} event
+                {upcomingEvents.length !== 1 ? "s" : ""}
               </span>
             </div>
             <div className="scroll-fade-container flex-1 min-h-0">
               <div className="h-full overflow-y-auto pr-1">
                 {isLoading ? (
-                  <p className="text-sm text-gray-400 animate-pulse">Loading…</p>
+                  <p className="text-sm text-gray-400 animate-pulse">
+                    Loading…
+                  </p>
                 ) : upcomingEvents.length === 0 ? (
                   <p className="text-sm text-gray-500">No upcoming events.</p>
                 ) : (

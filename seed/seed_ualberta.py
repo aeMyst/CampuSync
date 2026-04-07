@@ -112,12 +112,13 @@ def _seed_university(cur):
 def _seed_su(cur):
     cur.execute(
         """
-        INSERT INTO student_unions (id, name, university_id, status, discord_url, instagram_url, linkedin_url, external_url)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        INSERT INTO student_unions (id, name, university_id, status, discord_url, instagram_url, linkedin_url, external_url, primary_email, contact_email)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         (
             str(SU_UA_ID), "UASU", str(UNIV_UA_ID), "APPROVED",
             "https://discord.gg/uasu", "https://instagram.com/ualbertasu", None, "https://su.ualberta.ca",
+            "uasu@ualberta.ca", "uasu.contact@ualberta.ca",
         ),
     )
     print("[UA] Inserted student union.")

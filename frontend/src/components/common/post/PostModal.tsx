@@ -188,7 +188,7 @@ export default function PostModal({ postId, ownerName, onClose, isCalendarContex
               <img
                 src={photos[photoIndex]?.url}
                 alt={`Photo ${photoIndex + 1}`}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
               />
               {photos.length > 1 && (
                 <>
