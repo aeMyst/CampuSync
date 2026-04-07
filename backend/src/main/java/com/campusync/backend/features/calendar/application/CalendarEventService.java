@@ -32,6 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class CalendarEventService {
 
     private static final int MAX_RECURRING_OCCURRENCES = 200;
+    private static final String RSVP_SOURCE_TYPE = "RSVP";
 
     private final CalendarRepository calendarRepository;
     private final CalendarEventRepository eventRepository;
@@ -213,7 +214,7 @@ public class CalendarEventService {
                 .findByEventIdAndCalendar_CalendarId(eventId, calendar.getCalendarId())
                 .orElseThrow(() -> new IllegalArgumentException("Event not found"));
 
-        if ("RSVP".equals(event.getSourceType()) && event.getPostId() != null) {
+        if (RSVP_SOURCE_TYPE.equals(event.getSourceType()) && event.getPostId() != null) {
             postRsvpRepository.deleteByPostIdAndUserId(event.getPostId(), user.getUserId());
         }
 
