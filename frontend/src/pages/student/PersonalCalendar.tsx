@@ -22,6 +22,16 @@ import {
 } from "@/hooks/calendar/useCalendarMutations";
 import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
 import PostModal from "@/components/common/post/PostModal";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import "@/components/common/calendar/fade.css";
 
 const COLOR_CLUB_EVENT = "#7fb685"; // --color-mint
@@ -62,6 +72,7 @@ function toUpdateRequest(event: CalendarEvent): UpdateEventRequest {
 
 type EnrichedEvent = CalendarEvent & {
   isClubEvent?: boolean;
+  ownerId?: string;
   ownerName?: string;
   postId?: string;
   isHoliday?: boolean;
@@ -78,6 +89,7 @@ function PersonalCalendar() {
   const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>([]);
   const [sideTab, setSideTab] = useState<"Events" | "Add" | "Upload">("Events");
   const [deleteTarget, setDeleteTarget] = useState<CalendarEvent | null>(null);
+  const [showRemoveRsvpDialog, setShowRemoveRsvpDialog] = useState(false);
   const [postModalId, setPostModalId] = useState<string | null>(null);
   const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
 
@@ -159,6 +171,7 @@ function PersonalCalendar() {
           end: ge.end,
           color: COLOR_CLUB_EVENT,
           isClubEvent: true,
+          ownerId: ge.ownerId,
           ownerName: ge.ownerName,
           postId: String(ge.postId),
           isRsvped:
@@ -211,6 +224,15 @@ function PersonalCalendar() {
   };
 
   const handleDeleteEvent = (event: CalendarEvent) => {
+    const enriched = event as EnrichedEvent;
+    if (
+      enriched.isClubEvent &&
+      enriched.isRsvped &&
+      !execClubIds.has(enriched.ownerId ?? "")
+    ) {
+      setShowRemoveRsvpDialog(true);
+      return;
+    }
     if (event.seriesId) {
       setSelectedCalendarEvent(null);
       setDeleteTarget(event);
@@ -365,6 +387,28 @@ function PersonalCalendar() {
         </div>
       )}
 
+      <AlertDialog open={showRemoveRsvpDialog} onOpenChange={setShowRemoveRsvpDialog}>
+        <AlertDialogContent className="border-university-accent/25 sm:rounded-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove RSVP?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Deleting this event will also remove your RSVP. Are you sure?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-border hover:bg-muted/80">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-university-accent text-primary-foreground hover:bg-university-accent/90"
+              onClick={() => setShowRemoveRsvpDialog(false)}
+            >
+              Remove RSVP
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="flex-1">
           <InteractiveCalendar
@@ -427,16 +471,26 @@ function PersonalCalendar() {
                 {!selectedCalendarEvent.isHoliday && (
                   <div className="mt-4 flex flex-col gap-2">
                     {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.postId && (
-                      <button
-                        onClick={() => {
-                          setPostModalId(selectedCalendarEvent.postId!);
-                          setPostModalOwnerName(selectedCalendarEvent.ownerName);
-                          setSelectedCalendarEvent(null);
-                        }}
-                        className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer hover:bg-university-accent/90"
-                      >
-                        See Post
-                      </button>
+                      <>
+                        <button
+                          onClick={() => {
+                            setPostModalId(selectedCalendarEvent.postId!);
+                            setPostModalOwnerName(selectedCalendarEvent.ownerName);
+                            setSelectedCalendarEvent(null);
+                          }}
+                          className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer hover:bg-university-accent/90"
+                        >
+                          See Post
+                        </button>
+                        {selectedCalendarEvent.isRsvped && (
+                          <button
+                            onClick={() => handleDeleteEvent(selectedCalendarEvent)}
+                            className="w-full py-2 bg-red-400 text-white text-sm rounded-lg cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </>
                     )}
                     {!selectedCalendarEvent.isClubEvent && (
                       <div className="flex gap-2">
