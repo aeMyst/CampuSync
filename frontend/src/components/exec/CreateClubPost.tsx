@@ -394,7 +394,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
 
             {/* ── Location ──────────────────────────────────────── */}
             <div className="flex items-start gap-2">
-              <MapPin className="mt-1.5 h-4 w-4 shrink-0 text-muted-foreground" />
+              <MapPin className="mt-1.5 h-4 w-4 shrink-0 text-university-accent" />
               <div className="flex-1 space-y-1">
                 <Input
                   value={location}
@@ -499,7 +499,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
               <p className="text-sm font-semibold text-foreground">Links <span className="font-normal text-muted-foreground">(optional)</span></p>
               {links.map((link, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  <Link className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <Link className="h-4 w-4 shrink-0 text-university-accent" />
                   <Input
                     value={link}
                     onChange={(e) => { const next = [...links]; next[index] = e.target.value; setLinks(next); clearError("links") }}
