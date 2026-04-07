@@ -1,5 +1,6 @@
 package com.campusync.backend.features.club.persistence;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,4 +23,9 @@ public interface ClubMembershipRepository extends JpaRepository<ClubMembership, 
 
     /** Returns all active members of a club regardless of role. */
     List<ClubMembership> findByClubIdAndUnjoinAtIsNull(UUID clubId);
+
+    /**
+     * Returns active memberships for a club and role whose {@code joinAt} is on or after {@code cutoff}.
+     */
+    List<ClubMembership> findByClubIdAndRoleAndJoinAtGreaterThanEqualAndUnjoinAtIsNull(UUID clubId, ClubMembershipRole role, LocalDateTime cutoff);
 }

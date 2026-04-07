@@ -121,6 +121,11 @@ export interface ClubMemberResponse {
   role: Exclude<ClubMembershipRole, "FOLLOWING">;
 }
 
+// GET /api/clubs/{id}/members/growth - matches ClubMemberGrowthResponseDto
+export interface ClubMemberGrowthResponse {
+  newMemberCount: number;
+}
+
 // POST /clubs/{id}/follow, DELETE /clubs/{id}/follow - matches ClubFollowersResponseDto
 export interface ClubFollowersResponse {
   members: ClubMemberResponse[];

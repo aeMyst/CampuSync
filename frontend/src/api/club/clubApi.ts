@@ -1,5 +1,5 @@
 import api from "@/api/client";
-import type { AddClubMemberRequest, AddClubMemberResponse, ApprovalStatus, ApproveClubResponse, Club, ClubFollowersResponse, ClubMemberResponse, CreateClubRequest, CreateClubResponse, DenyClubRequest, DenyClubResponse, RemoveClubMemberResponse, TransferPresidentRequest, TransferPresidentResponse, UpdateClubLinksRequest, UpdateClubMemberRoleRequest, UpdateClubMemberRoleResponse } from "@/types/club";
+import type { AddClubMemberRequest, AddClubMemberResponse, ApprovalStatus, ApproveClubResponse, Club, ClubFollowersResponse, ClubMemberGrowthResponse, ClubMemberResponse, CreateClubRequest, CreateClubResponse, DenyClubRequest, DenyClubResponse, RemoveClubMemberResponse, TransferPresidentRequest, TransferPresidentResponse, UpdateClubLinksRequest, UpdateClubMemberRoleRequest, UpdateClubMemberRoleResponse } from "@/types/club";
 import type { PostTagsResponse } from "@/types/tags";
 
 export async function getClubs(params?: { universityId?: string; studentUnionId?: string; status?: ApprovalStatus }): Promise<Club[]> {
@@ -54,6 +54,11 @@ export async function updateClubMemberRole(clubId: string, userId: string, body:
 
 export async function getClubMembers(id: string): Promise<ClubMemberResponse[]> {
   const { data } = await api.get<ClubMemberResponse[]>(`/clubs/${id}/allmembers`);
+  return data;
+}
+
+export async function getClubMemberGrowth(clubId: string, days: number): Promise<ClubMemberGrowthResponse> {
+  const { data } = await api.get<ClubMemberGrowthResponse>(`/clubs/${clubId}/members/growth`, { params: { days } });
   return data;
 }
 
