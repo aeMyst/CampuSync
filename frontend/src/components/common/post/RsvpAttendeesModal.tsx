@@ -1,4 +1,3 @@
-import type { RsvpAttendeeDto } from "@/types/rsvp"
 import {
   Dialog,
   DialogContent,
@@ -7,6 +6,7 @@ import {
 } from "@/components/ui/dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { usePostRsvpAttendees } from "@/hooks/post/useRsvp"
 import { cn } from "@/lib/utils"
 
 export interface RsvpAttendeesModalProps {
@@ -15,34 +15,6 @@ export interface RsvpAttendeesModalProps {
   maxAttendees: number | null
   onClose: () => void
 }
-
-//TODO: Remove mock attendees once the RSVP attendees API is wired
-const MOCK_ATTENDEES: RsvpAttendeeDto[] = [
-  {
-    userId: "mock-user-1",
-    firstName: "Jordan",
-    lastName: "Patel",
-    avatarUrl: null,
-  },
-  {
-    userId: "mock-user-2",
-    firstName: "Sam",
-    lastName: "Nguyen",
-    avatarUrl: null,
-  },
-  {
-    userId: "mock-user-3",
-    firstName: "Alex",
-    lastName: "Martinez",
-    avatarUrl: null,
-  },
-  {
-    userId: "mock-user-4",
-    firstName: "Riley",
-    lastName: null,
-    avatarUrl: null,
-  },
-]
 
 function attendeeInitials(firstName: string, lastName: string | null): string {
   const a = firstName.trim().charAt(0).toUpperCase()
@@ -57,9 +29,8 @@ export default function RsvpAttendeesModal({
   maxAttendees,
   onClose,
 }: RsvpAttendeesModalProps) {
-  void postId
-
-  const attendees = MOCK_ATTENDEES
+  const { data, isLoading, isError } = usePostRsvpAttendees(postId, true)
+  const attendees = data ?? []
 
   const title =
     maxAttendees != null
@@ -84,7 +55,20 @@ export default function RsvpAttendeesModal({
         </DialogHeader>
 
         <div className="max-h-[min(60vh,22rem)] overflow-y-auto px-6 py-4">
-          {attendees.length === 0 ? (
+          {isLoading ? (
+            <ul className="flex flex-col gap-3">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <li key={`rsvp-skeleton-${index}`} className="flex items-center gap-3">
+                  <div className="size-10 animate-pulse rounded-full border border-border bg-muted/50" />
+                  <div className="h-4 w-40 animate-pulse rounded bg-muted/50" />
+                </li>
+              ))}
+            </ul>
+          ) : isError ? (
+            <p className="py-8 text-center text-sm text-destructive">
+              Failed to load attendees.
+            </p>
+          ) : attendees.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
               No RSVPs yet
             </p>
