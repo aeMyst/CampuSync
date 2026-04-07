@@ -1,3 +1,4 @@
+import PostModal from "@/components/common/post/PostModal"
 import MembersStatCard from "@/components/exec/MembersStatCard"
 import NewMembersStatCard from "@/components/exec/NewMembersStatCard"
 import TopPostsCard, { type TopPostEngagementRow } from "@/components/exec/TopPostsCard"
@@ -19,6 +20,8 @@ interface ClubDashboardProps {
 }
 
 export default function ClubDashboard({ clubId }: ClubDashboardProps) {
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null)
+
   const { data: members, isLoading: membersLoading } = useClubMembers(clubId)
   const membersCount = membersLoading
     ? 0
@@ -92,6 +95,7 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
     }))
 
   return (
+    <>
     <div className="w-full min-w-0 pb-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
       <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:gap-4">
         <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
@@ -122,7 +126,10 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
 
         <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
           <div className="flex min-h-0 w-full min-w-0 flex-1">
-            <TopPostsCard onPostClick={() => {}} posts={topPostsForCard} />
+            <TopPostsCard
+              onPostClick={(postId) => setSelectedPostId(postId)}
+              posts={topPostsForCard}
+            />
           </div>
           <div className="flex min-h-0 w-full min-w-0 flex-1">
             <Card className="group/rsvp flex h-full w-full items-center justify-center rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-university-accent/50 motion-safe:hover:shadow-xl motion-safe:hover:shadow-university-accent/10">
@@ -134,5 +141,11 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
         </div>
       </div>
     </div>
+    <PostModal
+      postId={selectedPostId}
+      ownerName=""
+      onClose={() => setSelectedPostId(null)}
+    />
+    </>
   )
 }
