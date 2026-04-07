@@ -21,10 +21,8 @@ let clubApprovalsStore: ClubApprovalItem[] = [];
 export const getClubApprovals = () => [...clubApprovalsStore];
 
 export const getClubSummary = (): ClubApprovalSummary => ({
-  totalClubs: clubApprovalsStore.length,
-  pendingRequests: clubApprovalsStore.filter(
-    (club) => club.approvalStatus === "pending",
-  ).length,
+  approvedClubs: clubApprovalsStore.filter((club) => club.approvalStatus === "approved").length,
+  pendingRequests: clubApprovalsStore.filter((club) => club.approvalStatus === "pending").length,
 });
 
 export const filterClubApprovals = (
@@ -192,6 +190,7 @@ export const fetchClubApprovals = async (
           ].filter(Boolean),
         approvalStatus: mapApprovalStatus(club.status),
         lifecycleStatus: "active",
+        logoUrl: club.logoUrl ?? undefined,
       }));
     }
   } catch {

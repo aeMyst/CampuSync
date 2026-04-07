@@ -184,7 +184,16 @@ export default function ClubApprovalCards({
                   tabIndex={0}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 shrink-0 rounded-full border border-university-accent/25 bg-university-accent/5" />
+                    {club.logoUrl ? (
+                      <img
+                        src={club.logoUrl}
+                        alt={club.name + " logo"}
+                        className="h-12 w-12 shrink-0 rounded-full border border-university-accent/25 bg-white object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="h-12 w-12 shrink-0 rounded-full border border-university-accent/25 bg-university-accent/5" />
+                    )}
                     <div>
                       <p className="text-lg font-semibold text-gray-900">{club.name}</p>
                       <p className="text-sm text-gray-500">{club.acronym}</p>

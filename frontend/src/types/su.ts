@@ -22,6 +22,7 @@ export interface ClubApprovalItem {
   socialLinks: SocialLink[];
   approvalStatus: ClubApprovalStatus;
   lifecycleStatus: ClubLifecycleStatus;
+  logoUrl?: string;
 }
 
 export interface ClubApprovalSummary {
