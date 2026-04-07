@@ -10,6 +10,7 @@ export type UpcomingEventPreview = {
 
 interface UpcomingEventsScrollProps {
   events?: UpcomingEventPreview[]
+  onEventClick?: (id: string) => void
 }
 
 const MOCK_EVENTS: UpcomingEventPreview[] = [
@@ -47,6 +48,7 @@ const MOCK_EVENTS: UpcomingEventPreview[] = [
 
 export default function UpcomingEventsScroll({
   events = MOCK_EVENTS,
+  onEventClick,
 }: UpcomingEventsScrollProps) {
   return (
     <Card className="group/upcoming h-full w-full gap-0 rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-shadow duration-300 motion-safe:hover:shadow-lg motion-safe:hover:shadow-university-accent/10">
@@ -63,10 +65,12 @@ export default function UpcomingEventsScroll({
         ) : (
           <div className="-mx-1 flex snap-x snap-mandatory flex-nowrap gap-3 overflow-x-auto overflow-y-visible scroll-smooth px-1 py-2 [scrollbar-width:thin] motion-safe:[&::-webkit-scrollbar]:h-1.5 motion-safe:[&::-webkit-scrollbar-thumb]:rounded-full motion-safe:[&::-webkit-scrollbar-thumb]:bg-university-accent/35">
             {events.map((event, index) => (
-              <div
+              <button
                 key={event.id}
+                type="button"
                 style={{ animationDelay: `${index * 55}ms` }}
-                className="min-w-[200px] shrink-0 snap-start rounded-xl border border-university-accent/20 bg-university-accent/10 p-4 transition-all duration-300 ease-out motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both motion-safe:duration-500 motion-safe:hover:-translate-y-1 motion-safe:hover:border-university-accent/45 motion-safe:hover:bg-university-accent/[0.16] motion-safe:hover:shadow-md"
+                onClick={() => onEventClick?.(event.id)}
+                className="min-w-[200px] shrink-0 snap-start rounded-xl border border-university-accent/20 bg-university-accent/10 p-4 text-left transition-all duration-300 ease-out motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both motion-safe:duration-500 motion-safe:hover:-translate-y-1 motion-safe:hover:border-university-accent/45 motion-safe:hover:bg-university-accent/[0.16] motion-safe:hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-university-accent/30 focus-visible:ring-offset-2 active:bg-university-accent/15"
               >
                 <p className="truncate text-base font-semibold text-gray-900">{event.title}</p>
                 <p className="mt-1.5 text-sm font-medium text-university-accent">{event.date}</p>
@@ -76,7 +80,7 @@ export default function UpcomingEventsScroll({
                     <span className="min-w-0 truncate">{event.location}</span>
                   </p>
                 ) : null}
-              </div>
+              </button>
             ))}
           </div>
         )}
