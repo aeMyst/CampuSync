@@ -5,6 +5,7 @@ import TotalPostsStatCard from "@/components/exec/TotalPostsStatCard"
 import UpcomingEventsScroll from "@/components/exec/UpcomingEventsScroll"
 import UpcomingEventsStatCard from "@/components/exec/UpcomingEventsStatCard"
 import { Card } from "@/components/ui/card"
+import { useClubMembers } from "@/hooks/club/useClubMembers"
 import { useState } from "react"
 
 interface ClubDashboardProps {
@@ -12,7 +13,10 @@ interface ClubDashboardProps {
 }
 
 export default function ClubDashboard({ clubId }: ClubDashboardProps) {
-  void clubId
+  const { data: members, isLoading: membersLoading } = useClubMembers(clubId)
+  const membersCount = membersLoading
+    ? 0
+    : (members?.filter((m) => m.role === "CLUB_MEMBER").length ?? 0)
 
   const [newMembersPeriod, setNewMembersPeriod] = useState<"7d" | "30d" | "90d">("30d")
 
@@ -22,7 +26,7 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
         <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
           <div className="grid w-full min-w-0 grid-cols-[35fr_65fr] items-stretch gap-2">
             <div className="flex min-w-0 w-full">
-              <MembersStatCard value={24} />
+              <MembersStatCard value={membersCount} />
             </div>
             <div className="flex min-w-0 w-full">
               <NewMembersStatCard
