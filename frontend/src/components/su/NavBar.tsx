@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Settings } from "lucide-react";
 import {
 	NavigationMenu,
@@ -16,6 +16,10 @@ interface NavItem {
 
 export default function SUNavBar() {
 	const location = useLocation();
+	const navigate = useNavigate();
+	const handleTabClick = (href: string) => {
+		navigate(href, { state: { navReloadTs: Date.now() } });
+	};
 
 	// detects if a menu item is active or not
 	const isActive = (path: string) => location.pathname === path;
@@ -59,7 +63,14 @@ export default function SUNavBar() {
 						{navigation.map((item) => (
 							<NavigationMenuItem key={item.href} className="w-full">
 								<NavigationMenuLink asChild>
-									<Link to={item.href} className={getLinkClass(item.href)}>
+									<Link
+										to={item.href}
+										onClick={(e) => {
+											e.preventDefault();
+											handleTabClick(item.href);
+										}}
+										className={getLinkClass(item.href)}
+									>
 										<span className="w-4 flex justify-center text-current">
 											{item.icon}
 										</span>

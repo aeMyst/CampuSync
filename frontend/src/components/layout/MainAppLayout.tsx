@@ -10,6 +10,8 @@ import { useRole } from "@/context/RoleContext";
 export default function MainAppLayout() {
   const location = useLocation();
   const { role, setRole, canBeExec, canBeSU } = useRole();
+  const navReloadTs =
+    (location.state as { navReloadTs?: number } | null)?.navReloadTs ?? 0;
 
   useEffect(() => {
     if (location.pathname.startsWith("/su") && canBeSU) {
@@ -40,7 +42,7 @@ export default function MainAppLayout() {
         <ActiveNav />
         <PersonalCalendarProvider>
           <main className="flex-1 overflow-y-scroll overflow-x-hidden px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
-            <Outlet />
+            <Outlet key={`${location.pathname}-${navReloadTs}`} />
           </main>
         </PersonalCalendarProvider>
       </div>
