@@ -13,15 +13,17 @@ export default function ExecStatCard({ icon: Icon, label, value, variant }: Exec
   return (
     <Card
       className={cn(
-        "h-full w-full rounded-xl border-2 transition-all duration-200",
-        variant === "filled" && "border-university-accent bg-university-accent shadow-md",
-        variant === "outlined" && "border-university-accent bg-transparent shadow-sm",
+        "group/stat h-full w-full rounded-xl border-2 transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5",
+        variant === "filled" &&
+          "border-university-accent bg-university-accent shadow-md motion-safe:hover:shadow-xl motion-safe:hover:shadow-university-accent/25",
+        variant === "outlined" &&
+          "border-university-accent bg-transparent shadow-sm motion-safe:hover:border-university-accent motion-safe:hover:bg-university-accent/[0.04] motion-safe:hover:shadow-md",
       )}
     >
       <CardContent className="flex h-full items-center gap-4 px-4 py-3">
         <div
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-full [&>svg]:h-5 [&>svg]:w-5",
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ease-out motion-safe:group-hover/stat:scale-110 [&>svg]:h-5 [&>svg]:w-5",
             variant === "filled" && "bg-white/20 text-white",
             variant === "outlined" && "bg-university-accent/10 text-university-accent",
           )}
@@ -31,7 +33,7 @@ export default function ExecStatCard({ icon: Icon, label, value, variant }: Exec
         <div>
           <p
             className={cn(
-              "text-sm font-semibold",
+              "text-base font-semibold leading-snug",
               variant === "filled" && "text-white",
               variant === "outlined" && "text-gray-600",
             )}
@@ -40,7 +42,7 @@ export default function ExecStatCard({ icon: Icon, label, value, variant }: Exec
           </p>
           <p
             className={cn(
-              "mt-1 text-3xl font-bold leading-none",
+              "mt-1 text-4xl font-bold leading-none tracking-tight",
               variant === "filled" && "text-white",
               variant === "outlined" && "text-university-accent",
             )}

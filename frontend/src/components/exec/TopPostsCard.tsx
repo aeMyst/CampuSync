@@ -41,10 +41,13 @@ const MOCK_TOP_POSTS = [
 
 export default function TopPostsCard({ onPostClick }: TopPostsCardProps) {
   return (
-    <Card className="flex h-full min-h-0 w-full flex-col gap-0 rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm">
+    <Card className="group/toposts flex h-full min-h-0 w-full flex-col gap-0 rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-university-accent/50 motion-safe:hover:shadow-xl motion-safe:hover:shadow-university-accent/10">
       <CardHeader className="flex shrink-0 flex-row items-center gap-2 space-y-0 px-4 pb-2 pt-5">
-        <BarChart2 className="h-5 w-5 shrink-0 text-university-accent" aria-hidden />
-        <CardTitle className="text-base font-semibold text-gray-900">Top Posts</CardTitle>
+        <BarChart2
+          className="h-6 w-6 shrink-0 text-university-accent transition-transform duration-300 ease-out motion-safe:group-hover/toposts:scale-110 motion-safe:group-hover/toposts:-rotate-6"
+          aria-hidden
+        />
+        <CardTitle className="text-lg font-semibold text-gray-900">Top Posts</CardTitle>
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 flex-col px-0 pb-0 pt-0">
         <div className="flex min-h-0 flex-1 flex-col">

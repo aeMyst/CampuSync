@@ -17,7 +17,7 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
   const [newMembersPeriod, setNewMembersPeriod] = useState<"7d" | "30d" | "90d">("30d")
 
   return (
-    <div className="w-full min-w-0 pb-8">
+    <div className="w-full min-w-0 pb-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
       <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:gap-4">
         {/* Left half: stat rows + upcoming events scroll */}
         <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
@@ -54,8 +54,8 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
             <TopPostsCard onPostClick={() => {}} />
           </div>
           <div className="flex min-h-0 w-full min-w-0 flex-1">
-            <Card className="flex h-full w-full items-center justify-center rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm">
-              <p className="px-4 py-8 text-center text-sm text-gray-500">
+            <Card className="group/rsvp flex h-full w-full items-center justify-center rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-university-accent/50 motion-safe:hover:shadow-xl motion-safe:hover:shadow-university-accent/10">
+              <p className="px-4 py-8 text-center text-base text-gray-500 transition-colors duration-300 motion-safe:group-hover/rsvp:text-university-accent/80">
                 Top 5 RSVP — coming soon
               </p>
             </Card>

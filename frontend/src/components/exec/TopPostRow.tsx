@@ -29,20 +29,24 @@ export default function TopPostRow({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full min-h-0 min-w-0 flex-1 items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-university-accent/5",
+        "group/row flex w-full min-h-0 min-w-0 flex-1 items-center gap-3 px-4 py-2.5 text-left transition-all duration-200 ease-out",
+        "motion-safe:hover:bg-university-accent/[0.07] active:bg-university-accent/10",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-university-accent/30 focus-visible:ring-inset",
         !isLast && "border-b border-gray-200",
       )}
     >
-      <span className={cn("w-6 shrink-0 text-center text-sm", rankClassName(rank))}>{rank}</span>
-      <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900">{title}</span>
-      <span className="flex shrink-0 items-center gap-4 text-xs text-gray-600">
-        <span className="flex items-center gap-1">
-          <Heart className="h-3.5 w-3.5 shrink-0 text-university-accent/80" aria-hidden />
-          <span className="w-6 text-right tabular-nums">{reactions}</span>
+      <span className={cn("w-7 shrink-0 text-center text-base", rankClassName(rank))}>{rank}</span>
+      <span className="min-w-0 flex-1 truncate text-base font-medium text-gray-900 transition-colors motion-safe:group-hover/row:text-university-accent">
+        {title}
+      </span>
+      <span className="flex shrink-0 items-center gap-4 text-sm text-gray-600">
+        <span className="flex items-center gap-1 transition-transform duration-200 motion-safe:group-hover/row:scale-105">
+          <Heart className="h-4 w-4 shrink-0 text-university-accent/80 transition-colors motion-safe:group-hover/row:text-university-accent" aria-hidden />
+          <span className="w-7 text-right tabular-nums">{reactions}</span>
         </span>
-        <span className="flex items-center gap-1">
-          <MessageCircle className="h-3.5 w-3.5 shrink-0 text-university-accent/80" aria-hidden />
-          <span className="w-6 text-right tabular-nums">{comments}</span>
+        <span className="flex items-center gap-1 transition-transform duration-200 motion-safe:group-hover/row:scale-105">
+          <MessageCircle className="h-4 w-4 shrink-0 text-university-accent/80 transition-colors motion-safe:group-hover/row:text-university-accent" aria-hidden />
+          <span className="w-7 text-right tabular-nums">{comments}</span>
         </span>
       </span>
     </button>

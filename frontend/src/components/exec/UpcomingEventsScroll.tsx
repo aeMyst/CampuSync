@@ -51,26 +51,30 @@ export default function UpcomingEventsScroll({
   const isEmpty = events.length === 0
 
   return (
-    <Card className="h-full w-full gap-0 overflow-hidden rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm">
+    <Card className="group/upcoming h-full w-full gap-0 rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-shadow duration-300 motion-safe:hover:shadow-lg motion-safe:hover:shadow-university-accent/10">
       <CardHeader className="flex flex-row items-center gap-2 space-y-0 px-4 pb-1 pt-3">
-        <CalendarDays className="h-5 w-5 shrink-0 text-university-accent" aria-hidden />
-        <CardTitle className="text-base font-semibold text-gray-900">Upcoming Events</CardTitle>
+        <CalendarDays
+          className="h-6 w-6 shrink-0 text-university-accent transition-transform duration-300 ease-out motion-safe:group-hover/upcoming:scale-110 motion-safe:group-hover/upcoming:rotate-3"
+          aria-hidden
+        />
+        <CardTitle className="text-lg font-semibold text-gray-900">Upcoming Events</CardTitle>
       </CardHeader>
-      <CardContent className="px-4 pb-3 pt-0">
+      <CardContent className="overflow-visible px-4 pb-3 pt-0">
         {isEmpty ? (
-          <p className="py-4 text-center text-sm text-gray-400">No upcoming events</p>
+          <p className="py-4 text-center text-base text-gray-400">No upcoming events</p>
         ) : (
-          <div className="flex flex-nowrap gap-3 overflow-x-auto pb-1">
-            {events.map((event) => (
+          <div className="-mx-1 flex snap-x snap-mandatory flex-nowrap gap-3 overflow-x-auto overflow-y-visible scroll-smooth px-1 py-2 [scrollbar-width:thin] motion-safe:[&::-webkit-scrollbar]:h-1.5 motion-safe:[&::-webkit-scrollbar-thumb]:rounded-full motion-safe:[&::-webkit-scrollbar-thumb]:bg-university-accent/35">
+            {events.map((event, index) => (
               <div
                 key={event.id}
-                className="min-w-[190px] shrink-0 rounded-xl border border-university-accent/20 bg-university-accent/10 p-4"
+                style={{ animationDelay: `${index * 55}ms` }}
+                className="min-w-[200px] shrink-0 snap-start rounded-xl border border-university-accent/20 bg-university-accent/10 p-4 transition-all duration-300 ease-out motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both motion-safe:duration-500 motion-safe:hover:-translate-y-1 motion-safe:hover:border-university-accent/45 motion-safe:hover:bg-university-accent/[0.16] motion-safe:hover:shadow-md"
               >
-                <p className="truncate text-sm font-semibold text-gray-900">{event.title}</p>
-                <p className="mt-1.5 text-xs font-medium text-university-accent">{event.date}</p>
+                <p className="truncate text-base font-semibold text-gray-900">{event.title}</p>
+                <p className="mt-1.5 text-sm font-medium text-university-accent">{event.date}</p>
                 {event.location ? (
-                  <p className="mt-1 flex min-w-0 items-center gap-1 text-xs text-gray-500">
-                    <MapPin className="h-3 w-3 shrink-0 text-university-accent/70" aria-hidden />
+                  <p className="mt-1 flex min-w-0 items-center gap-1 text-sm text-gray-500">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-university-accent/70" aria-hidden />
                     <span className="min-w-0 truncate">{event.location}</span>
                   </p>
                 ) : null}
