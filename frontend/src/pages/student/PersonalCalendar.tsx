@@ -1,8 +1,9 @@
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useCallback } from "react";
 import { X } from "lucide-react";
-import type { View } from "react-big-calendar";
+import type { EventPropGetter, View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
+  defaultCalendarEventPropGetter,
 } from "@/components/common/calendar/InteractiveCalendar";
 import EventCard from "@/components/common/calendar/EventCard";
 import AddEventForm from "@/components/common/calendar/AddEventForm";
@@ -92,6 +93,26 @@ function PersonalCalendar() {
   const updateEvent = useUpdateEvent();
   const deleteEvent = useDeleteEvent();
   const deleteSeries = useDeleteSeries();
+
+  const personalCalendarEventPropGetter = useCallback<EventPropGetter<CalendarEvent>>(
+    (event, _start, _end, _isSelected) => {
+      const e = event as EnrichedEvent;
+      if (e.isClubEvent && !e.isRsvped) {
+        return {
+          style: {
+            background: `repeating-linear-gradient(45deg, ${COLOR_CLUB_EVENT} 0px, ${COLOR_CLUB_EVENT} 6px, transparent 6px, transparent 12px)`,
+            borderRadius: "4px",
+            opacity: 0.6,
+            color: "white",
+            border: "0px",
+            display: "block",
+          },
+        };
+      }
+      return defaultCalendarEventPropGetter(event);
+    },
+    [],
+  );
 
   const myClubIds = useMemo(
     () => new Set((memberships?.clubMemberships ?? []).map((c) => c.clubId)),
@@ -345,6 +366,7 @@ function PersonalCalendar() {
             onSelectEvent={handleSelectEvent}
             view={view}
             onViewChange={setView}
+            eventPropGetter={personalCalendarEventPropGetter}
           />
 
           {/* Event detail popup */}
@@ -451,11 +473,15 @@ function PersonalCalendar() {
                   .sort((a, b) => a.start.getTime() - b.start.getTime())
                   .map((e) => {
                     const enriched = e as EnrichedEvent;
+                    const isNonRsvpedClub =
+                      Boolean(enriched.isClubEvent && !enriched.isRsvped);
                     return (
                       <li
                         key={e.id}
                         onClick={() => handleSelectEvent(e)}
-                        className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors"
+                        className={`flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors ${
+                          isNonRsvpedClub ? "opacity-60" : ""
+                        }`}
                       >
                         <div
                           className="flex-shrink-0 w-12 h-7 rounded-md flex items-center justify-center text-white text-xs font-bold"
@@ -521,13 +547,22 @@ function PersonalCalendar() {
                     <p className="text-sm text-gray-500">No events in the next 7 days.</p>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-                      {upcomingEvents.map((e) => (
-                        <EventCard
-                          key={e.id}
-                          event={e}
-                          onClick={() => handleSelectEvent(e)}
-                        />
-                      ))}
+                      {upcomingEvents.map((e) => {
+                        const enriched = e as EnrichedEvent;
+                        const isNonRsvpedClub =
+                          Boolean(enriched.isClubEvent && !enriched.isRsvped);
+                        return (
+                          <div
+                            key={e.id}
+                            className={isNonRsvpedClub ? "opacity-60" : undefined}
+                          >
+                            <EventCard
+                              event={e}
+                              onClick={() => handleSelectEvent(e)}
+                            />
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

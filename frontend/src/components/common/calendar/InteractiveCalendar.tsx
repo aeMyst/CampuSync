@@ -1,7 +1,7 @@
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
-import type { View } from "react-big-calendar";
+import type { View, EventPropGetter } from "react-big-calendar";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "./InteractiveCalendar.css";
 
@@ -19,9 +19,12 @@ export interface CalendarEvent {
   recurringType?: "Daily" | "Weekly" | "Monthly";
   ownerName?: string;
   isClubEvent?: boolean;
+  isRsvped?: boolean;
 }
 
-const eventStyleGetter = (event: CalendarEvent) => {
+export function defaultCalendarEventPropGetter(
+  event: CalendarEvent,
+): ReturnType<EventPropGetter<CalendarEvent>> {
   return {
     style: {
       backgroundColor: event.color ?? "#EF6F6C",
@@ -32,7 +35,7 @@ const eventStyleGetter = (event: CalendarEvent) => {
       display: "block",
     },
   };
-};
+}
 
 interface InteractiveCalendarProps {
   value: Date;
@@ -42,6 +45,7 @@ interface InteractiveCalendarProps {
   markedDates?: Date[];
   view: View;
   onViewChange: (View: View) => void;
+  eventPropGetter?: EventPropGetter<CalendarEvent>; //Overrides default event pill styles (e.g. RSVP striping on the personal calendar)
 }
 
 const locales = { "en-US": enUS };
@@ -61,6 +65,7 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
   onSelectEvent,
   view,
   onViewChange,
+  eventPropGetter,
 }) => {
   const handleSelectSlot = ({ start }: { start: Date }) => {
     onChange(start);
@@ -97,7 +102,7 @@ const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
           onSelectEvent={onSelectEvent}
           selectable
           popup
-          eventPropGetter={eventStyleGetter}
+          eventPropGetter={eventPropGetter ?? defaultCalendarEventPropGetter}
           dayPropGetter={dayPropGetter}
         />
       </div>
