@@ -27,11 +27,13 @@ export default function AnnouncementForm({
 }: AnnouncementFormProps) {
   const [title, setTitle] = useState(announcement?.title ?? "");
   const [description, setDescription] = useState(announcement?.description ?? "");
+  const today = new Date().toISOString().slice(0, 10);
   const [date, setDate] = useState(() => splitAnnounceAt(announcement?.announceAt ?? "").date);
   const [time, setTime] = useState(() => splitAnnounceAt(announcement?.announceAt ?? "").time);
   const [links, setLinks] = useState<string[]>(announcement?.links ?? []);
   const [linkInput, setLinkInput] = useState("");
   const [showPostConfirm, setShowPostConfirm] = useState(false);
+  const [postError, setPostError] = useState<string | null>(null);
 
   useEffect(() => {
     setTitle(announcement?.title ?? "");
@@ -54,6 +56,14 @@ export default function AnnouncementForm({
   };
 
   const announceAt = date && time ? `${date}T${time}` : "";
+
+  const validateForPost = (): string | null => {
+    if (!date || !time) return "Please set a date and time before posting.";
+    const t = new Date(`${date}T${time}`);
+    if (isNaN(t.getTime())) return "Invalid date or time.";
+    if (t <= new Date()) return "The announcement time must be in the future.";
+    return null;
+  };
 
   const payload: AnnouncementDraftInput = {
     id: announcement?.id,
@@ -110,7 +120,8 @@ export default function AnnouncementForm({
           <div className="space-y-2">
             <Label className="text-university-accent">Announcement Time</Label>
             <div className="grid grid-cols-2 gap-2">
-              <ThemedDatePicker value={date} onChange={setDate} />
+              <ThemedDatePicker
+                  minDate={today} value={date} onChange={setDate} />
               <ThemedTimePicker value={time} onChange={setTime} />
             </div>
           </div>
@@ -152,6 +163,9 @@ export default function AnnouncementForm({
           </div>
 
           <div className="flex flex-wrap justify-end gap-2">
+            {postError && (
+              <p className="w-full text-right text-sm text-red-500">{postError}</p>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -166,7 +180,12 @@ export default function AnnouncementForm({
             <Button
               type="button"
               className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
-              onClick={() => setShowPostConfirm(true)}
+              onClick={() => {
+                const err = validateForPost();
+                if (err) { setPostError(err); return; }
+                setPostError(null);
+                setShowPostConfirm(true);
+              }}
             >
               Post Announcement
             </Button>
