@@ -22,8 +22,11 @@ function getPrimaryEventInstant(post: Post): Date | null {
 }
 
 function isUpcomingEventPost(post: Post, now: Date): boolean {
-  const d = getPrimaryEventInstant(post)
-  return d != null && d >= now
+  const dateInFuture =
+    post.eventDate != null && new Date(post.eventDate) >= now
+  const startInFuture =
+    post.eventStartAt != null && new Date(post.eventStartAt) >= now
+  return dateInFuture || startInFuture
 }
 
 interface ClubDashboardProps {
@@ -134,7 +137,10 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
               </div>
             </div>
             <div className="flex min-h-0 w-full min-w-0 flex-1">
-              <UpcomingEventsScroll events={upcomingEventsPreviews} />
+              <UpcomingEventsScroll
+                events={upcomingEventsPreviews}
+                onEventClick={(id) => setSelectedPostId(id)}
+              />
             </div>
           </div>
 
