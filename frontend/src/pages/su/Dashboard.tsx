@@ -192,8 +192,11 @@ export default function Dashboard() {
               onDeleteAnnouncement={(announcement) => {
                 void (async () => {
                   if (!suId) return;
-                  await deleteAnnouncementAsync(suId, announcement.id);
-                  await refreshAnnouncementData();
+                  try {
+                    await deleteAnnouncementAsync(suId, announcement.id);
+                  } finally {
+                    await refreshAnnouncementData();
+                  }
                 })();
               }}
             />
