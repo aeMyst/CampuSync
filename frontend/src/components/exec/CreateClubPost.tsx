@@ -434,7 +434,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                     <button
                       type="button"
                       onClick={(e) => removeImageAt(carouselIndex, e)}
-                      className="absolute top-1 right-1 rounded-full bg-white/90 p-1.5 text-gray-500 shadow-sm hover:text-red-400"
+                      className="absolute top-1 right-1 rounded-full bg-white/90 p-1.5 text-gray-500 shadow-sm hover:text-university-accent"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -484,7 +484,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                 </div>
               ) : (
                 <>
-                  <Upload className="h-8 w-8 text-muted-foreground" />
+                  <Upload className="h-8 w-8 text-university-accent" />
                   <p className="text-sm font-bold text-foreground">Drag and Drop Images Here</p>
                   <p className="text-sm text-muted-foreground">or <span className="font-bold text-foreground">browse files</span></p>
                   <p className="text-xs text-muted-foreground">PNG, JPG, JPEG accepted</p>
