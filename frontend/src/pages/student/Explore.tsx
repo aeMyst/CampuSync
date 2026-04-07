@@ -91,17 +91,18 @@ function Explore() {
     return map;
   }, [allClubs, clubTagQueries]);
 
-  // flatten all published posts with eventDate
   const allEvents = useMemo(() => {
     const now = new Date();
     return clubPostQueries
       .flatMap((q) => q.data ?? [])
       .filter(
-        (post) => post.eventDate != null && new Date(post.eventDate) > now,
+        (post) =>
+          post.eventStartAt != null && new Date(post.eventStartAt) > now,
       )
       .sort(
         (a, b) =>
-          new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime(),
+          new Date(a.eventStartAt!).getTime() -
+          new Date(b.eventStartAt!).getTime(),
       );
   }, [clubPostQueries]);
 
@@ -371,7 +372,7 @@ function Explore() {
                       className="bg-white border border-gray-200 rounded-xl p-4 hover:border-university-accent transition-all"
                     >
                       <div className="text-xs font-medium text-university-accent mb-1">
-                        {new Date(event.eventDate!).toLocaleDateString(
+                        {new Date(event.eventStartAt!).toLocaleDateString(
                           "en-US",
                           { month: "short", day: "numeric" },
                         )}
