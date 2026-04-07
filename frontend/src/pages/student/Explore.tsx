@@ -136,7 +136,7 @@ function Explore() {
     <>
       <div className="p-6 max-w-6xl mx-auto space-y-6">
 
-        {/* ── Header ─────────────────────────────────────────── */}
+        {/* Header */}
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Explore</h1>
           <p className="text-sm text-gray-400 mt-0.5">
@@ -144,7 +144,7 @@ function Explore() {
           </p>
         </div>
 
-        {/* ── Tab switcher ───────────────────────────────────── */}
+        {/* Tab switcher */}
         <ExploreTabSwitcher
           activeTab={activeTab}
           clubCount={allClubs.length}
@@ -152,7 +152,7 @@ function Explore() {
           onTabChange={(tab) => { setActiveTab(tab); }}
         />
 
-        {/* ── Tab content panel ──────────────────────────────── */}
+        {/* Tab content panel */}
         <div className="border border-t-0 border-gray-200 rounded-b-xl p-6 space-y-6 bg-white">
 
           {/* Category grid */}
@@ -163,7 +163,7 @@ function Explore() {
             onSelect={setActiveCat}
           />
 
-          {/* ── Clubs ──────────────────────────────────────── */}
+          {/* Clubs */}
           {activeTab === "clubs" && (
             <>
               <div className="flex items-center justify-between">
@@ -182,7 +182,6 @@ function Explore() {
 
               {filteredClubs.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-gray-400 gap-3">
-                  <span className="text-4xl">🔍</span>
                   <p className="text-sm">No clubs found in this category.</p>
                 </div>
               ) : (
@@ -200,7 +199,7 @@ function Explore() {
             </>
           )}
 
-          {/* ── Events ─────────────────────────────────────── */}
+          {/* Events */}
           {activeTab === "events" && (
             <>
               <p className="text-sm text-gray-500">
@@ -209,7 +208,6 @@ function Explore() {
 
               {filteredEvents.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-gray-400 gap-3">
-                  <span className="text-4xl">📅</span>
                   <p className="text-sm">No upcoming events found in this category.</p>
                 </div>
               ) : (
