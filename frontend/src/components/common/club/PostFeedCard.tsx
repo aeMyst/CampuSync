@@ -84,7 +84,7 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
             <img src={coverPhoto} alt={post.title} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-university-accent/75">
-              <span className="text-white/50 text-sm">No photo</span>
+              <Calendar size={32} className="text-white/50" />
             </div>
           )}
 
