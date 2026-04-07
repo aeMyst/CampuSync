@@ -10,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   fetchAnnouncementBuckets,
   fetchClubApprovals,
-  fetchClubSummary,
   filterClubApprovals,
   postAnnouncementAsync,
   setClubApprovalStatus,
@@ -61,11 +60,16 @@ export default function Dashboard() {
 
         setSuId(suMembership.suId);
 
-        const [clubData, summaryData, announcementData] = await Promise.all([
-          fetchClubApprovals(),
-          fetchClubSummary(),
-          fetchAnnouncementBuckets(suMembership.suId),
-        ]);
+        const clubData = await fetchClubApprovals();
+        const summaryData: ClubApprovalSummary = {
+          totalClubs: clubData.length,
+          pendingRequests: clubData.filter(
+            (c) => c.approvalStatus === "pending",
+          ).length,
+        };
+        const announcementData = await fetchAnnouncementBuckets(
+          suMembership.suId,
+        );
 
         setClubs(clubData);
         setClubSummary(summaryData);
@@ -81,10 +85,12 @@ export default function Dashboard() {
   const filteredClubs = filterClubApprovals(clubs, clubFilter);
 
   const refreshClubData = async () => {
-    const [clubData, summaryData] = await Promise.all([
-      fetchClubApprovals(),
-      fetchClubSummary(),
-    ]);
+    const clubData = await fetchClubApprovals();
+    const summaryData: ClubApprovalSummary = {
+      totalClubs: clubData.length,
+      pendingRequests: clubData.filter((c) => c.approvalStatus === "pending")
+        .length,
+    };
     setClubs(clubData);
     setClubSummary(summaryData);
   };
@@ -157,13 +163,16 @@ export default function Dashboard() {
               activeFilter={clubFilter}
               onFilterChange={setClubFilter}
               onOpenClub={async (club) => {
-              try {
-                const { tags } = await getClubTags(club.id);
-                setSelectedClub({ ...club, categories: tags.map((t) => t.name) });
-              } catch {
-                setSelectedClub(club);
-              }
-            }}
+                try {
+                  const { tags } = await getClubTags(club.id);
+                  setSelectedClub({
+                    ...club,
+                    categories: tags.map((t) => t.name),
+                  });
+                } catch {
+                  setSelectedClub(club);
+                }
+              }}
             />
           ) : (
             <AnnouncementPreview
