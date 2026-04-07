@@ -1,0 +1,40 @@
+import TopPostRow from "@/components/exec/TopPostRow"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { BarChart2 } from "lucide-react"
+
+interface TopPostsCardProps {
+  onPostClick: (postId: string) => void
+}
+
+const MOCK_TOP_POSTS = [
+  {
+    id: "mock-post-1",
+    title: "Oshawott Meet and Greet",
+    reactions: 47,
+    comments: 14,
+  },
+] as const
+
+export default function TopPostsCard({ onPostClick }: TopPostsCardProps) {
+  return (
+    <Card className="flex h-full min-h-0 flex-col gap-0 rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm">
+      <CardHeader className="flex flex-row items-center gap-2 space-y-0 px-3 pb-2 pt-5">
+        <BarChart2 className="h-5 w-5 shrink-0 text-university-accent" aria-hidden />
+        <CardTitle className="text-base font-semibold text-gray-900">Top Posts</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col px-0 pb-4 pt-0">
+        {MOCK_TOP_POSTS.map((post, index) => (
+          <TopPostRow
+            key={post.id}
+            rank={index + 1}
+            title={post.title}
+            reactions={post.reactions}
+            comments={post.comments}
+            onClick={() => onPostClick(post.id)}
+            isLast={index === 4}
+          />
+        ))}
+      </CardContent>
+    </Card>
+  )
+}
