@@ -66,7 +66,7 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
   return (
     <>
       {/* Card */}
-      <div className="group relative w-full aspect-square rounded-xl overflow-hidden bg-gray-100 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.03] cursor-pointer">
+      <div className="group relative w-full aspect-square rounded-xl overflow-hidden bg-gray-100 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.01] cursor-pointer">
         {/* Clickable area — opens post modal */}
         <div
           role="button"

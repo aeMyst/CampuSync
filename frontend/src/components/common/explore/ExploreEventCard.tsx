@@ -33,7 +33,7 @@ export function ExploreEventCard({ event, tags, onClick }: ExploreEventCardProps
   const startDate = new Date(event.eventStartAt);
 
   return (
-    <div className="group relative w-full aspect-square rounded-xl overflow-hidden bg-gray-100 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.03] cursor-pointer">
+    <div className="group relative w-full aspect-square rounded-xl overflow-hidden bg-gray-100 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.01] cursor-pointer">
       {/* Clickable area */}
       <div
         role="button"
