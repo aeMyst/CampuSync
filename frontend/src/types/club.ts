@@ -138,6 +138,7 @@ export interface UpdateClubLinksRequest {
   linkedinUrl?: string;
   instagramUrl?: string;
   externalUrl?: string;
+  description?: string;
 }
 
 // PATCH /clubs/{id}/members/{userId} body
