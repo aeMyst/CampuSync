@@ -12,6 +12,7 @@ interface ThemedDatePickerProps {
   onChange: (value: string) => void
   placeholder?: string
   className?: string
+  minDate?: string
 }
 
 const MONTH_OPTIONS = [
@@ -42,10 +43,12 @@ export function ThemedDatePicker({
   onChange,
   placeholder = "Select date",
   className = "",
+  minDate,
 }: ThemedDatePickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [parts, setParts] = useState<DateParts>(() => toParts(value))
   const rootRef = useRef<HTMLDivElement>(null)
+  const minParts = useMemo(() => minDate ? toParts(minDate) : null, [minDate])
 
   useEffect(() => setParts(toParts(value)), [value])
 
@@ -59,8 +62,9 @@ export function ThemedDatePicker({
 
   const yearOptions = useMemo(() => {
     const year = new Date().getFullYear()
-    return [year - 1, year, year + 1, year + 2, year + 3, year + 4]
-  }, [])
+    const minYear = minParts?.year ?? year - 1
+    return [year - 1, year, year + 1, year + 2, year + 3, year + 4].filter((y) => y >= minYear)
+  }, [minParts])
 
   const updateParts = (changes: Partial<DateParts>) => {
     setParts((previous) => {
@@ -105,18 +109,20 @@ export function ThemedDatePicker({
               value={parts.month}
               onChange={(event) => updateParts({ month: Number(event.target.value) })}
             >
-              {MONTH_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
+              {MONTH_OPTIONS.map((option) => {
+                const disabled = minParts !== null && parts.year === minParts.year && option.value < minParts.month
+                return <option key={option.value} value={option.value} disabled={disabled}>{option.label}</option>
+              })}
             </select>
             <select
               className="h-8 rounded-md border border-university-accent/30 px-1.5 text-sm text-foreground"
               value={parts.day}
               onChange={(event) => updateParts({ day: Number(event.target.value) })}
             >
-              {Array.from({ length: getDaysInMonth(parts.year, parts.month) }, (_, i) => i + 1).map((day) => (
-                <option key={day} value={day}>{day}</option>
-              ))}
+              {Array.from({ length: getDaysInMonth(parts.year, parts.month) }, (_, i) => i + 1).map((day) => {
+                const disabled = minParts !== null && parts.year === minParts.year && parts.month === minParts.month && day < minParts.day
+                return <option key={day} value={day} disabled={disabled}>{day}</option>
+              })}
             </select>
             <select
               className="h-8 rounded-md border border-university-accent/30 px-1.5 text-sm text-foreground"

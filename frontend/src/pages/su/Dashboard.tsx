@@ -6,12 +6,14 @@ import ClubApprovalForm, {
 } from "@/components/su/ClubApprovalForm";
 import ClubApprovalCards from "@/components/su/ClubApprovalCards";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
+  deleteAnnouncementAsync,
   fetchAnnouncementBuckets,
   fetchClubApprovals,
   filterClubApprovals,
   postAnnouncementAsync,
+  saveAnnouncementDraftAsync,
   setClubApprovalStatus,
 } from "@/services/suService";
 import {
@@ -30,7 +32,7 @@ type DashboardTab = "club-approvals" | "announcements";
 export default function Dashboard() {
   const [clubs, setClubs] = useState<ClubApprovalItem[]>([]);
   const [clubSummary, setClubSummary] = useState<ClubApprovalSummary>({
-    totalClubs: 0,
+    approvedClubs: 0,
     pendingRequests: 0,
   });
   const [clubFilter, setClubFilter] = useState<ClubFilter>("all");
@@ -39,8 +41,9 @@ export default function Dashboard() {
   );
 
   const [announcements, setAnnouncements] = useState<AnnouncementBuckets>({
-    current: [],
-    past: [],
+    drafts: [],
+    upcoming: [],
+    published: [],
   });
   const [isAnnouncementFormOpen, setIsAnnouncementFormOpen] = useState(false);
   const [selectedAnnouncement, setSelectedAnnouncement] =
@@ -62,7 +65,9 @@ export default function Dashboard() {
 
         const clubData = await fetchClubApprovals(suMembership.suId);
         const summaryData: ClubApprovalSummary = {
-          totalClubs: clubData.length,
+          approvedClubs: clubData.filter(
+            (c) => c.approvalStatus === "approved",
+          ).length,
           pendingRequests: clubData.filter(
             (c) => c.approvalStatus === "pending",
           ).length,
@@ -84,11 +89,19 @@ export default function Dashboard() {
 
   const filteredClubs = filterClubApprovals(clubs, clubFilter);
 
+  const filterCounts: Record<ClubFilter, number> = {
+    all: clubs.length,
+    approved: clubs.filter((c) => c.approvalStatus === "approved").length,
+    pending: clubs.filter((c) => c.approvalStatus === "pending").length,
+    rejected: clubs.filter((c) => c.approvalStatus === "rejected").length,
+  };
+
   const refreshClubData = async () => {
     if (!suId) return;
     const clubData = await fetchClubApprovals(suId);
     const summaryData: ClubApprovalSummary = {
-      totalClubs: clubData.length,
+      approvedClubs: clubData.filter((c) => c.approvalStatus === "approved")
+        .length,
       pendingRequests: clubData.filter((c) => c.approvalStatus === "pending")
         .length,
     };
@@ -126,9 +139,6 @@ export default function Dashboard() {
 
       <Card className="border-university-accent/15">
         <CardHeader className="space-y-4">
-          <CardTitle className="text-xl text-university-accent">
-            Management
-          </CardTitle>
           <div className="flex gap-2">
             <Button
               type="button"
@@ -153,6 +163,7 @@ export default function Dashboard() {
             <ClubApprovalCards
               clubs={filteredClubs}
               summary={clubSummary}
+              filterCounts={filterCounts}
               activeFilter={clubFilter}
               onFilterChange={setClubFilter}
               onOpenClub={async (club) => {
@@ -178,6 +189,16 @@ export default function Dashboard() {
                 setSelectedAnnouncement(announcement);
                 setIsAnnouncementFormOpen(true);
               }}
+              onDeleteAnnouncement={(announcement) => {
+                void (async () => {
+                  if (!suId) return;
+                  try {
+                    await deleteAnnouncementAsync(suId, announcement.id);
+                  } finally {
+                    await refreshAnnouncementData();
+                  }
+                })();
+              }}
             />
           )}
         </CardContent>
@@ -198,6 +219,13 @@ export default function Dashboard() {
           onClose={() => {
             setIsAnnouncementFormOpen(false);
             setSelectedAnnouncement(null);
+          }}
+          onSaveDraft={(payload) => {
+            void (async () => {
+              if (!suId) return;
+              await saveAnnouncementDraftAsync(suId, payload);
+              await refreshAnnouncementData();
+            })();
           }}
           onPost={(payload) => {
             void (async () => {

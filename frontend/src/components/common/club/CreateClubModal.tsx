@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Users, AlertCircle, Loader2, CheckCircle2, Link } from "lucide-react";
+import { Upload, Users, AlertCircle, Loader2, CheckCircle2, Link, X } from "lucide-react";
 import { useCreateClub, useUploadClubLogo, useAddClubTags } from "@/hooks/club/useClubMutations";
 import { useAuth } from "@/context/AuthContext";
 import { useSuByUniversity } from "@/hooks/su/useSu";
+import { useApprovedUniversities } from "@/hooks/university/useApprovedUniversities";
 
 const CATEGORIES = ["Gaming", "Anime", "Chess", "Social", "Study", "Events", "Sports"];
 const URL_RE = /^https?:\/\/.+/;
@@ -28,6 +29,8 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
   const [externalUrl, setExternalUrl] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoName, setLogoName] = useState<string | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [isPresident, setIsPresident] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [showErrorPopup, setShowErrorPopup] = useState(false);
@@ -37,8 +40,20 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
   const createClub = useCreateClub();
   const uploadLogo = useUploadClubLogo();
   const addTags = useAddClubTags();
-  const { universityId } = useAuth();
-  const { data: su } = useSuByUniversity(universityId);
+  const { universityId, user } = useAuth();
+  const { data: approvedUniversities } = useApprovedUniversities();
+
+  // universityId from auth context is only set for the account that originally
+  // registered the university. For all other students, derive it from their
+  // email domain by matching against the approved universities list.
+  const resolvedUniversityId = useMemo(() => {
+    if (universityId) return universityId;
+    if (!user?.email || !approvedUniversities) return null;
+    const domain = user.email.split("@")[1]?.toLowerCase();
+    return approvedUniversities.find((u) => u.emailDomain.toLowerCase() === domain)?.id ?? null;
+  }, [universityId, user?.email, approvedUniversities]);
+
+  const { data: su } = useSuByUniversity(resolvedUniversityId);
   const studentUnionId = su?.id;
 
   const toggleCategory = (cat: string) => {
@@ -71,6 +86,8 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
     setExternalUrl("");
     setLogoFile(null);
     setLogoName(null);
+    if (logoPreview) URL.revokeObjectURL(logoPreview);
+    setLogoPreview(null);
     setIsPresident(false);
     setErrors({});
   };
@@ -284,21 +301,70 @@ export function CreateClubModal({ open, onOpenChange }: CreateClubModalProps) {
                 <p className="text-sm font-semibold text-foreground">
                   Club Logo <span className="font-normal text-muted-foreground">(optional)</span>
                 </p>
-                <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-university-accent/60 bg-university-accent/5 p-8 text-center transition-colors hover:bg-university-accent/10">
-                  <Upload className="h-8 w-8 text-university-accent" />
-                  <p className="text-sm font-bold text-foreground">{logoName ?? "Click to upload club logo"}</p>
-                  <p className="text-xs text-muted-foreground">PNG, JPG, JPEG accepted</p>
+                <div
+                  onClick={() => logoInputRef.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files?.[0] ?? null;
+                    if (file && file.type.startsWith("image/")) {
+                      if (logoPreview) URL.revokeObjectURL(logoPreview);
+                      setLogoFile(file);
+                      setLogoName(file.name);
+                      setLogoPreview(URL.createObjectURL(file));
+                    }
+                  }}
+                  className="relative flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed border-university-accent/60 bg-university-accent/5 p-8 text-center transition-colors hover:bg-university-accent/10"
+                >
+                  {logoPreview ? (
+                    <div className="w-full space-y-3" onClick={(e) => e.stopPropagation()}>
+                      <div className="relative flex items-center justify-center">
+                        <img
+                          src={logoPreview}
+                          alt="Club logo preview"
+                          className="max-h-48 rounded-lg object-contain"
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            URL.revokeObjectURL(logoPreview);
+                            setLogoFile(null);
+                            setLogoName(null);
+                            setLogoPreview(null);
+                            if (logoInputRef.current) logoInputRef.current.value = "";
+                          }}
+                          className="absolute top-1 right-1 rounded-full bg-card/90 p-1.5 text-muted-foreground shadow-sm hover:text-university-accent"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{logoName} · click to change</p>
+                    </div>
+                  ) : (
+                    <>
+                      <Upload className="h-8 w-8 text-university-accent" />
+                      <p className="text-sm font-bold text-foreground">Click to upload club logo</p>
+                      <p className="text-xs text-muted-foreground">PNG, JPG, JPEG accepted</p>
+                    </>
+                  )}
                   <input
+                    ref={logoInputRef}
                     type="file"
                     accept="image/*"
-                    className="sr-only"
+                    className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0] ?? null;
-                      setLogoFile(file);
-                      setLogoName(file?.name ?? null);
+                      if (file) {
+                        if (logoPreview) URL.revokeObjectURL(logoPreview);
+                        setLogoFile(file);
+                        setLogoName(file.name);
+                        setLogoPreview(URL.createObjectURL(file));
+                      }
+                      if (logoInputRef.current) logoInputRef.current.value = "";
                     }}
                   />
-                </label>
+                </div>
               </div>
 
               {/* Footer: President checkbox + Submit */}

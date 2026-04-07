@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 interface ConfirmationModalProps {
   open: boolean;
   title: string;
-  message: string;
+  message: React.ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
