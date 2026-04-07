@@ -1,6 +1,6 @@
 package com.campusync.backend.features.su.application;
 
-import com.campusync.backend.features.su.api.dto.GetSuResponseDto;
+import com.campusync.backend.features.su.api.dto.SuResponseDto;
 import com.campusync.backend.features.su.api.dto.UpdateSuEmailsRequestDto;
 import com.campusync.backend.features.su.persistence.StudentUnion;
 import com.campusync.backend.features.su.persistence.StudentUnionRepository;
@@ -16,7 +16,7 @@ public class UpdateSuEmailsService {
         this.studentUnionRepository = studentUnionRepository;
     }
 
-    public GetSuResponseDto update(UUID id, UpdateSuEmailsRequestDto request) {
+    public SuResponseDto update(UUID id, UpdateSuEmailsRequestDto request) {
         StudentUnion su = studentUnionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Student Union not found"));
 
@@ -25,11 +25,11 @@ public class UpdateSuEmailsService {
 
         studentUnionRepository.save(su);
 
-        return new GetSuResponseDto(
+        return new SuResponseDto(
                 su.getId(),
                 su.getName(),
                 su.getUniversityId(),
-                su.getStatus(),
+                su.getStatus().name(),
                 su.getPrimaryEmail(),
                 su.getContactEmail(),
                 su.getDiscordUrl(),

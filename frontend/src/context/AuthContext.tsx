@@ -19,6 +19,9 @@ export interface AuthContextValue {
   isLoading: boolean;
   // null means no restriction (approved university or admin)
   universityApprovalStatus: UniversityApprovalStatus | null;
+  // null for admins and users with no university request
+  universityId: string | null;
+  universityName: string | null;
   login: (credentials: LoginUserRequest) => Promise<UserProfile>;
   register: (body: RegisterUserRequest) => Promise<{ verificationId: string }>;
   logout: () => void;
@@ -44,6 +47,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [universityApprovalStatus, setUniversityApprovalStatus] = useState<UniversityApprovalStatus | null>(null);
+  const [universityId, setUniversityId] = useState<string | null>(null);
+  const [universityName, setUniversityName] = useState<string | null>(null);
 
   const { mutateAsync: loginMutateAsync } = useLoginMutation();
   const { mutateAsync: registerMutateAsync } = useRegisterMutation();
@@ -55,11 +60,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       const req = await getMyUniversityRequest();
       setUniversityApprovalStatus(req.approvalStatus);
+      setUniversityId(req.universityId);
+      setUniversityName(req.universityName);
       // Apply the brand colour so the UI themes immediately after login/hydration.
       applyUniversityAccent(req.color);
     } catch {
       // 404 = user has no university request (joined an already-approved university)
       setUniversityApprovalStatus(null);
+      setUniversityId(null);
+      setUniversityName(null);
       // Reset to the default so non-university users don't inherit a stale colour.
       applyUniversityAccent(null);
     }
@@ -109,6 +118,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     apiLogout();
     setUser(null);
     setUniversityApprovalStatus(null);
+    setUniversityId(null);
+    setUniversityName(null);
     // Reset the accent colour so the login page doesn't show the previous
     // user's university branding if they log out and a new user logs in.
     applyUniversityAccent(null);
@@ -148,11 +159,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
               const req = await getMyUniversityRequest();
               if (!cancelled) {
                 setUniversityApprovalStatus(req.approvalStatus);
+                setUniversityId(req.universityId);
+                setUniversityName(req.universityName);
                 applyUniversityAccent(req.color);
               }
             } catch {
               if (!cancelled) {
                 setUniversityApprovalStatus(null);
+                setUniversityId(null);
+                setUniversityName(null);
                 applyUniversityAccent(null);
               }
             }
@@ -184,12 +199,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated: user !== null,
       isLoading,
       universityApprovalStatus,
+      universityId,
+      universityName,
       login,
       register,
       logout,
       refreshUser,
     }),
-    [user, isLoading, universityApprovalStatus, login, register, logout, refreshUser],
+    [user, isLoading, universityApprovalStatus, universityId, universityName, login, register, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

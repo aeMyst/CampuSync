@@ -20,15 +20,13 @@ function MyClubs() {
   const [createOpen, setCreateOpen] = useState(false);
   const { data: memberships, isLoading } = useUserMemberships();
   const { user } = useAuth();
-  const { data: allPendingClubs = [] } = useClubs({ status: "PENDING" });
+  const { universityId } = useAuth();
+  const { data: allPendingClubs = [] } = useClubs({ universityId: universityId ?? undefined, status: "PENDING" });
 
-  const pendingClubs = allPendingClubs.filter(
-    (c) => c.requestedUserId === user?.userId,
-  );
+  const pendingClubs = allPendingClubs.filter((c) => c.requestedUserId === user?.userId);
   const pendingClubIds = new Set(pendingClubs.map((c) => c.id));
 
-  const membershipEntries =
-    memberships?.clubMemberships.filter((m) => !pendingClubIds.has(m.clubId)) ?? [];
+  const membershipEntries = memberships?.clubMemberships.filter((m) => !pendingClubIds.has(m.clubId)) ?? [];
 
   // Fetch each club individually — same cache key as useClub(id), so logo data
   // is shared with ClubProfile and always includes logoUrl from the backend.
@@ -71,7 +69,10 @@ function MyClubs() {
             onClick={() => setCreateOpen(true)}
             className="bg-white border border-university-accent text-university-accent hover:bg-university-accent hover:text-white px-5 py-2 text-sm font-semibold shadow-sm"
           >
-            <Plus size={16} className="mr-1" />
+            <Plus
+              size={16}
+              className="mr-1"
+            />
             Create Club
           </Button>
         </div>
@@ -89,7 +90,10 @@ function MyClubs() {
         ) : !hasContent ? (
           /* Empty state */
           <div className="flex flex-col items-center justify-center gap-3 py-24 text-university-accent/50">
-            <MapPin size={48} strokeWidth={1.5} />
+            <MapPin
+              size={48}
+              strokeWidth={1.5}
+            />
             <p className="text-sm font-medium">You haven't joined any clubs yet.</p>
             <p className="text-xs">Explore to find one!</p>
           </div>
@@ -100,12 +104,8 @@ function MyClubs() {
               <div className="overflow-hidden rounded-2xl border-2 border-pending-border/60 bg-white shadow-[0_4px_24px_-8px_rgba(245,158,11,0.15)]">
                 {/* Section header */}
                 <div className="flex items-center justify-between border-b-2 border-pending-border/60 bg-gradient-to-br from-pending-subtle/50 to-pending-subtle/30 px-6 py-4">
-                  <span className="text-sm font-semibold uppercase tracking-wide text-pending-fg">
-                    Pending Approval
-                  </span>
-                  <span className="rounded-full bg-pending-subtle px-2.5 py-0.5 text-xs font-semibold text-pending-fg">
-                    {pendingClubs.length}
-                  </span>
+                  <span className="text-sm font-semibold uppercase tracking-wide text-pending-fg">Pending Approval</span>
+                  <span className="rounded-full bg-pending-subtle px-2.5 py-0.5 text-xs font-semibold text-pending-fg">{pendingClubs.length}</span>
                 </div>
                 {/* Pending rows */}
                 <div className="divide-y divide-pending-subtle">
@@ -123,14 +123,16 @@ function MyClubs() {
                       >
                         <div className="h-10 w-10 shrink-0 rounded-full overflow-hidden bg-pending border border-pending-border/40 flex items-center justify-center">
                           {club.logoUrl ? (
-                            <img src={club.logoUrl} alt={club.name} className="w-full h-full object-cover" />
+                            <img
+                              src={club.logoUrl}
+                              alt={club.name}
+                              className="w-full h-full object-cover"
+                            />
                           ) : (
                             <span className="text-white font-bold text-xs leading-none">{initials}</span>
                           )}
                         </div>
-                        <p className="min-w-0 flex-1 truncate font-semibold text-sm text-foreground">
-                          {club.name}
-                        </p>
+                        <p className="min-w-0 flex-1 truncate font-semibold text-sm text-foreground">{club.name}</p>
                         <span className="shrink-0 inline-flex items-center gap-1.5 text-xs font-medium text-pending-fg">
                           <Clock size={12} />
                           Awaiting approval
@@ -153,17 +155,17 @@ function MyClubs() {
                 >
                   {/* Section header */}
                   <div className="flex items-center justify-between border-b-2 border-university-accent/15 bg-gradient-to-br from-university-accent/[0.09] to-university-accent/[0.03] px-6 py-4">
-                    <span className="text-sm font-semibold uppercase tracking-wide text-university-accent">
-                      {label}
-                    </span>
-                    <span className="rounded-full bg-university-accent/10 px-2.5 py-0.5 text-xs font-semibold text-university-accent">
-                      {group.length}
-                    </span>
+                    <span className="text-sm font-semibold uppercase tracking-wide text-university-accent">{label}</span>
+                    <span className="rounded-full bg-university-accent/10 px-2.5 py-0.5 text-xs font-semibold text-university-accent">{group.length}</span>
                   </div>
                   {/* Club rows */}
                   <div className="divide-y divide-university-accent/10">
                     {group.map((club) => (
-                      <ClubCard key={club.id} club={club} variant="row" />
+                      <ClubCard
+                        key={club.id}
+                        club={club}
+                        variant="row"
+                      />
                     ))}
                   </div>
                 </div>
@@ -172,10 +174,12 @@ function MyClubs() {
           </div>
         )}
       </div>
-      <CreateClubModal open={createOpen} onOpenChange={setCreateOpen} />
+      <CreateClubModal
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+      />
     </div>
   );
 }
 
 export default MyClubs;
-

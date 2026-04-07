@@ -132,11 +132,7 @@ export default function Dashboard() {
             <Button
               type="button"
               variant="outline"
-              className={`border-university-accent ${
-                activeTab === "club-approvals"
-                  ? "bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
-                  : "bg-white text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-              }`}
+              className={`border-university-accent ${activeTab === "club-approvals" ? "bg-university-accent text-white hover:bg-university-accent/90 hover:text-white" : "bg-white text-university-accent hover:bg-university-accent/10 hover:text-university-accent"}`}
               onClick={() => setActiveTab("club-approvals")}
             >
               Club Approvals
@@ -144,11 +140,7 @@ export default function Dashboard() {
             <Button
               type="button"
               variant="outline"
-              className={`border-university-accent ${
-                activeTab === "announcements"
-                  ? "bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
-                  : "bg-white text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-              }`}
+              className={`border-university-accent ${activeTab === "announcements" ? "bg-university-accent text-white hover:bg-university-accent/90 hover:text-white" : "bg-white text-university-accent hover:bg-university-accent/10 hover:text-university-accent"}`}
               onClick={() => setActiveTab("announcements")}
             >
               Announcements

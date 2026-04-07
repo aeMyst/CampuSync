@@ -153,10 +153,13 @@ const mapApprovalStatus = (
   }
 };
 
-export const fetchClubApprovals = async (): Promise<ClubApprovalItem[]> => {
+export const fetchClubApprovals = async (
+  studentUnionId?: string,
+): Promise<ClubApprovalItem[]> => {
   try {
     const response = await api.get<ClubApprovalItem[]>(
       SU_ENDPOINTS.clubApprovals,
+      { params: studentUnionId ? { studentUnionId } : undefined },
     );
     if (Array.isArray(response.data)) {
       clubApprovalsStore = response.data.map((club: any) => ({

@@ -4,9 +4,9 @@ import com.campusync.backend.features.su.api.dto.AddSuMemberRequestDto;
 import com.campusync.backend.features.su.api.dto.AddSuMemberResponseDto;
 import com.campusync.backend.features.su.api.dto.CreateSuRequestDto;
 import com.campusync.backend.features.su.api.dto.CreateSuResponseDto;
-import com.campusync.backend.features.su.api.dto.GetSuResponseDto;
 import com.campusync.backend.features.su.api.dto.RemoveSuMemberResponseDto;
 import com.campusync.backend.features.su.api.dto.UpdateSuEmailsRequestDto;
+import com.campusync.backend.features.su.api.dto.SuResponseDto;
 import com.campusync.backend.features.su.api.dto.UpdateSuLinksRequestDto;
 import com.campusync.backend.features.su.api.dto.UpdateSuLinksResponseDto;
 import com.campusync.backend.features.su.application.AddSuMemberService;
@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** REST endpoints for Student Union management. */
@@ -38,26 +39,35 @@ import org.springframework.web.bind.annotation.RestController;
 public class SuController {
 
     private final CreateSuService createSuService;
+    private final GetSuService getSuService;
     private final AddSuMemberService addSuMemberService;
     private final RemoveSuMemberService removeSuMemberService;
     private final UpdateSuLinksService updateSuLinksService;
-    private final GetSuService getSuService;
     private final UpdateSuEmailsService updateSuEmailsService;
 
     public SuController(
             CreateSuService createSuService,
+            GetSuService getSuService,
             AddSuMemberService addSuMemberService,
             RemoveSuMemberService removeSuMemberService,
             UpdateSuLinksService updateSuLinksService,
-            GetSuService getSuService,
             UpdateSuEmailsService updateSuEmailsService
     ) {
         this.createSuService = createSuService;
+        this.getSuService = getSuService;
         this.addSuMemberService = addSuMemberService;
         this.removeSuMemberService = removeSuMemberService;
         this.updateSuLinksService = updateSuLinksService;
-        this.getSuService = getSuService;
         this.updateSuEmailsService = updateSuEmailsService;
+    }
+
+
+    @GetMapping
+    @Operation(summary = "Get the Student Union for a university", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<SuResponseDto> getByUniversity(@RequestParam UUID universityId) {
+        return getSuService.getByUniversityId(universityId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
@@ -105,14 +115,12 @@ public class SuController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get a Student Union by ID", security = @SecurityRequirement(name = "bearerAuth"))
-    public ResponseEntity<GetSuResponseDto> getById(@PathVariable UUID id) {
+    public ResponseEntity<SuResponseDto> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(getSuService.getById(id));
     }
 
     @PatchMapping("/{id}/emails")
-    @Operation(summary = "Update SU emails", security = @SecurityRequirement(name = "bearerAuth"))
-    public ResponseEntity<GetSuResponseDto> updateEmails(
+    public ResponseEntity<SuResponseDto> updateEmails(
         @PathVariable UUID id,
         @RequestBody UpdateSuEmailsRequestDto request
     ) {
