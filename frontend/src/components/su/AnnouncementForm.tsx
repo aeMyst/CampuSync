@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ThemedDatePicker, ThemedTimePicker } from "@/components/ui/themed-date-picker";
-import { X } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 import { type AnnouncementDraftInput, type AnnouncementItem } from "@/types/su";
 
 const splitAnnounceAt = (value: string) => {
@@ -31,6 +31,7 @@ export default function AnnouncementForm({
   const [time, setTime] = useState(() => splitAnnounceAt(announcement?.announceAt ?? "").time);
   const [links, setLinks] = useState<string[]>(announcement?.links ?? []);
   const [linkInput, setLinkInput] = useState("");
+  const [showPostConfirm, setShowPostConfirm] = useState(false);
 
   useEffect(() => {
     setTitle(announcement?.title ?? "");
@@ -165,16 +166,59 @@ export default function AnnouncementForm({
             <Button
               type="button"
               className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
-              onClick={() => {
-                onPost(payload);
-                onClose();
-              }}
+              onClick={() => setShowPostConfirm(true)}
             >
               Post Announcement
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      {/* Post confirmation modal */}
+      {showPostConfirm && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setShowPostConfirm(false)}
+        >
+          <Card
+            className="w-full max-w-md border-university-accent"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-university-accent">
+                <AlertTriangle className="h-5 w-5" />
+                Confirm Post
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-gray-700">
+                Once an announcement is posted it <span className="font-semibold">cannot be edited or deleted</span>. Are you sure you want to post this announcement?
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+                  onClick={() => setShowPostConfirm(false)}
+                >
+                  Go Back
+                </Button>
+                <Button
+                  type="button"
+                  className="bg-university-accent text-white hover:bg-university-accent/90 hover:text-white"
+                  onClick={() => {
+                    setShowPostConfirm(false);
+                    onPost(payload);
+                    onClose();
+                  }}
+                >
+                  Yes, Post It
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }
