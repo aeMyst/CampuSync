@@ -341,12 +341,12 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
 
           <div className="space-y-4">
             <div className="group flex items-center gap-2 border-b-2 border-transparent hover:border-border focus-within:border-university-accent/50 transition-colors pb-1">
-              <Pencil className="h-5 w-5 shrink-0 text-gray-300 group-focus-within:text-university-accent transition-colors" />
+              <Pencil className="h-5 w-5 shrink-0 text-muted-foreground/50 group-focus-within:text-university-accent transition-colors" />
               <Input
                 value={eventName}
                 onChange={(event) => { setEventName(event.target.value); clearError("eventName") }}
                 placeholder="Event Name"
-                className="h-12 border-none px-0 text-4xl font-bold leading-none text-foreground shadow-none placeholder:text-gray-300 focus-visible:ring-0 sm:text-5xl"
+                className="h-12 border-none px-0 text-4xl font-bold leading-none text-foreground shadow-none placeholder:text-muted-foreground/40 focus-visible:ring-0 sm:text-5xl"
               />
             </div>
             {errors.eventName ? <p className="text-xs text-red-500">{errors.eventName}</p> : null}
@@ -375,7 +375,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                   <button
                     type="button"
                     onClick={() => setIsRecurring((v) => !v)}
-                    className={`relative h-7 w-12 shrink-0 overflow-hidden rounded-full transition-colors ${isRecurring ? "bg-university-accent" : "bg-gray-300"}`}
+                    className={`relative h-7 w-12 shrink-0 overflow-hidden rounded-full transition-colors ${isRecurring ? "bg-university-accent" : "bg-muted-foreground/30"}`}
                     aria-pressed={isRecurring}
                   >
                     <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${isRecurring ? "left-6" : "left-1"}`} />
@@ -434,7 +434,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                     <button
                       type="button"
                       onClick={(e) => removeImageAt(carouselIndex, e)}
-                      className="absolute top-1 right-1 rounded-full bg-white/90 p-1.5 text-gray-500 shadow-sm hover:text-university-accent"
+                      className="absolute top-1 right-1 rounded-full bg-card/90 p-1.5 text-muted-foreground shadow-sm hover:text-university-accent"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -444,7 +444,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setCarouselIndex((i) => Math.max(0, i - 1)) }}
                           disabled={carouselIndex === 0}
-                          className="absolute left-1 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-1 shadow disabled:opacity-30 cursor-pointer"
+                          className="absolute left-1 top-1/2 -translate-y-1/2 rounded-full bg-card/90 p-1 shadow disabled:opacity-30 cursor-pointer"
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </button>
@@ -452,7 +452,7 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setCarouselIndex((i) => Math.min(imagePreviews.length - 1, i + 1)) }}
                           disabled={carouselIndex === imagePreviews.length - 1}
-                          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-1 shadow disabled:opacity-30 cursor-pointer"
+                          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-card/90 p-1 shadow disabled:opacity-30 cursor-pointer"
                         >
                           <ChevronRight className="h-4 w-4" />
                         </button>

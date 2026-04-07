@@ -88,7 +88,7 @@ export function ThemedDatePicker({
         type="button"
         onClick={handleToggleOpen}
         className={`flex h-8 w-full items-center justify-between rounded-md border px-2 text-xs transition-colors hover:border-university-accent/50 ${
-          value ? "border-gray-200 text-foreground" : "border-gray-200 text-muted-foreground"
+          value ? "border-border text-foreground" : "border-border text-muted-foreground"
         }`}
       >
         <span>{value ? toDisplayString(parts) : placeholder}</span>
@@ -96,7 +96,7 @@ export function ThemedDatePicker({
       </button>
 
       {isOpen && (
-        <div className="absolute z-30 mt-1 w-full min-w-[220px] rounded-lg border border-university-accent/30 bg-white p-2 shadow-lg">
+        <div className="absolute z-30 mt-1 w-full min-w-[220px] rounded-lg border border-university-accent/30 bg-card p-2 shadow-lg">
           <div className="grid grid-cols-3 gap-1.5">
             <select
               className="h-8 rounded-md border border-university-accent/30 px-1.5 text-xs text-foreground"
@@ -198,7 +198,7 @@ export function ThemedTimePicker({
         type="button"
         onClick={() => setIsOpen((open) => !open)}
         className={`flex h-8 w-full items-center justify-between rounded-md border px-2 text-xs transition-colors hover:border-university-accent/50 ${
-          snapped ? "border-gray-200 text-foreground" : "border-gray-200 text-muted-foreground"
+          snapped ? "border-border text-foreground" : "border-border text-muted-foreground"
         }`}
       >
         <span>{displayValue}</span>
@@ -206,7 +206,7 @@ export function ThemedTimePicker({
       </button>
 
       {isOpen && (
-        <div className="absolute z-30 mt-1 max-h-52 w-full min-w-[110px] overflow-y-auto rounded-lg border border-university-accent/30 bg-white py-1 shadow-lg">
+        <div className="absolute z-30 mt-1 max-h-52 w-full min-w-[110px] overflow-y-auto rounded-lg border border-university-accent/30 bg-card py-1 shadow-lg">
           {TIME_SLOTS.map((slot) => {
             const isSelected = slot.value === snapped
             return (
