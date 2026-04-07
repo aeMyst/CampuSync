@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPostPhotos } from "@/api/post/photoApi";
 import PostModal from "@/components/common/post/PostModal";
+import RsvpSection from "@/components/common/post/RsvpSection";
+import RsvpAttendeesModal from "@/components/common/post/RsvpAttendeesModal";
 import { CreateClubPost } from "@/components/exec/CreateClubPost";
 import { Calendar, MapPin, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -18,6 +20,7 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
   const [modalOpen, setModalOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showAttendeesModal, setShowAttendeesModal] = useState(false);
   const deletePost = useDeletePost();
 
   const { data: photos = [] } = useQuery({
@@ -130,12 +133,33 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
         )}
       </div>
 
+      {post.eventStartAt && (
+        <div className="mt-2">
+          <RsvpSection
+            postId={post.id}
+            ownerId={post.ownerId}
+            maxAttendees={post.maxAttendees}
+            isExec={Boolean(isExecMember)}
+            onSeeAttendees={() => setShowAttendeesModal(true)}
+          />
+        </div>
+      )}
+
       {/* Post modal */}
       <PostModal
         postId={modalOpen ? post.id : null}
         ownerName={clubName}
         onClose={() => setModalOpen(false)}
       />
+
+      {showAttendeesModal && (
+        <RsvpAttendeesModal
+          postId={post.id}
+          rsvpCount={12}
+          maxAttendees={post.maxAttendees}
+          onClose={() => setShowAttendeesModal(false)}
+        />
+      )}
 
       {/* Edit modal */}
       {isExecMember && post.status !== "PUBLISHED" && (
