@@ -3,6 +3,10 @@ import { useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAnnouncementNotifications } from "@/hooks/su/useAnnouncementNotifications";
 import { useStudentAnnouncements } from "@/hooks/su/useStudentAnnouncements";
+import { useAuth } from "@/context/AuthContext";
+import { useRole } from "@/context/RoleContext";
+import { useSuByUniversity } from "@/hooks/su/useSu";
+import SuContactCard from "@/components/student/SuContactCard";
 
 const formatAnnouncementDate = (dateTime: string) => {
   const d = new Date(dateTime);
@@ -26,6 +30,9 @@ const formatAnnouncementDate = (dateTime: string) => {
 export default function Announcements() {
   const { announcements, isLoading } = useStudentAnnouncements();
   const { markAllRead } = useAnnouncementNotifications(announcements);
+  const { universityId } = useAuth();
+  const { canBeExec } = useRole();
+  const { data: su, isLoading: suLoading } = useSuByUniversity(universityId);
 
   useEffect(() => {
     if (!isLoading) markAllRead();
@@ -35,8 +42,10 @@ export default function Announcements() {
     <div className="mx-auto w-full max-w-2xl p-4 sm:p-6 space-y-4">
       <title>Announcements · CampuSync</title>
       <div className="flex items-center gap-3">
-        <Bell className="h-6 w-6 text-university-accent" />
         <h1 className="text-2xl font-bold text-university-accent">Announcements</h1>
+        {canBeExec && (
+          <SuContactCard su={su} isLoading={suLoading} />
+        )}
       </div>
 
       {isLoading ? (
