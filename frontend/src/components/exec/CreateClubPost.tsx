@@ -393,17 +393,18 @@ export function CreateClubPost({ open, onOpenChange, clubId, clubName, clubImage
             </div>
 
             {/* ── Location ──────────────────────────────────────── */}
-            <div className="flex items-start gap-2">
-              <MapPin className="mt-1.5 h-4 w-4 shrink-0 text-university-accent" />
-              <div className="flex-1 space-y-1">
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-foreground">Location</p>
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 shrink-0 text-university-accent" />
                 <Input
                   value={location}
                   onChange={(e) => { setLocation(e.target.value); clearError("location") }}
-                  placeholder="Location (e.g. ENG 228)"
-                  className="h-9 rounded-md border-border text-sm placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
+                  placeholder="ENG 228"
+                  className="h-8 rounded-md border-border text-xs placeholder:text-muted-foreground focus-visible:border-university-accent focus-visible:ring-university-accent/20"
                 />
-                {errors.location ? <p className="text-xs text-red-500">{errors.location}</p> : null}
               </div>
+              {errors.location ? <p className="text-xs text-red-500">{errors.location}</p> : null}
             </div>
 
             {/* ── Description ───────────────────────────────────── */}
