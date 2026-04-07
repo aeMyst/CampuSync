@@ -2,10 +2,10 @@ import PostModal from "@/components/common/post/PostModal"
 import MembersStatCard from "@/components/exec/MembersStatCard"
 import NewMembersStatCard from "@/components/exec/NewMembersStatCard"
 import TopPostsCard, { type TopPostEngagementRow } from "@/components/exec/TopPostsCard"
+import TopRsvpCard from "@/components/exec/TopRsvpCard"
 import TotalPostsStatCard from "@/components/exec/TotalPostsStatCard"
 import UpcomingEventsScroll, { type UpcomingEventPreview } from "@/components/exec/UpcomingEventsScroll"
 import UpcomingEventsStatCard from "@/components/exec/UpcomingEventsStatCard"
-import { Card } from "@/components/ui/card"
 import { useClubMemberGrowth } from "@/hooks/club/useClubMemberGrowth"
 import { useClubMembers } from "@/hooks/club/useClubMembers"
 import { useClubPosts } from "@/hooks/post/usePosts"
@@ -152,11 +152,9 @@ export default function ClubDashboard({ clubId }: ClubDashboardProps) {
               />
             </div>
             <div className="flex min-h-0 w-full min-w-0 flex-1">
-              <Card className="group/rsvp flex h-full w-full items-center justify-center rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-university-accent/50 motion-safe:hover:shadow-xl motion-safe:hover:shadow-university-accent/10">
-                <p className="px-4 py-8 text-center text-base text-gray-500 transition-colors duration-300 motion-safe:group-hover/rsvp:text-university-accent/80">
-                  Top 5 RSVP — coming soon
-                </p>
-              </Card>
+              <TopRsvpCard
+                onPostClick={(postId) => setSelectedPostId(postId)}
+              />
             </div>
           </div>
         </div>
