@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 032-post-max-attendees
+      author: pg3
+      changes:
+        - addColumn:
+            tableName: posts
+            columns:
+              - column:
+                  name: max_attendees
+                  type: INTEGER
+                  constraints:
+                    nullable: true

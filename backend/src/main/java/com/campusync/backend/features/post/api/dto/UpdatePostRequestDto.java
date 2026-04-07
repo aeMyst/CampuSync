@@ -20,5 +20,6 @@ public record UpdatePostRequestDto(
         LocalDateTime eventStartAt,
         /** End date/time of the event — used by the global calendar. Omit to leave unchanged. */
         LocalDateTime eventEndAt,
-        String location
+        String location,
+        Integer maxAttendees
 ) {}
