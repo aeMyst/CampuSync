@@ -123,23 +123,23 @@ export default function AnnouncementPreview({
 					<Button
 						type="button"
 						variant="outline"
-						size="sm"
+						size="lg"
 						className="border-university-accent text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
 						onClick={onCreateAnnouncement}
 					>
-						<Megaphone className="h-4 w-4" />
+						<Megaphone className="h-5 w-5" />
 						Create Announcement
 					</Button>
 				}
 			/>
 			<AnnouncementList
-				title="Upcoming Announcements"
+				title="Upcoming"
 				items={announcements.upcoming}
 				onEdit={onEditAnnouncement}
 				onDelete={onDeleteAnnouncement}
 			/>
 			<AnnouncementList
-				title="Published Announcements"
+				title="Published"
 				items={announcements.published}
 				onEdit={onEditAnnouncement}
 			/>
