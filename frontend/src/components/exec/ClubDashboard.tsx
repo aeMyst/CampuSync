@@ -1,81 +1,62 @@
-import { Users, UserCheck } from "lucide-react"
-import StatCard from "../ui/stat-card"
-import UpcomingEventHighlight from "./UpcomingEventHighlight"
-import EventsSidebar from "./EventsSidebar"
-import { useClubPosts } from "@/hooks/post/usePosts"
-import { useReactions } from "@/hooks/post/useReactions"
-import { useComments } from "@/hooks/post/useComments"
-import { PostStatus } from "@/types/post"
-import type { Post } from "@/types/post"
-import type { CalendarEvent } from "@/components/common/calendar/InteractiveCalendar"
+import MembersStatCard from "@/components/exec/MembersStatCard"
+import NewMembersStatCard from "@/components/exec/NewMembersStatCard"
+import TopPostsCard from "@/components/exec/TopPostsCard"
+import TotalPostsStatCard from "@/components/exec/TotalPostsStatCard"
+import UpcomingEventsScroll from "@/components/exec/UpcomingEventsScroll"
+import UpcomingEventsStatCard from "@/components/exec/UpcomingEventsStatCard"
+import { Card } from "@/components/ui/card"
+import { useState } from "react"
 
 interface ClubDashboardProps {
   clubId: string
 }
 
-function postToCalendarEvent(post: Post): CalendarEvent {
-  const start = post.eventDate ? new Date(post.eventDate) : new Date(post.createdAt)
-  return {
-    id: post.id,
-    title: post.title,
-    start,
-    end: start,
-    desc: post.content,
-  }
-}
-
-function HighlightSection({ post }: { post: Post }) {
-  const { data: reactions } = useReactions(post.id)
-  const { data: comments } = useComments(post.id)
-
-  const reactionsCount = reactions?.reduce((sum, r) => sum + r.count, 0) ?? 0
-  const commentsCount = comments?.length ?? 0
-
-  return (
-    <UpcomingEventHighlight
-      event={postToCalendarEvent(post)}
-      rsvpCount={0}
-      reactionsCount={reactionsCount}
-      commentsCount={commentsCount}
-    />
-  )
-}
-
 export default function ClubDashboard({ clubId }: ClubDashboardProps) {
-  const { data: posts = [] } = useClubPosts(clubId, { status: PostStatus.PUBLISHED })
+  void clubId
 
-  const now = new Date()
-  const upcomingPosts = posts
-    .filter((p) => p.eventDate && new Date(p.eventDate) >= now)
-    .sort((a, b) => new Date(a.eventDate!).getTime() - new Date(b.eventDate!).getTime())
-
-  const calendarEvents: CalendarEvent[] = upcomingPosts.map(postToCalendarEvent)
-  const highlightPost = upcomingPosts[0] ?? null
+  const [newMembersPeriod, setNewMembersPeriod] = useState<"7d" | "30d" | "90d">("30d")
 
   return (
-    <div className="space-y-6">
-      {/* Content grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="grid grid-cols-2 gap-6">
-            <StatCard
-              icon={Users}
-              label="Followers"
-              value={0}
-            />
-            <StatCard
-              icon={UserCheck}
-              label="Members"
-              value={0}
-            />
+    <div className="w-full min-w-0 pb-8 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700">
+      <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:gap-4">
+        <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
+          <div className="grid w-full min-w-0 grid-cols-[35fr_65fr] items-stretch gap-2">
+            <div className="flex min-w-0 w-full">
+              <MembersStatCard value={24} />
+            </div>
+            <div className="flex min-w-0 w-full">
+              <NewMembersStatCard
+                value={5}
+                period={newMembersPeriod}
+                onPeriodChange={setNewMembersPeriod}
+              />
+            </div>
           </div>
-
-          {highlightPost ? (
-            <HighlightSection post={highlightPost} />
-          ) : null}
+          <div className="grid w-full min-w-0 grid-cols-[65fr_35fr] items-stretch gap-2">
+            <div className="flex min-w-0 w-full">
+              <TotalPostsStatCard value={12} />
+            </div>
+            <div className="flex min-w-0 w-full">
+              <UpcomingEventsStatCard value={3} />
+            </div>
+          </div>
+          <div className="flex min-h-0 w-full min-w-0 flex-1">
+            <UpcomingEventsScroll />
+          </div>
         </div>
 
-        <EventsSidebar events={calendarEvents} />
+        <div className="flex min-w-0 w-full flex-1 flex-col gap-3 lg:gap-4">
+          <div className="flex min-h-0 w-full min-w-0 flex-1">
+            <TopPostsCard onPostClick={() => {}} />
+          </div>
+          <div className="flex min-h-0 w-full min-w-0 flex-1">
+            <Card className="group/rsvp flex h-full w-full items-center justify-center rounded-xl border-2 border-university-accent/30 bg-white py-0 shadow-sm transition-all duration-300 ease-out motion-safe:hover:-translate-y-0.5 motion-safe:hover:border-university-accent/50 motion-safe:hover:shadow-xl motion-safe:hover:shadow-university-accent/10">
+              <p className="px-4 py-8 text-center text-base text-gray-500 transition-colors duration-300 motion-safe:group-hover/rsvp:text-university-accent/80">
+                Top 5 RSVP — coming soon
+              </p>
+            </Card>
+          </div>
+        </div>
       </div>
     </div>
   )
