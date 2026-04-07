@@ -20,6 +20,8 @@ export interface RsvpSectionProps {
   maxAttendees: number | null
   isExec: boolean
   onSeeAttendees: () => void
+  showCount?: boolean
+  compactCount?: boolean
   eventTitle?: string
   eventStartAt?: string | null
   eventEndAt?: string | null
@@ -34,6 +36,8 @@ export default function RsvpSection({
   maxAttendees,
   isExec,
   onSeeAttendees,
+  showCount = true,
+  compactCount = false,
   eventTitle,
   eventStartAt,
   eventEndAt,
@@ -52,9 +56,13 @@ export default function RsvpSection({
   const isFull = maxAttendees != null && rsvpCount >= maxAttendees
 
   const countLabel =
-    maxAttendees != null
-      ? `${rsvpCount} / ${maxAttendees} attending`
-      : `${rsvpCount} attending`
+    compactCount
+      ? maxAttendees != null
+        ? `${rsvpCount}/${maxAttendees}`
+        : `${rsvpCount}/∞`
+      : maxAttendees != null
+        ? `${rsvpCount} / ${maxAttendees} attending`
+        : `${rsvpCount} attending`
   const eventDateLabel = eventStartAt
     ? new Date(eventStartAt).toLocaleDateString(undefined, {
         weekday: "short",
@@ -78,8 +86,8 @@ export default function RsvpSection({
     : null
 
   return (
-    <div className="flex flex-row items-center justify-between gap-3 py-1">
-      <div className="min-w-0">
+    <div className="flex min-w-0 flex-row items-center gap-3 py-1">
+      <div className="shrink-0">
         {isExec ? (
           <Button
             type="button"
@@ -187,7 +195,11 @@ export default function RsvpSection({
           </>
         )}
       </div>
-      <p className="shrink-0 text-sm text-muted-foreground">{countLabel}</p>
+      {showCount ? (
+        <p className="min-w-0 flex-1 truncate text-right text-sm text-muted-foreground">
+          {countLabel}
+        </p>
+      ) : null}
     </div>
   )
 }
