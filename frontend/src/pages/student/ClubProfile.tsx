@@ -448,7 +448,7 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
     // query, the new bannerUrl/logoUrl (with fresh ?v=timestamp) are already in the DB.
     if (bannerFile) await uploadBanner.mutateAsync({ clubId, file: bannerFile });
     if (logoFile) await uploadLogo.mutateAsync({ clubId, file: logoFile });
-    updateLinks.mutate({ discordUrl: editDiscordUrl || undefined, instagramUrl: editInstagramUrl || undefined, externalUrl: editExternalUrl || undefined }, { onSuccess: onClose });
+    updateLinks.mutate({ discordUrl: editDiscordUrl || undefined, instagramUrl: editInstagramUrl || undefined, externalUrl: editExternalUrl || undefined, description: editDescription || undefined }, { onSuccess: onClose });
   };
 
   const handleCancel = () => {
