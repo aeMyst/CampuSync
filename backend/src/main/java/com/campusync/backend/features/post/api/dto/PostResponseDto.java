@@ -30,5 +30,6 @@ public record PostResponseDto(
         LocalDateTime eventDate,
         LocalDateTime eventStartAt,
         LocalDateTime eventEndAt,
-        String location
+        String location,
+        Integer maxAttendees
 ) {}
