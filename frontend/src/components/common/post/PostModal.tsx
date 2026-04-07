@@ -4,14 +4,12 @@ import EmojiPicker, { type EmojiClickData, Theme } from "emoji-picker-react";
 import { usePost } from "@/hooks/post/usePosts";
 import { useComments, useCreateComment, useDeleteComment } from "@/hooks/post/useComments";
 import { useReactions, useAddReaction, useRemoveReaction } from "@/hooks/post/useReactions";
+import { usePostRsvpCount } from "@/hooks/post/useRsvp";
 import { useQuery } from "@tanstack/react-query";
 import { getPostPhotos } from "@/api/post/photoApi";
-import { useCreateEvent } from "@/hooks/calendar/useCalendarMutations";
-import { useCalendarEvents } from "@/hooks/calendar/useCalendarEvents";
 import { useAuth } from "@/context/AuthContext";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
 import { ClubMembershipRole } from "@/types/club";
-import type { CreateEventRequest } from "@/types/calendar";
 import type { Comment } from "@/types/post";
 import RsvpSection from "@/components/common/post/RsvpSection";
 import RsvpAttendeesModal from "@/components/common/post/RsvpAttendeesModal";
@@ -37,23 +35,18 @@ export default function PostModal({ postId, ownerName, onClose, isCalendarContex
   const { data: post, isLoading: postLoading, isError: postError } = usePost(postId);
   const { data: comments = [] } = useComments(postId ?? "");
   const { data: reactions = [] } = useReactions(postId ?? "");
+  const { data: rsvpCountData } = usePostRsvpCount(post?.id ?? null);
   const { data: photos = [] } = useQuery({
     queryKey: ["photos", postId],
     queryFn: () => getPostPhotos(postId!),
     enabled: !!postId,
   });
-  const { data: personalEvents = [] } = useCalendarEvents();
   const { data: memberships } = useUserMemberships();
 
   const createComment = useCreateComment();
   const deleteComment = useDeleteComment();
   const addReaction = useAddReaction();
   const removeReaction = useRemoveReaction();
-  // TODO: remove in Issue 3 — replaced by RSVP flow
-  const createEvent = useCreateEvent();
-
-  // TODO: remove in Issue 3 — replaced by RSVP flow
-  const isAlreadyInCalendar = !!post?.eventStartAt && personalEvents.some((e) => e.title === post.title && Math.abs(e.start.getTime() - new Date(post.eventStartAt!).getTime()) < 60_000);
 
   // Close emoji picker on outside click
   useEffect(() => {
@@ -119,24 +112,6 @@ export default function PostModal({ postId, ownerName, onClose, isCalendarContex
     if (!postId) return;
     deleteComment.mutate({ postId, commentId });
   };
-
-  // TODO: remove later, replaced by RSVP flow
-  const handleAddToCalendar = () => {
-    if (!post?.eventStartAt) return;
-    const request: CreateEventRequest = {
-      title: post.title,
-      description: post.content,
-      location: post.location ?? undefined,
-      startAt: new Date(post.eventStartAt).toISOString(),
-      endAt: post.eventEndAt ? new Date(post.eventEndAt).toISOString() : new Date(new Date(post.eventStartAt).getTime() + 3600_000).toISOString(),
-      isRecurring: false,
-    };
-    createEvent.mutate(request);
-  };
-  void personalEvents;
-  void createEvent;
-  void isAlreadyInCalendar;
-  void handleAddToCalendar;
 
   const isOwnComment = (comment: Comment) => comment.authorId === user?.userId;
   const isExec = memberships?.clubMemberships.some(
@@ -543,7 +518,7 @@ export default function PostModal({ postId, ownerName, onClose, isCalendarContex
       {showAttendeesModal && post && (
         <RsvpAttendeesModal
           postId={post.id}
-          rsvpCount={12}
+          rsvpCount={rsvpCountData?.rsvpCount ?? 0}
           maxAttendees={post.maxAttendees}
           onClose={() => setShowAttendeesModal(false)}
         />
