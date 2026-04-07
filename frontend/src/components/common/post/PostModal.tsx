@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, MapPin, Calendar, ExternalLink, Send, ChevronLeft, ChevronRight, CalendarPlus, CalendarDays, Plus, MessageSquare, CornerDownRight } from "lucide-react";
+import { X, MapPin, Calendar, ExternalLink, Send, ChevronLeft, ChevronRight, Plus, MessageSquare, CornerDownRight } from "lucide-react";
 import EmojiPicker, { type EmojiClickData, Theme } from "emoji-picker-react";
 import { usePost } from "@/hooks/post/usePosts";
 import { useComments, useCreateComment, useDeleteComment } from "@/hooks/post/useComments";
@@ -9,21 +9,27 @@ import { getPostPhotos } from "@/api/post/photoApi";
 import { useCreateEvent } from "@/hooks/calendar/useCalendarMutations";
 import { useCalendarEvents } from "@/hooks/calendar/useCalendarEvents";
 import { useAuth } from "@/context/AuthContext";
+import { useUserMemberships } from "@/hooks/user/useUserMemberships";
+import { ClubMembershipRole } from "@/types/club";
 import type { CreateEventRequest } from "@/types/calendar";
 import type { Comment } from "@/types/post";
+import RsvpSection from "@/components/common/post/RsvpSection";
+import RsvpAttendeesModal from "@/components/common/post/RsvpAttendeesModal";
 
 interface PostModalProps {
   postId: string | null;
   ownerName?: string;
   onClose: () => void;
+  isCalendarContext?: boolean;
 }
 
-export default function PostModal({ postId, ownerName, onClose }: PostModalProps) {
+export default function PostModal({ postId, ownerName, onClose, isCalendarContext = false }: PostModalProps) {
   const [commentText, setCommentText] = useState("");
   const [replyingTo, setReplyingTo] = useState<Comment | null>(null);
   const [replyText, setReplyText] = useState("");
   const [photoIndex, setPhotoIndex] = useState(0);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [showAttendeesModal, setShowAttendeesModal] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
   const replyInputRef = useRef<HTMLInputElement>(null);
 
@@ -37,13 +43,16 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
     enabled: !!postId,
   });
   const { data: personalEvents = [] } = useCalendarEvents();
+  const { data: memberships } = useUserMemberships();
 
   const createComment = useCreateComment();
   const deleteComment = useDeleteComment();
   const addReaction = useAddReaction();
   const removeReaction = useRemoveReaction();
+  // TODO: remove in Issue 3 — replaced by RSVP flow
   const createEvent = useCreateEvent();
 
+  // TODO: remove in Issue 3 — replaced by RSVP flow
   const isAlreadyInCalendar = !!post?.eventStartAt && personalEvents.some((e) => e.title === post.title && Math.abs(e.start.getTime() - new Date(post.eventStartAt!).getTime()) < 60_000);
 
   // Close emoji picker on outside click
@@ -111,6 +120,7 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
     deleteComment.mutate({ postId, commentId });
   };
 
+  // TODO: remove later, replaced by RSVP flow
   const handleAddToCalendar = () => {
     if (!post?.eventStartAt) return;
     const request: CreateEventRequest = {
@@ -123,8 +133,18 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
     };
     createEvent.mutate(request);
   };
+  void personalEvents;
+  void createEvent;
+  void isAlreadyInCalendar;
+  void handleAddToCalendar;
 
   const isOwnComment = (comment: Comment) => comment.authorId === user?.userId;
+  const isExec = memberships?.clubMemberships.some(
+    (membership) =>
+      membership.clubId === post?.ownerId &&
+      (membership.role === ClubMembershipRole.CLUB_EXEC ||
+        membership.role === ClubMembershipRole.CLUB_PRESIDENT),
+  ) ?? false;
 
   const topLevelComments = comments.filter((c) => !c.parentCommentId);
   const getReplies = (id: string) => comments.filter((c) => c.parentCommentId === id);
@@ -147,15 +167,16 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
   };
 
   return (
-    <div
-      className="fixed inset-0 bg-black/70 flex items-center justify-center z-[60] p-4"
-      onClick={onClose}
-    >
+    <>
       <div
-        className="bg-white rounded-2xl w-full max-w-6xl shadow-2xl flex flex-col md:flex-row overflow-hidden"
-        style={{ height: "92vh" }}
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 bg-black/70 flex items-center justify-center z-[60] p-4"
+        onClick={onClose}
       >
+        <div
+          className="bg-white rounded-2xl w-full max-w-6xl shadow-2xl flex flex-col md:flex-row overflow-hidden"
+          style={{ height: "92vh" }}
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Photos */}
         <div className="w-full md:w-3/5 h-80 md:h-full bg-black flex items-center justify-center relative flex-shrink-0">
           {photos.length === 0 ? (
@@ -351,25 +372,19 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
                   </div>
                 </div>
 
-                {/*  Add to Calendar row  */}
-                {post.eventStartAt && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {isAlreadyInCalendar ? (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-400 border border-gray-200">
-                        <CalendarPlus size={13} />
-                        In Calendar
-                      </div>
-                    ) : (
-                      <button
-                        onClick={handleAddToCalendar}
-                        disabled={createEvent.isPending}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-university-accent/10 text-university-accent border-university-accent/40 hover:bg-university-accent/20 cursor-pointer disabled:opacity-60 transition-all"
-                      >
-                        <CalendarDays size={13} />
-                        Add to Calendar
-                      </button>
-                    )}
-                  </div>
+                {/*  RSVP row (replaces Add to Calendar UI)  */}
+                {post.eventStartAt && !isCalendarContext && (
+                  <RsvpSection
+                    postId={post.id}
+                    ownerId={post.ownerId}
+                    maxAttendees={post.maxAttendees}
+                    isExec={isExec}
+                    onSeeAttendees={() => setShowAttendeesModal(true)}
+                    eventTitle={post.title}
+                    eventStartAt={post.eventStartAt}
+                    eventEndAt={post.eventEndAt}
+                    location={post.location}
+                  />
                 )}
 
                 {/* Comments */}
@@ -524,6 +539,15 @@ export default function PostModal({ postId, ownerName, onClose }: PostModalProps
           </div>
         </div>
       </div>
-    </div>
+      </div>
+      {showAttendeesModal && post && (
+        <RsvpAttendeesModal
+          postId={post.id}
+          rsvpCount={12}
+          maxAttendees={post.maxAttendees}
+          onClose={() => setShowAttendeesModal(false)}
+        />
+      )}
+    </>
   );
 }

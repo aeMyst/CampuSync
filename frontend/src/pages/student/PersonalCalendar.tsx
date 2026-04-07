@@ -1,6 +1,6 @@
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useCallback } from "react";
 import { X } from "lucide-react";
-import type { View } from "react-big-calendar";
+import type { EventPropGetter, View } from "react-big-calendar";
 import InteractiveCalendar, {
   type CalendarEvent,
 } from "@/components/common/calendar/InteractiveCalendar";
@@ -13,6 +13,7 @@ import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvent
 import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
 import { useGlobalHolidays } from "@/hooks/calendar/useGlobalHolidays";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
+import { ClubMembershipRole } from "@/types/club";
 import {
   useCreateEvent,
   useUpdateEvent,
@@ -21,18 +22,25 @@ import {
 } from "@/hooks/calendar/useCalendarMutations";
 import type { CreateEventRequest, UpdateEventRequest } from "@/types/calendar";
 import PostModal from "@/components/common/post/PostModal";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import "@/components/common/calendar/fade.css";
 
 const COLOR_CLUB_EVENT = "#7fb685"; // --color-mint
 
 function buildRrule(recurringType: "Daily" | "Weekly" | "Monthly"): string {
   switch (recurringType) {
-    case "Daily":
-      return "FREQ=DAILY";
-    case "Weekly":
-      return "FREQ=WEEKLY";
-    case "Monthly":
-      return "FREQ=MONTHLY";
+    case "Daily":   return "FREQ=DAILY";
+    case "Weekly":  return "FREQ=WEEKLY";
+    case "Monthly": return "FREQ=MONTHLY";
   }
 }
 
@@ -45,8 +53,7 @@ function toCreateRequest(event: CalendarEvent): CreateEventRequest {
     endAt: event.end.toISOString(),
     color: event.color,
     isRecurring: event.recurring ?? false,
-    rrule:
-      event.recurring && event.recurringType
+    rrule: event.recurring && event.recurringType
         ? buildRrule(event.recurringType)
         : undefined,
   };
@@ -65,9 +72,11 @@ function toUpdateRequest(event: CalendarEvent): UpdateEventRequest {
 
 type EnrichedEvent = CalendarEvent & {
   isClubEvent?: boolean;
+  ownerId?: string;
   ownerName?: string;
   postId?: string;
   isHoliday?: boolean;
+  isRsvped?: boolean;
 };
 
 function PersonalCalendar() {
@@ -77,15 +86,12 @@ function PersonalCalendar() {
     useState<EnrichedEvent | null>(null);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [pendingEvent, setPendingEvent] = useState<CalendarEvent | null>(null);
-  const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>(
-    [],
-  );
+  const [overlappingEvents, setOverlappingEvents] = useState<CalendarEvent[]>([]);
   const [sideTab, setSideTab] = useState<"Events" | "Add" | "Upload">("Events");
   const [deleteTarget, setDeleteTarget] = useState<CalendarEvent | null>(null);
+  const [showRemoveRsvpDialog, setShowRemoveRsvpDialog] = useState(false);
   const [postModalId, setPostModalId] = useState<string | null>(null);
-  const [postModalOwnerName, setPostModalOwnerName] = useState<
-    string | undefined
-  >(undefined);
+  const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
 
   const addFormRef = useRef<HTMLDivElement>(null);
 
@@ -99,9 +105,56 @@ function PersonalCalendar() {
   const deleteEvent = useDeleteEvent();
   const deleteSeries = useDeleteSeries();
 
+  const personalCalendarEventPropGetter = useCallback<EventPropGetter<CalendarEvent>>(
+    (event) => {
+      const e = event as EnrichedEvent;
+      if (e.isClubEvent && !e.isRsvped) {
+        return {
+          style: {
+            backgroundColor: `${COLOR_CLUB_EVENT}1A`,
+            borderRadius: "4px",
+            color: COLOR_CLUB_EVENT,
+            border: `1px solid ${COLOR_CLUB_EVENT}`,
+            display: "block",
+          },
+        };
+      }
+      return {
+        style: {
+          backgroundColor: event.color ?? "#EF6F6C",
+          borderRadius: "4px",
+          opacity: 0.8,
+          color: "white",
+          border: "0px",
+          display: "block",
+        },
+      };
+    },
+    [],
+  );
+
   const myClubIds = useMemo(
     () => new Set((memberships?.clubMemberships ?? []).map((c) => c.clubId)),
     [memberships],
+  );
+
+  const execClubIds = useMemo(
+    () =>
+      new Set(
+        (memberships?.clubMemberships ?? [])
+          .filter(
+            (m) =>
+              m.role === ClubMembershipRole.CLUB_EXEC ||
+              m.role === ClubMembershipRole.CLUB_PRESIDENT,
+          )
+          .map((m) => m.clubId),
+      ),
+    [memberships],
+  );
+
+  const mockRsvpedPostIds = useMemo(
+    () => new Set<string>(["mock-post-1", "mock-post-2"]),
+    [],
   );
 
   const clubEvents = useMemo((): EnrichedEvent[] => {
@@ -118,20 +171,20 @@ function PersonalCalendar() {
           end: ge.end,
           color: COLOR_CLUB_EVENT,
           isClubEvent: true,
+          ownerId: ge.ownerId,
           ownerName: ge.ownerName,
           postId: String(ge.postId),
+          isRsvped:
+            execClubIds.has(ge.ownerId) ||
+            mockRsvpedPostIds.has(String(ge.postId)),
         } satisfies EnrichedEvent;
       });
-  }, [globalEvents, myClubIds]);
+  }, [globalEvents, myClubIds, execClubIds, mockRsvpedPostIds]);
 
   const allEvents = useMemo(
     // Holidays are treated as read-only all-day entries — they appear on the personal
     // calendar by default but cannot be edited, deleted, or added manually.
-    () => [
-      ...personalEvents,
-      ...clubEvents,
-      ...(holidayEvents as EnrichedEvent[]),
-    ],
+    () => [...personalEvents, ...clubEvents, ...(holidayEvents as EnrichedEvent[])],
     [personalEvents, clubEvents, holidayEvents],
   );
 
@@ -139,11 +192,7 @@ function PersonalCalendar() {
   // All-day holiday events are created at T00:00:00, so by any point during the day
   // their start is already "in the past" relative to now. Use startOfToday as the
   // lower bound for holidays so they remain visible in "this week" all day long.
-  const startOfToday = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-  );
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const oneWeekFromNow = new Date();
   oneWeekFromNow.setDate(now.getDate() + 7);
 
@@ -154,9 +203,11 @@ function PersonalCalendar() {
     })
     .sort((a, b) => a.start.getTime() - b.start.getTime());
 
-  const eventsForDay = allEvents.filter(
-    (e) => e.start.toDateString() === selectedDate.toDateString(),
-  );
+  const eventsForDay = allEvents.filter((e) => {
+    if (e.start.toDateString() !== selectedDate.toDateString()) return false;
+    const enriched = e as EnrichedEvent;
+    return !enriched.isClubEvent || Boolean(enriched.isRsvped);
+  });
 
   const handleSelectEvent = (event: CalendarEvent) => {
     const full = allEvents.find((e) => e.id === event.id);
@@ -168,14 +219,20 @@ function PersonalCalendar() {
     setEditingEvent(event);
     setSideTab("Add");
     setTimeout(() => {
-      addFormRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      addFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 50);
   };
 
   const handleDeleteEvent = (event: CalendarEvent) => {
+    const enriched = event as EnrichedEvent;
+    if (
+      enriched.isClubEvent &&
+      enriched.isRsvped &&
+      !execClubIds.has(enriched.ownerId ?? "")
+    ) {
+      setShowRemoveRsvpDialog(true);
+      return;
+    }
     if (event.seriesId) {
       setSelectedCalendarEvent(null);
       setDeleteTarget(event);
@@ -212,10 +269,7 @@ function PersonalCalendar() {
           },
         });
       } else {
-        updateEvent.mutate({
-          id: String(event.id),
-          body: toUpdateRequest(event),
-        });
+        updateEvent.mutate({ id: String(event.id), body: toUpdateRequest(event) });
       }
     } else {
       createEvent.mutate(toCreateRequest(event));
@@ -351,6 +405,28 @@ function PersonalCalendar() {
         </div>
       )}
 
+      <AlertDialog open={showRemoveRsvpDialog} onOpenChange={setShowRemoveRsvpDialog}>
+        <AlertDialogContent className="border-university-accent/25 sm:rounded-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove RSVP?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Deleting this event will also remove your RSVP. Are you sure?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-border hover:bg-muted/80">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-university-accent text-primary-foreground hover:bg-university-accent/90"
+              onClick={() => setShowRemoveRsvpDialog(false)}
+            >
+              Remove RSVP
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="flex-1 min-w-0">
           <InteractiveCalendar
@@ -361,6 +437,7 @@ function PersonalCalendar() {
             onSelectEvent={handleSelectEvent}
             view={view}
             onViewChange={setView}
+            eventPropGetter={personalCalendarEventPropGetter}
           />
 
           {/* Event detail popup */}
@@ -400,8 +477,7 @@ function PersonalCalendar() {
                     ? "All day"
                     : `${selectedCalendarEvent.start.toLocaleString()} - ${selectedCalendarEvent.end.toLocaleString()}`}
                 </p>
-                {!selectedCalendarEvent.isHoliday &&
-                  selectedCalendarEvent.location && (
+                {!selectedCalendarEvent.isHoliday && selectedCalendarEvent.location && (
                     <p className="mt-1 text-sm text-gray-500">
                       📍 {selectedCalendarEvent.location}
                     </p>
@@ -427,21 +503,28 @@ function PersonalCalendar() {
                   )}
                 {!selectedCalendarEvent.isHoliday && (
                   <div className="mt-4 flex flex-col gap-2">
-                    {selectedCalendarEvent.isClubEvent &&
-                      selectedCalendarEvent.postId && (
+                    {selectedCalendarEvent.isClubEvent && selectedCalendarEvent.postId && (
+                      <>
                         <button
                           onClick={() => {
                             setPostModalId(selectedCalendarEvent.postId!);
-                            setPostModalOwnerName(
-                              selectedCalendarEvent.ownerName,
-                            );
+                            setPostModalOwnerName(selectedCalendarEvent.ownerName);
                             setSelectedCalendarEvent(null);
                           }}
                           className="w-full py-2 bg-university-accent text-white text-sm rounded-lg cursor-pointer hover:bg-university-accent/90"
                         >
                           See Post
                         </button>
-                      )}
+                        {selectedCalendarEvent.isRsvped && (
+                          <button
+                            onClick={() => handleDeleteEvent(selectedCalendarEvent)}
+                            className="w-full py-2 bg-red-400 text-white text-sm rounded-lg cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </>
+                    )}
                     {!selectedCalendarEvent.isClubEvent && (
                       <div className="flex gap-2">
                         <button
@@ -495,11 +578,21 @@ function PersonalCalendar() {
                   .sort((a, b) => a.start.getTime() - b.start.getTime())
                   .map((e) => {
                     const enriched = e as EnrichedEvent;
+                    const isNonRsvpedClub =
+                      Boolean(enriched.isClubEvent && !enriched.isRsvped);
                     return (
                       <li
                         key={e.id}
                         onClick={() => handleSelectEvent(e)}
                         className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors"
+                        style={
+                          isNonRsvpedClub
+                            ? {
+                                backgroundColor: `${COLOR_CLUB_EVENT}12`,
+                                border: `1px solid ${COLOR_CLUB_EVENT}66`,
+                              }
+                            : undefined
+                        }
                       >
                         <div
                           className="flex-shrink-0 w-12 h-7 rounded-md flex items-center justify-center text-white text-xs font-bold"
@@ -579,13 +672,30 @@ function PersonalCalendar() {
                     </p>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-                      {upcomingEvents.map((e) => (
-                        <EventCard
-                          key={e.id}
-                          event={e}
-                          onClick={() => handleSelectEvent(e)}
-                        />
-                      ))}
+                      {upcomingEvents.map((e) => {
+                        const enriched = e as EnrichedEvent;
+                        const isNonRsvpedClub =
+                          Boolean(enriched.isClubEvent && !enriched.isRsvped);
+                        return (
+                          <div
+                            key={e.id}
+                            className="rounded-xl"
+                            style={
+                              isNonRsvpedClub
+                                ? {
+                                    backgroundColor: `${COLOR_CLUB_EVENT}12`,
+                                    border: `1px solid ${COLOR_CLUB_EVENT}66`,
+                                  }
+                                : undefined
+                            }
+                          >
+                            <EventCard
+                              event={e}
+                              onClick={() => handleSelectEvent(e)}
+                            />
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
