@@ -32,7 +32,7 @@ export default function Announcements() {
   }, [isLoading, markAllRead]);
 
   return (
-    <div className="mx-auto w-full max-w-2xl p-4 sm:p-6 space-y-6">
+    <div className="mx-auto w-full max-w-2xl p-4 sm:p-6 space-y-4">
       <title>Announcements · CampuSync</title>
       <div className="flex items-center gap-3">
         <Bell className="h-6 w-6 text-university-accent" />
@@ -42,31 +42,31 @@ export default function Announcements() {
       {isLoading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-28 rounded-xl bg-gray-100 animate-pulse" />
+            <div key={i} className="h-24 rounded-xl bg-muted animate-pulse" />
           ))}
         </div>
       ) : announcements.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-gray-400 gap-3">
+        <div className="flex flex-col items-center justify-center py-20 gap-3 text-muted-foreground">
           <Bell className="h-10 w-10 opacity-30" />
           <p className="text-sm">No announcements yet.</p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {announcements.map((announcement) => (
-            <Card key={announcement.id} className="border-university-accent/20">
-              <CardHeader>
-                <CardTitle className="text-lg text-university-accent">
+            <Card key={announcement.id} className="border-university-accent/20 shadow-none">
+              <CardHeader className="pb-1">
+                <CardTitle className="text-base font-semibold text-university-accent">
                   {announcement.title}
                 </CardTitle>
-                <p className="text-xs italic text-gray-400">
+                <p className="text-xs italic text-muted-foreground">
                   {formatAnnouncementDate(announcement.announceAt)}
                 </p>
               </CardHeader>
               {(announcement.description ||
                 (announcement.links && announcement.links.length > 0)) && (
-                <CardContent>
+                <CardContent className="pt-1 space-y-2">
                   {announcement.description && (
-                    <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                    <p className="text-sm text-foreground whitespace-pre-wrap">
                       {announcement.description}
                     </p>
                   )}
