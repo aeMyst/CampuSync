@@ -7,6 +7,8 @@ public record SuResponseDto(
         String name,
         UUID universityId,
         String status,
+        String primaryEmail,
+        String contactEmail,
         String discordUrl,
         String linkedinUrl,
         String instagramUrl,

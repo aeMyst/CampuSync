@@ -83,3 +83,5 @@ databaseChangeLog:
       file: db/changelog/changes/038-password-reset-tokens.yaml
   - include:
       file: db/changelog/changes/039-club-banner.yaml
+  - include:
+      file: db/changelog/changes/040-su-contact-emails.yaml

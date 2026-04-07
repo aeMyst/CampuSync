@@ -1,12 +1,26 @@
 import { useEffect, useState } from "react";
 import AnnouncementForm from "@/components/su/AnnouncementForm";
 import AnnouncementPreview from "@/components/su/AnnouncementPreview";
-import ClubApprovalForm, { type ClubApprovalFormPayload } from "@/components/su/ClubApprovalForm";
+import ClubApprovalForm, {
+  type ClubApprovalFormPayload,
+} from "@/components/su/ClubApprovalForm";
 import ClubApprovalCards from "@/components/su/ClubApprovalCards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { fetchAnnouncementBuckets, fetchClubApprovals, fetchClubSummary, filterClubApprovals, postAnnouncementAsync, setClubApprovalStatus } from "@/services/suService";
-import { type AnnouncementBuckets, type AnnouncementItem, type ClubApprovalItem, type ClubApprovalSummary, type ClubFilter } from "@/types/su";
+import {
+  fetchAnnouncementBuckets,
+  fetchClubApprovals,
+  filterClubApprovals,
+  postAnnouncementAsync,
+  setClubApprovalStatus,
+} from "@/services/suService";
+import {
+  type AnnouncementBuckets,
+  type AnnouncementItem,
+  type ClubApprovalItem,
+  type ClubApprovalSummary,
+  type ClubFilter,
+} from "@/types/su";
 
 import { getMemberships } from "@/api/user/userApi";
 import { getClubTags } from "@/api/club/clubApi";
@@ -20,14 +34,17 @@ export default function Dashboard() {
     pendingRequests: 0,
   });
   const [clubFilter, setClubFilter] = useState<ClubFilter>("all");
-  const [selectedClub, setSelectedClub] = useState<ClubApprovalItem | null>(null);
+  const [selectedClub, setSelectedClub] = useState<ClubApprovalItem | null>(
+    null,
+  );
 
   const [announcements, setAnnouncements] = useState<AnnouncementBuckets>({
     current: [],
     past: [],
   });
   const [isAnnouncementFormOpen, setIsAnnouncementFormOpen] = useState(false);
-  const [selectedAnnouncement, setSelectedAnnouncement] = useState<AnnouncementItem | null>(null);
+  const [selectedAnnouncement, setSelectedAnnouncement] =
+    useState<AnnouncementItem | null>(null);
 
   const [activeTab, setActiveTab] = useState<DashboardTab>("club-approvals");
 
@@ -43,7 +60,16 @@ export default function Dashboard() {
 
         setSuId(suMembership.suId);
 
-        const [clubData, summaryData, announcementData] = await Promise.all([fetchClubApprovals(suMembership.suId), fetchClubSummary(), fetchAnnouncementBuckets(suMembership.suId)]);
+        const clubData = await fetchClubApprovals();
+        const summaryData: ClubApprovalSummary = {
+          totalClubs: clubData.length,
+          pendingRequests: clubData.filter(
+            (c) => c.approvalStatus === "pending",
+          ).length,
+        };
+        const announcementData = await fetchAnnouncementBuckets(
+          suMembership.suId,
+        );
 
         setClubs(clubData);
         setClubSummary(summaryData);
@@ -59,7 +85,12 @@ export default function Dashboard() {
   const filteredClubs = filterClubApprovals(clubs, clubFilter);
 
   const refreshClubData = async () => {
-    const [clubData, summaryData] = await Promise.all([fetchClubApprovals(suId ?? undefined), fetchClubSummary()]);
+    const clubData = await fetchClubApprovals();
+    const summaryData: ClubApprovalSummary = {
+      totalClubs: clubData.length,
+      pendingRequests: clubData.filter((c) => c.approvalStatus === "pending")
+        .length,
+    };
     setClubs(clubData);
     setClubSummary(summaryData);
   };
@@ -70,7 +101,10 @@ export default function Dashboard() {
     setAnnouncements(announcementData);
   };
 
-  const handleApprovalAction = (nextStatus: "approved" | "pending" | "rejected", payload: ClubApprovalFormPayload) => {
+  const handleApprovalAction = (
+    nextStatus: "approved" | "pending" | "rejected",
+    payload: ClubApprovalFormPayload,
+  ) => {
     void (async () => {
       await setClubApprovalStatus(payload.id, nextStatus);
       await refreshClubData();
@@ -80,13 +114,20 @@ export default function Dashboard() {
   return (
     <div className="p-4 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-university-accent">Student Union Dashboard</h1>
-        <p className="mt-2 text-gray-600">Manage announcements, club approvals, and campus-wide activity from one place.</p>
+        <h1 className="text-3xl font-bold text-university-accent">
+          Student Union Dashboard
+        </h1>
+        <p className="mt-2 text-gray-600">
+          Manage announcements, club approvals, and campus-wide activity from
+          one place.
+        </p>
       </div>
 
       <Card className="border-university-accent/15">
         <CardHeader className="space-y-4">
-          <CardTitle className="text-xl text-university-accent">Management</CardTitle>
+          <CardTitle className="text-xl text-university-accent">
+            Management
+          </CardTitle>
           <div className="flex gap-2">
             <Button
               type="button"
@@ -116,7 +157,10 @@ export default function Dashboard() {
               onOpenClub={async (club) => {
                 try {
                   const { tags } = await getClubTags(club.id);
-                  setSelectedClub({ ...club, categories: tags.map((t) => t.name) });
+                  setSelectedClub({
+                    ...club,
+                    categories: tags.map((t) => t.name),
+                  });
                 } catch {
                   setSelectedClub(club);
                 }
