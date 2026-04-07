@@ -5,6 +5,8 @@ export interface SuResponse {
   name: string;
   universityId: string;
   status: string;
+  primaryEmail: string | null;
+  contactEmail: string | null;
   discordUrl: string | null;
   linkedinUrl: string | null;
   instagramUrl: string | null;
