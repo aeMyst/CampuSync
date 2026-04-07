@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ConfirmationModal from "@/components/ui/confirmation-modal";
 import { type AnnouncementBuckets, type AnnouncementItem } from "@/types/su";
-import { ExternalLink, Megaphone, Pencil, Trash2 } from "lucide-react";
+import * as Portal from "@radix-ui/react-portal";
+import { ExternalLink, Megaphone, Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 interface AnnouncementPreviewProps {
@@ -11,23 +13,27 @@ interface AnnouncementPreviewProps {
 	onDeleteAnnouncement: (announcement: AnnouncementItem) => void;
 }
 
-const formatAnnouncementDate = (dateTime: string) =>
-	new Date(dateTime).toLocaleDateString(undefined, {
-		month: "short",
-		day: "numeric",
-		year: "numeric",
-	});
+const formatAnnouncementDate = (dateTime: string) => {
+	const d = new Date(dateTime);
+	const hasTime = dateTime.includes("T") && !dateTime.endsWith("T00:00") && !dateTime.endsWith("T00:00:00");
+	const datePart = d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+	if (!hasTime) return datePart;
+	const timePart = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+	return `${datePart} at ${timePart}`;
+};
 
 const AnnouncementList = ({
 	title,
 	items,
 	onEdit,
+	onView,
 	onDelete,
 	headerAction,
 }: {
 	title: string;
 	items: AnnouncementItem[];
 	onEdit: (announcement: AnnouncementItem) => void;
+	onView?: (announcement: AnnouncementItem) => void;
 	onDelete?: (announcement: AnnouncementItem) => void;
 	headerAction?: React.ReactNode;
 }) => (
@@ -43,27 +49,29 @@ const AnnouncementList = ({
 		) : (
 			items.map((announcement) => {
 				const isPublished = announcement.status === "published";
+				const handleClick = isPublished ? (onView ? () => onView(announcement) : undefined) : () => onEdit(announcement);
+				const isClickable = isPublished ? !!onView : true;
 				return (
 					<div
 						key={announcement.id}
 						className={`rounded-lg border border-university-accent/35 bg-white px-4 py-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between ${
-							isPublished
-								? "opacity-70 cursor-default"
-								: "cursor-pointer hover:bg-university-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-university-accent/40"
-						}`}
-						onClick={isPublished ? undefined : () => onEdit(announcement)}
+							isClickable
+								? "cursor-pointer hover:bg-university-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-university-accent/40"
+								: "cursor-default"
+						} ${isPublished ? "opacity-70" : ""}`}
+						onClick={handleClick}
 						onKeyDown={
-							isPublished
-								? undefined
-								: (event) => {
+							isClickable
+								? (event) => {
 										if (event.key === "Enter" || event.key === " ") {
 											event.preventDefault();
-											onEdit(announcement);
+											handleClick?.();
 										}
 									}
+								: undefined
 						}
-						role={isPublished ? undefined : "button"}
-						tabIndex={isPublished ? undefined : 0}
+						role={isClickable ? "button" : undefined}
+						tabIndex={isClickable ? 0 : undefined}
 					>
 						<div>
 							<p className="text-xl font-semibold text-gray-900">{announcement.title}</p>
@@ -132,6 +140,7 @@ export default function AnnouncementPreview({
 	onDeleteAnnouncement,
 }: AnnouncementPreviewProps) {
 	const [pendingDelete, setPendingDelete] = useState<AnnouncementItem | null>(null);
+	const [viewingAnnouncement, setViewingAnnouncement] = useState<AnnouncementItem | null>(null);
 
 	return (
 		<>
@@ -164,6 +173,7 @@ export default function AnnouncementPreview({
 					title="Published"
 					items={announcements.published}
 					onEdit={onEditAnnouncement}
+					onView={setViewingAnnouncement}
 				/>
 			</div>
 			<ConfirmationModal
@@ -179,6 +189,59 @@ export default function AnnouncementPreview({
 				}}
 				onCancel={() => setPendingDelete(null)}
 			/>
+			{viewingAnnouncement && (
+				<Portal.Root>
+					<div
+						className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 p-4"
+						onClick={() => setViewingAnnouncement(null)}
+					>
+						<Card
+							className="w-full max-w-xl border-university-accent/20"
+							onClick={(e) => e.stopPropagation()}
+						>
+							<CardHeader>
+								<div className="flex items-start justify-between gap-4">
+									<div>
+										<CardTitle className="text-xl text-university-accent">{viewingAnnouncement.title}</CardTitle>
+										<p className="mt-1 text-sm italic text-gray-500">
+											{viewingAnnouncement.status} · {formatAnnouncementDate(viewingAnnouncement.announceAt)}
+										</p>
+									</div>
+									<button
+										type="button"
+										className="rounded-sm text-gray-400 hover:text-gray-600"
+										onClick={() => setViewingAnnouncement(null)}
+										aria-label="Close"
+									>
+										<X className="h-4 w-4" />
+									</button>
+								</div>
+							</CardHeader>
+							<CardContent className="space-y-4">
+								{viewingAnnouncement.description && (
+									<p className="text-sm text-gray-700 whitespace-pre-wrap">{viewingAnnouncement.description}</p>
+								)}
+								{viewingAnnouncement.links && viewingAnnouncement.links.length > 0 && (
+									<div className="space-y-1">
+										{viewingAnnouncement.links.map((link, i) => (
+											<a
+												key={i}
+												href={link}
+												target="_blank"
+												rel="noopener noreferrer"
+												className="flex items-center gap-1.5 text-xs text-university-accent hover:underline truncate"
+											>
+												<ExternalLink className="h-3 w-3 flex-shrink-0" />
+												{link}
+											</a>
+										))}
+									</div>
+								)}
+							</CardContent>
+						</Card>
+					</div>
+				</Portal.Root>
+			)}
 		</>
 	);
 }
