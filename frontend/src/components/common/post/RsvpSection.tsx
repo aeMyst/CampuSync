@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +18,10 @@ export interface RsvpSectionProps {
   maxAttendees: number | null
   isExec: boolean
   onSeeAttendees: () => void
+  eventTitle?: string
+  eventStartAt?: string | null
+  eventEndAt?: string | null
+  location?: string | null
 }
 
 const MOCK_RSVP_COUNT = 12
@@ -32,6 +35,10 @@ export default function RsvpSection({
   maxAttendees,
   isExec,
   onSeeAttendees,
+  eventTitle,
+  eventStartAt,
+  eventEndAt,
+  location,
 }: RsvpSectionProps) {
   void postId
   void ownerId
@@ -47,18 +54,36 @@ export default function RsvpSection({
     maxAttendees != null
       ? `${MOCK_RSVP_COUNT} / ${maxAttendees} attending`
       : `${MOCK_RSVP_COUNT} attending`
+  const eventDateLabel = eventStartAt
+    ? new Date(eventStartAt).toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null
+  const eventTimeLabel = eventStartAt
+    ? `${new Date(eventStartAt).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })}${
+        eventEndAt
+          ? ` - ${new Date(eventEndAt).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}`
+          : ""
+      }`
+    : null
 
   return (
-    <Card className="gap-0 border-university-accent/20 py-0 shadow-sm">
-      <CardHeader className="px-4 pb-2 pt-4">
-        <p className="text-sm text-muted-foreground">{countLabel}</p>
-      </CardHeader>
-      <CardContent className="space-y-3 px-4 pb-4 pt-0">
+    <div className="flex flex-row items-center justify-between gap-3 py-1">
+      <div className="min-w-0">
         {isExec ? (
           <Button
             type="button"
             variant="outline"
-            className={cn("w-full sm:w-auto", accentOutlineButton)}
+            className={cn("w-auto", accentOutlineButton)}
             onClick={onSeeAttendees}
           >
             See Attendees
@@ -69,18 +94,24 @@ export default function RsvpSection({
               <>
                 <Button
                   type="button"
-                  className="w-full bg-university-accent text-primary-foreground shadow-sm hover:bg-university-accent/90 sm:w-auto"
+                  className="w-auto min-w-24 bg-university-accent text-primary-foreground shadow-sm hover:bg-university-accent/90"
                   onClick={() => setRsvpDialogOpen(true)}
                 >
                   RSVP
                 </Button>
                 <AlertDialog open={rsvpDialogOpen} onOpenChange={setRsvpDialogOpen}>
-                  <AlertDialogContent className="border-university-accent/25 sm:rounded-xl">
+                  <AlertDialogContent className="z-[80] border-university-accent/25 sm:rounded-xl">
                     <AlertDialogHeader>
                       <AlertDialogTitle>Confirm RSVP</AlertDialogTitle>
                       <AlertDialogDescription>
                         You&apos;ll be added to the attendee list for this event.
                       </AlertDialogDescription>
+                      <div className="space-y-1 text-sm text-foreground">
+                        {eventTitle ? <p className="font-medium">{eventTitle}</p> : null}
+                        {eventDateLabel ? <p>{eventDateLabel}</p> : null}
+                        {eventTimeLabel ? <p>{eventTimeLabel}</p> : null}
+                        {location ? <p>{location}</p> : null}
+                      </div>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel className="border-border hover:bg-muted/80">
@@ -103,13 +134,13 @@ export default function RsvpSection({
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full border-border bg-muted/60 text-muted-foreground hover:bg-muted sm:w-auto"
+                  className="w-auto border-border bg-muted/60 text-muted-foreground hover:bg-muted"
                   onClick={() => setUnrsvpDialogOpen(true)}
                 >
                   RSVPed ✓
                 </Button>
                 <AlertDialog open={unrsvpDialogOpen} onOpenChange={setUnrsvpDialogOpen}>
-                  <AlertDialogContent className="border-university-accent/25 sm:rounded-xl">
+                  <AlertDialogContent className="z-[80] border-university-accent/25 sm:rounded-xl">
                     <AlertDialogHeader>
                       <AlertDialogTitle>Cancel RSVP</AlertDialogTitle>
                       <AlertDialogDescription>
@@ -141,14 +172,15 @@ export default function RsvpSection({
                 type="button"
                 variant="secondary"
                 disabled
-                className="w-full cursor-not-allowed border border-border bg-muted text-muted-foreground opacity-80 sm:w-auto"
+                className="w-auto cursor-not-allowed border border-border bg-muted text-muted-foreground opacity-80"
               >
                 Event Full
               </Button>
             )}
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+      <p className="shrink-0 text-sm text-muted-foreground">{countLabel}</p>
+    </div>
   )
 }

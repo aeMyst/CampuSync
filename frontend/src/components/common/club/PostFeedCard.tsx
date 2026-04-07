@@ -68,9 +68,16 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
       {/* Card */}
       <div className="group relative w-full aspect-square rounded-xl overflow-hidden bg-gray-100 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-[1.03] cursor-pointer">
         {/* Clickable area — opens post modal */}
-        <button
-          type="button"
+        <div
+          role="button"
+          tabIndex={0}
           onClick={() => setModalOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setModalOpen(true);
+            }
+          }}
           className="absolute inset-0 w-full h-full text-left"
         >
           {coverPhoto ? (
@@ -107,8 +114,26 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
                 </span>
               </p>
             )}
+            {post.eventStartAt && (
+              <div
+                className="mt-2 rounded-md bg-white/95 px-2 py-1"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <RsvpSection
+                  postId={post.id}
+                  ownerId={post.ownerId}
+                  maxAttendees={post.maxAttendees}
+                  isExec={Boolean(isExecMember)}
+                  onSeeAttendees={() => setShowAttendeesModal(true)}
+                  eventTitle={post.title}
+                  eventStartAt={post.eventStartAt}
+                  eventEndAt={post.eventEndAt}
+                  location={post.location}
+                />
+              </div>
+            )}
           </div>
-        </button>
+        </div>
 
         {/* Exec action buttons */}
         {isExecMember && post.status !== "PUBLISHED" && (
@@ -132,18 +157,6 @@ export default function PostFeedCard({ post, isExecMember, clubName, clubImageUr
           </div>
         )}
       </div>
-
-      {post.eventStartAt && (
-        <div className="mt-2">
-          <RsvpSection
-            postId={post.id}
-            ownerId={post.ownerId}
-            maxAttendees={post.maxAttendees}
-            isExec={Boolean(isExecMember)}
-            onSeeAttendees={() => setShowAttendeesModal(true)}
-          />
-        </div>
-      )}
 
       {/* Post modal */}
       <PostModal

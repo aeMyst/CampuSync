@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, MapPin, Calendar, ExternalLink, Send, ChevronLeft, ChevronRight, CalendarPlus, CalendarDays, Plus, MessageSquare, CornerDownRight } from "lucide-react";
+import { X, MapPin, Calendar, ExternalLink, Send, ChevronLeft, ChevronRight, Plus, MessageSquare, CornerDownRight } from "lucide-react";
 import EmojiPicker, { type EmojiClickData, Theme } from "emoji-picker-react";
 import { usePost } from "@/hooks/post/usePosts";
 import { useComments, useCreateComment, useDeleteComment } from "@/hooks/post/useComments";
@@ -49,8 +49,10 @@ export default function PostModal({ postId, ownerName, onClose, isCalendarContex
   const deleteComment = useDeleteComment();
   const addReaction = useAddReaction();
   const removeReaction = useRemoveReaction();
+  // TODO: remove in Issue 3 — replaced by RSVP flow
   const createEvent = useCreateEvent();
 
+  // TODO: remove in Issue 3 — replaced by RSVP flow
   const isAlreadyInCalendar = !!post?.eventStartAt && personalEvents.some((e) => e.title === post.title && Math.abs(e.start.getTime() - new Date(post.eventStartAt!).getTime()) < 60_000);
 
   // Close emoji picker on outside click
@@ -118,6 +120,7 @@ export default function PostModal({ postId, ownerName, onClose, isCalendarContex
     deleteComment.mutate({ postId, commentId });
   };
 
+  // TODO: remove later, replaced by RSVP flow
   const handleAddToCalendar = () => {
     if (!post?.eventStartAt) return;
     const request: CreateEventRequest = {
@@ -130,6 +133,10 @@ export default function PostModal({ postId, ownerName, onClose, isCalendarContex
     };
     createEvent.mutate(request);
   };
+  void personalEvents;
+  void createEvent;
+  void isAlreadyInCalendar;
+  void handleAddToCalendar;
 
   const isOwnComment = (comment: Comment) => comment.authorId === user?.userId;
   const isExec = memberships?.clubMemberships.some(
@@ -365,35 +372,19 @@ export default function PostModal({ postId, ownerName, onClose, isCalendarContex
                   </div>
                 </div>
 
-                {post.eventStartAt && (
+                {/*  RSVP row (replaces Add to Calendar UI)  */}
+                {post.eventStartAt && !isCalendarContext && (
                   <RsvpSection
                     postId={post.id}
                     ownerId={post.ownerId}
                     maxAttendees={post.maxAttendees}
                     isExec={isExec}
                     onSeeAttendees={() => setShowAttendeesModal(true)}
+                    eventTitle={post.title}
+                    eventStartAt={post.eventStartAt}
+                    eventEndAt={post.eventEndAt}
+                    location={post.location}
                   />
-                )}
-
-                {/*  Add to Calendar row  */}
-                {post.eventStartAt && !isCalendarContext && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {isAlreadyInCalendar ? (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-400 border border-gray-200">
-                        <CalendarPlus size={13} />
-                        In Calendar
-                      </div>
-                    ) : (
-                      <button
-                        onClick={handleAddToCalendar}
-                        disabled={createEvent.isPending}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-university-accent/10 text-university-accent border-university-accent/40 hover:bg-university-accent/20 cursor-pointer disabled:opacity-60 transition-all"
-                      >
-                        <CalendarDays size={13} />
-                        Add to Calendar
-                      </button>
-                    )}
-                  </div>
                 )}
 
                 {/* Comments */}

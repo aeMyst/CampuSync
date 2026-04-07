@@ -338,6 +338,10 @@ export default function FeedCard({ post }: FeedCardProps) {
                 maxAttendees={post.maxAttendees}
                 isExec={isExec}
                 onSeeAttendees={() => setShowAttendeesModal(true)}
+                eventTitle={post.title}
+                eventStartAt={post.eventStartAt}
+                eventEndAt={post.eventEndAt}
+                location={post.location}
               />
             </div>
           )}
