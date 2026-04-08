@@ -1,128 +1,102 @@
 import { Loader2 } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 
-import { Button } from "../../components/ui/button";
-import { Card, CardContent } from "../../components/ui/card";
+import {
+	CampusyncBrandBlock,
+	MarketingTopNav,
+	PUBLIC_CORAL_OUTER_GLOW,
+	publicOutlineCtaClassName,
+	publicPrimaryCtaClassName,
+	PublicPageBackground,
+} from "@/components/general/campusyncPublic";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { AUTH_TOKEN_STORAGE_KEY } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
 
-import campusyncLogo from "../../assets/campusync-logo.svg";
-import userIcon from "../../assets/user.svg";
-import registerIcon from "../../assets/person_check.svg";
-import faqIcon from "../../assets/info.svg";
-import aboutIcon from "../../assets/book_open.svg";
+import userIcon from "@/assets/user.svg";
+import registerIcon from "@/assets/person_check.svg";
+
+const landingLogoClass =
+	"h-40 w-auto max-w-[min(100%,480px)] sm:h-48 md:h-56 lg:h-[15rem] lg:max-w-[min(100%,560px)]";
+
+// Large coral panel
+const landingOuterPanelClass = cn(
+	"w-full max-w-[min(94vw,1240px)] rounded-[2rem] bg-university-accent p-10 sm:rounded-[2.5rem] sm:p-12 md:p-14 lg:rounded-[2.75rem] lg:p-16",
+	PUBLIC_CORAL_OUTER_GLOW,
+);
+
+// Inner white card
+const landingCtaCardClass =
+	"w-full max-w-[min(100%,640px)] rounded-2xl bg-white px-8 py-8 sm:rounded-[20px] sm:px-12 sm:py-10 md:max-w-[min(100%,720px)]";
+
+// CTAs inside coral box
+const landingOutlineCtaClass = cn(publicOutlineCtaClassName, "shadow-none hover:shadow-none active:shadow-none");
+const landingPrimaryCtaClass = cn(publicPrimaryCtaClassName, "shadow-none hover:shadow-none active:shadow-none");
 
 export default function Landing() {
-    const { isLoading } = useAuth();
+	const { isLoading } = useAuth();
 
-    // If there is a stored session, go straight into the app; ProtectedRoute shows loading until /users/me completes
-    // Waiting only for `user` here allowed the marketing page to flash after reopening a tab when hydration lagged
-    if (typeof window !== "undefined" && localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)) {
-        return <Navigate to="/student/following" replace />;
-    }
+	// If there is a stored session, go straight into the app; ProtectedRoute shows loading until /users/me completes
+	// Waiting only for `user` here allowed the marketing page to flash after reopening a tab when hydration lagged
+	if (typeof window !== "undefined" && localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)) {
+		return <Navigate to="/student/following" replace />;
+	}
 
-    if (isLoading) {
-        return (
-            <div
-                className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-university-accent"
-                role="status"
-                aria-live="polite"
-            >
-                <Loader2 className="h-10 w-10 animate-spin" aria-hidden />
-                <p className="text-sm font-medium text-muted-foreground">Loading…</p>
-            </div>
-        );
-    }
+	if (isLoading) {
+		return (
+			<PublicPageBackground>
+				<div className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 overflow-hidden">
+					<Loader2 className="h-10 w-10 animate-spin text-university-accent" aria-hidden />
+					<p className="text-sm font-medium text-muted-foreground">Loading…</p>
+				</div>
+			</PublicPageBackground>
+		);
+	}
 
-    return (
-        <div className="mx-auto flex min-h-[92vh] w-full max-w-[1500px] flex-col rounded-[18px] p-4 sm:p-6">
+	return (
+		<PublicPageBackground>
+			<div className="mx-auto flex min-h-[100dvh] w-full max-w-[1400px] flex-col px-4 pt-3 sm:px-6 sm:pt-4 lg:px-8">
+				<MarketingTopNav />
 
-            {/* FAQ & About Us */}
-            <div className="flex justify-end gap-4">
+				<div className="flex flex-1 flex-col items-center justify-center py-6 sm:py-8 md:py-10">
+					<div className={landingOuterPanelClass}>
+						<div className="flex flex-col items-center gap-10 sm:gap-12 md:gap-14">
+							<CampusyncBrandBlock
+								align="center"
+								logoClassName={landingLogoClass}
+								showTagline
+								tone="onCoral"
+							/>
 
-                <Button
-                    asChild
-                    variant="outline"
-                    className="h-12 rounded-xl border-2 border-university-accent bg-white px-7 text-university-accent font-bold hover:bg-[#fff5f5]"
-                >
-                    <Link to="/about" className="flex items-center gap-2">
-                        <img src={aboutIcon} alt="About icon" className="h-7 w-7" />
-                        About Us
-                    </Link>
-                </Button>
-
-                <Button
-                    asChild
-                    variant="outline"
-                    className="h-12 rounded-xl border-2 border-university-accent bg-white px-7 text-university-accent font-bold hover:bg-[#fff5f5]"
-                >
-                    <Link to="/faq" className="flex items-center gap-2">
-                        <img src={faqIcon} alt="FAQ icon" className="h-7 w-7" />
-                        FAQ
-                    </Link>
-                </Button>
-
-            </div>
-
-            <div className="flex flex-1 items-center justify-center">
-                <div className="w-full max-w-[1250px] rounded-[30px] bg-university-accent px-6 py-10 sm:px-10 sm:py-14">
-
-                    <div className="mx-auto flex max-w-[850px] flex-col items-center text-center">
-
-                        {/* Logo */}
-                        <div className="mb-8 flex justify-center">
-                            <img
-                                src={campusyncLogo}
-                                alt="Campusync Logo"
-                                className="h-38 sm:h-48 md:h-62"
-                            />
-                        </div>
-
-                        {/* Tagline */}
-                        <p className="mb-5 max-w-[650px] font-bold italic leading-relaxed text-white sm:text-2xl">
-                            Stay connected, explore events, and make the most of your campus
-                            experience.
-                        </p>
-
-                        {/* CTA Card */}
-                        <Card className="w-full max-w-[750px] rounded-2xl border-0 bg-[#f8f8f8] shadow-md">
-                            <CardContent className="px-6 py-7 sm:px-8">
-
-                                <h2 className="mb-6 text-center text-2xl font-extrabold text-university-accent sm:text-3xl">
-                                    Begin your journey now!
-                                </h2>
-
-                                <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-
-                                    {/* Login Button */}
-                                    <Button
-                                        asChild
-                                        variant="outline"
-                                        className="h-12 w-full max-w-[250px] rounded-xl border-2 border-university-accent bg-white text-university-accent font-bold hover:bg-[#fff5f5]"
-                                    >
-                                        <Link to="/login" className="flex items-center gap-2">
-                                            <img src={userIcon} alt="Login icon" className="h-7 w-7" />
-                                            Login
-                                        </Link>
-                                    </Button>
-
-                                    {/* Register Button */}
-                                    <Button
-                                        asChild
-                                        className="h-12 w-full max-w-[250px] rounded-xl border-2 border-[#e5b06c] bg-[#e5b06c] text-white font-bold hover:bg-[#d9a55f]"
-                                    >
-                                        <Link to="/register" className="flex items-center gap-2">
-                                            <img src={registerIcon} alt="Register icon" className="h-7 w-7" />
-                                            Register
-                                        </Link>
-                                    </Button>
-
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+							<div className={landingCtaCardClass}>
+								<h2 className="mb-6 text-center text-xl font-bold text-university-accent sm:mb-8 sm:text-2xl md:text-3xl">
+									Begin your journey now!
+								</h2>
+								<div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+									<Button asChild variant="outline" className={landingOutlineCtaClass}>
+										<Link to="/login" className="flex items-center justify-center gap-2">
+											<img src={userIcon} alt="" className="h-5 w-5 transition-transform duration-300 group-hover:-rotate-6" aria-hidden />
+											Login
+										</Link>
+									</Button>
+									<Button asChild className={landingPrimaryCtaClass}>
+										<Link to="/register" className="relative flex items-center justify-center gap-2 overflow-hidden">
+											<img
+												src={registerIcon}
+												alt=""
+												className="h-5 w-5 transition-transform duration-300 group-hover:scale-110"
+												aria-hidden
+											/>
+											Register
+										</Link>
+									</Button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</PublicPageBackground>
+	);
 }
