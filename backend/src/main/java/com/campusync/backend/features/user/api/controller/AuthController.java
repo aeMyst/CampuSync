@@ -2,10 +2,10 @@ package com.campusync.backend.features.user.api.controller;
 
 import com.campusync.backend.features.user.api.dto.ForgotPasswordRequest;
 import com.campusync.backend.features.user.api.dto.ForgotPasswordResponse;
-import com.campusync.backend.features.user.api.dto.InitiateRegistrationResponse;
 import com.campusync.backend.features.user.api.dto.LoginUserRequest;
 import com.campusync.backend.features.user.api.dto.LoginUserResponse;
 import com.campusync.backend.features.user.api.dto.RegisterUserRequest;
+import com.campusync.backend.features.user.api.dto.RegisterUserResponse;
 import com.campusync.backend.features.user.api.dto.ResendRegistrationOtpRequest;
 import com.campusync.backend.features.user.api.dto.ResendRegistrationOtpResponse;
 import com.campusync.backend.features.user.api.dto.ResetPasswordRequest;
@@ -68,8 +68,8 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    @Operation(summary = "Register a new user — returns a verificationId; OTP is sent to email", security = {})
-    public ResponseEntity<InitiateRegistrationResponse> register(@Valid @RequestBody RegisterUserRequest request) {
+    @Operation(summary = "Register a new user — in normal mode returns verificationId; in bypass mode returns a JWT token", security = {})
+    public ResponseEntity<RegisterUserResponse> register(@Valid @RequestBody RegisterUserRequest request) {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(registerUserService.register(request));
     }
 

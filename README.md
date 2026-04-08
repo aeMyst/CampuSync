@@ -84,6 +84,7 @@ All variables are loaded from a `.env` file in the project root. Docker Compose 
 | `MAIL_USERNAME`              | Gmail address used to send transactional emails                 | `you@gmail.com`                       |
 | `MAIL_PASSWORD`              | Gmail App Password (16 characters, no spaces)                   | `abcd efgh ijkl mnop`                 |
 | `MAIL_FROM`                  | Display "from" address (defaults to `MAIL_USERNAME` if blank)   | `you@gmail.com`                       |
+| `BYPASS_EMAIL_FEATURE`       | Skip OTP gates in dev when SMTP is unavailable — **never `true` in production** | `false` |
 
 > `SPRING_DATASOURCE_URL` uses `db` as the hostname because that is the Docker Compose service name for PostgreSQL. Do not change this unless you rename the service.
 
@@ -138,6 +139,49 @@ Leave `MAIL_USERNAME` empty (or omit it entirely) to disable sending. The applic
 MAIL_USERNAME=
 MAIL_PASSWORD=
 MAIL_FROM=
+```
+
+---
+
+## Development: Bypassing Email Verification
+
+When `MAIL_USERNAME` is blank the application silently skips email delivery, but the **OTP gates remain active** — meaning registration still stops at the `/verify-email` page waiting for a code that was never sent. `BYPASS_EMAIL_FEATURE` removes those gates so you can develop and test the full post-registration flow without any SMTP setup.
+
+Set it in your `.env`:
+
+```dotenv
+BYPASS_EMAIL_FEATURE=true
+```
+
+> This variable defaults to `false` and does not need to be defined at all for normal operation.
+
+### What changes when `BYPASS_EMAIL_FEATURE=true`
+
+| Flow | Normal behaviour | Bypass behaviour |
+|---|---|---|
+| **User registration** | Returns a `verificationId`; user must submit the emailed OTP at `/verify-email` to receive a JWT | Account is marked `VERIFIED` immediately; the API returns a JWT directly and the browser redirects straight to the app — no OTP step |
+| **Login with an unverified account** | Returns `403 EMAIL_NOT_VERIFIED` | Login succeeds — useful for accounts seeded directly into the database |
+| **Email OTP page** (`/verify-email`) | Validates the submitted code against the stored SHA-256 hash | Accepts any code — safety net if a stale tab navigates to the page while bypass is on |
+| **University wizard OTP step** | Validates the submitted code | Accepts any 6-digit input; the 3-step wizard UI is otherwise unchanged |
+| **Forgot password** | Reset link is emailed; API response contains only a generic message | Reset link is included in the API response body and logged at `INFO` level on the backend so it can be accessed without an inbox |
+
+### Backend startup warning
+
+Whenever `BYPASS_EMAIL_FEATURE=true` is detected, the backend logs a `WARN` at startup:
+
+```
+WARN  c.c.b.config.AppProperties - BYPASS_EMAIL_FEATURE is enabled — not recommended for production.
+```
+
+This makes it easy to catch an accidental `true` value if the flag leaks into a non-development environment.
+
+### Example `.env` for development without SMTP
+
+```dotenv
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_FROM=
+BYPASS_EMAIL_FEATURE=true
 ```
 
 ---

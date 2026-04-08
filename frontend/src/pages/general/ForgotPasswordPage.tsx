@@ -14,11 +14,9 @@ import aboutIcon from "@/assets/book_open.svg";
 import campusyncLogo from "@/assets/campusync-logo.svg";
 import faqIcon from "@/assets/info.svg";
 
-const headerNavButtonClassName =
-  "h-12 rounded-xl border-2 border-university-accent bg-white px-7 font-bold text-university-accent hover:bg-[#fff5f5]";
+const headerNavButtonClassName = "h-12 rounded-xl border-2 border-university-accent bg-white px-7 font-bold text-university-accent hover:bg-[#fff5f5]";
 
-const fieldClassName =
-  "h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0";
+const fieldClassName = "h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -27,6 +25,9 @@ export default function ForgotPasswordPage() {
   // the email is registered (the backend intentionally returns the same text either way).
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Only populated when the server is running with BYPASS_EMAIL_FEATURE=true and the
+  // submitted email matched a real account. Null in all other cases.
+  const [bypassResetUrl, setBypassResetUrl] = useState<string | null>(null);
 
   const { mutateAsync, isPending } = useForgotPasswordMutation();
 
@@ -34,7 +35,12 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setSubmitError(null);
     try {
-      await mutateAsync({ email });
+      const response = await mutateAsync({ email });
+      // Capture the reset URL before transitioning to the success state so the
+      // panel renders with the link already set rather than appearing empty first.
+      if (response.resetUrl) {
+        setBypassResetUrl(response.resetUrl);
+      }
       // Transition to confirmation state on any 2xx — the backend always succeeds
       // from our perspective even when the email isn’t registered.
       setSubmitted(true);
@@ -46,15 +52,37 @@ export default function ForgotPasswordPage() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[1500px] flex-col p-4 sm:p-6">
       <div className="mb-6 flex shrink-0 justify-end gap-4">
-        <Button asChild variant="outline" className={headerNavButtonClassName}>
-          <Link to="/about" className="flex items-center gap-2">
-            <img src={aboutIcon} alt="" className="h-7 w-7" />
+        <Button
+          asChild
+          variant="outline"
+          className={headerNavButtonClassName}
+        >
+          <Link
+            to="/about"
+            className="flex items-center gap-2"
+          >
+            <img
+              src={aboutIcon}
+              alt=""
+              className="h-7 w-7"
+            />
             About Us
           </Link>
         </Button>
-        <Button asChild variant="outline" className={headerNavButtonClassName}>
-          <Link to="/faq" className="flex items-center gap-2">
-            <img src={faqIcon} alt="" className="h-7 w-7" />
+        <Button
+          asChild
+          variant="outline"
+          className={headerNavButtonClassName}
+        >
+          <Link
+            to="/faq"
+            className="flex items-center gap-2"
+          >
+            <img
+              src={faqIcon}
+              alt=""
+              className="h-7 w-7"
+            />
             FAQ
           </Link>
         </Button>
@@ -84,10 +112,21 @@ export default function ForgotPasswordPage() {
 
                 {submitted ? (
                   <div className="space-y-5 text-center">
-                    <p className="text-sm text-gray-600">
-                      If an account exists for <strong>{email}</strong>, we've
-                      sent a reset link. Check your inbox (and spam folder).
-                    </p>
+                    {bypassResetUrl ? (
+                      <div className="rounded-lg border border-yellow-300 bg-yellow-50 p-4 text-left text-sm text-yellow-900">
+                        <p className="mb-2 font-semibold">Email service is not configured — use this link to reset your password:</p>
+                        <a
+                          href={bypassResetUrl}
+                          className="break-all font-medium text-university-accent underline hover:no-underline"
+                        >
+                          {bypassResetUrl}
+                        </a>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-600">
+                        If an account exists for <strong>{email}</strong>, we've sent a reset link. Check your inbox (and spam folder).
+                      </p>
+                    )}
                     <Link
                       to="/login"
                       className="block text-sm font-medium text-university-accent hover:underline"
@@ -101,10 +140,7 @@ export default function ForgotPasswordPage() {
                     aria-labelledby="forgot-password-heading"
                     onSubmit={handleSubmit}
                   >
-                    <p className="text-sm text-gray-600">
-                      Enter your account email and we'll send you a link to
-                      reset your password.
-                    </p>
+                    <p className="text-sm text-gray-600">Enter your account email and we'll send you a link to reset your password.</p>
 
                     <div className="space-y-2">
                       <Label
@@ -155,7 +191,10 @@ export default function ForgotPasswordPage() {
                     </Button>
 
                     <div className="text-center text-xs font-medium text-university-accent">
-                      <Link to="/login" className="hover:underline">
+                      <Link
+                        to="/login"
+                        className="hover:underline"
+                      >
                         Back to Login
                       </Link>
                     </div>

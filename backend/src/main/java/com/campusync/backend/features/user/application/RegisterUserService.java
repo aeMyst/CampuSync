@@ -1,10 +1,11 @@
 package com.campusync.backend.features.user.application;
 
 import com.campusync.backend.common.enums.UserVerificationStatus;
+import com.campusync.backend.config.AppProperties;
 import com.campusync.backend.features.calendar.persistence.Calendar;
 import com.campusync.backend.features.calendar.persistence.CalendarRepository;
-import com.campusync.backend.features.user.api.dto.InitiateRegistrationResponse;
 import com.campusync.backend.features.user.api.dto.RegisterUserRequest;
+import com.campusync.backend.features.user.api.dto.RegisterUserResponse;
 import com.campusync.backend.features.user.exceptions.EmailAlreadyRegisteredException;
 import com.campusync.backend.features.user.persistence.User;
 import com.campusync.backend.features.user.persistence.UserEmailVerification;
@@ -12,6 +13,7 @@ import com.campusync.backend.features.user.persistence.UserEmailVerificationRepo
 import com.campusync.backend.features.user.persistence.UserRepository;
 import com.campusync.backend.features.user.persistence.UserRole;
 import com.campusync.backend.infrastructure.email.SmtpEmailService;
+import com.campusync.backend.security.JwtService;
 import com.github.f4b6a3.uuid.UuidCreator;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -34,6 +36,8 @@ public class RegisterUserService {
     private final UserEmailVerificationRepository verificationRepository;
     private final PasswordEncoder passwordEncoder;
     private final SmtpEmailService emailService;
+    private final JwtService jwtService;
+    private final AppProperties appProperties;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public RegisterUserService(
@@ -41,17 +45,21 @@ public class RegisterUserService {
             CalendarRepository calendarRepository,
             UserEmailVerificationRepository verificationRepository,
             PasswordEncoder passwordEncoder,
-            SmtpEmailService emailService
+            SmtpEmailService emailService,
+            JwtService jwtService,
+            AppProperties appProperties
     ) {
         this.userRepository = userRepository;
         this.calendarRepository = calendarRepository;
         this.verificationRepository = verificationRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.jwtService = jwtService;
+        this.appProperties = appProperties;
     }
 
     @Transactional
-    public InitiateRegistrationResponse register(RegisterUserRequest request) {
+    public RegisterUserResponse register(RegisterUserRequest request) {
         String normalizedEmail = request.email().trim().toLowerCase();
         String normalizedLastName = request.lastName() == null || request.lastName().trim().isEmpty()
                 ? null
@@ -72,6 +80,20 @@ public class RegisterUserService {
                 normalizedEmail,
                 UserRole.USER
         );
+
+        if (appProperties.isBypassEmailFeature()) {
+            // Bypass mode: mark the user as VERIFIED immediately, skip OTP creation
+            // and email sending, then issue a JWT so the client is logged in at once.
+            user.setVerificationStatus(UserVerificationStatus.VERIFIED);
+            userRepository.save(user);
+
+            Calendar calendar = new Calendar(UuidCreator.getTimeOrderedEpoch(), userId);
+            calendarRepository.save(calendar);
+
+            String token = jwtService.generateToken(userId, normalizedEmail);
+            return new RegisterUserResponse(null, token);
+        }
+
         // The Java field default is UNVERIFIED, but we set it explicitly here for clarity
         // and to guard against any future change to that default.
         user.setVerificationStatus(UserVerificationStatus.UNVERIFIED);
@@ -97,7 +119,7 @@ public class RegisterUserService {
 
         emailService.sendUserRegistrationOtpEmail(normalizedEmail, plainOtp);
 
-        return new InitiateRegistrationResponse(saved.getId());
+        return new RegisterUserResponse(saved.getId(), null);
     }
 
     private String generateOtp() {
@@ -117,3 +139,4 @@ public class RegisterUserService {
         }
     }
 }
+

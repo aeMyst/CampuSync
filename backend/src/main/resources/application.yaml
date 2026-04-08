@@ -62,3 +62,8 @@ app:
   # Used by ForgotPasswordService to build the reset link embedded in the email.
   # Override with APP_FRONTEND_URL in production so the link points at the real domain.
   frontend-url: ${APP_FRONTEND_URL:http://localhost:5173}
+
+  # Email credentials (MAIL_USERNAME, MAIL_PASSWORD) are required for registration and
+  # password reset. Without them, email sending is silently disabled — but the OTP gate
+  # remains active. Set BYPASS_EMAIL_FEATURE=true to remove the gate in development.
+  bypass-email-feature: ${BYPASS_EMAIL_FEATURE:false}
