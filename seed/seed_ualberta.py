@@ -14,6 +14,9 @@ from seed_common import (
     # Users
     ADMIN_ID, PRESIDENT_UA_ID, JORDAN_UA_ID, ALICE_UA_ID, BOB_UA_ID,
     CAROL_UA_ID, DAVE_UA_ID, EVE_UA_ID,
+    FATIMA_UA_ID, MARCUS_UA_ID, PRIYA_UA_ID, TYLER_UA_ID, AISHA_UA_ID,
+    JAKE_UA_ID, MEI_UA_ID, OMAR_UA_ID, CHLOE_UA_ID, ETHAN_UA_ID,
+    NADIA_UA_ID, SAM_UA_ID,
     # University / SU
     UNIV_UA_ID, SU_UA_ID,
     # Tags
@@ -62,6 +65,19 @@ _USERS = [
     {"user_id": CAROL_UA_ID,     "first_name": "Carol",   "last_name": "White",     "email": "carol@ualberta.ca",    "role": "USER"},
     {"user_id": DAVE_UA_ID,      "first_name": "Dave",    "last_name": "Brown",     "email": "dave@ualberta.ca",     "role": "USER"},
     {"user_id": EVE_UA_ID,       "first_name": "Eve",     "last_name": "Taylor",    "email": "eve@ualberta.ca",      "role": "USER"},
+    # New student users
+    {"user_id": FATIMA_UA_ID,    "first_name": "Fatima",  "last_name": "Hassan",    "email": "fatima@ualberta.ca",   "role": "USER"},
+    {"user_id": MARCUS_UA_ID,    "first_name": "Marcus",  "last_name": "Chen",      "email": "marcus@ualberta.ca",   "role": "USER"},
+    {"user_id": PRIYA_UA_ID,     "first_name": "Priya",   "last_name": "Patel",     "email": "priya@ualberta.ca",    "role": "USER"},
+    {"user_id": TYLER_UA_ID,     "first_name": "Tyler",   "last_name": "Nguyen",    "email": "tyler@ualberta.ca",    "role": "USER"},
+    {"user_id": AISHA_UA_ID,     "first_name": "Aisha",   "last_name": "Mohammed",  "email": "aisha@ualberta.ca",    "role": "USER"},
+    {"user_id": JAKE_UA_ID,      "first_name": "Jake",    "last_name": "Wilson",    "email": "jake@ualberta.ca",     "role": "USER"},
+    {"user_id": MEI_UA_ID,       "first_name": "Mei",     "last_name": "Lin",       "email": "mei@ualberta.ca",      "role": "USER"},
+    {"user_id": OMAR_UA_ID,      "first_name": "Omar",    "last_name": "Abdullah",  "email": "omar@ualberta.ca",     "role": "USER"},
+    {"user_id": CHLOE_UA_ID,     "first_name": "Chloe",   "last_name": "Park",      "email": "chloe@ualberta.ca",    "role": "USER"},
+    {"user_id": ETHAN_UA_ID,     "first_name": "Ethan",   "last_name": "Rivera",    "email": "ethan@ualberta.ca",    "role": "USER"},
+    {"user_id": NADIA_UA_ID,     "first_name": "Nadia",   "last_name": "Kovac",     "email": "nadia@ualberta.ca",    "role": "USER"},
+    {"user_id": SAM_UA_ID,       "first_name": "Sam",     "last_name": "Turner",    "email": "sam@ualberta.ca",      "role": "USER"},
 ]
 
 def _u(email: str) -> dict:
@@ -211,6 +227,7 @@ def _seed_clubs(cur):
 
 def _seed_club_memberships(cur):
     rows = [
+        # Existing leadership
         (CLUB_PLC_ID,      ALICE_UA_ID,    "CLUB_PRESIDENT"),
         (CLUB_PLC_ID,      BOB_UA_ID,      "CLUB_EXEC"),
         (CLUB_PLC_ID,      CAROL_UA_ID,    "CLUB_MEMBER"),
@@ -220,6 +237,23 @@ def _seed_club_memberships(cur):
         (CLUB_CHESS_UA_ID, CAROL_UA_ID,    "CLUB_MEMBER"),
         (CLUB_ANIME_UA_ID, CAROL_UA_ID,    "CLUB_PRESIDENT"),
         (CLUB_ANIME_UA_ID, ALICE_UA_ID,    "CLUB_EXEC"),
+        # PLC new members
+        (CLUB_PLC_ID,      FATIMA_UA_ID,   "CLUB_MEMBER"),
+        (CLUB_PLC_ID,      MARCUS_UA_ID,   "CLUB_MEMBER"),
+        (CLUB_PLC_ID,      PRIYA_UA_ID,    "CLUB_MEMBER"),
+        (CLUB_PLC_ID,      TYLER_UA_ID,    "CLUB_MEMBER"),
+        (CLUB_PLC_ID,      CHLOE_UA_ID,    "CLUB_MEMBER"),
+        # Chess new members
+        (CLUB_CHESS_UA_ID, AISHA_UA_ID,    "CLUB_MEMBER"),
+        (CLUB_CHESS_UA_ID, JAKE_UA_ID,     "CLUB_MEMBER"),
+        (CLUB_CHESS_UA_ID, ETHAN_UA_ID,    "CLUB_MEMBER"),
+        (CLUB_CHESS_UA_ID, NADIA_UA_ID,    "CLUB_MEMBER"),
+        # Anime new members (fatima & tyler also join here)
+        (CLUB_ANIME_UA_ID, MEI_UA_ID,      "CLUB_MEMBER"),
+        (CLUB_ANIME_UA_ID, OMAR_UA_ID,     "CLUB_MEMBER"),
+        (CLUB_ANIME_UA_ID, SAM_UA_ID,      "CLUB_MEMBER"),
+        (CLUB_ANIME_UA_ID, FATIMA_UA_ID,   "CLUB_MEMBER"),
+        (CLUB_ANIME_UA_ID, TYLER_UA_ID,    "CLUB_MEMBER"),
     ]
     for cid, uid, role in rows:
         cur.execute(
@@ -475,6 +509,22 @@ def _seed_post_reactions(cur):
         (POST_UA_ANIME_SCREENING_ID, ALICE_UA_ID,     "\u2764\ufe0f"),
         (POST_UA_ANIME_SCREENING_ID, BOB_UA_ID,       "\U0001f44d"),
         (POST_UA_ANIME_SCREENING_ID, DAVE_UA_ID,      "\U0001f602"),
+        # New user reactions
+        (POST_UA_WELCOME_ID,         FATIMA_UA_ID,    "\U0001f389"),
+        (POST_UA_WELCOME_ID,         MARCUS_UA_ID,    "\U0001f44d"),
+        (POST_UA_FAIR_ID,            PRIYA_UA_ID,     "\U0001f389"),
+        (POST_UA_FAIR_ID,            TYLER_UA_ID,     "\U0001f44d"),
+        (POST_UA_PLC_TRADING_ID,     CHLOE_UA_ID,     "\u2764\ufe0f"),
+        (POST_UA_PLC_TOURNEY_ID,     FATIMA_UA_ID,    "\U0001f389"),
+        (POST_UA_PLC_TOURNEY_ID,     MARCUS_UA_ID,    "\U0001f3c6"),
+        (POST_UA_PLC_TOURNEY_ID,     TYLER_UA_ID,     "\U0001f389"),
+        (POST_UA_CHESS_RESULTS_ID,   AISHA_UA_ID,     "\U0001f44d"),
+        (POST_UA_CHESS_RESULTS_ID,   JAKE_UA_ID,      "\U0001f3c6"),
+        (POST_UA_CHESS_RESULTS_ID,   ETHAN_UA_ID,     "\U0001f44d"),
+        (POST_UA_ANIME_SCREENING_ID, MEI_UA_ID,       "\u2764\ufe0f"),
+        (POST_UA_ANIME_SCREENING_ID, OMAR_UA_ID,      "\U0001f44d"),
+        (POST_UA_ANIME_SCREENING_ID, SAM_UA_ID,       "\U0001f389"),
+        (POST_UA_ANIME_SCREENING_ID, FATIMA_UA_ID,    "\u2764\ufe0f"),
     ]
     for post_id, user_id, emoji in reactions:
         cur.execute(
@@ -494,14 +544,20 @@ def _seed_post_reactions(cur):
 def _seed_post_comments(cur):
     comment_ids: dict = {}
     top_level = [
-        ("c_welcome_alice", POST_UA_WELCOME_ID,         ALICE_UA_ID,  "Great event! Can't wait for more.",                      days_ago(4)),
-        ("c_welcome_bob",   POST_UA_WELCOME_ID,         BOB_UA_ID,    "Agreed! The activities were really well organised.",      days_ago(4)),
-        ("c_trade_bob",     POST_UA_PLC_TRADING_ID,     BOB_UA_ID,    "Got a shiny Eevee finally! Thanks for the session.",     days_ago(7)),
-        ("c_trade_carol",   POST_UA_PLC_TRADING_ID,     CAROL_UA_ID,  "Looking forward to the next trade night.",               days_ago(7)),
-        ("c_chess_alice",   POST_UA_CHESS_RESULTS_ID,   ALICE_UA_ID,  "Well played everyone!",                                  days_ago(9)),
-        ("c_chess_carol",   POST_UA_CHESS_RESULTS_ID,   CAROL_UA_ID,  "The matches were intense, great turnout.",               days_ago(8)),
-        ("c_anime_alice",   POST_UA_ANIME_SCREENING_ID, ALICE_UA_ID,  "Spirited Away is a classic, great choice!",              days_ago(5)),
-        ("c_anime_bob",     POST_UA_ANIME_SCREENING_ID, BOB_UA_ID,    "The studio quality on the big screen was amazing.",      days_ago(5)),
+        ("c_welcome_alice", POST_UA_WELCOME_ID,         ALICE_UA_ID,   "Great event! Can't wait for more.",                      days_ago(4)),
+        ("c_welcome_bob",   POST_UA_WELCOME_ID,         BOB_UA_ID,     "Agreed! The activities were really well organised.",      days_ago(4)),
+        ("c_trade_bob",     POST_UA_PLC_TRADING_ID,     BOB_UA_ID,     "Got a shiny Eevee finally! Thanks for the session.",     days_ago(7)),
+        ("c_trade_carol",   POST_UA_PLC_TRADING_ID,     CAROL_UA_ID,   "Looking forward to the next trade night.",               days_ago(7)),
+        ("c_chess_alice",   POST_UA_CHESS_RESULTS_ID,   ALICE_UA_ID,   "Well played everyone!",                                  days_ago(9)),
+        ("c_chess_carol",   POST_UA_CHESS_RESULTS_ID,   CAROL_UA_ID,   "The matches were intense, great turnout.",               days_ago(8)),
+        ("c_anime_alice",   POST_UA_ANIME_SCREENING_ID, ALICE_UA_ID,   "Spirited Away is a classic, great choice!",              days_ago(5)),
+        ("c_anime_bob",     POST_UA_ANIME_SCREENING_ID, BOB_UA_ID,     "The studio quality on the big screen was amazing.",      days_ago(5)),
+        # New user comments
+        ("c_welcome_fatima", POST_UA_WELCOME_ID,        FATIMA_UA_ID,  "So excited to be part of this community!",               days_ago(3)),
+        ("c_tourney_marcus", POST_UA_PLC_TOURNEY_ID,    MARCUS_UA_ID,  "Been training for weeks — bring it on!",                 days_ago(2)),
+        ("c_chess_aisha",    POST_UA_CHESS_RESULTS_ID,  AISHA_UA_ID,   "Amazing result, Dave! Inspired to join next time.",      days_ago(7)),
+        ("c_anime_mei",      POST_UA_ANIME_SCREENING_ID, MEI_UA_ID,    "Princess Mononoke next? Perfect choice!",                days_ago(4)),
+        ("c_fair_tyler",     POST_UA_FAIR_ID,           TYLER_UA_ID,   "30 clubs is wild, can't wait to explore them all.",      days_ago(1)),
     ]
     replies = [
         (POST_UA_WELCOME_ID,         CAROL_UA_ID,  "c_welcome_alice", "I had so much fun too!",             days_ago(3)),
@@ -569,10 +625,35 @@ def _seed_calendar_events(cur):
         ("carol@ualberta.ca",        "Anime Society Screening",     "EEEL 161",       days_ago(2),   days_ago(2)   + _h(3),    "Weekly anime screening night."),
         ("carol@ualberta.ca",        "Club Treasurer Workshop",     "SU Office",      days_ahead(6), days_ahead(6) + _h(1, 30),"Budgeting workshop for club executives."),
         ("carol@ualberta.ca",        "Trivia Night",                "MacHall",        days_ahead(12),days_ahead(12)+ _h(2),    "Inter-club trivia night."),
-        ("dave@ualberta.ca",         "Board Games Club Kickoff",    "SU Games Room",  days_ahead(1), days_ahead(1) + _h(3),    "First meeting for the new club."),
-        ("dave@ualberta.ca",         "Chess Club Practice",         "MSC 325",        days_ago(4),   days_ago(4)   + _h(2),    "Regular practice session."),
-        ("eve@ualberta.ca",          "Study Group - CPSC 331",      "Library Room 4", days_ago(1),   days_ago(1)   + _h(2),    "Study session for algorithms midterm."),
-        ("eve@ualberta.ca",          "Hiking Trip Planning",        "Online",         days_ahead(8), days_ahead(8) + _h(1),    "Plan the spring hiking trip."),
+        ("dave@ualberta.ca",          "Board Games Club Kickoff",    "SU Games Room",  days_ahead(1), days_ahead(1) + _h(3),    "First meeting for the new club."),
+        ("dave@ualberta.ca",          "Chess Club Practice",         "MSC 325",        days_ago(4),   days_ago(4)   + _h(2),    "Regular practice session."),
+        ("eve@ualberta.ca",           "Study Group - CPSC 331",      "Library Room 4", days_ago(1),   days_ago(1)   + _h(2),    "Study session for algorithms midterm."),
+        ("eve@ualberta.ca",           "Hiking Trip Planning",        "Online",         days_ahead(8), days_ahead(8) + _h(1),    "Plan the spring hiking trip."),
+        # New student users
+        ("fatima@ualberta.ca",        "PLC Weekly Meeting",          "ICT 102",        days_ago(2),   days_ago(2)   + _h(2),    "Pokemon Lovers Club weekly session."),
+        ("fatima@ualberta.ca",        "Anime Society Screening",     "EEEL 161",       days_ahead(3), days_ahead(3) + _h(3),    "Weekly anime screening night."),
+        ("marcus@ualberta.ca",        "PLC Tournament Practice",     "ICT 102",        days_ago(3),   days_ago(3)   + _h(2),    "Prep for the monthly tournament."),
+        ("marcus@ualberta.ca",        "Exam Prep - CMPUT 204",       "Library",        days_ahead(12),days_ahead(12)+ _h(3),    "Group study for algorithms final."),
+        ("priya@ualberta.ca",         "PLC Trade Night",             "ICT 120",        days_ago(5),   days_ago(5)   + _h(2),    "Trading session with club members."),
+        ("priya@ualberta.ca",         "Study Session - STAT 151",    "CAB 141",        days_ahead(6), days_ahead(6) + _h(2),    "Stats exam review group."),
+        ("tyler@ualberta.ca",         "PLC Battle Night",            "ICT 120",        days_ahead(7), days_ahead(7) + _h(2),    "Members-only competitive battle night."),
+        ("tyler@ualberta.ca",         "Anime Club Meetup",           "EEEL 161",       days_ahead(10),days_ahead(10)+ _h(3),    "Monthly anime society social."),
+        ("aisha@ualberta.ca",         "Chess Club Practice",         "MSC 325",        days_ago(4),   days_ago(4)   + _h(2),    "Casual games with club members."),
+        ("aisha@ualberta.ca",         "Exam Prep - MATH 214",        "Library",        days_ahead(15),days_ahead(15)+ _h(3),    "Study group for calculus final."),
+        ("jake@ualberta.ca",          "Chess Club Tournament Prep",  "MSC 325",        days_ago(6),   days_ago(6)   + _h(2),    "Preparing for the championship."),
+        ("jake@ualberta.ca",          "Study Group - PHYS 130",      "CCIS 1-160",     days_ahead(9), days_ahead(9) + _h(2),    "Physics midterm review."),
+        ("mei@ualberta.ca",           "Anime Society Screening",     "EEEL 161",       days_ago(2),   days_ago(2)   + _h(3),    "Weekly anime screening night."),
+        ("mei@ualberta.ca",           "Study Session - ENGL 102",    "HUB 23",         days_ahead(5), days_ahead(5) + _h(2),    "Writing workshop prep."),
+        ("omar@ualberta.ca",          "Anime Club Social",           "CAB 235",        days_ahead(4), days_ahead(4) + _h(2),    "End-of-semester social event."),
+        ("omar@ualberta.ca",          "Exam Prep - BIOL 207",        "Library",        days_ahead(13),days_ahead(13)+ _h(3),    "Genetics final study group."),
+        ("chloe@ualberta.ca",         "PLC Weekly Meeting",          "ICT 102",        days_ago(3),   days_ago(3)   + _h(2),    "Pokemon Lovers Club weekly session."),
+        ("chloe@ualberta.ca",         "Study Group - PSYC 104",      "ECHA L1-060",    days_ahead(11),days_ahead(11)+ _h(2),    "Psychology final review."),
+        ("ethan@ualberta.ca",         "Chess Club Practice",         "MSC 325",        days_ago(7),   days_ago(7)   + _h(2),    "Opening theory practice session."),
+        ("ethan@ualberta.ca",         "Exam Prep - CMPUT 301",       "ETLC E1-013",    days_ahead(14),days_ahead(14)+ _h(3),    "Software engineering final review."),
+        ("nadia@ualberta.ca",         "Chess Club Meeting",          "MSC 325",        days_ago(5),   days_ago(5)   + _h(1, 30),"Regular club meeting."),
+        ("nadia@ualberta.ca",         "Study Session - CHEM 101",    "CCIS 1-140",     days_ahead(8), days_ahead(8) + _h(2),    "Chemistry final prep group."),
+        ("sam@ualberta.ca",           "Anime Society Year-End",      "CAB 235",        days_ahead(10),days_ahead(10)+ _h(3, 30),"Year-end screening event."),
+        ("sam@ualberta.ca",           "Exam Prep - ECON 101",        "Library",        days_ahead(16),days_ahead(16)+ _h(2),    "Economics final study session."),
     ]
     for email, title, location, start_at, end_at, description in one_off:
         cur.execute(

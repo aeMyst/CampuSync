@@ -91,14 +91,28 @@ CAROL_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000006")  # carol@ua
 DAVE_UA_ID       = uuid.UUID("10000000-0000-4000-8000-000000000007")  # dave@ualberta.ca
 EVE_UA_ID        = uuid.UUID("10000000-0000-4000-8000-000000000008")  # eve@ualberta.ca
 
-# UBC users
-LIAM_UBC_ID      = uuid.UUID("10000000-0000-4000-8000-000000000011")  # liam.chen@student.ubc.ca
-MAYA_UBC_ID      = uuid.UUID("10000000-0000-4000-8000-000000000012")  # maya.patel@student.ubc.ca
-SARAH_UBC_ID     = uuid.UUID("10000000-0000-4000-8000-000000000013")  # sarah.kim@student.ubc.ca
-JAMES_UBC_ID     = uuid.UUID("10000000-0000-4000-8000-000000000014")  # james.okafor@student.ubc.ca
-PRIYA_UBC_ID     = uuid.UUID("10000000-0000-4000-8000-000000000015")  # priya.sharma@student.ubc.ca
-HENRY_UBC_ID     = uuid.UUID("10000000-0000-4000-8000-000000000016")  # henry.liu@student.ubc.ca
-NINA_UBC_ID      = uuid.UUID("10000000-0000-4000-8000-000000000017")  # nina.ross@student.ubc.ca
+# UAlberta — additional student users (000009–000020)
+FATIMA_UA_ID     = uuid.UUID("10000000-0000-4000-8000-000000000009")  # fatima@ualberta.ca
+MARCUS_UA_ID     = uuid.UUID("10000000-0000-4000-8000-000000000010")  # marcus@ualberta.ca
+PRIYA_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000011")  # priya@ualberta.ca
+TYLER_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000012")  # tyler@ualberta.ca
+AISHA_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000013")  # aisha@ualberta.ca
+JAKE_UA_ID       = uuid.UUID("10000000-0000-4000-8000-000000000014")  # jake@ualberta.ca
+MEI_UA_ID        = uuid.UUID("10000000-0000-4000-8000-000000000015")  # mei@ualberta.ca
+OMAR_UA_ID       = uuid.UUID("10000000-0000-4000-8000-000000000016")  # omar@ualberta.ca
+CHLOE_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000017")  # chloe@ualberta.ca
+ETHAN_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000018")  # ethan@ualberta.ca
+NADIA_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000019")  # nadia@ualberta.ca
+SAM_UA_ID        = uuid.UUID("10000000-0000-4000-8000-000000000020")  # sam@ualberta.ca
+
+# UBC users (shifted to 000021–000027 to make room for UA students above)
+LIAM_UBC_ID      = uuid.UUID("10000000-0000-4000-8000-000000000021")  # liam.chen@student.ubc.ca
+MAYA_UBC_ID      = uuid.UUID("10000000-0000-4000-8000-000000000022")  # maya.patel@student.ubc.ca
+SARAH_UBC_ID     = uuid.UUID("10000000-0000-4000-8000-000000000023")  # sarah.kim@student.ubc.ca
+JAMES_UBC_ID     = uuid.UUID("10000000-0000-4000-8000-000000000024")  # james.okafor@student.ubc.ca
+PRIYA_UBC_ID     = uuid.UUID("10000000-0000-4000-8000-000000000025")  # priya.sharma@student.ubc.ca
+HENRY_UBC_ID     = uuid.UUID("10000000-0000-4000-8000-000000000026")  # henry.liu@student.ubc.ca
+NINA_UBC_ID      = uuid.UUID("10000000-0000-4000-8000-000000000027")  # nina.ross@student.ubc.ca
 
 # ---- Universities ----
 UNIV_UA_ID       = uuid.UUID("20000000-0000-4000-8000-000000000001")
@@ -231,6 +245,7 @@ NAME_TO_UUID = {
             "anime": CLUB_ANIME_UA_ID,
         },
         "avatars": {
+            "admin":    ADMIN_ID,
             "alice":    ALICE_UA_ID,
             "bob":      BOB_UA_ID,
             "carol":    CAROL_UA_ID,
@@ -238,6 +253,18 @@ NAME_TO_UUID = {
             "eve":      EVE_UA_ID,
             "president": PRESIDENT_UA_ID,
             "jordan":   JORDAN_UA_ID,
+            "fatima":   FATIMA_UA_ID,
+            "marcus":   MARCUS_UA_ID,
+            "priya":    PRIYA_UA_ID,
+            "tyler":    TYLER_UA_ID,
+            "aisha":    AISHA_UA_ID,
+            "jake":     JAKE_UA_ID,
+            "mei":      MEI_UA_ID,
+            "omar":     OMAR_UA_ID,
+            "chloe":    CHLOE_UA_ID,
+            "ethan":    ETHAN_UA_ID,
+            "nadia":    NADIA_UA_ID,
+            "sam":      SAM_UA_ID,
         },
     },
     "ubc": {
@@ -280,6 +307,7 @@ ADMIN_EMAIL = "admin@campusync.com"
 
 AVATAR_EMAILS: dict[str, dict[str, str]] = {
     "ualberta": {
+        "admin":     "admin@campusync.com",
         "alice":     "alice@ualberta.ca",
         "bob":       "bob@ualberta.ca",
         "carol":     "carol@ualberta.ca",
@@ -287,6 +315,18 @@ AVATAR_EMAILS: dict[str, dict[str, str]] = {
         "eve":       "eve@ualberta.ca",
         "president": "president@ualberta.ca",
         "jordan":    "jordan@ualberta.ca",
+        "fatima":    "fatima@ualberta.ca",
+        "marcus":    "marcus@ualberta.ca",
+        "priya":     "priya@ualberta.ca",
+        "tyler":     "tyler@ualberta.ca",
+        "aisha":     "aisha@ualberta.ca",
+        "jake":      "jake@ualberta.ca",
+        "mei":       "mei@ualberta.ca",
+        "omar":      "omar@ualberta.ca",
+        "chloe":     "chloe@ualberta.ca",
+        "ethan":     "ethan@ualberta.ca",
+        "nadia":     "nadia@ualberta.ca",
+        "sam":       "sam@ualberta.ca",
     },
     "ubc": {
         "liam":  "liam.chen@student.ubc.ca",
