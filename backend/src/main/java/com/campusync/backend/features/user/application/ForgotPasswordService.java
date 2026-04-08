@@ -1,5 +1,6 @@
 package com.campusync.backend.features.user.application;
 
+import com.campusync.backend.config.AppProperties;
 import com.campusync.backend.features.user.api.dto.ForgotPasswordRequest;
 import com.campusync.backend.features.user.api.dto.ForgotPasswordResponse;
 import com.campusync.backend.features.user.persistence.PasswordResetToken;
@@ -13,6 +14,8 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ForgotPasswordService {
 
+    private static final Logger log = LoggerFactory.getLogger(ForgotPasswordService.class);
     private static final int TOKEN_EXPIRY_MINUTES = 15;
 
     private final UserRepository userRepository;
@@ -36,17 +40,20 @@ public class ForgotPasswordService {
     // Injected from app.frontend-url so the reset link domain is environment-aware
     // (localhost in dev, the real domain in production).
     private final String frontendUrl;
+    private final AppProperties appProperties;
 
     public ForgotPasswordService(
             UserRepository userRepository,
             PasswordResetTokenRepository tokenRepository,
             SmtpEmailService emailService,
-            @Value("${app.frontend-url}") String frontendUrl
+            @Value("${app.frontend-url}") String frontendUrl,
+            AppProperties appProperties
     ) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
         this.emailService = emailService;
         this.frontendUrl = frontendUrl;
+        this.appProperties = appProperties;
     }
 
     /**
@@ -63,7 +70,7 @@ public class ForgotPasswordService {
         // Always return the same success message to prevent user enumeration
         var user = userRepository.findByEmail(email);
         if (user.isEmpty()) {
-            return new ForgotPasswordResponse("If an account exists for that email, a reset link has been sent.");
+            return new ForgotPasswordResponse("If an account exists for that email, a reset link has been sent.", null);
         }
 
         UUID userId = user.get().getUserId();
@@ -91,7 +98,17 @@ public class ForgotPasswordService {
         String resetUrl = frontendUrl + "/reset-password?token=" + rawToken;
         emailService.sendPasswordResetEmail(email, resetUrl);
 
-        return new ForgotPasswordResponse("If an account exists for that email, a reset link has been sent.");
+        if (appProperties.isBypassEmailFeature()) {
+            // Surface the reset URL in the API response so the developer can action it
+            // without needing a real inbox. The INFO log provides a second channel (stdout)
+            // in case the client-side display isn't visible (e.g. API testing via curl).
+            log.info("BYPASS_EMAIL_FEATURE: password reset URL for {} — {}", email, resetUrl);
+            return new ForgotPasswordResponse("If an account exists for that email, a reset link has been sent.", resetUrl);
+        }
+
+        // resetUrl is kept null in the response to ensure the reset link is never leaked
+        // through the API in production — the user receives it exclusively via email.
+        return new ForgotPasswordResponse("If an account exists for that email, a reset link has been sent.", null);
     }
 
     /**

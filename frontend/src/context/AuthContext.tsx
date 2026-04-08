@@ -111,7 +111,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const register = useCallback(
     async (body: RegisterUserRequest): Promise<{ verificationId: string }> => {
       const result = await registerMutateAsync(body);
-      return { verificationId: result.verificationId };
+      if (result.token) {
+        // Bypass mode: the backend skipped OTP verification and returned a JWT directly.
+        // Store the token before navigating so any subsequent /users/me call (e.g. from
+        // a hydration effect after the page loads) finds it in localStorage immediately.
+        // The never-settling promise prevents the register page from briefly rendering
+        // an error state while window.location.assign is still in progress.
+        localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, result.token);
+        window.location.assign("/student/following");
+        return new Promise(() => {});
+      }
+      return { verificationId: result.verificationId! };
     },
     [registerMutateAsync],
   );
