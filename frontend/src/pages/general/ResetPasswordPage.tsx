@@ -2,28 +2,29 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
+import {
+    AUTH_FORM_GLASS_INNER_CLASS,
+    AUTH_PANEL_LOGO_CLASS,
+    AUTH_SPLIT_BRAND_CLASS,
+    AUTH_SPLIT_FORM_CLASS,
+    AUTH_SPLIT_SHELL_CLASS,
+    CampusyncBrandBlock,
+    generalFieldClassName,
+    MarketingTopNav,
+    publicFormPrimaryButtonClassName,
+    PublicPageBackground,
+} from "@/components/general/campusyncPublic";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getApiErrorMessage } from "@/lib/apiErrorMessage";
 import { useResetPasswordMutation } from "@/hooks/auth/useAuth";
 
-import aboutIcon from "@/assets/book_open.svg";
-import campusyncLogo from "@/assets/campusync-logo.svg";
-import faqIcon from "@/assets/info.svg";
-
-const headerNavButtonClassName =
-  "h-12 rounded-xl border-2 border-university-accent bg-white px-7 font-bold text-university-accent hover:bg-[#fff5f5]";
-
-const fieldClassName =
-  "h-12 border-2 border-[#4f7d68] bg-white focus-visible:ring-0";
-
 export default function ResetPasswordPage() {
+  const [searchParams] = useSearchParams();
   // The raw token is read straight from the URL query param. We pass it as-is
   // to the API; the backend handles hashing and validation server-side.
-  const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
 
   const [newPassword, setNewPassword] = useState("");
@@ -62,163 +63,151 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-[1500px] flex-col p-4 sm:p-6">
-      <div className="mb-6 flex shrink-0 justify-end gap-4">
-        <Button asChild variant="outline" className={headerNavButtonClassName}>
-          <Link to="/about" className="flex items-center gap-2">
-            <img src={aboutIcon} alt="" className="h-7 w-7" />
-            About Us
-          </Link>
-        </Button>
-        <Button asChild variant="outline" className={headerNavButtonClassName}>
-          <Link to="/faq" className="flex items-center gap-2">
-            <img src={faqIcon} alt="" className="h-7 w-7" />
-            FAQ
-          </Link>
-        </Button>
-      </div>
+    <PublicPageBackground>
+      <div className="flex min-h-[100dvh] flex-col overflow-x-hidden overflow-y-auto">
+        <div className="flex shrink-0 justify-end px-4 pt-4 sm:px-6">
+          <MarketingTopNav />
+        </div>
 
-      <div className="flex flex-1 items-center justify-center">
-        <div className="w-full max-w-[1250px] rounded-[30px] bg-university-accent px-6 py-10 sm:px-10 sm:py-14">
-          <div className="mx-auto grid max-w-[1000px] items-center gap-10 md:grid-cols-2">
-            <div className="flex flex-col items-center text-center">
-              <div className="mb-8 flex justify-center">
-                <img
-                  src={campusyncLogo}
-                  alt="Campusync"
-                  className="h-38 sm:h-48 md:h-62"
-                />
-              </div>
+        <div className="flex w-full flex-1 flex-col items-center px-4 py-8 sm:px-6 sm:py-10">
+          <div className={`${AUTH_SPLIT_SHELL_CLASS} my-auto w-full`}>
+            <div className={AUTH_SPLIT_BRAND_CLASS}>
+              <CampusyncBrandBlock
+                align="center"
+                logoClassName={AUTH_PANEL_LOGO_CLASS}
+                showTagline={false}
+                tone="onGradient"
+              />
             </div>
 
-            <Card className="w-full rounded-2xl border-0 bg-[#f8f8f8] shadow-md">
-              <CardContent className="px-6 py-7 sm:px-8">
-                <h2
-                  id="reset-password-heading"
-                  className="mb-6 text-center text-3xl font-extrabold text-university-accent sm:text-4xl"
-                >
-                  Reset Password
-                </h2>
+            <div className={AUTH_SPLIT_FORM_CLASS}>
+              <div className={AUTH_FORM_GLASS_INNER_CLASS}>
+              <h1
+                id="reset-password-heading"
+                className="mb-5 pb-0.5 text-center text-2xl font-bold leading-normal tracking-tight text-university-accent sm:text-3xl"
+              >
+                Reset Password
+              </h1>
 
-                {!token ? (
-                  <div className="space-y-4 text-center">
+              {!token ? (
+                <div className="space-y-4 text-center">
+                  <Alert variant="destructive">
+                    <AlertCircle />
+                    <AlertDescription>
+                      Invalid reset link. Please request a new one.
+                    </AlertDescription>
+                  </Alert>
+                  <Link
+                    to="/forgot-password"
+                    className="block text-sm font-medium text-university-accent hover:underline"
+                  >
+                    Request a new reset link
+                  </Link>
+                </div>
+              ) : succeeded ? (
+                <div className="space-y-5 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Your password has been reset successfully.
+                  </p>
+                  <Link
+                    to="/login"
+                    className="block text-sm font-medium text-university-accent hover:underline"
+                  >
+                    Sign in with your new password
+                  </Link>
+                </div>
+              ) : (
+                <form
+                  className="space-y-5"
+                  aria-labelledby="reset-password-heading"
+                  onSubmit={handleSubmit}
+                >
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="reset-new-password"
+                      className="text-sm font-medium text-foreground"
+                    >
+                      New Password
+                    </Label>
+                    <Input
+                      id="reset-new-password"
+                      name="newPassword"
+                      type="password"
+                      autoComplete="new-password"
+                      value={newPassword}
+                      onChange={(e) => {
+                        setNewPassword(e.target.value);
+                        setValidationError(null);
+                        setSubmitError(null);
+                      }}
+                      className={generalFieldClassName}
+                      required
+                      minLength={8}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="reset-confirm-password"
+                      className="text-sm font-medium text-foreground"
+                    >
+                      Confirm New Password
+                    </Label>
+                    <Input
+                      id="reset-confirm-password"
+                      name="confirmPassword"
+                      type="password"
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        setValidationError(null);
+                        setSubmitError(null);
+                      }}
+                      className={generalFieldClassName}
+                      required
+                    />
+                  </div>
+
+                  {(validationError ?? submitError) ? (
                     <Alert variant="destructive">
                       <AlertCircle />
                       <AlertDescription>
-                        Invalid reset link. Please request a new one.
+                        {validationError ?? submitError}
                       </AlertDescription>
                     </Alert>
-                    <Link
-                      to="/forgot-password"
-                      className="block text-sm font-medium text-university-accent hover:underline"
-                    >
-                      Request a new reset link
-                    </Link>
-                  </div>
-                ) : succeeded ? (
-                  <div className="space-y-5 text-center">
-                    <p className="text-sm text-gray-600">
-                      Your password has been reset successfully.
-                    </p>
-                    <Link
-                      to="/login"
-                      className="block text-sm font-medium text-university-accent hover:underline"
-                    >
-                      Sign in with your new password
-                    </Link>
-                  </div>
-                ) : (
-                  <form
-                    className="space-y-5"
-                    aria-labelledby="reset-password-heading"
-                    onSubmit={handleSubmit}
+                  ) : null}
+
+                  <Button
+                    type="submit"
+                    disabled={isPending}
+                    className={publicFormPrimaryButtonClassName}
                   >
-                    <div className="space-y-2">
-                      <Label
-                        htmlFor="reset-new-password"
-                        className="text-sm font-bold text-university-accent"
-                      >
-                        New Password
-                      </Label>
-                      <Input
-                        id="reset-new-password"
-                        name="newPassword"
-                        type="password"
-                        autoComplete="new-password"
-                        value={newPassword}
-                        onChange={(e) => {
-                          setNewPassword(e.target.value);
-                          setValidationError(null);
-                          setSubmitError(null);
-                        }}
-                        className={fieldClassName}
-                        required
-                        minLength={8}
-                      />
-                    </div>
+                    {isPending ? (
+                      <>
+                        <Loader2
+                          className="h-4 w-4 shrink-0 animate-spin"
+                          aria-hidden
+                        />
+                        <span>Resetting…</span>
+                      </>
+                    ) : (
+                      "Reset Password"
+                    )}
+                  </Button>
 
-                    <div className="space-y-2">
-                      <Label
-                        htmlFor="reset-confirm-password"
-                        className="text-sm font-bold text-university-accent"
-                      >
-                        Confirm New Password
-                      </Label>
-                      <Input
-                        id="reset-confirm-password"
-                        name="confirmPassword"
-                        type="password"
-                        autoComplete="new-password"
-                        value={confirmPassword}
-                        onChange={(e) => {
-                          setConfirmPassword(e.target.value);
-                          setValidationError(null);
-                          setSubmitError(null);
-                        }}
-                        className={fieldClassName}
-                        required
-                      />
-                    </div>
-
-                    {(validationError ?? submitError) ? (
-                      <Alert variant="destructive">
-                        <AlertCircle />
-                        <AlertDescription>
-                          {validationError ?? submitError}
-                        </AlertDescription>
-                      </Alert>
-                    ) : null}
-
-                    <Button
-                      type="submit"
-                      disabled={isPending}
-                      className="flex h-12 w-full items-center justify-center gap-2 bg-university-accent font-bold text-white hover:bg-[#e55f5a] disabled:opacity-70"
-                    >
-                      {isPending ? (
-                        <>
-                          <Loader2
-                            className="h-4 w-4 shrink-0 animate-spin"
-                            aria-hidden
-                          />
-                          <span>Resetting…</span>
-                        </>
-                      ) : (
-                        "Reset Password"
-                      )}
-                    </Button>
-
-                    <div className="text-center text-xs font-medium text-university-accent">
-                      <Link to="/login" className="hover:underline">
-                        Back to Login
-                      </Link>
-                    </div>
-                  </form>
-                )}
-              </CardContent>
-            </Card>
+                  <div className="text-center text-xs">
+                    <Link to="/login" className="font-medium text-university-accent hover:underline">
+                      Back to Login
+                    </Link>
+                  </div>
+                </form>
+              )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </PublicPageBackground>
   );
 }

@@ -51,6 +51,9 @@ export function ExploreCategoryGrid({
             <span className="text-base font-bold leading-tight text-center px-3">
               {cat.label}
             </span>
+            <span className="text-xs font-medium opacity-90 tabular-nums">
+              {(counts[cat.id] ?? 0).toLocaleString()}
+            </span>
           </button>
         );
       })}
