@@ -20,6 +20,18 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 | `carol@ualberta.ca`     | `Password123!` | `USER`   | Club President of Anime Society; member of two other clubs                                |
 | `dave@ualberta.ca`      | `Password123!` | `USER`   | Club Exec of Chess Club; Member of Pokemon Lovers Club; requested Board Games Club        |
 | `eve@ualberta.ca`       | `Password123!` | `USER`   | Regular student; no club memberships; requested (denied) Hiking Club; 3 recurring classes |
+| `fatima@ualberta.ca`    | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Anime Society                                           |
+| `marcus@ualberta.ca`    | `Password123!` | `USER`   | Member of Pokemon Lovers Club                                                             |
+| `priya@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club                                                             |
+| `tyler@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Anime Society                                           |
+| `aisha@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club                                                                      |
+| `jake@ualberta.ca`      | `Password123!` | `USER`   | Member of Chess Club                                                                      |
+| `mei@ualberta.ca`       | `Password123!` | `USER`   | Member of Anime Society                                                                   |
+| `omar@ualberta.ca`      | `Password123!` | `USER`   | Member of Anime Society                                                                   |
+| `chloe@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club                                                             |
+| `ethan@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club                                                                      |
+| `nadia@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club                                                                      |
+| `sam@ualberta.ca`       | `Password123!` | `USER`   | Member of Anime Society                                                                   |
 
 ### University of British Columbia
 
@@ -119,15 +131,29 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 
 | Club                | User                | Club Role        |
 | ------------------- | ------------------- | ---------------- |
-| Pokemon Lovers Club | `alice@ualberta.ca` | `CLUB_PRESIDENT` |
-| Pokemon Lovers Club | `bob@ualberta.ca`   | `CLUB_EXEC`      |
-| Pokemon Lovers Club | `carol@ualberta.ca` | `CLUB_MEMBER`    |
-| Pokemon Lovers Club | `dave@ualberta.ca`  | `CLUB_MEMBER`    |
-| Chess Club          | `bob@ualberta.ca`   | `CLUB_PRESIDENT` |
-| Chess Club          | `dave@ualberta.ca`  | `CLUB_EXEC`      |
-| Chess Club          | `carol@ualberta.ca` | `CLUB_MEMBER`    |
-| Anime Society       | `carol@ualberta.ca` | `CLUB_PRESIDENT` |
-| Anime Society       | `alice@ualberta.ca` | `CLUB_EXEC`      |
+| Pokemon Lovers Club | `alice@ualberta.ca`  | `CLUB_PRESIDENT` |
+| Pokemon Lovers Club | `bob@ualberta.ca`    | `CLUB_EXEC`      |
+| Pokemon Lovers Club | `carol@ualberta.ca`  | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `dave@ualberta.ca`   | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `fatima@ualberta.ca` | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `marcus@ualberta.ca` | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `priya@ualberta.ca`  | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `tyler@ualberta.ca`  | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `chloe@ualberta.ca`  | `CLUB_MEMBER`    |
+| Chess Club          | `bob@ualberta.ca`    | `CLUB_PRESIDENT` |
+| Chess Club          | `dave@ualberta.ca`   | `CLUB_EXEC`      |
+| Chess Club          | `carol@ualberta.ca`  | `CLUB_MEMBER`    |
+| Chess Club          | `aisha@ualberta.ca`  | `CLUB_MEMBER`    |
+| Chess Club          | `jake@ualberta.ca`   | `CLUB_MEMBER`    |
+| Chess Club          | `ethan@ualberta.ca`  | `CLUB_MEMBER`    |
+| Chess Club          | `nadia@ualberta.ca`  | `CLUB_MEMBER`    |
+| Anime Society       | `carol@ualberta.ca`  | `CLUB_PRESIDENT` |
+| Anime Society       | `alice@ualberta.ca`  | `CLUB_EXEC`      |
+| Anime Society       | `mei@ualberta.ca`    | `CLUB_MEMBER`    |
+| Anime Society       | `omar@ualberta.ca`   | `CLUB_MEMBER`    |
+| Anime Society       | `sam@ualberta.ca`    | `CLUB_MEMBER`    |
+| Anime Society       | `fatima@ualberta.ca` | `CLUB_MEMBER`    |
+| Anime Society       | `tyler@ualberta.ca`  | `CLUB_MEMBER`    |
 
 #### UBC Clubs
 
