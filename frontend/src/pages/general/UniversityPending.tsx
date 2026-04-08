@@ -2,6 +2,7 @@ import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 
+import { PUBLIC_CONTENT_CARD_CLASS, PublicPageBackground } from "@/components/general/campusyncPublic";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
@@ -26,18 +27,18 @@ export default function UniversityPending() {
   }, [data?.approvalStatus]);
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-[1500px] flex-col items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-[500px]">
-        <div className="mb-8 flex justify-center">
+    <PublicPageBackground>
+      <div className="mx-auto flex min-h-screen w-full max-w-lg flex-col items-center px-4 py-12 sm:px-6">
+        <div className="mb-10 flex flex-col items-center gap-4 text-center">
           <img
             src={campusyncLogo}
             alt="CampuSync"
-            className="h-24"
+            className="h-28 w-auto sm:h-36"
           />
         </div>
 
-        <Card className="w-full rounded-2xl border-0 bg-[#f8f8f8] shadow-md">
-          <CardContent className="flex flex-col items-center gap-5 px-8 py-10 text-center">
+        <Card className={`w-full ${PUBLIC_CONTENT_CARD_CLASS}`}>
+          <CardContent className="flex flex-col items-center gap-5 px-6 py-10 text-center sm:px-8">
             {isLoading ? (
               <Loader2 className="h-8 w-8 animate-spin text-university-accent" />
             ) : data?.approvalStatus === "DENIED" ? (
@@ -57,15 +58,17 @@ export default function UniversityPending() {
                     />
                   </svg>
                 </div>
-                <h2 className="text-2xl font-extrabold text-red-600">Request Denied</h2>
-                <p className="text-sm text-muted-foreground">Your university request has been denied. Check your email for more information about this decision.</p>
+                <h1 className="text-2xl font-bold text-red-600">Request Denied</h1>
+                <p className="text-sm text-muted-foreground">
+                  Your university request has been denied. Check your email for more information about this decision.
+                </p>
                 {data.denyReason && (
-                  <div className="w-full rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <div className="w-full rounded-lg border border-red-200 bg-red-50 p-3 text-left text-sm text-red-700">
                     <strong>Reason:</strong> {data.denyReason}
                   </div>
                 )}
                 <Button
-                  className="h-12 w-full bg-red-600 font-bold text-white hover:bg-red-700"
+                  className="h-11 w-full rounded-lg bg-red-600 font-medium text-white hover:bg-red-700"
                   onClick={logout}
                 >
                   Submit a New Request
@@ -88,14 +91,18 @@ export default function UniversityPending() {
                     />
                   </svg>
                 </div>
-                <h2 className="text-2xl font-extrabold text-university-accent">Request Pending</h2>
-                <p className="text-sm text-muted-foreground">Our team is looking into your request, please wait until your request has been approved.</p>
+                <h1 className="bg-gradient-to-r from-university-accent to-[#c94a47] bg-clip-text text-2xl font-bold text-transparent">
+                  Request Pending
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                Our team is looking into your request, please wait until your request has been approved.
+                </p>
                 <p className="text-xs text-muted-foreground">You will receive an email once your request has been reviewed.</p>
               </>
             )}
           </CardContent>
         </Card>
       </div>
-    </div>
+    </PublicPageBackground>
   );
 }
