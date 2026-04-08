@@ -3,6 +3,11 @@ import axios, { type InternalAxiosRequestConfig } from "axios";
 // import wherever you read/write the token (login, logout, etc.)
 export const AUTH_TOKEN_STORAGE_KEY = "campusync.auth.token";
 
+// True when the API rejected the request due to missing/invalid credentials
+export function isUnauthorizedError(error: unknown): boolean {
+	return axios.isAxiosError(error) && error.response?.status === 401;
+}
+
 // parallel 401s should not queue multiple redirects
 let isRedirectingToLogin = false;
 

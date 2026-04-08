@@ -1,6 +1,10 @@
-import { Link } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { Link, Navigate } from "react-router-dom";
+
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
+import { AUTH_TOKEN_STORAGE_KEY } from "@/api/client";
+import { useAuth } from "@/context/AuthContext";
 
 import campusyncLogo from "../../assets/campusync-logo.svg";
 import userIcon from "../../assets/user.svg";
@@ -9,6 +13,27 @@ import faqIcon from "../../assets/info.svg";
 import aboutIcon from "../../assets/book_open.svg";
 
 export default function Landing() {
+    const { isLoading } = useAuth();
+
+    // If there is a stored session, go straight into the app; ProtectedRoute shows loading until /users/me completes
+    // Waiting only for `user` here allowed the marketing page to flash after reopening a tab when hydration lagged
+    if (typeof window !== "undefined" && localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)) {
+        return <Navigate to="/student/following" replace />;
+    }
+
+    if (isLoading) {
+        return (
+            <div
+                className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-university-accent"
+                role="status"
+                aria-live="polite"
+            >
+                <Loader2 className="h-10 w-10 animate-spin" aria-hidden />
+                <p className="text-sm font-medium text-muted-foreground">Loading…</p>
+            </div>
+        );
+    }
+
     return (
         <div className="mx-auto flex min-h-[92vh] w-full max-w-[1500px] flex-col rounded-[18px] p-4 sm:p-6">
 
