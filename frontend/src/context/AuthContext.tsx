@@ -2,7 +2,7 @@ import axios from "axios";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { logout as apiLogout } from "@/api/auth/authApi";
-import { AUTH_TOKEN_STORAGE_KEY, getAppLoginPath } from "@/api/client";
+import { AUTH_TOKEN_STORAGE_KEY, getAppLoginPath, isUnauthorizedError } from "@/api/client";
 import { getMyUniversityRequest } from "@/api/university/universityApi";
 import { getMe } from "@/api/user/userApi";
 import { useLoginMutation, useRegisterMutation } from "@/hooks/auth/useAuth";
@@ -98,7 +98,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         await fetchUniversityStatus(nextUser.role);
         return nextUser;
       } catch (error) {
-        localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+        if (isUnauthorizedError(error)) {
+          localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+        }
         setUser(null);
         throw error;
       }
@@ -142,7 +144,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setUser(nextUser);
       return nextUser;
     } catch (error) {
-      localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      if (isUnauthorizedError(error)) {
+        localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      }
       setUser(null);
       throw error;
     }
@@ -183,11 +187,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
             }
           }
         }
-      } catch {
-        localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
-        if (!cancelled) {
-          setUser(null);
+      } catch (err) {
+        // Strict Mode remounts this effect; ignore stale results so we don't clear a valid session
+        if (cancelled) {
+          return;
         }
+        if (isUnauthorizedError(err)) {
+          localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+        }
+        setUser(null);
       } finally {
         if (!cancelled) {
           setIsLoading(false);
