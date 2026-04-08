@@ -1,6 +1,7 @@
 package com.campusync.backend.features.user.application;
 
 import com.campusync.backend.common.enums.UserVerificationStatus;
+import com.campusync.backend.config.AppProperties;
 import com.campusync.backend.features.user.api.dto.VerifyRegistrationEmailRequest;
 import com.campusync.backend.features.user.api.dto.VerifyRegistrationEmailResponse;
 import com.campusync.backend.features.user.persistence.User;
@@ -22,15 +23,18 @@ public class VerifyRegistrationEmailService {
     private final UserEmailVerificationRepository verificationRepository;
     private final UserRepository userRepository;
     private final JwtService jwtService;
+    private final AppProperties appProperties;
 
     public VerifyRegistrationEmailService(
             UserEmailVerificationRepository verificationRepository,
             UserRepository userRepository,
-            JwtService jwtService
+            JwtService jwtService,
+            AppProperties appProperties
     ) {
         this.verificationRepository = verificationRepository;
         this.userRepository = userRepository;
         this.jwtService = jwtService;
+        this.appProperties = appProperties;
     }
 
     @Transactional
@@ -46,11 +50,16 @@ public class VerifyRegistrationEmailService {
             throw new OtpExpiredException();
         }
 
-        // Reuse the static hasher from RegisterUserService to keep the hashing logic
-        // in one place while avoiding a circular service dependency.
-        String submittedHash = RegisterUserService.hashOtp(request.otpCode());
-        if (!submittedHash.equals(verification.getOtpCode())) {
-            throw new OtpInvalidException();
+        // In bypass mode the hash check is skipped entirely — any code is accepted.
+        // This acts as a safety net for users who manually navigate to /verify-email
+        // despite bypass being on (e.g. a stale browser tab from a prior non-bypass session).
+        if (!appProperties.isBypassEmailFeature()) {
+            // Reuse the static hasher from RegisterUserService to keep the hashing logic
+            // in one place while avoiding a circular service dependency.
+            String submittedHash = RegisterUserService.hashOtp(request.otpCode());
+            if (!submittedHash.equals(verification.getOtpCode())) {
+                throw new OtpInvalidException();
+            }
         }
 
         // Mark the verification row consumed before promoting the user status.
@@ -69,3 +78,4 @@ public class VerifyRegistrationEmailService {
         return new VerifyRegistrationEmailResponse(token);
     }
 }
+
