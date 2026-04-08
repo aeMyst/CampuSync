@@ -1,6 +1,7 @@
 package com.campusync.backend.features.user.application;
 
 import com.campusync.backend.common.enums.UserVerificationStatus;
+import com.campusync.backend.config.AppProperties;
 import com.campusync.backend.features.user.api.dto.LoginUserRequest;
 import com.campusync.backend.features.user.api.dto.LoginUserResponse;
 import com.campusync.backend.features.user.exceptions.EmailNotVerifiedException;
@@ -32,6 +33,7 @@ public class LoginUserService {
     private final JwtService jwtService;
     private final UserEmailVerificationRepository verificationRepository;
     private final SmtpEmailService emailService;
+    private final AppProperties appProperties;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public LoginUserService(
@@ -39,13 +41,15 @@ public class LoginUserService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             UserEmailVerificationRepository verificationRepository,
-            SmtpEmailService emailService
+            SmtpEmailService emailService,
+            AppProperties appProperties
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.verificationRepository = verificationRepository;
         this.emailService = emailService;
+        this.appProperties = appProperties;
     }
 
     @Transactional
@@ -62,7 +66,11 @@ public class LoginUserService {
             throw new InvalidCredentialsException();
         }
 
-        if (user.getVerificationStatus() == UserVerificationStatus.UNVERIFIED) {
+        // In bypass mode we let UNVERIFIED users log in without completing the OTP flow.
+        // This is intentional: a dev seeded directly into the DB may not have a verification
+        // row at all, and blocking them here would make the app unusable without email.
+        if (!appProperties.isBypassEmailFeature()
+                && user.getVerificationStatus() == UserVerificationStatus.UNVERIFIED) {
             UUID verificationId = ensureActiveVerification(user);
             throw new EmailNotVerifiedException(verificationId);
         }

@@ -2,6 +2,7 @@ package com.campusync.backend.features.university.application;
 
 import com.campusync.backend.common.enums.ApprovalStatus;
 import com.campusync.backend.common.enums.UserVerificationStatus;
+import com.campusync.backend.config.AppProperties;
 import com.campusync.backend.features.activity.application.ActivityLogService;
 import com.campusync.backend.features.activity.persistence.ActivityType;
 import com.campusync.backend.features.calendar.persistence.Calendar;
@@ -41,6 +42,7 @@ public class VerifyUniversityEmailService {
     private final PasswordEncoder passwordEncoder;
     private final SmtpEmailService emailService;
     private final ActivityLogService activityLogService;
+    private final AppProperties appProperties;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public VerifyUniversityEmailService(
@@ -50,7 +52,8 @@ public class VerifyUniversityEmailService {
             CalendarRepository calendarRepository,
             PasswordEncoder passwordEncoder,
             SmtpEmailService emailService,
-            ActivityLogService activityLogService
+            ActivityLogService activityLogService,
+            AppProperties appProperties
     ) {
         this.verificationRepository = verificationRepository;
         this.userRepository = userRepository;
@@ -59,6 +62,7 @@ public class VerifyUniversityEmailService {
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
         this.activityLogService = activityLogService;
+        this.appProperties = appProperties;
     }
 
     @Transactional
@@ -74,9 +78,14 @@ public class VerifyUniversityEmailService {
             throw new OtpExpiredException();
         }
 
-        String submittedHash = InitiateUniversityVerificationService.hashOtp(submittedOtp);
-        if (!submittedHash.equals(verification.getOtpCode())) {
-            throw new OtpInvalidException();
+        // In bypass mode any OTP value is accepted so the 3-step university wizard can be
+        // completed without a real email address. The wizard UI is preserved — only the
+        // hash comparison that would otherwise gate step 2 is skipped.
+        if (!appProperties.isBypassEmailFeature()) {
+            String submittedHash = InitiateUniversityVerificationService.hashOtp(submittedOtp);
+            if (!submittedHash.equals(verification.getOtpCode())) {
+                throw new OtpInvalidException();
+            }
         }
 
         String email = verification.getUniversityEmail();
