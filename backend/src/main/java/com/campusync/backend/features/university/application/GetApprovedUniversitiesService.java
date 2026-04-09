@@ -21,7 +21,7 @@ public class GetApprovedUniversitiesService {
         return universityRepository
                 .findAllByApprovalStatus(ApprovalStatus.APPROVED)
                 .stream()
-                .map(u -> new PublicUniversityDto(u.getId(), u.getUniversityName(), u.getEmailDomain()))
+                .map(u -> new PublicUniversityDto(u.getId(), u.getUniversityName(), u.getEmailDomain(), u.getColor()))
                 .toList();
     }
 }
