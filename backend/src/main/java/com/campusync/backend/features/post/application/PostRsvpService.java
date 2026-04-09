@@ -109,7 +109,7 @@ public class PostRsvpService {
         }
         if (membership.getRole() == ClubMembershipRole.CLUB_EXEC
                 || membership.getRole() == ClubMembershipRole.CLUB_PRESIDENT) {
-            throw new InsufficientPermissionsException();
+            throw new InsufficientPermissionsException("You cannot RSVP to clubs you are president or executive of");
         }
     }
 
