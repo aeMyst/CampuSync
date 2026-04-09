@@ -18,6 +18,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import {
     Select,
@@ -233,11 +234,11 @@ export default function Register() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-foreground">
+                  <Label htmlFor="register-password" className="text-sm font-medium text-foreground">
                     Password
                   </Label>
-                  <Input
-                    type="password"
+                  <PasswordInput
+                    id="register-password"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -249,11 +250,11 @@ export default function Register() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium text-foreground">
+                  <Label htmlFor="register-confirm-password" className="text-sm font-medium text-foreground">
                     Confirm Password
                   </Label>
-                  <Input
-                    type="password"
+                  <PasswordInput
+                    id="register-confirm-password"
                     value={confirmPassword}
                     onChange={(e) => {
                       setConfirmPassword(e.target.value);
