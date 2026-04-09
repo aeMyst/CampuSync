@@ -55,4 +55,5 @@ export type PublicUniversity = {
   id: string;
   universityName: string;
   emailDomain: string;
+  color: string;
 };

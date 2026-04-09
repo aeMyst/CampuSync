@@ -5,5 +5,6 @@ import java.util.UUID;
 public record PublicUniversityDto(
         UUID id,
         String universityName,
-        String emailDomain
+        String emailDomain,
+        String color
 ) {}

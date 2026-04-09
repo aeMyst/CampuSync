@@ -1,17 +1,16 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
-    AUTH_FORM_GLASS_INNER_CLASS,
+    AUTH_FORM_GLASS_INNER_BASE_CLASS,
     AUTH_PANEL_LOGO_CLASS_PROMINENT,
     AUTH_SPLIT_BRAND_CLASS,
     AUTH_SPLIT_FORM_CLASS,
-    AUTH_SPLIT_SHELL_CLASS,
+    AUTH_SPLIT_SHELL_BASE_CLASS,
     CampusyncBrandBlock,
     generalFieldClassName,
     MarketingTopNav,
-    publicFormPrimaryButtonClassName,
     publicFormSecondaryButtonClassName,
     PublicPageBackground,
 } from "@/components/general/campusyncPublic";
@@ -31,6 +30,38 @@ import { useAuth } from "@/context/AuthContext";
 import { getApiErrorMessage } from "@/lib/apiErrorMessage";
 import { useApprovedUniversities } from "@/hooks/university/useApprovedUniversities";
 
+// sentinel value for Radix Select (empty string is not valid as SelectItem value)
+const NO_UNIVERSITY = "__none__";
+
+const PLACEHOLDER_EMAIL_DOMAIN = "@university.ca";
+
+// default `--university-accent`/logo panel (matches `index.css`)
+const CAMPUSYNC_CORAL_HEX = "#ef6f6c";
+
+// glows follow `var(--university-accent)`
+const REGISTER_SHELL_BOX_SHADOW =
+  "0 0 52px color-mix(in srgb, var(--university-accent) 52%, transparent),0 0 100px color-mix(in srgb, var(--university-accent) 28%, transparent),0 0 140px color-mix(in srgb, var(--university-accent) 14%, transparent)";
+
+const REGISTER_INNER_BOX_SHADOW =
+  "inset 0 1px 0 0 rgba(255,255,255,0.75),0 0 40px color-mix(in srgb, var(--university-accent) 18%, transparent)";
+
+function resolveAccentHex(color: string | null | undefined): string {
+  if (color == null || !String(color).trim()) return CAMPUSYNC_CORAL_HEX;
+  let c = String(color).trim();
+  if (!c.startsWith("#")) c = `#${c}`;
+  if (/^#[0-9a-f]{6}$/i.test(c)) return c.toLowerCase();
+  const short = /^#([0-9a-f]{3})$/i.exec(c);
+  if (short) {
+    const [r, g, b] = short[1];
+    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+  }
+  return CAMPUSYNC_CORAL_HEX;
+}
+
+// solid accent fill
+const REGISTER_SUBMIT_BUTTON_CLASS =
+  "flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-university-accent font-semibold text-white shadow-md shadow-university-accent/30 transition-all duration-300 hover:!bg-university-accent hover:-translate-y-0.5 hover:shadow-lg hover:shadow-university-accent/35 active:translate-y-0 active:scale-[0.99] disabled:translate-y-0 disabled:shadow-none";
+
 export default function Register() {
   const navigate = useNavigate();
   const { register } = useAuth();
@@ -41,7 +72,7 @@ export default function Register() {
     isError: universitiesError,
   } = useApprovedUniversities();
 
-  const [selectedUniversity, setSelectedUniversity] = useState("");
+  const [selectedUniversityId, setSelectedUniversityId] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [emailPrefix, setEmailPrefix] = useState("");
@@ -50,22 +81,35 @@ export default function Register() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (universities.length > 0 && !selectedUniversity) {
-      setSelectedUniversity(universities[0].id);
-    }
-  }, [universities, selectedUniversity]);
+  const selectedUniversity = useMemo(
+    () => universities.find((u) => u.id === selectedUniversityId),
+    [universities, selectedUniversityId],
+  );
 
-  const selectedDomain = useMemo(() => {
-    const found = universities.find((u) => u.id === selectedUniversity);
-    return found ? `@${found.emailDomain}` : "";
-  }, [selectedUniversity, universities]);
+  const accentHex = useMemo(
+    () => resolveAccentHex(selectedUniversity?.color),
+    [selectedUniversity],
+  );
+
+  const registerThemeRootRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    registerThemeRootRef.current?.style.setProperty(
+      "--university-accent",
+      accentHex,
+    );
+  }, [accentHex]);
+
+  const emailDomainSuffix = selectedUniversity
+    ? `@${selectedUniversity.emailDomain}`
+    : PLACEHOLDER_EMAIL_DOMAIN;
 
   const fullEmail = useMemo(() => {
     const local = emailPrefix.trim().toLowerCase();
-    const domain = selectedDomain.toLowerCase();
-    return local ? `${local}${domain}` : "";
-  }, [emailPrefix, selectedDomain]);
+    if (!local || !selectedUniversity) return "";
+    const domain = selectedUniversity.emailDomain.trim().toLowerCase();
+    return `${local}@${domain}`;
+  }, [emailPrefix, selectedUniversity]);
 
   const clearSubmitError = () => setSubmitError(null);
 
@@ -75,6 +119,10 @@ export default function Register() {
 
     if (!firstName.trim()) {
       setSubmitError("Please enter your first name.");
+      return;
+    }
+    if (!selectedUniversityId || !selectedUniversity) {
+      setSubmitError("Please select your university.");
       return;
     }
     if (!fullEmail) {
@@ -108,14 +156,23 @@ export default function Register() {
 
   return (
     <PublicPageBackground>
-      <div className="flex min-h-[100dvh] flex-col overflow-x-hidden overflow-y-auto">
+      <div
+        ref={registerThemeRootRef}
+        className="flex min-h-[100dvh] flex-col overflow-x-hidden overflow-y-auto"
+      >
         <div className="flex shrink-0 justify-end px-4 pt-4 sm:px-6">
           <MarketingTopNav />
         </div>
 
         <div className="flex w-full flex-1 flex-col items-center px-4 py-8 sm:px-6 sm:py-10">
-          <div className={`${AUTH_SPLIT_SHELL_CLASS} my-auto w-full`}>
-            <div className={AUTH_SPLIT_BRAND_CLASS}>
+          <div
+            className={`${AUTH_SPLIT_SHELL_BASE_CLASS} my-auto w-full transition-[box-shadow] duration-300 ease-out`}
+            style={{ boxShadow: REGISTER_SHELL_BOX_SHADOW }}
+          >
+            <div
+              className={`${AUTH_SPLIT_BRAND_CLASS} transition-[background-color] duration-300 ease-out`}
+              style={{ backgroundColor: accentHex }}
+            >
               <CampusyncBrandBlock
                 align="center"
                 logoClassName={AUTH_PANEL_LOGO_CLASS_PROMINENT}
@@ -125,7 +182,10 @@ export default function Register() {
             </div>
 
             <div className={AUTH_SPLIT_FORM_CLASS}>
-              <div className={AUTH_FORM_GLASS_INNER_CLASS}>
+              <div
+                className={`${AUTH_FORM_GLASS_INNER_BASE_CLASS} transition-[box-shadow] duration-300 ease-out`}
+                style={{ boxShadow: REGISTER_INNER_BOX_SHADOW }}
+              >
               <h1
                 id="register-heading"
                 className="mb-3 pb-0.5 text-center text-2xl font-bold leading-normal tracking-tight text-university-accent sm:mb-4 sm:text-3xl"
@@ -145,10 +205,10 @@ export default function Register() {
                   <Label className="text-sm font-medium text-foreground">University</Label>
 
                   <Select
-                    value={selectedUniversity}
+                    value={selectedUniversityId === "" ? NO_UNIVERSITY : selectedUniversityId}
                     disabled={universitiesLoading}
                     onValueChange={(v) => {
-                      setSelectedUniversity(v);
+                      setSelectedUniversityId(v === NO_UNIVERSITY ? "" : v);
                       clearSubmitError();
                     }}
                   >
@@ -159,6 +219,7 @@ export default function Register() {
                     </SelectTrigger>
 
                     <SelectContent>
+                      <SelectItem value={NO_UNIVERSITY}>Select your university</SelectItem>
                       {universities.map((u) => (
                         <SelectItem key={u.id} value={u.id}>
                           {u.universityName}
@@ -227,7 +288,7 @@ export default function Register() {
                     />
                     <div className="flex max-w-[45%] items-center border-l border-border bg-muted/50 px-2 text-xs font-medium text-foreground sm:text-sm">
                       <span className="truncate">
-                        {selectedDomain}
+                        {emailDomainSuffix}
                       </span>
                     </div>
                   </div>
@@ -281,7 +342,7 @@ export default function Register() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className={publicFormPrimaryButtonClassName}
+                  className={REGISTER_SUBMIT_BUTTON_CLASS}
                 >
                   {isSubmitting ? (
                     <>
