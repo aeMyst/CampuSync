@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
+import { BookOpen, Info } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import aboutIcon from "@/assets/book_open.svg";
 import campusyncLogo from "@/assets/campusync-logo.svg";
-import faqIcon from "@/assets/info.svg";
 import { Button } from "@/components/ui/button";
 
 export const CAMPUSYNC_TAGLINE =
@@ -36,10 +35,12 @@ export const publicPrimaryCtaClassName =
 export const publicOutlineCtaClassName =
   "group h-11 w-auto min-w-[132px] max-w-[200px] rounded-xl border-2 border-university-accent/50 bg-white/95 px-7 text-sm font-semibold text-university-accent shadow-md shadow-university-accent/15 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-university-accent hover:bg-white hover:shadow-lg hover:shadow-university-accent/25 active:translate-y-0 active:scale-[0.98] sm:h-12 sm:min-w-[148px] sm:px-8 sm:text-base";
 
+// grid shell without outer glow (use when applying a dynamic accent)
+export const AUTH_SPLIT_SHELL_BASE_CLASS =
+  "grid w-full max-w-[1120px] overflow-hidden rounded-[28px] border-[10px] border-white/60 bg-white/25 backdrop-blur-2xl ring-1 ring-white/35 md:grid-cols-2 md:min-h-[min(752px,calc(100dvh-7rem))]";
+
 // outer glass card for brand and form with shared desktop min-height across auth and university flows
-export const AUTH_SPLIT_SHELL_CLASS =
-  "grid w-full max-w-[1120px] overflow-hidden rounded-[28px] border-[10px] border-white/60 bg-white/25 backdrop-blur-2xl ring-1 ring-white/35 md:grid-cols-2 md:min-h-[min(752px,calc(100dvh-7rem))] " +
-  PUBLIC_CORAL_OUTER_GLOW;
+export const AUTH_SPLIT_SHELL_CLASS = `${AUTH_SPLIT_SHELL_BASE_CLASS} ${PUBLIC_CORAL_OUTER_GLOW}`;
 
 // solid coral brand column
 export const AUTH_SPLIT_BRAND_CLASS =
@@ -50,9 +51,13 @@ export const AUTH_SPLIT_BRAND_CLASS =
 export const AUTH_SPLIT_FORM_CLASS =
   "flex min-h-0 flex-col items-stretch justify-center overflow-visible px-4 py-5 sm:px-5 sm:py-6 md:h-full md:px-7 md:py-5";
 
+// inner glass panel without accent tinted shadow (for register theming)
+export const AUTH_FORM_GLASS_INNER_BASE_CLASS =
+  "flex w-full flex-col justify-center rounded-2xl border border-white/60 bg-white/55 p-5 backdrop-blur-xl sm:p-6 md:my-[7px] md:h-[calc(100%-14px)] md:p-7";
+
 // inner panel around headings and form
 export const AUTH_FORM_GLASS_INNER_CLASS =
-  "flex w-full flex-col justify-center rounded-2xl border border-white/60 bg-white/55 p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.75),0_0_40px_rgba(239,111,108,0.18)] backdrop-blur-xl sm:p-6 md:my-[7px] md:h-[calc(100%-14px)] md:p-7";
+  `${AUTH_FORM_GLASS_INNER_BASE_CLASS} shadow-[inset_0_1px_0_0_rgba(255,255,255,0.75),0_0_40px_rgba(239,111,108,0.18)]`;
 
 // step chip on coral for university request, glass panel over solid brand color
 export const AUTH_UNIVERSITY_STEP_GLASS_CLASS =
@@ -77,13 +82,21 @@ export function MarketingTopNav() {
     <div className="flex shrink-0 justify-end gap-3">
       <Button asChild variant="outline" className={marketingNavButtonClassName}>
         <Link to="/about" className="flex items-center gap-2">
-          <img src={aboutIcon} alt="" className="h-6 w-6 transition-transform duration-300 group-hover:scale-110" aria-hidden />
+          <BookOpen
+            className="h-6 w-6 shrink-0 text-university-accent transition-transform duration-300 group-hover:scale-110"
+            strokeWidth={2}
+            aria-hidden
+          />
           About Us
         </Link>
       </Button>
       <Button asChild variant="outline" className={marketingNavButtonClassName}>
         <Link to="/faq" className="flex items-center gap-2">
-          <img src={faqIcon} alt="" className="h-6 w-6 transition-transform duration-300 group-hover:scale-110" aria-hidden />
+          <Info
+            className="h-6 w-6 shrink-0 text-university-accent transition-transform duration-300 group-hover:scale-110"
+            strokeWidth={2}
+            aria-hidden
+          />
           FAQ
         </Link>
       </Button>
