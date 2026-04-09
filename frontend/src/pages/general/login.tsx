@@ -18,6 +18,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { getApiErrorMessage } from "@/lib/apiErrorMessage";
@@ -96,10 +97,9 @@ export default function Login() {
                   <Label htmlFor="login-password" className="text-sm font-medium text-foreground">
                     Password
                   </Label>
-                  <Input
+                  <PasswordInput
                     id="login-password"
                     name="password"
-                    type="password"
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => {

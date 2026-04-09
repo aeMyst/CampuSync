@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { SettingsSection } from "@/components/student/settings/SettingsSection";
 import { useAuth } from "@/context/AuthContext";
@@ -152,9 +153,8 @@ export function AccountSection() {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="settings-current-password">Current password</Label>
-              <Input
+              <PasswordInput
                 id="settings-current-password"
-                type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
