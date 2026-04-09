@@ -105,6 +105,30 @@ ETHAN_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000018")  # ethan@ua
 NADIA_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000019")  # nadia@ualberta.ca
 SAM_UA_ID        = uuid.UUID("10000000-0000-4000-8000-000000000020")  # sam@ualberta.ca
 
+# UAlberta — batch 1 additional students (000028–000037)
+LUCAS_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000028")  # lucas@ualberta.ca
+SARA_UA_ID       = uuid.UUID("10000000-0000-4000-8000-000000000029")  # sara@ualberta.ca
+FELIX_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000030")  # felix@ualberta.ca
+GRACE_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000031")  # grace@ualberta.ca
+NOAH_UA_ID       = uuid.UUID("10000000-0000-4000-8000-000000000032")  # noah@ualberta.ca
+DIANA_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000033")  # diana@ualberta.ca
+RYAN_UA_ID       = uuid.UUID("10000000-0000-4000-8000-000000000034")  # ryan@ualberta.ca
+AMY_UA_ID        = uuid.UUID("10000000-0000-4000-8000-000000000035")  # amy@ualberta.ca
+KAI_UA_ID        = uuid.UUID("10000000-0000-4000-8000-000000000036")  # kai@ualberta.ca
+ZOE_UA_ID        = uuid.UUID("10000000-0000-4000-8000-000000000037")  # zoe@ualberta.ca
+
+# UAlberta — batch 2 additional students (000038–000047)
+FION_UA_ID       = uuid.UUID("10000000-0000-4000-8000-000000000038")  # fion@ualberta.ca
+LYCHELLE_UA_ID   = uuid.UUID("10000000-0000-4000-8000-000000000039")  # lychelle@ualberta.ca
+PETER_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000040")  # peter@ualberta.ca
+KAYLEE_UA_ID     = uuid.UUID("10000000-0000-4000-8000-000000000041")  # kaylee@ualberta.ca
+JIN_UA_ID        = uuid.UUID("10000000-0000-4000-8000-000000000042")  # jin@ualberta.ca
+AMARA_UA_ID      = uuid.UUID("10000000-0000-4000-8000-000000000043")  # amara@ualberta.ca
+RAFAEL_UA_ID     = uuid.UUID("10000000-0000-4000-8000-000000000044")  # rafael@ualberta.ca
+INGRID_UA_ID     = uuid.UUID("10000000-0000-4000-8000-000000000045")  # ingrid@ualberta.ca
+HASSAN_UA_ID     = uuid.UUID("10000000-0000-4000-8000-000000000046")  # hassan@ualberta.ca
+LILY_UA_ID       = uuid.UUID("10000000-0000-4000-8000-000000000047")  # lily@ualberta.ca
+
 # UBC users (shifted to 000021–000027 to make room for UA students above)
 LIAM_UBC_ID      = uuid.UUID("10000000-0000-4000-8000-000000000021")  # liam.chen@student.ubc.ca
 MAYA_UBC_ID      = uuid.UUID("10000000-0000-4000-8000-000000000022")  # maya.patel@student.ubc.ca
