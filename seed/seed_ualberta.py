@@ -17,6 +17,12 @@ from seed_common import (
     FATIMA_UA_ID, MARCUS_UA_ID, PRIYA_UA_ID, TYLER_UA_ID, AISHA_UA_ID,
     JAKE_UA_ID, MEI_UA_ID, OMAR_UA_ID, CHLOE_UA_ID, ETHAN_UA_ID,
     NADIA_UA_ID, SAM_UA_ID,
+    # Batch 1 additional students
+    LUCAS_UA_ID, SARA_UA_ID, FELIX_UA_ID, GRACE_UA_ID, NOAH_UA_ID,
+    DIANA_UA_ID, RYAN_UA_ID, AMY_UA_ID, KAI_UA_ID, ZOE_UA_ID,
+    # Batch 2 additional students
+    FION_UA_ID, LYCHELLE_UA_ID, PETER_UA_ID, KAYLEE_UA_ID, JIN_UA_ID,
+    AMARA_UA_ID, RAFAEL_UA_ID, INGRID_UA_ID, HASSAN_UA_ID, LILY_UA_ID,
     # University / SU
     UNIV_UA_ID, SU_UA_ID,
     # Tags
@@ -77,8 +83,28 @@ _USERS = [
     {"user_id": CHLOE_UA_ID,     "first_name": "Chloe",   "last_name": "Park",      "email": "chloe@ualberta.ca",    "role": "USER"},
     {"user_id": ETHAN_UA_ID,     "first_name": "Ethan",   "last_name": "Rivera",    "email": "ethan@ualberta.ca",    "role": "USER"},
     {"user_id": NADIA_UA_ID,     "first_name": "Nadia",   "last_name": "Kovac",     "email": "nadia@ualberta.ca",    "role": "USER"},
-    {"user_id": SAM_UA_ID,       "first_name": "Sam",     "last_name": "Turner",    "email": "sam@ualberta.ca",      "role": "USER"},
-]
+    {"user_id": SAM_UA_ID,       "first_name": "Sam",     "last_name": "Turner",    "email": "sam@ualberta.ca",      "role": "USER"},    # Batch 1 additional students
+    {"user_id": LUCAS_UA_ID,   "first_name": "Lucas",    "last_name": "Marsh",     "email": "lucas@ualberta.ca",    "role": "USER"},
+    {"user_id": SARA_UA_ID,    "first_name": "Sara",     "last_name": "Novak",     "email": "sara@ualberta.ca",     "role": "USER"},
+    {"user_id": FELIX_UA_ID,   "first_name": "Felix",    "last_name": "Osei",      "email": "felix@ualberta.ca",    "role": "USER"},
+    {"user_id": GRACE_UA_ID,   "first_name": "Grace",    "last_name": "Kim",       "email": "grace@ualberta.ca",    "role": "USER"},
+    {"user_id": NOAH_UA_ID,    "first_name": "Noah",     "last_name": "Ibarra",    "email": "noah@ualberta.ca",     "role": "USER"},
+    {"user_id": DIANA_UA_ID,   "first_name": "Diana",    "last_name": "Reyes",     "email": "diana@ualberta.ca",    "role": "USER"},
+    {"user_id": RYAN_UA_ID,    "first_name": "Ryan",     "last_name": "Chung",     "email": "ryan@ualberta.ca",     "role": "USER"},
+    {"user_id": AMY_UA_ID,     "first_name": "Amy",      "last_name": "Foster",    "email": "amy@ualberta.ca",      "role": "USER"},
+    {"user_id": KAI_UA_ID,     "first_name": "Kai",      "last_name": "Tanaka",    "email": "kai@ualberta.ca",      "role": "USER"},
+    {"user_id": ZOE_UA_ID,     "first_name": "Zoe",      "last_name": "Leblanc",   "email": "zoe@ualberta.ca",      "role": "USER"},
+    # Batch 2 additional students
+    {"user_id": FION_UA_ID,    "first_name": "Fion",     "last_name": "Brennan",   "email": "fion@ualberta.ca",     "role": "USER"},
+    {"user_id": LYCHELLE_UA_ID,"first_name": "Lychelle", "last_name": "Santos",    "email": "lychelle@ualberta.ca", "role": "USER"},
+    {"user_id": PETER_UA_ID,   "first_name": "Peter",    "last_name": "Andersen",  "email": "peter@ualberta.ca",    "role": "USER"},
+    {"user_id": KAYLEE_UA_ID,  "first_name": "Kaylee",   "last_name": "Wu",        "email": "kaylee@ualberta.ca",   "role": "USER"},
+    {"user_id": JIN_UA_ID,     "first_name": "Jin",      "last_name": "Park",      "email": "jin@ualberta.ca",      "role": "USER"},
+    {"user_id": AMARA_UA_ID,   "first_name": "Amara",    "last_name": "Diallo",    "email": "amara@ualberta.ca",    "role": "USER"},
+    {"user_id": RAFAEL_UA_ID,  "first_name": "Rafael",   "last_name": "Morales",   "email": "rafael@ualberta.ca",   "role": "USER"},
+    {"user_id": INGRID_UA_ID,  "first_name": "Ingrid",   "last_name": "Holm",      "email": "ingrid@ualberta.ca",   "role": "USER"},
+    {"user_id": HASSAN_UA_ID,  "first_name": "Hassan",   "last_name": "Yusuf",     "email": "hassan@ualberta.ca",   "role": "USER"},
+    {"user_id": LILY_UA_ID,    "first_name": "Lily",     "last_name": "Nguyen",    "email": "lily@ualberta.ca",     "role": "USER"},]
 
 def _u(email: str) -> dict:
     return next(u for u in _USERS if u["email"] == email)
@@ -227,41 +253,66 @@ def _seed_clubs(cur):
 
 def _seed_club_memberships(cur):
     rows = [
-        # Existing leadership
-        (CLUB_PLC_ID,      ALICE_UA_ID,    "CLUB_PRESIDENT"),
-        (CLUB_PLC_ID,      BOB_UA_ID,      "CLUB_EXEC"),
-        (CLUB_PLC_ID,      CAROL_UA_ID,    "CLUB_MEMBER"),
-        (CLUB_PLC_ID,      DAVE_UA_ID,     "CLUB_MEMBER"),
-        (CLUB_CHESS_UA_ID, BOB_UA_ID,      "CLUB_PRESIDENT"),
-        (CLUB_CHESS_UA_ID, DAVE_UA_ID,     "CLUB_EXEC"),
-        (CLUB_CHESS_UA_ID, CAROL_UA_ID,    "CLUB_MEMBER"),
-        (CLUB_ANIME_UA_ID, CAROL_UA_ID,    "CLUB_PRESIDENT"),
-        (CLUB_ANIME_UA_ID, ALICE_UA_ID,    "CLUB_EXEC"),
-        # PLC new members
-        (CLUB_PLC_ID,      FATIMA_UA_ID,   "CLUB_MEMBER"),
-        (CLUB_PLC_ID,      MARCUS_UA_ID,   "CLUB_MEMBER"),
-        (CLUB_PLC_ID,      PRIYA_UA_ID,    "CLUB_MEMBER"),
-        (CLUB_PLC_ID,      TYLER_UA_ID,    "CLUB_MEMBER"),
-        (CLUB_PLC_ID,      CHLOE_UA_ID,    "CLUB_MEMBER"),
-        # Chess new members
-        (CLUB_CHESS_UA_ID, AISHA_UA_ID,    "CLUB_MEMBER"),
-        (CLUB_CHESS_UA_ID, JAKE_UA_ID,     "CLUB_MEMBER"),
-        (CLUB_CHESS_UA_ID, ETHAN_UA_ID,    "CLUB_MEMBER"),
-        (CLUB_CHESS_UA_ID, NADIA_UA_ID,    "CLUB_MEMBER"),
-        # Anime new members (fatima & tyler also join here)
-        (CLUB_ANIME_UA_ID, MEI_UA_ID,      "CLUB_MEMBER"),
-        (CLUB_ANIME_UA_ID, OMAR_UA_ID,     "CLUB_MEMBER"),
-        (CLUB_ANIME_UA_ID, SAM_UA_ID,      "CLUB_MEMBER"),
-        (CLUB_ANIME_UA_ID, FATIMA_UA_ID,   "CLUB_MEMBER"),
-        (CLUB_ANIME_UA_ID, TYLER_UA_ID,    "CLUB_MEMBER"),
+        # Pokemon Lovers Club — founded → recent
+        (CLUB_PLC_ID,      ALICE_UA_ID,    "CLUB_PRESIDENT", days_ago(175)),
+        (CLUB_PLC_ID,      BOB_UA_ID,      "CLUB_EXEC",      days_ago(170)),
+        (CLUB_PLC_ID,      CAROL_UA_ID,    "CLUB_MEMBER",    days_ago(120)),
+        (CLUB_PLC_ID,      DAVE_UA_ID,     "CLUB_MEMBER",    days_ago(110)),
+        (CLUB_PLC_ID,      FATIMA_UA_ID,   "CLUB_MEMBER",    days_ago(85)),
+        (CLUB_PLC_ID,      MARCUS_UA_ID,   "CLUB_MEMBER",    days_ago(72)),
+        (CLUB_PLC_ID,      PRIYA_UA_ID,    "CLUB_MEMBER",    days_ago(60)),
+        (CLUB_PLC_ID,      TYLER_UA_ID,    "CLUB_MEMBER",    days_ago(50)),
+        (CLUB_PLC_ID,      CHLOE_UA_ID,    "CLUB_MEMBER",    days_ago(38)),
+        (CLUB_PLC_ID,      LUCAS_UA_ID,    "CLUB_MEMBER",    days_ago(28)),
+        (CLUB_PLC_ID,      SARA_UA_ID,     "CLUB_MEMBER",    days_ago(21)),
+        (CLUB_PLC_ID,      FELIX_UA_ID,    "CLUB_MEMBER",    days_ago(14)),
+        (CLUB_PLC_ID,      GRACE_UA_ID,    "CLUB_MEMBER",    days_ago(9)),
+        (CLUB_PLC_ID,      NOAH_UA_ID,     "CLUB_MEMBER",    days_ago(4)),
+        (CLUB_PLC_ID,      DIANA_UA_ID,    "CLUB_MEMBER",    days_ago(2)),
+        (CLUB_PLC_ID,      FION_UA_ID,     "CLUB_MEMBER",    days_ago(7)),
+        (CLUB_PLC_ID,      INGRID_UA_ID,   "CLUB_MEMBER",    days_ago(11)),
+        (CLUB_PLC_ID,      KAYLEE_UA_ID,   "CLUB_MEMBER",    days_ago(8)),
+        (CLUB_PLC_ID,      LYCHELLE_UA_ID, "CLUB_MEMBER",    days_ago(5)),
+        (CLUB_PLC_ID,      JIN_UA_ID,      "CLUB_MEMBER",    days_ago(2)),
+        (CLUB_PLC_ID,      LILY_UA_ID,     "CLUB_MEMBER",    days_ago(1)),
+        # Chess Club
+        (CLUB_CHESS_UA_ID, BOB_UA_ID,      "CLUB_PRESIDENT", days_ago(165)),
+        (CLUB_CHESS_UA_ID, DAVE_UA_ID,     "CLUB_EXEC",      days_ago(160)),
+        (CLUB_CHESS_UA_ID, CAROL_UA_ID,    "CLUB_MEMBER",    days_ago(115)),
+        (CLUB_CHESS_UA_ID, AISHA_UA_ID,    "CLUB_MEMBER",    days_ago(95)),
+        (CLUB_CHESS_UA_ID, JAKE_UA_ID,     "CLUB_MEMBER",    days_ago(70)),
+        (CLUB_CHESS_UA_ID, ETHAN_UA_ID,    "CLUB_MEMBER",    days_ago(55)),
+        (CLUB_CHESS_UA_ID, NADIA_UA_ID,    "CLUB_MEMBER",    days_ago(35)),
+        (CLUB_CHESS_UA_ID, RYAN_UA_ID,     "CLUB_MEMBER",    days_ago(20)),
+        (CLUB_CHESS_UA_ID, AMY_UA_ID,      "CLUB_MEMBER",    days_ago(11)),
+        (CLUB_CHESS_UA_ID, LUCAS_UA_ID,    "CLUB_MEMBER",    days_ago(6)),
+        (CLUB_CHESS_UA_ID, PETER_UA_ID,    "CLUB_MEMBER",    days_ago(6)),
+        (CLUB_CHESS_UA_ID, RAFAEL_UA_ID,   "CLUB_MEMBER",    days_ago(12)),
+        (CLUB_CHESS_UA_ID, JIN_UA_ID,      "CLUB_MEMBER",    days_ago(10)),
+        (CLUB_CHESS_UA_ID, HASSAN_UA_ID,   "CLUB_MEMBER",    days_ago(8)),
+        # Anime Society
+        (CLUB_ANIME_UA_ID, CAROL_UA_ID,    "CLUB_PRESIDENT", days_ago(160)),
+        (CLUB_ANIME_UA_ID, ALICE_UA_ID,    "CLUB_EXEC",      days_ago(155)),
+        (CLUB_ANIME_UA_ID, MEI_UA_ID,      "CLUB_MEMBER",    days_ago(100)),
+        (CLUB_ANIME_UA_ID, OMAR_UA_ID,     "CLUB_MEMBER",    days_ago(88)),
+        (CLUB_ANIME_UA_ID, SAM_UA_ID,      "CLUB_MEMBER",    days_ago(65)),
+        (CLUB_ANIME_UA_ID, FATIMA_UA_ID,   "CLUB_MEMBER",    days_ago(52)),
+        (CLUB_ANIME_UA_ID, TYLER_UA_ID,    "CLUB_MEMBER",    days_ago(42)),
+        (CLUB_ANIME_UA_ID, KAI_UA_ID,      "CLUB_MEMBER",    days_ago(22)),
+        (CLUB_ANIME_UA_ID, ZOE_UA_ID,      "CLUB_MEMBER",    days_ago(10)),
+        (CLUB_ANIME_UA_ID, GRACE_UA_ID,    "CLUB_MEMBER",    days_ago(5)),
+        (CLUB_ANIME_UA_ID, AMARA_UA_ID,    "CLUB_MEMBER",    days_ago(9)),
+        (CLUB_ANIME_UA_ID, KAYLEE_UA_ID,   "CLUB_MEMBER",    days_ago(4)),
+        (CLUB_ANIME_UA_ID, LYCHELLE_UA_ID, "CLUB_MEMBER",    days_ago(3)),
+        (CLUB_ANIME_UA_ID, HASSAN_UA_ID,   "CLUB_MEMBER",    days_ago(15)),
     ]
-    for cid, uid, role in rows:
+    for cid, uid, role, join_date in rows:
         cur.execute(
             """
             INSERT INTO club_memberships (id, club_id, user_id, role, join_at)
             VALUES (%s, %s, %s, %s, %s)
             """,
-            (str(uuid.uuid4()), str(cid), str(uid), role, days_ago(30)),
+            (str(uuid.uuid4()), str(cid), str(uid), role, join_date),
         )
     print(f"[UA] Inserted {len(rows)} club memberships.")
 
