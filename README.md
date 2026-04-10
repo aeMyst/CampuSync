@@ -70,21 +70,21 @@ docker compose down -v
 
 All variables are loaded from a `.env` file in the project root. Docker Compose and Spring Boot both read from this file automatically.
 
-| Variable                     | Description                                                     | Example value                         |
-| ---------------------------- | --------------------------------------------------------------- | ------------------------------------- |
-| `POSTGRES_DB`                | Name of the PostgreSQL database                                 | `campusync`                           |
-| `POSTGRES_USER`              | PostgreSQL superuser username                                   | `admin`                               |
-| `POSTGRES_PASSWORD`          | PostgreSQL superuser password                                   | _(see Password Strategy below)_       |
-| `SPRING_DATASOURCE_URL`      | JDBC connection URL — must match `POSTGRES_DB` and service name | `jdbc:postgresql://db:5432/campusync` |
-| `SPRING_DATASOURCE_USERNAME` | Must match `POSTGRES_USER`                                      | `admin`                               |
-| `SPRING_DATASOURCE_PASSWORD` | Must match `POSTGRES_PASSWORD`                                  | _(see Password Strategy below)_       |
-| `JWT_SECRET`                 | Secret key used to sign JWT tokens (min. 32 bytes, base64)      | _(see Password Strategy below)_       |
-| `JWT_EXPIRATION_MS`          | JWT token lifetime in milliseconds                              | `86400000` (24 hours)                 |
-| `CORS_ALLOWED_ORIGINS`       | Comma-separated list of allowed frontend origins                | `http://localhost:5173`               |
-| `MAIL_USERNAME`              | Gmail address used to send transactional emails                 | `you@gmail.com`                       |
-| `MAIL_PASSWORD`              | Gmail App Password (16 characters, no spaces)                   | `abcd efgh ijkl mnop`                 |
-| `MAIL_FROM`                  | Display "from" address (defaults to `MAIL_USERNAME` if blank)   | `you@gmail.com`                       |
-| `BYPASS_EMAIL_FEATURE`       | Skip OTP gates in dev when SMTP is unavailable — **never `true` in production** | `false` |
+| Variable                     | Description                                                                     | Example value                         |
+| ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------- |
+| `POSTGRES_DB`                | Name of the PostgreSQL database                                                 | `campusync`                           |
+| `POSTGRES_USER`              | PostgreSQL superuser username                                                   | `admin`                               |
+| `POSTGRES_PASSWORD`          | PostgreSQL superuser password                                                   | _(see Password Strategy below)_       |
+| `SPRING_DATASOURCE_URL`      | JDBC connection URL — must match `POSTGRES_DB` and service name                 | `jdbc:postgresql://db:5432/campusync` |
+| `SPRING_DATASOURCE_USERNAME` | Must match `POSTGRES_USER`                                                      | `admin`                               |
+| `SPRING_DATASOURCE_PASSWORD` | Must match `POSTGRES_PASSWORD`                                                  | _(see Password Strategy below)_       |
+| `JWT_SECRET`                 | Secret key used to sign JWT tokens (min. 32 bytes, base64)                      | _(see Password Strategy below)_       |
+| `JWT_EXPIRATION_MS`          | JWT token lifetime in milliseconds                                              | `86400000` (24 hours)                 |
+| `CORS_ALLOWED_ORIGINS`       | Comma-separated list of allowed frontend origins                                | `http://localhost:5173`               |
+| `MAIL_USERNAME`              | Gmail address used to send transactional emails                                 | `you@gmail.com`                       |
+| `MAIL_PASSWORD`              | Gmail App Password (16 characters, no spaces)                                   | `abcd efgh ijkl mnop`                 |
+| `MAIL_FROM`                  | Display "from" address (defaults to `MAIL_USERNAME` if blank)                   | `you@gmail.com`                       |
+| `BYPASS_EMAIL_FEATURE`       | Skip OTP gates in dev when SMTP is unavailable — **never `true` in production** | `false`                               |
 
 > `SPRING_DATASOURCE_URL` uses `db` as the hostname because that is the Docker Compose service name for PostgreSQL. Do not change this unless you rename the service.
 
@@ -157,13 +157,13 @@ BYPASS_EMAIL_FEATURE=true
 
 ### What changes when `BYPASS_EMAIL_FEATURE=true`
 
-| Flow | Normal behaviour | Bypass behaviour |
-|---|---|---|
-| **User registration** | Returns a `verificationId`; user must submit the emailed OTP at `/verify-email` to receive a JWT | Account is marked `VERIFIED` immediately; the API returns a JWT directly and the browser redirects straight to the app — no OTP step |
-| **Login with an unverified account** | Returns `403 EMAIL_NOT_VERIFIED` | Login succeeds — useful for accounts seeded directly into the database |
-| **Email OTP page** (`/verify-email`) | Validates the submitted code against the stored SHA-256 hash | Accepts any code — safety net if a stale tab navigates to the page while bypass is on |
-| **University wizard OTP step** | Validates the submitted code | Accepts any 6-digit input; the 3-step wizard UI is otherwise unchanged |
-| **Forgot password** | Reset link is emailed; API response contains only a generic message | Reset link is included in the API response body and logged at `INFO` level on the backend so it can be accessed without an inbox |
+| Flow                                 | Normal behaviour                                                                                 | Bypass behaviour                                                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **User registration**                | Returns a `verificationId`; user must submit the emailed OTP at `/verify-email` to receive a JWT | Account is marked `VERIFIED` immediately; the API returns a JWT directly and the browser redirects straight to the app — no OTP step |
+| **Login with an unverified account** | Returns `403 EMAIL_NOT_VERIFIED`                                                                 | Login succeeds — useful for accounts seeded directly into the database                                                               |
+| **Email OTP page** (`/verify-email`) | Validates the submitted code against the stored SHA-256 hash                                     | Accepts any code — safety net if a stale tab navigates to the page while bypass is on                                                |
+| **University wizard OTP step**       | Validates the submitted code                                                                     | Accepts any 6-digit input; the 3-step wizard UI is otherwise unchanged                                                               |
+| **Forgot password**                  | Reset link is emailed; API response contains only a generic message                              | Reset link is included in the API response body and logged at `INFO` level on the backend so it can be accessed without an inbox     |
 
 ### Backend startup warning
 
@@ -232,7 +232,7 @@ CORS_ALLOWED_ORIGINS=http://localhost:5173
 
 # Gmail SMTP (leave blank to disable email)
 MAIL_USERNAME=you@gmail.com
-MAIL_PASSWORD=abcd efgh ijkl mnop
+MAIL_PASSWORD=abcdefghijklmnop
 MAIL_FROM=you@gmail.com
 ```
 
@@ -240,7 +240,7 @@ MAIL_FROM=you@gmail.com
 
 ## Database Seeding
 
-The `seed/` directory contains a Python script that truncates all application tables and inserts a realistic development dataset: 8 users, 1 university, 1 student union, 5 clubs, club and SU memberships, 20 calendar events, 7 tags, 8 posts, post tags, reactions, comments, and 12 activity log entries.
+The `seed/` directory contains Python scripts that truncate all application tables, clear SeaweedFS media storage, and insert a realistic two-university development dataset: 47 users (University of Alberta and University of British Columbia), 2 student unions, 10 clubs, 14 tags, 26 posts (including 10 event posts), 37 reactions, 20 comments, 24 activity log entries, and per-user personal calendars populated with one-off events and semester-wide recurring class schedules.
 
 > ⚠️ **This wipes all existing data.**
 
@@ -257,6 +257,7 @@ The `seed/` directory contains a Python script that truncates all application ta
   POSTGRES_USER=admin
   POSTGRES_PASSWORD=<your-password>
   ```
+- _(Optional)_ A running SeaweedFS filer at `http://localhost:8888` to upload club logos, banners, post photos, and user avatars. The script continues without it but skips media uploads.
 
 ### How to run
 
@@ -270,24 +271,45 @@ Expected output:
 
 ```
 Connecting to database...
+SeaweedFS /uploads cleared (or did not exist).
 Truncated all tables.
-Inserted 8 users.
-Inserted university.
-Inserted student union.
-Inserted 3 SU memberships.
-Inserted 5 clubs.
-Inserted 9 club memberships.
-Inserted 7 tags.
-Inserted 8 posts.
-Inserted 14 post tags.
-Inserted 21 post reactions.
-Inserted 11 post comments.
-Inserted 8 calendars.
-Inserted 20 calendar events.
-Inserted 12 activity log entries.
+[UA] Inserted 40 users.
+[UA] Inserted university.
+[UA] Inserted student union.
+[UA] Inserted 3 SU memberships.
+[UA] Inserted 5 clubs.
+[UA] Inserted 23 club memberships.
+[UA] Inserted 7 tags.
+[UA] Inserted 6 club tags.
+[UA] Inserted 13 posts.
+[UA] Inserted 26 post tags.
+[UA] Inserted 21 post reactions.
+[UA] Inserted 11 post comments.
+[UA] Inserted 40 calendars.
+[UA] Inserted <N> calendar events (<M> recurring).
+[UA] Inserted 12 activity log entries.
+[UBC] Inserted 7 users.
+[UBC] Inserted university.
+[UBC] Inserted student union.
+[UBC] Inserted 3 SU memberships.
+[UBC] Inserted 5 clubs.
+[UBC] Inserted 9 club memberships.
+[UBC] Inserted 7 tags.
+[UBC] Inserted 6 club tags.
+[UBC] Inserted 13 posts.
+[UBC] Inserted 20 post tags.
+[UBC] Inserted 16 post reactions.
+[UBC] Inserted 9 post comments.
+[UBC] Inserted 7 calendars.
+[UBC] Inserted <N> calendar events (<M> recurring).
+[UBC] Inserted 12 activity log entries.
 
 Seeding complete.
+
+Uploading media via backend API...
 ```
+
+> Calendar event counts (`<N>`) vary by seed date: recurring class schedules are expanded week-by-week across a 17-week semester window, generating hundreds of individual rows per user.
 
 ### Overriding the DB host
 
@@ -330,27 +352,48 @@ the full sequence is:
 
 1. PostgreSQL starts and passes its health check.
 2. The Spring Boot backend starts and connects to the database.
-3. Liquibase applies all pending changesets in order (001 → 019).
+3. Liquibase applies all pending changesets in order (001 → 040).
 4. Hibernate validates the schema (`ddl-auto: validate`) and the application begins serving requests.
 
 ### Schema overview
 
 Changesets live in `backend/src/main/resources/db/changelog/changes/` and create the following tables:
 
-| Changeset file                                                  | Table(s) created / altered                                                              |
+| Changeset file(s)                                               | Table(s) created / altered                                                              |
 | --------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `001-init.yaml`                                                 | `test_table` (bootstrap/health-check table)                                             |
 | `002-user.yaml` → `004-user-role.yaml`                          | `users` (UUID PK, email, hashed password, role)                                         |
-| `005-universities.yaml` → `006-university-email-domain.yaml`    | `universities`, adds `email_domain`                                                     |
-| `005-calendar-table.yaml` → `008-user-calendar-recurrence.yaml` | `calendar_events` (ICS data, recurrence)                                                |
-| `009-university-deny-reason.yaml`                               | Adds `deny_reason` column to `universities`                                             |
-| `010-su-table.yaml` → `012-su-status.yaml`                      | `student_unions`, `student_union_memberships`                                           |
+| `005-universities.yaml` → `006-university-email-domain.yaml`    | `universities` (name, email domain, approval status)                                    |
+| `005-calendar-table.yaml` → `008-user-calendar-recurrence.yaml` | `user_calendar`, `user_calendar_event` (ICS data, recurrence fields)                    |
+| `009-university-deny-reason.yaml`                               | Adds `deny_reason` to `universities`                                                    |
+| `010-su-table.yaml` → `012-su-status.yaml`                      | `student_unions` (with `status`), `student_unions_memberships`                          |
 | `013-club-table.yaml` → `014-club-memberships.yaml`             | `clubs` (FK → `student_unions`, `users`), `club_memberships`                            |
-| `015-user-profile-picture.yaml`                                 | Adds `avatar_url`, `avatar_path` columns to `users`                                     |
+| `015-user-profile-picture.yaml`                                 | Adds `avatar_url`, `avatar_path` to `users`                                             |
 | `016-posts.yaml` → `019-post-tags.yaml`                         | `posts`, `post_photos`, `post_comments`, `tags`, `post_tags`                            |
 | `020-post-reactions.yaml`                                       | `post_reactions` (emoji reactions on posts)                                             |
-| `020-club-links.yaml`                                           | Adds `discord_url`, `instagram_url`, `linkedin_url`, `external_url` to `clubs`          |
-| `021-su-links.yaml`                                             | Adds `discord_url`, `instagram_url`, `linkedin_url`, `external_url` to `student_unions` |
+| `021-club-links.yaml`                                           | Adds `discord_url`, `instagram_url`, `linkedin_url`, `external_url` to `clubs`          |
+| `022-post-event-date.yaml`                                      | Adds `event_date` to `posts`                                                            |
+| `023-su-links.yaml`                                             | Adds `discord_url`, `instagram_url`, `linkedin_url`, `external_url` to `student_unions` |
+| `024-calendar-event-color.yaml`                                 | Adds `color` to `user_calendar_event`                                                   |
+| `025-university-verifications.yaml`                             | `university_verifications` (OTP codes for email domain verification wizard)             |
+| `026-user-email-verifications.yaml`                             | `user_email_verifications` (OTP codes for account email verification)                   |
+| `027-user-verification-status.yaml`                             | Adds `verification_status` to `users`                                                   |
+| `028-post-event-dates.yaml`                                     | Adds `event_start_at`, `event_end_at` to `posts`                                        |
+| `029-post-location.yaml`                                        | Adds `location` to `posts`                                                              |
+| `030-fix-event-timestamp-types.yaml`                            | Fixes `event_start_at` / `event_end_at` column types on `posts`                         |
+| `031-club-acronym.yaml`                                         | Adds `acronym` to `clubs`                                                               |
+| `031-post-rsvps.yaml`                                           | `post_rsvps` (event RSVP join table)                                                    |
+| `032-club-tags.yaml`                                            | `club_tags` (club ↔ tag join table)                                                     |
+| `032-post-max-attendees.yaml`                                   | Adds `max_attendees` to `posts`                                                         |
+| `033-club-logo.yaml`                                            | Adds `logo_url`, `logo_path` to `clubs`                                                 |
+| `034-drop-calendar-event-post-id.yaml`                          | Drops unused `post_id` column from `user_calendar_event`                                |
+| `034-university-color.yaml`                                     | Adds `color` to `universities` and `university_verifications`                           |
+| `035-university-requested-at.yaml`                              | Adds `requested_at` to `universities`                                                   |
+| `036-activity-log.yaml`                                         | `activity_log` (audit trail for club/university/SU lifecycle events)                    |
+| `037-canada-holidays.yaml`                                      | `canada_holiday`, `holiday_sync_log` (public holiday data for the calendar)             |
+| `038-password-reset-tokens.yaml`                                | `password_reset_tokens`                                                                 |
+| `039-club-banner.yaml`                                          | Adds `banner_url`, `banner_path` to `clubs`                                             |
+| `040-su-contact-emails.yaml`                                    | Adds `primary_email`, `contact_email` to `student_unions`                               |
 
 Key relationships:
 
