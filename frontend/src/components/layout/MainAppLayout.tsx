@@ -35,7 +35,7 @@ export default function MainAppLayout() {
       <div className="flex flex-1 overflow-hidden">
         <ActiveNav />
         <PersonalCalendarProvider>
-          <main className="flex-1 overflow-y-scroll overflow-x-hidden px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
+          <main className="flex-1 overflow-y-scroll overflow-x-clip px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20">
             <Outlet key={`${location.pathname}-${navReloadTs}`} />
           </main>
         </PersonalCalendarProvider>

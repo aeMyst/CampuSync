@@ -1,3 +1,5 @@
+import { useRef } from "react";
+
 const CATEGORY_GRADIENTS = [
   "from-green-300 to-green-500",
   "from-red-300 to-rose-500",
@@ -21,42 +23,89 @@ type ExploreCategoryGridProps = {
   onSelect: (id: string) => void;
 };
 
+function CategoryButton({
+  cat,
+  index,
+  isSelected,
+  onSelect,
+  counts,
+  className,
+}: {
+  cat: Category;
+  index: number;
+  isSelected: boolean;
+  onSelect: (id: string) => void;
+  counts: Record<string, number>;
+  className?: string;
+}) {
+  const gradient = CATEGORY_GRADIENTS[index % CATEGORY_GRADIENTS.length];
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(cat.id)}
+      className={`
+        h-16 rounded-2xl flex flex-col items-center justify-center gap-0.5
+        font-semibold text-sm transition-all duration-200 overflow-hidden
+        bg-gradient-to-br ${gradient} text-white
+        ${isSelected
+          ? "ring-4 ring-white ring-offset-2 ring-offset-transparent shadow-lg scale-[1.04]"
+          : "opacity-75 hover:opacity-100 hover:scale-[1.02]"
+        }
+        ${className ?? ""}
+      `}
+    >
+      <span className="text-sm font-bold leading-tight text-center px-3 truncate w-full text-center">
+        {cat.label}
+      </span>
+      <span className="text-xs font-medium opacity-90 tabular-nums">
+        {(counts[cat.id] ?? 0).toLocaleString()}
+      </span>
+    </button>
+  );
+}
+
 export function ExploreCategoryGrid({
   categories,
   selectedId,
   counts,
   onSelect,
 }: ExploreCategoryGridProps) {
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {categories.map((cat, i) => {
-        const isSelected = selectedId === cat.id;
-        const gradient = CATEGORY_GRADIENTS[i % CATEGORY_GRADIENTS.length];
+  const rowRef = useRef<HTMLDivElement>(null);
 
-        return (
-          <button
+  return (
+    <>
+      {/* Mobile: single-row horizontal carousel */}
+      <div
+        ref={rowRef}
+        className="flex sm:hidden gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {categories.map((cat, i) => (
+          <CategoryButton
             key={cat.id}
-            type="button"
-            onClick={() => onSelect(cat.id)}
-            className={`
-              relative h-28 rounded-2xl flex flex-col items-center justify-center gap-1
-              font-semibold text-sm transition-all duration-200 overflow-hidden
-              bg-gradient-to-br ${gradient} text-white
-              ${isSelected
-                ? "ring-4 ring-white ring-offset-2 ring-offset-transparent shadow-lg scale-[1.04]"
-                : "opacity-75 hover:opacity-100 hover:scale-[1.02]"
-              }
-            `}
-          >
-            <span className="text-base font-bold leading-tight text-center px-3">
-              {cat.label}
-            </span>
-            <span className="text-xs font-medium opacity-90 tabular-nums">
-              {(counts[cat.id] ?? 0).toLocaleString()}
-            </span>
-          </button>
-        );
-      })}
-    </div>
+            cat={cat}
+            index={i}
+            isSelected={selectedId === cat.id}
+            onSelect={onSelect}
+            counts={counts}
+            className="flex-shrink-0 w-32"
+          />
+        ))}
+      </div>
+
+      {/* Desktop: normal grid */}
+      <div className="hidden sm:grid grid-cols-3 lg:grid-cols-4 gap-3">
+        {categories.map((cat, i) => (
+          <CategoryButton
+            key={cat.id}
+            cat={cat}
+            index={i}
+            isSelected={selectedId === cat.id}
+            onSelect={onSelect}
+            counts={counts}
+            className="w-full"
+          />
+        ))}
+      </div>
+    </>
   );
 }
