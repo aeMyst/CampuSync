@@ -59,18 +59,18 @@ export default function RsvpSection({ postId, maxAttendees, isExec, onSeeAttende
 
   return (
     <div className="flex min-w-0 flex-row items-center gap-3 py-1">
-      <div className="shrink-0">
+      <div className="min-w-0 flex-1">
         {isExec ? (
           <div className="flex flex-col gap-1">
             <Button
               type="button"
               variant="outline"
-              className={cn("w-auto", accentOutlineButton)}
+              className={cn("w-full", accentOutlineButton)}
               onClick={onSeeAttendees}
             >
               See Attendees
             </Button>
-            <p className="text-xs text-muted-foreground">Executives and presidents cannot RSVP to their own club&apos;s events.</p>
+            <p className="text-xs text-muted-foreground break-words">Executives and presidents cannot RSVP to their own club&apos;s events.</p>
           </div>
         ) : (
           <>

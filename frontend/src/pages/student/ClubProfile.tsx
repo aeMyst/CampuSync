@@ -232,12 +232,12 @@ function ClubProfile() {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex gap-2 px-4 sm:px-6 md:px-8 pt-6">
+        <div className="flex gap-2 px-4 sm:px-6 md:px-8 pt-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-3 py-2 text-base rounded-t-md transition-colors hover:bg-university-accent/10 ${activeTab === tab ? "text-university-accent border-b-3 border-university-accent" : "text-gray-500"}`}
+              className={`px-3 py-2 text-base rounded-t-md transition-colors hover:bg-university-accent/10 whitespace-nowrap shrink-0 ${activeTab === tab ? "text-university-accent border-b-3 border-university-accent" : "text-gray-500"}`}
             >
               {tab}
             </button>
@@ -490,165 +490,186 @@ function EditClubModal({ isOpen, onClose, clubId, clubName, currentDescription, 
         }}
       >
         <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto rounded-xl border-university-accent bg-card p-6 shadow-sm">
-        <DialogHeader>
-          <DialogTitle>Edit Club Profile</DialogTitle>
-        </DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Edit Club Profile</DialogTitle>
+          </DialogHeader>
 
-        <div className="relative space-y-6 pt-2">
-          {/* Saving overlay */}
-          {isSubmitting && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl">
-              <Loader2 size={44} className="animate-spin text-university-accent" />
-              <p className="text-sm font-semibold text-university-accent">Saving changes…</p>
-            </div>
-          )}
-
-          <div className={`space-y-6 transition-opacity duration-200 ${isSubmitting ? "opacity-30 pointer-events-none select-none" : ""}`}>
-          <div className="space-y-3">
-            <Label className="font-semibold">Banner & Profile Picture</Label>
-            <div className="relative mb-8">
-              <div
-                onClick={() => bannerInputRef.current?.click()}
-                className="relative h-24 rounded-lg bg-university-accent cursor-pointer group overflow-hidden"
-              >
-                {displayBanner && (
-                  <img
-                    src={displayBanner}
-                    alt="Banner preview"
-                    className="absolute inset-0 w-full h-full object-cover object-center"
-                  />
-                )}
-                <div className="relative h-full flex flex-col items-center justify-center gap-1 bg-black/0 group-hover:bg-black/30 transition-colors">
-                  <Upload className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <span className="text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">Change Banner</span>
-                </div>
+          <div className="relative space-y-6 pt-2">
+            {/* Saving overlay */}
+            {isSubmitting && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-xl">
+                <Loader2
+                  size={44}
+                  className="animate-spin text-university-accent"
+                />
+                <p className="text-sm font-semibold text-university-accent">Saving changes…</p>
               </div>
-              <div
-                onClick={() => profileInputRef.current?.click()}
-                className="absolute -bottom-8 left-10 w-20 h-20 rounded-full border-4 border-white cursor-pointer group overflow-hidden"
-              >
-                {displayLogo ? (
-                  <img src={displayLogo} alt={clubName} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-university-accent flex items-center justify-center text-white text-lg font-semibold">{getInitials(clubName)}</div>
-                )}
-                <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 group-hover:bg-black/30 transition-colors">
-                  <Upload className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+            )}
+
+            <div className={`space-y-6 transition-opacity duration-200 ${isSubmitting ? "opacity-30 pointer-events-none select-none" : ""}`}>
+              <div className="space-y-3">
+                <Label className="font-semibold">Banner & Profile Picture</Label>
+                <div className="relative mb-8">
+                  <div
+                    onClick={() => bannerInputRef.current?.click()}
+                    className="relative h-24 rounded-lg bg-university-accent cursor-pointer group overflow-hidden"
+                  >
+                    {displayBanner && (
+                      <img
+                        src={displayBanner}
+                        alt="Banner preview"
+                        className="absolute inset-0 w-full h-full object-cover object-center"
+                      />
+                    )}
+                    <div className="relative h-full flex flex-col items-center justify-center gap-1 bg-black/0 group-hover:bg-black/30 transition-colors">
+                      <Upload className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">Change Banner</span>
+                    </div>
+                  </div>
+                  <div
+                    onClick={() => profileInputRef.current?.click()}
+                    className="absolute -bottom-8 left-10 w-20 h-20 rounded-full border-4 border-white cursor-pointer group overflow-hidden"
+                  >
+                    {displayLogo ? (
+                      <img
+                        src={displayLogo}
+                        alt={clubName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-university-accent flex items-center justify-center text-white text-lg font-semibold">{getInitials(clubName)}</div>
+                    )}
+                    <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/0 group-hover:bg-black/30 transition-colors">
+                      <Upload className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                  </div>
                 </div>
+
+                <div className="flex justify-center gap-2 pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => bannerInputRef.current?.click()}
+                    className="flex-1 gap-2 border-university-accent/40 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+                  >
+                    <Upload className="w-4 h-4" />
+                    Upload Banner
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => profileInputRef.current?.click()}
+                    className="flex-1 gap-2 border-university-accent/40 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+                  >
+                    <Upload className="w-4 h-4" />
+                    Upload Profile Picture
+                  </Button>
+                </div>
+                <p className="text-xs text-gray-400 text-center">Banner: 1500 × 500 px recommended &nbsp;|&nbsp; Profile: 400 × 400 px recommended &nbsp;|&nbsp; Max 5 MB</p>
+
+                <input
+                  ref={bannerInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png"
+                  className="hidden"
+                  onChange={handleBannerChange}
+                />
+                <input
+                  ref={profileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png"
+                  className="hidden"
+                  onChange={handleLogoChange}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="font-semibold">Description</Label>
+                <Textarea
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  placeholder="Describe your club..."
+                  rows={4}
+                  className="resize-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="font-semibold">Discord URL</Label>
+                <Input
+                  value={editDiscordUrl}
+                  onChange={(e) => setEditDiscordUrl(e.target.value)}
+                  placeholder="https://discord.gg/..."
+                  type="url"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="font-semibold">Instagram URL</Label>
+                <Input
+                  value={editInstagramUrl}
+                  onChange={(e) => setEditInstagramUrl(e.target.value)}
+                  placeholder="https://instagram.com/..."
+                  type="url"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="font-semibold">External Link</Label>
+                <Input
+                  value={editExternalUrl}
+                  onChange={(e) => setEditExternalUrl(e.target.value)}
+                  placeholder="https://example.com"
+                  type="url"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleCancel}
+                  className="h-9 px-4 text-sm border-university-accent/40 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={isSubmitting}
+                  className="h-9 px-6 text-sm bg-university-accent text-white hover:bg-university-accent/90 disabled:opacity-60"
+                >
+                  {isSubmitting ? "Saving..." : "Save"}
+                </Button>
               </div>
             </div>
-
-            <div className="flex justify-center gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => bannerInputRef.current?.click()}
-                className="flex-1 gap-2 border-university-accent/40 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-              >
-                <Upload className="w-4 h-4" />
-                Upload Banner
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => profileInputRef.current?.click()}
-                className="flex-1 gap-2 border-university-accent/40 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-              >
-                <Upload className="w-4 h-4" />
-                Upload Profile Picture
-              </Button>
-            </div>
-            <p className="text-xs text-gray-400 text-center">Banner: 1500 × 500 px recommended &nbsp;|&nbsp; Profile: 400 × 400 px recommended &nbsp;|&nbsp; Max 5 MB</p>
-
-            <input
-              ref={bannerInputRef}
-              type="file"
-              accept="image/jpeg,image/png"
-              className="hidden"
-              onChange={handleBannerChange}
-            />
-            <input
-              ref={profileInputRef}
-              type="file"
-              accept="image/jpeg,image/png"
-              className="hidden"
-              onChange={handleLogoChange}
-            />
           </div>
-
-          <div className="space-y-2">
-            <Label className="font-semibold">Description</Label>
-            <Textarea
-              value={editDescription}
-              onChange={(e) => setEditDescription(e.target.value)}
-              placeholder="Describe your club..."
-              rows={4}
-              className="resize-none"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label className="font-semibold">Discord URL</Label>
-            <Input
-              value={editDiscordUrl}
-              onChange={(e) => setEditDiscordUrl(e.target.value)}
-              placeholder="https://discord.gg/..."
-              type="url"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label className="font-semibold">Instagram URL</Label>
-            <Input
-              value={editInstagramUrl}
-              onChange={(e) => setEditInstagramUrl(e.target.value)}
-              placeholder="https://instagram.com/..."
-              type="url"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label className="font-semibold">External Link</Label>
-            <Input
-              value={editExternalUrl}
-              onChange={(e) => setEditExternalUrl(e.target.value)}
-              placeholder="https://example.com"
-              type="url"
-            />
-          </div>
-
-          <div className="flex justify-end gap-3 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleCancel}
-              className="h-9 px-4 text-sm border-university-accent/40 text-university-accent hover:bg-university-accent/10 hover:text-university-accent"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              onClick={handleSave}
-              disabled={isSubmitting}
-              className="h-9 px-6 text-sm bg-university-accent text-white hover:bg-university-accent/90 disabled:opacity-60"
-            >
-              {isSubmitting ? "Saving..." : "Save"}
-            </Button>
-          </div>
-          </div>
-        </div>
-      </DialogContent>
+        </DialogContent>
       </Dialog>
 
-      <Dialog open={showSuccess} onOpenChange={(open) => { if (!open) { setShowSuccess(false); onClose(); } }}>
+      <Dialog
+        open={showSuccess}
+        onOpenChange={(open) => {
+          if (!open) {
+            setShowSuccess(false);
+            onClose();
+          }
+        }}
+      >
         <DialogContent className="max-w-sm rounded-xl border-university-accent/20 p-6 text-center">
           <div className="flex flex-col items-center gap-3 py-2">
-            <CheckCircle2 size={52} className="text-university-accent" />
+            <CheckCircle2
+              size={52}
+              className="text-university-accent"
+            />
             <DialogTitle className="text-lg font-bold text-foreground">Changes Saved!</DialogTitle>
             <p className="text-sm text-muted-foreground leading-relaxed">Your club profile has been updated successfully.</p>
           </div>
           <Button
-            onClick={() => { setShowSuccess(false); onClose(); }}
+            onClick={() => {
+              setShowSuccess(false);
+              onClose();
+            }}
             className="mt-4 w-full h-9 rounded-md bg-university-accent text-sm text-white hover:bg-university-accent/90"
           >
             Got it

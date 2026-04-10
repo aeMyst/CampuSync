@@ -45,11 +45,9 @@ public class PostRsvpService {
     public void rsvp(UUID userId, UUID postId) {
         Post post = postRepository.findById(postId).orElseThrow(() -> new PostNotFoundException(postId));
 
-        if (post.getOwnerType() != PostOwnerType.CLUB) {
-            throw new IllegalArgumentException("RSVP is only supported for club posts");
+        if (post.getOwnerType() == PostOwnerType.CLUB) {
+            ensureNotExecOrPresidentOfClub(userId, post.getOwnerId());
         }
-
-        ensureNotExecOrPresidentOfClub(userId, post.getOwnerId());
 
         long currentCount = postRsvpRepository.countByPostId(postId);
         Integer maxAttendees = post.getMaxAttendees();
@@ -90,7 +88,9 @@ public class PostRsvpService {
     @Transactional(readOnly = true)
     public List<PostRsvpRepository.RsvpAttendeeDto> getAttendees(UUID requestingUserId, UUID postId) {
         Post post = postRepository.findById(postId).orElseThrow(() -> new PostNotFoundException(postId));
-        ensureExecOrPresidentOfClub(requestingUserId, post.getOwnerId());
+        if (post.getOwnerType() == PostOwnerType.CLUB) {
+            ensureExecOrPresidentOfClub(requestingUserId, post.getOwnerId());
+        }
         return postRsvpRepository.findAttendeesByPostId(postId);
     }
 
