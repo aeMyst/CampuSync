@@ -718,8 +718,7 @@ def _seed_calendar_events(cur):
              start_at, end_at, description, "manual", False, None, None),
         )
 
-    # Recurring class events — alice
-    # MST = UTC-7 (winter), class times in UTC
+    # Recurring class events — MST = UTC-7 (winter), all times in UTC
     # One DB row per occurrence mirrors the backend's row-per-occurrence model.
     alice_classes = [
         # CMPUT 301 MWF 9:00-9:50 AM MST = 16:00-16:50 UTC
@@ -744,8 +743,218 @@ def _seed_calendar_events(cur):
         ("eve@ualberta.ca", "STAT 151 — Introduction to Applied Statistics I", "MATH 160",
          expand_weekly_class(["TU", "TH"], 20, 0, timedelta(minutes=80)), "rg-eve-stat151", "#06B6D4"),
     ]
+    # Recurring class events — fatima
+    fatima_classes = [
+        # CMPUT 175 TuTh 8:00-9:20 AM MST = 15:00-16:20 UTC
+        ("fatima@ualberta.ca", "CMPUT 175 — Foundations of Computation I", "ETLC E1-017",
+         expand_weekly_class(["TU", "TH"], 15, 0, timedelta(minutes=80)), "rg-fatima-cmput175", "#8B5CF6"),
+        # PHIL 120 MWF 11:00-11:50 AM MST = 18:00-18:50 UTC
+        ("fatima@ualberta.ca", "PHIL 120 — Symbolic Logic", "HUB 14",
+         expand_weekly_class(["MO", "WE", "FR"], 18, 0, timedelta(minutes=50)), "rg-fatima-phil120", "#06B6D4"),
+        # SOC 100 TuTh 1:00-2:20 PM MST = 20:00-21:20 UTC
+        ("fatima@ualberta.ca", "SOC 100 — Introduction to Sociology", "ECHA L1-060",
+         expand_weekly_class(["TU", "TH"], 20, 0, timedelta(minutes=80)), "rg-fatima-soc100", "#F97316"),
+    ]
+    # Recurring class events — marcus
+    marcus_classes = [
+        # CMPUT 174 MWF 8:00-8:50 AM MST = 15:00-15:50 UTC
+        ("marcus@ualberta.ca", "CMPUT 174 — Introduction to the Study of Computers", "ETLC E1-013",
+         expand_weekly_class(["MO", "WE", "FR"], 15, 0, timedelta(minutes=50)), "rg-marcus-cmput174", "#3B82F6"),
+        # MATH 113 TuTh 9:00-10:20 AM MST = 16:00-17:20 UTC
+        ("marcus@ualberta.ca", "MATH 113 — Calculus I", "CCIS 1-160",
+         expand_weekly_class(["TU", "TH"], 16, 0, timedelta(minutes=80)), "rg-marcus-math113", "#22C55E"),
+        # PHYS 130 MWF 2:00-2:50 PM MST = 21:00-21:50 UTC
+        ("marcus@ualberta.ca", "PHYS 130 — Wave Motion, Optics and Sound", "CCIS 1-140",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-marcus-phys130", "#EAB308"),
+    ]
+    # Recurring class events — priya (ua)
+    priya_ua_classes = [
+        # CHEM 101 MWF 9:00-9:50 AM MST = 16:00-16:50 UTC
+        ("priya@ualberta.ca", "CHEM 101 — General Chemistry", "E1-001",
+         expand_weekly_class(["MO", "WE", "FR"], 16, 0, timedelta(minutes=50)), "rg-priya-ua-chem101", "#F97316"),
+        # BIOL 107 TuTh 11:00 AM-12:20 PM MST = 18:00-19:20 UTC
+        ("priya@ualberta.ca", "BIOL 107 — Introduction to Biology I", "SAB 3-46",
+         expand_weekly_class(["TU", "TH"], 18, 0, timedelta(minutes=80)), "rg-priya-ua-biol107", "#22C55E"),
+        # MATH 100 TuTh 2:00-3:20 PM MST = 21:00-22:20 UTC
+        ("priya@ualberta.ca", "MATH 100 — Calculus I for Engineers", "ETLC E1-008",
+         expand_weekly_class(["TU", "TH"], 21, 0, timedelta(minutes=80)), "rg-priya-ua-math100", "#8B5CF6"),
+    ]
+    # Recurring class events — tyler
+    tyler_classes = [
+        # ECON 101 TuTh 8:00-9:20 AM MST = 15:00-16:20 UTC
+        ("tyler@ualberta.ca", "ECON 101 — Introduction to Microeconomics", "BUS 2-09",
+         expand_weekly_class(["TU", "TH"], 15, 0, timedelta(minutes=80)), "rg-tyler-econ101", "#3B82F6"),
+        # SOC 100 MWF 10:00-10:50 AM MST = 17:00-17:50 UTC
+        ("tyler@ualberta.ca", "SOC 100 — Introduction to Sociology", "ECHA L1-190",
+         expand_weekly_class(["MO", "WE", "FR"], 17, 0, timedelta(minutes=50)), "rg-tyler-soc100", "#EAB308"),
+        # MUS 100 MWF 2:00-2:50 PM MST = 21:00-21:50 UTC
+        ("tyler@ualberta.ca", "MUS 100 — Introduction to Music", "FAB 3-66",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-tyler-mus100", "#EC4899"),
+    ]
+    # Recurring class events — aisha
+    aisha_classes = [
+        # MATH 125 MWF 9:00-9:50 AM MST = 16:00-16:50 UTC
+        ("aisha@ualberta.ca", "MATH 125 — Linear Algebra I", "CAB 239",
+         expand_weekly_class(["MO", "WE", "FR"], 16, 0, timedelta(minutes=50)), "rg-aisha-math125", "#3B82F6"),
+        # POLS 101 TuTh 10:00-11:20 AM MST = 17:00-18:20 UTC
+        ("aisha@ualberta.ca", "POLS 101 — Introduction to Political Science", "ECHA L1-060",
+         expand_weekly_class(["TU", "TH"], 17, 0, timedelta(minutes=80)), "rg-aisha-pols101", "#A855F7"),
+        # HIST 103 MWF 2:00-2:50 PM MST = 21:00-21:50 UTC
+        ("aisha@ualberta.ca", "HIST 103 — Western Civilization to 1500", "HUB 23",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-aisha-hist103", "#06B6D4"),
+    ]
+    # Recurring class events — jake
+    jake_classes = [
+        # PHYS 124 MWF 8:00-8:50 AM MST = 15:00-15:50 UTC
+        ("jake@ualberta.ca", "PHYS 124 — Particles and Waves", "CCIS 1-140",
+         expand_weekly_class(["MO", "WE", "FR"], 15, 0, timedelta(minutes=50)), "rg-jake-phys124", "#EF6F6C"),
+        # CHEM 103 TuTh 11:00 AM-12:20 PM MST = 18:00-19:20 UTC
+        ("jake@ualberta.ca", "CHEM 103 — General Chemistry for Engineers", "E1-001",
+         expand_weekly_class(["TU", "TH"], 18, 0, timedelta(minutes=80)), "rg-jake-chem103", "#F97316"),
+        # MATH 114 MWF 1:00-1:50 PM MST = 20:00-20:50 UTC
+        ("jake@ualberta.ca", "MATH 114 — Calculus II", "CAB 239",
+         expand_weekly_class(["MO", "WE", "FR"], 20, 0, timedelta(minutes=50)), "rg-jake-math114", "#22C55E"),
+    ]
+    # Recurring class events — mei
+    mei_classes = [
+        # ENGL 103 MWF 9:00-9:50 AM MST = 16:00-16:50 UTC
+        ("mei@ualberta.ca", "ENGL 103 — The Craft of Writing", "HUB 23",
+         expand_weekly_class(["MO", "WE", "FR"], 16, 0, timedelta(minutes=50)), "rg-mei-engl103", "#EAB308"),
+        # ART 100 TuTh 10:00-11:20 AM MST = 17:00-18:20 UTC
+        ("mei@ualberta.ca", "ART 100 — Introduction to Art History", "FAB 1-64",
+         expand_weekly_class(["TU", "TH"], 17, 0, timedelta(minutes=80)), "rg-mei-art100", "#EC4899"),
+        # SOC 210 MWF 2:00-2:50 PM MST = 21:00-21:50 UTC
+        ("mei@ualberta.ca", "SOC 210 — Social Inequality", "ECHA L1-060",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-mei-soc210", "#8B5CF6"),
+    ]
+    # Recurring class events — omar
+    omar_classes = [
+        # BIOL 108 MWF 8:00-8:50 AM MST = 15:00-15:50 UTC
+        ("omar@ualberta.ca", "BIOL 108 — Cell Biology and Genetics", "SAB 3-46",
+         expand_weekly_class(["MO", "WE", "FR"], 15, 0, timedelta(minutes=50)), "rg-omar-biol108", "#22C55E"),
+        # PSYC 225 TuTh 9:00-10:20 AM MST = 16:00-17:20 UTC
+        ("omar@ualberta.ca", "PSYC 225 — Psychology of Personality", "ECHA L1-190",
+         expand_weekly_class(["TU", "TH"], 16, 0, timedelta(minutes=80)), "rg-omar-psyc225", "#A855F7"),
+        # CHEM 261 MWF 2:00-2:50 PM MST = 21:00-21:50 UTC
+        ("omar@ualberta.ca", "CHEM 261 — Organic Chemistry I", "E1-001",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-omar-chem261", "#F97316"),
+    ]
+    # Recurring class events — chloe
+    chloe_classes = [
+        # PSYC 104 MWF 10:00-10:50 AM MST = 17:00-17:50 UTC
+        ("chloe@ualberta.ca", "PSYC 104 — Introduction to Psychology", "ECHA L1-060",
+         expand_weekly_class(["MO", "WE", "FR"], 17, 0, timedelta(minutes=50)), "rg-chloe-psyc104", "#A855F7"),
+        # SOC 225 TuTh 11:00 AM-12:20 PM MST = 18:00-19:20 UTC
+        ("chloe@ualberta.ca", "SOC 225 — Race, Ethnicity and Society", "HUB 14",
+         expand_weekly_class(["TU", "TH"], 18, 0, timedelta(minutes=80)), "rg-chloe-soc225", "#3B82F6"),
+        # ENGL 135 MWF 2:00-2:50 PM MST = 21:00-21:50 UTC
+        ("chloe@ualberta.ca", "ENGL 135 — Reading Popular Culture", "HUB 23",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-chloe-engl135", "#06B6D4"),
+    ]
+    # Recurring class events — ethan
+    ethan_classes = [
+        # CMPUT 325 MWF 9:00-9:50 AM MST = 16:00-16:50 UTC
+        ("ethan@ualberta.ca", "CMPUT 325 — Non-Procedural Programming", "ETLC E1-013",
+         expand_weekly_class(["MO", "WE", "FR"], 16, 0, timedelta(minutes=50)), "rg-ethan-cmput325", "#3B82F6"),
+        # ECE 240 TuTh 11:00 AM-12:20 PM MST = 18:00-19:20 UTC
+        ("ethan@ualberta.ca", "ECE 240 — Electronic Systems", "ETLC E1-017",
+         expand_weekly_class(["TU", "TH"], 18, 0, timedelta(minutes=80)), "rg-ethan-ece240", "#EF6F6C"),
+        # MATH 228 MWF 1:00-1:50 PM MST = 20:00-20:50 UTC
+        ("ethan@ualberta.ca", "MATH 228 — Numerical Methods I", "CCIS 1-160",
+         expand_weekly_class(["MO", "WE", "FR"], 20, 0, timedelta(minutes=50)), "rg-ethan-math228", "#F97316"),
+    ]
+    # Recurring class events — nadia
+    nadia_classes = [
+        # CHEM 102 TuTh 8:00-9:20 AM MST = 15:00-16:20 UTC
+        ("nadia@ualberta.ca", "CHEM 102 — Introductory University Chemistry II", "E1-001",
+         expand_weekly_class(["TU", "TH"], 15, 0, timedelta(minutes=80)), "rg-nadia-chem102", "#F97316"),
+        # MATH 315 MWF 10:00-10:50 AM MST = 17:00-17:50 UTC
+        ("nadia@ualberta.ca", "MATH 315 — Ordinary Differential Equations", "CAB 239",
+         expand_weekly_class(["MO", "WE", "FR"], 17, 0, timedelta(minutes=50)), "rg-nadia-math315", "#22C55E"),
+        # BIOL 208 TuTh 1:00-2:20 PM MST = 20:00-21:20 UTC
+        ("nadia@ualberta.ca", "BIOL 208 — Molecular Biology of the Cell", "SAB 3-46",
+         expand_weekly_class(["TU", "TH"], 20, 0, timedelta(minutes=80)), "rg-nadia-biol208", "#3B82F6"),
+    ]
+    # Recurring class events — sam
+    sam_classes = [
+        # ECON 282 MWF 8:00-8:50 AM MST = 15:00-15:50 UTC
+        ("sam@ualberta.ca", "ECON 282 — Intermediate Microeconomic Theory", "BUS 2-09",
+         expand_weekly_class(["MO", "WE", "FR"], 15, 0, timedelta(minutes=50)), "rg-sam-econ282", "#EAB308"),
+        # BUS 201 TuTh 10:00-11:20 AM MST = 17:00-18:20 UTC
+        ("sam@ualberta.ca", "BUS 201 — Business Writing and Communication", "BUS 3-12",
+         expand_weekly_class(["TU", "TH"], 17, 0, timedelta(minutes=80)), "rg-sam-bus201", "#06B6D4"),
+        # SOC 350 MWF 2:00-2:50 PM MST = 21:00-21:50 UTC
+        ("sam@ualberta.ca", "SOC 350 — Media and Society", "HUB 14",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-sam-soc350", "#8B5CF6"),
+    ]
+    # Recurring class events — bob
+    bob_classes = [
+        # CMPUT 229 MWF 8:00-8:50 AM MST = 15:00-15:50 UTC
+        ("bob@ualberta.ca", "CMPUT 229 — Computer Organization and Architecture I", "ETLC E1-013",
+         expand_weekly_class(["MO", "WE", "FR"], 15, 0, timedelta(minutes=50)), "rg-bob-cmput229", "#3B82F6"),
+        # MATH 225 TuTh 10:00-11:20 AM MST = 17:00-18:20 UTC
+        ("bob@ualberta.ca", "MATH 225 — Linear Algebra I", "CAB 239",
+         expand_weekly_class(["TU", "TH"], 17, 0, timedelta(minutes=80)), "rg-bob-math225", "#22C55E"),
+        # POLS 101 MWF 2:00-2:50 PM MST = 21:00-21:50 UTC
+        ("bob@ualberta.ca", "POLS 101 — Introduction to Political Science", "HUB 14",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-bob-pols101", "#A855F7"),
+    ]
+    # Recurring class events — carol
+    carol_classes = [
+        # ENGL 303 MWF 9:00-9:50 AM MST = 16:00-16:50 UTC
+        ("carol@ualberta.ca", "ENGL 303 — Introduction to Creative Writing", "HUB 14",
+         expand_weekly_class(["MO", "WE", "FR"], 16, 0, timedelta(minutes=50)), "rg-carol-engl303", "#EAB308"),
+        # ART 110 TuTh 11:00 AM-12:20 PM MST = 18:00-19:20 UTC
+        ("carol@ualberta.ca", "ART 110 — Introduction to Visual Arts", "FAB 1-64",
+         expand_weekly_class(["TU", "TH"], 18, 0, timedelta(minutes=80)), "rg-carol-art110", "#EC4899"),
+        # LING 101 MWF 1:00-1:50 PM MST = 20:00-20:50 UTC
+        ("carol@ualberta.ca", "LING 101 — Introduction to Linguistics", "HUB 23",
+         expand_weekly_class(["MO", "WE", "FR"], 20, 0, timedelta(minutes=50)), "rg-carol-ling101", "#06B6D4"),
+    ]
+    # Recurring class events — dave
+    dave_classes = [
+        # CMPUT 272 TuTh 9:00-10:20 AM MST = 16:00-17:20 UTC
+        ("dave@ualberta.ca", "CMPUT 272 — Formal Systems and Logic in Computing", "ETLC E1-017",
+         expand_weekly_class(["TU", "TH"], 16, 0, timedelta(minutes=80)), "rg-dave-cmput272", "#8B5CF6"),
+        # MATH 264 MWF 11:00-11:50 AM MST = 18:00-18:50 UTC
+        ("dave@ualberta.ca", "MATH 264 — Multivariable Calculus for Engineers", "CCIS 1-140",
+         expand_weekly_class(["MO", "WE", "FR"], 18, 0, timedelta(minutes=50)), "rg-dave-math264", "#22C55E"),
+        # PHYS 244 TuTh 2:00-3:20 PM MST = 21:00-22:20 UTC
+        ("dave@ualberta.ca", "PHYS 244 — Modern Physics Experiments", "CCIS 1-160",
+         expand_weekly_class(["TU", "TH"], 21, 0, timedelta(minutes=80)), "rg-dave-phys244", "#EF6F6C"),
+    ]
+    # Recurring class events — president
+    president_classes = [
+        # POLS 306 MWF 9:00-9:50 AM MST = 16:00-16:50 UTC
+        ("president@ualberta.ca", "POLS 306 — Canadian Government and Politics", "HUB 14",
+         expand_weekly_class(["MO", "WE", "FR"], 16, 0, timedelta(minutes=50)), "rg-president-pols306", "#3B82F6"),
+        # LAW 101 TuTh 11:00 AM-12:20 PM MST = 18:00-19:20 UTC
+        ("president@ualberta.ca", "LAW 101 — Introduction to Law", "LAW 106",
+         expand_weekly_class(["TU", "TH"], 18, 0, timedelta(minutes=80)), "rg-president-law101", "#EF6F6C"),
+        # HIST 248 MWF 2:00-2:50 PM MST = 21:00-21:50 UTC
+        ("president@ualberta.ca", "HIST 248 — Canadian History Since Confederation", "HUB 23",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-president-hist248", "#F97316"),
+    ]
+    # Recurring class events — jordan
+    jordan_classes = [
+        # BUS 311 MWF 9:00-9:50 AM MST = 16:00-16:50 UTC
+        ("jordan@ualberta.ca", "BUS 311 — Introduction to Marketing", "BUS 2-09",
+         expand_weekly_class(["MO", "WE", "FR"], 16, 0, timedelta(minutes=50)), "rg-jordan-bus311", "#06B6D4"),
+        # ECON 102 TuTh 10:00-11:20 AM MST = 17:00-18:20 UTC
+        ("jordan@ualberta.ca", "ECON 102 — Introduction to Macroeconomics", "BUS 3-12",
+         expand_weekly_class(["TU", "TH"], 17, 0, timedelta(minutes=80)), "rg-jordan-econ102", "#EAB308"),
+        # ENGL 225 MWF 1:00-1:50 PM MST = 20:00-20:50 UTC
+        ("jordan@ualberta.ca", "ENGL 225 — Survey of British Literature", "HUB 23",
+         expand_weekly_class(["MO", "WE", "FR"], 20, 0, timedelta(minutes=50)), "rg-jordan-engl225", "#22C55E"),
+    ]
     count_recurring = 0
-    for email, title, location, occurrences, rg_id, color in alice_classes + eve_classes:
+    all_recurring_classes = (
+        alice_classes + eve_classes + fatima_classes + marcus_classes + priya_ua_classes +
+        tyler_classes + aisha_classes + jake_classes + mei_classes + omar_classes +
+        chloe_classes + ethan_classes + nadia_classes + sam_classes +
+        bob_classes + carol_classes + dave_classes + president_classes + jordan_classes
+    )
+    for email, title, location, occurrences, rg_id, color in all_recurring_classes:
         for start_at, end_at in occurrences:
             cur.execute(
                 """

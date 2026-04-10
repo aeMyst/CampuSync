@@ -1,26 +1,16 @@
 import { useState, useMemo } from "react";
 import { Loader2, X } from "lucide-react";
 import type { View } from "react-big-calendar";
-import InteractiveCalendar, {
-  type CalendarEvent,
-} from "@/components/common/calendar/InteractiveCalendar";
+import InteractiveCalendar, { type CalendarEvent } from "@/components/common/calendar/InteractiveCalendar";
 import EventCard from "@/components/common/calendar/EventCard";
 import { useGlobalCalendarEvents } from "@/hooks/calendar/useGlobalCalendarEvents";
 import type { GlobalCalendarEventExtended } from "@/hooks/calendar/useGlobalCalendarEvents";
 import { useGlobalHolidays } from "@/hooks/calendar/useGlobalHolidays";
 import { useUserMemberships } from "@/hooks/user/useUserMemberships";
+import { ClubMembershipRole } from "@/types/club";
 import { useToggleRsvp, useUserRsvps } from "@/hooks/post/useRsvp";
 import PostModal from "@/components/common/post/PostModal";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import "@/components/common/calendar/fade.css";
 
 type GlobalEvent = GlobalCalendarEventExtended & {
@@ -31,9 +21,9 @@ type GlobalEvent = GlobalCalendarEventExtended & {
   rawLocation: string | null;
 };
 
-const COLOR_MEMBER     = "#7fb685"; // --color-mint
+const COLOR_MEMBER = "#7fb685"; // --color-mint
 const COLOR_NON_MEMBER = "#f2c57c"; // --color-sand
-const COLOR_HOLIDAY    = "#ef4444"; // red-500 (matches event preset palette)
+const COLOR_HOLIDAY = "#ef4444"; // red-500 (matches event preset palette)
 
 function GlobalCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -42,32 +32,21 @@ function GlobalCalendar() {
   const [rsvpDialogOpen, setRsvpDialogOpen] = useState(false);
   const [unrsvpDialogOpen, setUnrsvpDialogOpen] = useState(false);
   const [postModalId, setPostModalId] = useState<string | null>(null);
-  const [postModalOwnerName, setPostModalOwnerName] = useState<
-    string | undefined
-  >(undefined);
+  const [postModalOwnerName, setPostModalOwnerName] = useState<string | undefined>(undefined);
 
-  const {
-    data: globalEvents = [],
-    isLoading,
-    isError,
-  } = useGlobalCalendarEvents();
+  const { data: globalEvents = [], isLoading, isError } = useGlobalCalendarEvents();
   const { data: holidayEvents = [] } = useGlobalHolidays();
   const { data: memberships } = useUserMemberships();
   const { data: rsvpedPostIds } = useUserRsvps();
   const toggleRsvp = useToggleRsvp();
 
-  const myClubIds = useMemo(
-    () => new Set((memberships?.clubMemberships ?? []).map((c) => c.clubId)),
-    [memberships],
-  );
+  const myClubIds = useMemo(() => new Set((memberships?.clubMemberships ?? []).map((c) => c.clubId)), [memberships]);
 
   const coloredEvents = useMemo(
     () => [
       ...globalEvents.map((e) => ({
         ...e,
-        color: myClubIds.has((e as GlobalCalendarEventExtended).ownerId)
-          ? COLOR_MEMBER
-          : COLOR_NON_MEMBER,
+        color: myClubIds.has((e as GlobalCalendarEventExtended).ownerId) ? COLOR_MEMBER : COLOR_NON_MEMBER,
       })),
       // Holidays are appended after club events; they carry their own color and
       // isHoliday flag, so they don't need the membership color logic above.
@@ -76,14 +55,10 @@ function GlobalCalendar() {
     [globalEvents, holidayEvents, myClubIds],
   );
 
-  const eventsForDay = coloredEvents.filter(
-    (e) => e.start.toDateString() === selectedDate.toDateString(),
-  );
+  const eventsForDay = coloredEvents.filter((e) => e.start.toDateString() === selectedDate.toDateString());
 
   const now = new Date();
-  const upcomingEvents = coloredEvents
-    .filter((e) => e.start >= now)
-    .sort((a, b) => a.start.getTime() - b.start.getTime());
+  const upcomingEvents = coloredEvents.filter((e) => e.start >= now).sort((a, b) => a.start.getTime() - b.start.getTime());
 
   const handleSelectEvent = (event: CalendarEvent) => {
     const full = coloredEvents.find((e) => e.id === event.id);
@@ -100,21 +75,14 @@ function GlobalCalendar() {
   const selectedIsHoliday = !!(selectedEvent as { isHoliday?: boolean } | null)?.isHoliday;
   const selectedPostId = selectedEvent?.postId ? String(selectedEvent.postId) : null;
   const isRsvped = selectedPostId != null && (rsvpedPostIds ?? new Set<string>()).has(selectedPostId);
+  const isExecOfSelectedEvent = !selectedIsHoliday && selectedEvent != null && (memberships?.clubMemberships.some((m) => m.clubId === selectedEvent.ownerId && (m.role === ClubMembershipRole.CLUB_EXEC || m.role === ClubMembershipRole.CLUB_PRESIDENT)) ?? false);
 
   return (
     <div className="p-4 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Global Calendar</h1>
-        {isLoading && (
-          <span className="text-sm text-gray-400 animate-pulse">
-            Loading events…
-          </span>
-        )}
-        {isError && (
-          <span className="text-sm text-red-400">
-            Failed to load events. Please refresh.
-          </span>
-        )}
+        {isLoading && <span className="text-sm text-gray-400 animate-pulse">Loading events…</span>}
+        {isError && <span className="text-sm text-red-400">Failed to load events. Please refresh.</span>}
       </div>
 
       {/* Legend */}
@@ -150,7 +118,10 @@ function GlobalCalendar() {
               <div className="space-y-1">
                 <h2 className="text-lg font-bold">{selectedEvent.title}</h2>
                 {selectedIsHoliday ? (
-                  <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white" style={{ backgroundColor: "#ef4444" }}>
+                  <span
+                    className="inline-block text-xs font-semibold px-3 py-1 rounded-full text-white"
+                    style={{ backgroundColor: "#ef4444" }}
+                  >
                     Federal Holiday
                   </span>
                 ) : (
@@ -166,25 +137,20 @@ function GlobalCalendar() {
                 onClick={() => setSelectedEvent(null)}
                 className="p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
               >
-                <X size={16} className="text-gray-500" />
+                <X
+                  size={16}
+                  className="text-gray-500"
+                />
               </button>
             </div>
-            <p className="text-sm text-gray-600">
-              {selectedIsHoliday
-                ? "All day"
-                : `${selectedEvent.start.toLocaleString()} – ${selectedEvent.end.toLocaleString()}`}
-            </p>
+            <p className="text-sm text-gray-600">{selectedIsHoliday ? "All day" : `${selectedEvent.start.toLocaleString()} – ${selectedEvent.end.toLocaleString()}`}</p>
             {!selectedIsHoliday && (
               <p className="text-sm text-gray-500 flex items-center gap-1">
                 <span>📍</span>
                 <span>{selectedEvent.rawLocation ?? "Unknown"}</span>
               </p>
             )}
-            {!selectedIsHoliday && selectedEvent.content && (
-              <p className="text-sm text-gray-500 line-clamp-3">
-                {selectedEvent.content}
-              </p>
-            )}
+            {!selectedIsHoliday && selectedEvent.content && <p className="text-sm text-gray-500 line-clamp-3">{selectedEvent.content}</p>}
             {!selectedIsHoliday && (
               <div className="flex flex-col gap-2 pt-1">
                 <button
@@ -194,43 +160,42 @@ function GlobalCalendar() {
                   See Post
                 </button>
                 <div className="flex gap-2">
-                  <button
-                    onClick={() =>
-                      isRsvped ? setUnrsvpDialogOpen(true) : setRsvpDialogOpen(true)
-                    }
-                    disabled={toggleRsvp.isPending}
-                    className={`flex-1 py-2 text-sm rounded-lg cursor-pointer transition-colors ${
-                      isRsvped
-                        ? "bg-gray-100 text-gray-400"
-                        : "bg-gray-800 text-white"
-                    }`}
-                  >
-                    {toggleRsvp.isPending ? (
-                      <Loader2 className="mx-auto h-4 w-4 animate-spin" />
-                    ) : isRsvped ? (
-                      "RSVPed ✓"
-                    ) : (
-                      "RSVP"
-                    )}
-                  </button>
+                  {isExecOfSelectedEvent ? (
+                    <div className="flex-1 flex flex-col gap-1">
+                      <button
+                        disabled
+                        className="w-full py-2 text-sm rounded-lg bg-gray-100 text-gray-400 cursor-not-allowed"
+                      >
+                        RSVP
+                      </button>
+                      <p className="text-xs text-center text-gray-400">Executives and presidents cannot RSVP to their own club&apos;s events.</p>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => (isRsvped ? setUnrsvpDialogOpen(true) : setRsvpDialogOpen(true))}
+                      disabled={toggleRsvp.isPending}
+                      className={`flex-1 py-2 text-sm rounded-lg cursor-pointer transition-colors ${isRsvped ? "bg-gray-100 text-gray-400" : "bg-gray-800 text-white"}`}
+                    >
+                      {toggleRsvp.isPending ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : isRsvped ? "RSVPed ✓" : "RSVP"}
+                    </button>
+                  )}
                 </div>
               </div>
             )}
           </div>
         </div>
       )}
-      <AlertDialog open={rsvpDialogOpen} onOpenChange={setRsvpDialogOpen}>
+      <AlertDialog
+        open={rsvpDialogOpen}
+        onOpenChange={setRsvpDialogOpen}
+      >
         <AlertDialogContent className="z-[80] border-university-accent/25 sm:rounded-xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm RSVP</AlertDialogTitle>
-            <AlertDialogDescription>
-              You&apos;ll be added to the attendee list for this event.
-            </AlertDialogDescription>
+            <AlertDialogDescription>You&apos;ll be added to the attendee list for this event.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="border-border hover:bg-muted/80">
-              Cancel
-            </AlertDialogCancel>
+            <AlertDialogCancel className="border-border hover:bg-muted/80">Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-university-accent text-primary-foreground hover:bg-university-accent/90"
               onClick={() => {
@@ -243,20 +208,19 @@ function GlobalCalendar() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <AlertDialog open={unrsvpDialogOpen} onOpenChange={setUnrsvpDialogOpen}>
+      <AlertDialog
+        open={unrsvpDialogOpen}
+        onOpenChange={setUnrsvpDialogOpen}
+      >
         <AlertDialogContent className="z-[80] border-university-accent/25 sm:rounded-xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel RSVP</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to remove your RSVP?
-            </AlertDialogDescription>
+            <AlertDialogDescription>Are you sure you want to remove your RSVP?</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="border-border hover:bg-muted/80">
-              Keep RSVP
-            </AlertDialogCancel>
+            <AlertDialogCancel className="border-border hover:bg-muted/80">Keep RSVP</AlertDialogCancel>
             <AlertDialogAction
-              className="border-university-accent text-university-accent hover:bg-university-accent/10"
+              className="bg-background border border-university-accent text-university-accent hover:bg-university-accent/10"
               onClick={() => {
                 if (!selectedPostId) return;
                 toggleRsvp.mutate({ postId: selectedPostId, isCurrentlyRsvped: true });
@@ -283,7 +247,7 @@ function GlobalCalendar() {
           {/* Day detail panel */}
           <div className="mt-4 rounded-2xl overflow-hidden border-university-accent/20">
             <div className="relative px-4 py-3 flex items-center gap-3 overflow-hidden">
-              <div className="absolute inset-0 bg-university-accent/35"/>
+              <div className="absolute inset-0 bg-university-accent/35" />
               <h3 className="relative text-base font-bold text-university-accent">
                 {selectedDate.toLocaleDateString(undefined, {
                   weekday: "long",
@@ -321,22 +285,17 @@ function GlobalCalendar() {
                           {isHoliday
                             ? "🍁"
                             : ge.ownerName
-                              ? ge.ownerName.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 4)
+                              ? ge.ownerName
+                                  .split(" ")
+                                  .map((w) => w[0])
+                                  .join("")
+                                  .toUpperCase()
+                                  .slice(0, 4)
                               : e.title.slice(0, 4).toUpperCase()}
                         </div>
-                        <span className="flex-1 text-sm font-semibold text-gray-800 truncate">
-                          {e.title}
-                        </span>
-                        <span className="text-sm text-gray-500 flex-shrink-0">
-                          {isHoliday
-                            ? "All day"
-                            : `${e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} - ${e.end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
-                        </span>
-                        {!isHoliday && (e as GlobalEvent).rawLocation && (
-                          <span className="text-xs text-gray-400 flex-shrink-0 hidden sm:block">
-                            {(e as GlobalEvent).rawLocation}
-                          </span>
-                        )}
+                        <span className="flex-1 text-sm font-semibold text-gray-800 truncate">{e.title}</span>
+                        <span className="text-sm text-gray-500 flex-shrink-0">{isHoliday ? "All day" : `${e.start.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} - ${e.end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}</span>
+                        {!isHoliday && (e as GlobalEvent).rawLocation && <span className="text-xs text-gray-400 flex-shrink-0 hidden sm:block">{(e as GlobalEvent).rawLocation}</span>}
                       </li>
                     );
                   })}
@@ -358,9 +317,7 @@ function GlobalCalendar() {
             <div className="scroll-fade-container flex-1 min-h-0">
               <div className="h-full overflow-y-auto pr-1">
                 {isLoading ? (
-                  <p className="text-sm text-gray-400 animate-pulse">
-                    Loading…
-                  </p>
+                  <p className="text-sm text-gray-400 animate-pulse">Loading…</p>
                 ) : upcomingEvents.length === 0 ? (
                   <p className="text-sm text-gray-500">No upcoming events.</p>
                 ) : (
