@@ -594,8 +594,72 @@ def _seed_calendar_events(cur):
         ("james.okafor@student.ubc.ca", "PHYS 101 — Energy and Waves", "Hebb Theatre",
          expand_weekly_class(["MO", "WE", "FR"], 22, 0, timedelta(minutes=50)), "rg-james-phys101", "#EF6F6C"),
     ]
+    # Recurring class events — liam.chen
+    liam_classes = [
+        # POLI 260 MWF 9:00-9:50 AM PST = 17:00-17:50 UTC
+        ("liam.chen@student.ubc.ca", "POLI 260 — Introduction to Canadian Politics", "Buchanan A201",
+         expand_weekly_class(["MO", "WE", "FR"], 17, 0, timedelta(minutes=50)), "rg-liam-poli260", "#3B82F6"),
+        # LAW 201 TuTh 11:00 AM-12:30 PM PST = 19:00-20:30 UTC
+        ("liam.chen@student.ubc.ca", "LAW 201 — Introduction to Business Law", "BUCH D228",
+         expand_weekly_class(["TU", "TH"], 19, 0, timedelta(minutes=90)), "rg-liam-law201", "#EF6F6C"),
+        # COMM 292 MWF 2:00-2:50 PM PST = 22:00-22:50 UTC
+        ("liam.chen@student.ubc.ca", "COMM 292 — Organizational Behaviour", "BUCH A104",
+         expand_weekly_class(["MO", "WE", "FR"], 22, 0, timedelta(minutes=50)), "rg-liam-comm292", "#F97316"),
+    ]
+    # Recurring class events — maya.patel
+    maya_classes = [
+        # COMM 296 MWF 9:00-9:50 AM PST = 17:00-17:50 UTC
+        ("maya.patel@student.ubc.ca", "COMM 296 — Introduction to Marketing", "BUCH A202",
+         expand_weekly_class(["MO", "WE", "FR"], 17, 0, timedelta(minutes=50)), "rg-maya-comm296", "#EC4899"),
+        # PSYC 217 TuTh 9:30-11:00 AM PST = 17:30-19:00 UTC
+        ("maya.patel@student.ubc.ca", "PSYC 217 — Research Methods", "BUCH D228",
+         expand_weekly_class(["TU", "TH"], 17, 30, timedelta(minutes=90)), "rg-maya-psyc217", "#A855F7"),
+        # ENGL 301 MWF 1:00-1:50 PM PST = 21:00-21:50 UTC
+        ("maya.patel@student.ubc.ca", "ENGL 301 — Introduction to Research Writing", "Buchanan A201",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-maya-engl301", "#06B6D4"),
+    ]
+    # Recurring class events — priya.sharma
+    priya_sharma_classes = [
+        # CPSC 221 TuTh 9:30-11:00 AM PST = 17:30-19:00 UTC
+        ("priya.sharma@student.ubc.ca", "CPSC 221 — Basic Algorithms and Data Structures", "DMP 110",
+         expand_weekly_class(["TU", "TH"], 17, 30, timedelta(minutes=90)), "rg-priya-sharma-cpsc221", "#3B82F6"),
+        # MATH 302 MWF 11:00-11:50 AM PST = 19:00-19:50 UTC
+        ("priya.sharma@student.ubc.ca", "MATH 302 — Introduction to Differential Equations", "MATH 100",
+         expand_weekly_class(["MO", "WE", "FR"], 19, 0, timedelta(minutes=50)), "rg-priya-sharma-math302", "#22C55E"),
+        # PHYS 158 MWF 2:00-2:50 PM PST = 22:00-22:50 UTC
+        ("priya.sharma@student.ubc.ca", "PHYS 158 — Introductory Physics for Engineers II", "Hebb Theatre",
+         expand_weekly_class(["MO", "WE", "FR"], 22, 0, timedelta(minutes=50)), "rg-priya-sharma-phys158", "#EF6F6C"),
+    ]
+    # Recurring class events — henry.liu
+    henry_classes = [
+        # CPSC 110 MWF 9:00-9:50 AM PST = 17:00-17:50 UTC
+        ("henry.liu@student.ubc.ca", "CPSC 110 — Computation, Programs and Programming", "DMP 110",
+         expand_weekly_class(["MO", "WE", "FR"], 17, 0, timedelta(minutes=50)), "rg-henry-cpsc110", "#8B5CF6"),
+        # MATH 103 TuTh 11:00 AM-12:30 PM PST = 19:00-20:30 UTC
+        ("henry.liu@student.ubc.ca", "MATH 103 — Integral Calculus with Applications", "MATH 100",
+         expand_weekly_class(["TU", "TH"], 19, 0, timedelta(minutes=90)), "rg-henry-math103", "#22C55E"),
+        # COMM 291 MWF 2:00-2:50 PM PST = 22:00-22:50 UTC
+        ("henry.liu@student.ubc.ca", "COMM 291 — Application of Statistics in Business", "BUCH A104",
+         expand_weekly_class(["MO", "WE", "FR"], 22, 0, timedelta(minutes=50)), "rg-henry-comm291", "#06B6D4"),
+    ]
+    # Recurring class events — nina.ross
+    nina_classes = [
+        # ENGL 220 MWF 9:00-9:50 AM PST = 17:00-17:50 UTC
+        ("nina.ross@student.ubc.ca", "ENGL 220 — Introduction to Literary Studies", "Buchanan A201",
+         expand_weekly_class(["MO", "WE", "FR"], 17, 0, timedelta(minutes=50)), "rg-nina-engl220", "#EAB308"),
+        # POLI 363 TuTh 9:30-11:00 AM PST = 17:30-19:00 UTC
+        ("nina.ross@student.ubc.ca", "POLI 363 — International Relations", "BUCH D228",
+         expand_weekly_class(["TU", "TH"], 17, 30, timedelta(minutes=90)), "rg-nina-poli363", "#3B82F6"),
+        # PHIL 220 MWF 1:00-1:50 PM PST = 21:00-21:50 UTC
+        ("nina.ross@student.ubc.ca", "PHIL 220 — Ethics", "Buchanan A201",
+         expand_weekly_class(["MO", "WE", "FR"], 21, 0, timedelta(minutes=50)), "rg-nina-phil220", "#A855F7"),
+    ]
     count_recurring = 0
-    for email, title, location, occurrences, rg_id, color in sarah_classes + james_classes:
+    all_recurring_classes = (
+        sarah_classes + james_classes + liam_classes + maya_classes +
+        priya_sharma_classes + henry_classes + nina_classes
+    )
+    for email, title, location, occurrences, rg_id, color in all_recurring_classes:
         for start_at, end_at in occurrences:
             cur.execute(
                 """

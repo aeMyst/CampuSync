@@ -10,40 +10,40 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 
 ### University of Alberta
 
-| Email                   | Password       | App Role | Notes                                                                                     |
-| ----------------------- | -------------- | -------- | ----------------------------------------------------------------------------------------- |
-| `admin@campusync.com`   | `Password123!` | `ADMIN`  | Platform admin; shared across all universities                                            |
-| `president@ualberta.ca` | `Password123!` | `USER`   | SU President of UASU                                                                      |
-| `jordan@ualberta.ca`    | `Password123!` | `USER`   | SU Executive member                                                                       |
-| `alice@ualberta.ca`     | `Password123!` | `USER`   | SU Member; Club President of Pokemon Lovers Club; has 3 recurring classes                 |
-| `bob@ualberta.ca`       | `Password123!` | `USER`   | Club President of Chess Club; Exec of Pokemon Lovers Club                                 |
-| `carol@ualberta.ca`     | `Password123!` | `USER`   | Club President of Anime Society; member of two other clubs                                |
-| `dave@ualberta.ca`      | `Password123!` | `USER`   | Club Exec of Chess Club; Member of Pokemon Lovers Club; requested Board Games Club        |
-| `eve@ualberta.ca`       | `Password123!` | `USER`   | Regular student; no club memberships; requested (denied) Hiking Club; 3 recurring classes |
-| `fatima@ualberta.ca`    | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Anime Society                                           |
-| `marcus@ualberta.ca`    | `Password123!` | `USER`   | Member of Pokemon Lovers Club                                                             |
-| `priya@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club                                                             |
-| `tyler@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Anime Society                                           |
-| `aisha@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club                                                                      |
-| `jake@ualberta.ca`      | `Password123!` | `USER`   | Member of Chess Club                                                                      |
-| `mei@ualberta.ca`       | `Password123!` | `USER`   | Member of Anime Society                                                                   |
-| `omar@ualberta.ca`      | `Password123!` | `USER`   | Member of Anime Society                                                                   |
-| `chloe@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club                                                             |
-| `ethan@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club                                                                      |
-| `nadia@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club                                                                      |
-| `sam@ualberta.ca`       | `Password123!` | `USER`   | Member of Anime Society                                                                   |
+| Email                   | Password       | App Role | Notes                                                                                                   |
+| ----------------------- | -------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `admin@campusync.com`   | `Password123!` | `ADMIN`  | Platform admin; shared across all universities                                                          |
+| `president@ualberta.ca` | `Password123!` | `USER`   | SU President of UASU; 3 recurring classes                                                               |
+| `jordan@ualberta.ca`    | `Password123!` | `USER`   | SU Executive member; 3 recurring classes                                                                |
+| `alice@ualberta.ca`     | `Password123!` | `USER`   | SU Member; Club President of Pokemon Lovers Club; has 3 recurring classes                               |
+| `bob@ualberta.ca`       | `Password123!` | `USER`   | Club President of Chess Club; Exec of Pokemon Lovers Club; 3 recurring classes                          |
+| `carol@ualberta.ca`     | `Password123!` | `USER`   | Club President of Anime Society; member of two other clubs; 3 recurring classes                         |
+| `dave@ualberta.ca`      | `Password123!` | `USER`   | Club Exec of Chess Club; Member of Pokemon Lovers Club; requested Board Games Club; 3 recurring classes |
+| `eve@ualberta.ca`       | `Password123!` | `USER`   | Regular student; no club memberships; requested (denied) Hiking Club; 3 recurring classes               |
+| `fatima@ualberta.ca`    | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Anime Society; 3 recurring classes                                    |
+| `marcus@ualberta.ca`    | `Password123!` | `USER`   | Member of Pokemon Lovers Club; 3 recurring classes                                                      |
+| `priya@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club; 3 recurring classes                                                      |
+| `tyler@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Anime Society; 3 recurring classes                                    |
+| `aisha@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club; 3 recurring classes                                                               |
+| `jake@ualberta.ca`      | `Password123!` | `USER`   | Member of Chess Club; 3 recurring classes                                                               |
+| `mei@ualberta.ca`       | `Password123!` | `USER`   | Member of Anime Society; 3 recurring classes                                                            |
+| `omar@ualberta.ca`      | `Password123!` | `USER`   | Member of Anime Society; 3 recurring classes                                                            |
+| `chloe@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club; 3 recurring classes                                                      |
+| `ethan@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club; 3 recurring classes                                                               |
+| `nadia@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club; 3 recurring classes                                                               |
+| `sam@ualberta.ca`       | `Password123!` | `USER`   | Member of Anime Society; 3 recurring classes                                                            |
 
 ### University of British Columbia
 
-| Email                         | Password       | App Role | Notes                                                                     |
-| ----------------------------- | -------------- | -------- | ------------------------------------------------------------------------- |
-| `liam.chen@student.ubc.ca`    | `Password123!` | `USER`   | AMS President; approved all UBC clubs                                     |
-| `maya.patel@student.ubc.ca`   | `Password123!` | `USER`   | AMS Exec; requested (denied) Skiing & Snowboarding Society                |
-| `sarah.kim@student.ubc.ca`    | `Password123!` | `USER`   | AMS Member; Robotics Club member; 3 recurring classes                     |
-| `james.okafor@student.ubc.ca` | `Password123!` | `USER`   | Robotics Club President; Debate Club Exec; 3 recurring classes            |
-| `priya.sharma@student.ubc.ca` | `Password123!` | `USER`   | Robotics Club Exec; Photography Society President                         |
-| `henry.liu@student.ubc.ca`    | `Password123!` | `USER`   | Robotics Club Member; Photography Society Exec; requested Coding & Coffee |
-| `nina.ross@student.ubc.ca`    | `Password123!` | `USER`   | Debate Club President; Photography Society Member                         |
+| Email                         | Password       | App Role | Notes                                                                                          |
+| ----------------------------- | -------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| `liam.chen@student.ubc.ca`    | `Password123!` | `USER`   | AMS President; approved all UBC clubs; 3 recurring classes                                     |
+| `maya.patel@student.ubc.ca`   | `Password123!` | `USER`   | AMS Exec; requested (denied) Skiing & Snowboarding Society; 3 recurring classes                |
+| `sarah.kim@student.ubc.ca`    | `Password123!` | `USER`   | AMS Member; Robotics Club member; 3 recurring classes                                          |
+| `james.okafor@student.ubc.ca` | `Password123!` | `USER`   | Robotics Club President; Debate Club Exec; 3 recurring classes                                 |
+| `priya.sharma@student.ubc.ca` | `Password123!` | `USER`   | Robotics Club Exec; Photography Society President; 3 recurring classes                         |
+| `henry.liu@student.ubc.ca`    | `Password123!` | `USER`   | Robotics Club Member; Photography Society Exec; requested Coding & Coffee; 3 recurring classes |
+| `nina.ross@student.ubc.ca`    | `Password123!` | `USER`   | Debate Club President; Photography Society Member; 3 recurring classes                         |
 
 ---
 
@@ -129,8 +129,8 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 
 #### UAlberta Clubs
 
-| Club                | User                | Club Role        |
-| ------------------- | ------------------- | ---------------- |
+| Club                | User                 | Club Role        |
+| ------------------- | -------------------- | ---------------- |
 | Pokemon Lovers Club | `alice@ualberta.ca`  | `CLUB_PRESIDENT` |
 | Pokemon Lovers Club | `bob@ualberta.ca`    | `CLUB_EXEC`      |
 | Pokemon Lovers Club | `carol@ualberta.ca`  | `CLUB_MEMBER`    |
