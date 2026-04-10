@@ -32,6 +32,26 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 | `ethan@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club; 3 recurring classes                                                               |
 | `nadia@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club; 3 recurring classes                                                               |
 | `sam@ualberta.ca`       | `Password123!` | `USER`   | Member of Anime Society; 3 recurring classes                                                            |
+| `lucas@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Chess Club; no calendar events                                        |
+| `sara@ualberta.ca`      | `Password123!` | `USER`   | Member of Pokemon Lovers Club; no calendar events                                                       |
+| `felix@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club; no calendar events                                                       |
+| `grace@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Anime Society; no calendar events                                     |
+| `noah@ualberta.ca`      | `Password123!` | `USER`   | Member of Pokemon Lovers Club; no calendar events                                                       |
+| `diana@ualberta.ca`     | `Password123!` | `USER`   | Member of Pokemon Lovers Club; no calendar events                                                       |
+| `ryan@ualberta.ca`      | `Password123!` | `USER`   | Member of Chess Club; no calendar events                                                                |
+| `amy@ualberta.ca`       | `Password123!` | `USER`   | Member of Chess Club; no calendar events                                                                |
+| `kai@ualberta.ca`       | `Password123!` | `USER`   | Member of Anime Society; no calendar events                                                             |
+| `zoe@ualberta.ca`       | `Password123!` | `USER`   | Member of Anime Society; no calendar events                                                             |
+| `fion@ualberta.ca`      | `Password123!` | `USER`   | Member of Pokemon Lovers Club; no calendar events                                                       |
+| `lychelle@ualberta.ca`  | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Anime Society; no calendar events                                     |
+| `peter@ualberta.ca`     | `Password123!` | `USER`   | Member of Chess Club; no calendar events                                                                |
+| `kaylee@ualberta.ca`    | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Anime Society; no calendar events                                     |
+| `jin@ualberta.ca`       | `Password123!` | `USER`   | Member of Pokemon Lovers Club and Chess Club; no calendar events                                        |
+| `amara@ualberta.ca`     | `Password123!` | `USER`   | Member of Anime Society; no calendar events                                                             |
+| `rafael@ualberta.ca`    | `Password123!` | `USER`   | Member of Chess Club; no calendar events                                                                |
+| `ingrid@ualberta.ca`    | `Password123!` | `USER`   | Member of Pokemon Lovers Club; no calendar events                                                       |
+| `hassan@ualberta.ca`    | `Password123!` | `USER`   | Member of Chess Club and Anime Society; no calendar events                                              |
+| `lily@ualberta.ca`      | `Password123!` | `USER`   | Member of Pokemon Lovers Club; no calendar events                                                       |
 
 ### University of British Columbia
 
@@ -129,31 +149,57 @@ This document is the **source of truth for the seeded dataset**. It must be kept
 
 #### UAlberta Clubs
 
-| Club                | User                 | Club Role        |
-| ------------------- | -------------------- | ---------------- |
-| Pokemon Lovers Club | `alice@ualberta.ca`  | `CLUB_PRESIDENT` |
-| Pokemon Lovers Club | `bob@ualberta.ca`    | `CLUB_EXEC`      |
-| Pokemon Lovers Club | `carol@ualberta.ca`  | `CLUB_MEMBER`    |
-| Pokemon Lovers Club | `dave@ualberta.ca`   | `CLUB_MEMBER`    |
-| Pokemon Lovers Club | `fatima@ualberta.ca` | `CLUB_MEMBER`    |
-| Pokemon Lovers Club | `marcus@ualberta.ca` | `CLUB_MEMBER`    |
-| Pokemon Lovers Club | `priya@ualberta.ca`  | `CLUB_MEMBER`    |
-| Pokemon Lovers Club | `tyler@ualberta.ca`  | `CLUB_MEMBER`    |
-| Pokemon Lovers Club | `chloe@ualberta.ca`  | `CLUB_MEMBER`    |
-| Chess Club          | `bob@ualberta.ca`    | `CLUB_PRESIDENT` |
-| Chess Club          | `dave@ualberta.ca`   | `CLUB_EXEC`      |
-| Chess Club          | `carol@ualberta.ca`  | `CLUB_MEMBER`    |
-| Chess Club          | `aisha@ualberta.ca`  | `CLUB_MEMBER`    |
-| Chess Club          | `jake@ualberta.ca`   | `CLUB_MEMBER`    |
-| Chess Club          | `ethan@ualberta.ca`  | `CLUB_MEMBER`    |
-| Chess Club          | `nadia@ualberta.ca`  | `CLUB_MEMBER`    |
-| Anime Society       | `carol@ualberta.ca`  | `CLUB_PRESIDENT` |
-| Anime Society       | `alice@ualberta.ca`  | `CLUB_EXEC`      |
-| Anime Society       | `mei@ualberta.ca`    | `CLUB_MEMBER`    |
-| Anime Society       | `omar@ualberta.ca`   | `CLUB_MEMBER`    |
-| Anime Society       | `sam@ualberta.ca`    | `CLUB_MEMBER`    |
-| Anime Society       | `fatima@ualberta.ca` | `CLUB_MEMBER`    |
-| Anime Society       | `tyler@ualberta.ca`  | `CLUB_MEMBER`    |
+| Club                | User                   | Club Role        |
+| ------------------- | ---------------------- | ---------------- |
+| Pokemon Lovers Club | `alice@ualberta.ca`    | `CLUB_PRESIDENT` |
+| Pokemon Lovers Club | `bob@ualberta.ca`      | `CLUB_EXEC`      |
+| Pokemon Lovers Club | `carol@ualberta.ca`    | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `dave@ualberta.ca`     | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `fatima@ualberta.ca`   | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `marcus@ualberta.ca`   | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `priya@ualberta.ca`    | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `tyler@ualberta.ca`    | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `chloe@ualberta.ca`    | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `lucas@ualberta.ca`    | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `sara@ualberta.ca`     | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `felix@ualberta.ca`    | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `grace@ualberta.ca`    | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `noah@ualberta.ca`     | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `diana@ualberta.ca`    | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `fion@ualberta.ca`     | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `ingrid@ualberta.ca`   | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `kaylee@ualberta.ca`   | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `lychelle@ualberta.ca` | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `jin@ualberta.ca`      | `CLUB_MEMBER`    |
+| Pokemon Lovers Club | `lily@ualberta.ca`     | `CLUB_MEMBER`    |
+| Chess Club          | `bob@ualberta.ca`      | `CLUB_PRESIDENT` |
+| Chess Club          | `dave@ualberta.ca`     | `CLUB_EXEC`      |
+| Chess Club          | `carol@ualberta.ca`    | `CLUB_MEMBER`    |
+| Chess Club          | `aisha@ualberta.ca`    | `CLUB_MEMBER`    |
+| Chess Club          | `jake@ualberta.ca`     | `CLUB_MEMBER`    |
+| Chess Club          | `ethan@ualberta.ca`    | `CLUB_MEMBER`    |
+| Chess Club          | `nadia@ualberta.ca`    | `CLUB_MEMBER`    |
+| Chess Club          | `ryan@ualberta.ca`     | `CLUB_MEMBER`    |
+| Chess Club          | `amy@ualberta.ca`      | `CLUB_MEMBER`    |
+| Chess Club          | `lucas@ualberta.ca`    | `CLUB_MEMBER`    |
+| Chess Club          | `peter@ualberta.ca`    | `CLUB_MEMBER`    |
+| Chess Club          | `rafael@ualberta.ca`   | `CLUB_MEMBER`    |
+| Chess Club          | `jin@ualberta.ca`      | `CLUB_MEMBER`    |
+| Chess Club          | `hassan@ualberta.ca`   | `CLUB_MEMBER`    |
+| Anime Society       | `carol@ualberta.ca`    | `CLUB_PRESIDENT` |
+| Anime Society       | `alice@ualberta.ca`    | `CLUB_EXEC`      |
+| Anime Society       | `mei@ualberta.ca`      | `CLUB_MEMBER`    |
+| Anime Society       | `omar@ualberta.ca`     | `CLUB_MEMBER`    |
+| Anime Society       | `sam@ualberta.ca`      | `CLUB_MEMBER`    |
+| Anime Society       | `fatima@ualberta.ca`   | `CLUB_MEMBER`    |
+| Anime Society       | `tyler@ualberta.ca`    | `CLUB_MEMBER`    |
+| Anime Society       | `kai@ualberta.ca`      | `CLUB_MEMBER`    |
+| Anime Society       | `zoe@ualberta.ca`      | `CLUB_MEMBER`    |
+| Anime Society       | `grace@ualberta.ca`    | `CLUB_MEMBER`    |
+| Anime Society       | `amara@ualberta.ca`    | `CLUB_MEMBER`    |
+| Anime Society       | `kaylee@ualberta.ca`   | `CLUB_MEMBER`    |
+| Anime Society       | `lychelle@ualberta.ca` | `CLUB_MEMBER`    |
+| Anime Society       | `hassan@ualberta.ca`   | `CLUB_MEMBER`    |
 
 #### UBC Clubs
 
@@ -253,19 +299,94 @@ Each user has one calendar. Events are relative to the seed date and mix past/up
 | dave      | Chess Club Practice         | Past (−4 days)    |
 | eve       | Study Group - CPSC 331      | Past (−1 day)     |
 | eve       | Hiking Trip Planning        | Future (+8 days)  |
+| fatima    | PLC Weekly Meeting          | Past (−2 days)    |
+| fatima    | Anime Society Screening     | Future (+3 days)  |
+| marcus    | PLC Tournament Practice     | Past (−3 days)    |
+| marcus    | Exam Prep - CMPUT 204       | Future (+12 days) |
+| priya     | PLC Trade Night             | Past (−5 days)    |
+| priya     | Study Session - STAT 151    | Future (+6 days)  |
+| tyler     | PLC Battle Night            | Future (+7 days)  |
+| tyler     | Anime Club Meetup           | Future (+10 days) |
+| aisha     | Chess Club Practice         | Past (−4 days)    |
+| aisha     | Exam Prep - MATH 214        | Future (+15 days) |
+| jake      | Chess Club Tournament Prep  | Past (−6 days)    |
+| jake      | Study Group - PHYS 130      | Future (+9 days)  |
+| mei       | Anime Society Screening     | Past (−2 days)    |
+| mei       | Study Session - ENGL 102    | Future (+5 days)  |
+| omar      | Anime Club Social           | Future (+4 days)  |
+| omar      | Exam Prep - BIOL 207        | Future (+13 days) |
+| chloe     | PLC Weekly Meeting          | Past (−3 days)    |
+| chloe     | Study Group - PSYC 104      | Future (+11 days) |
+| ethan     | Chess Club Practice         | Past (−7 days)    |
+| ethan     | Exam Prep - CMPUT 301       | Future (+14 days) |
+| nadia     | Chess Club Meeting          | Past (−5 days)    |
+| nadia     | Study Session - CHEM 101    | Future (+8 days)  |
+| sam       | Anime Society Year-End      | Future (+10 days) |
+| sam       | Exam Prep - ECON 101        | Future (+16 days) |
 
-### UAlberta — Recurring Class Events (alice & eve)
+### UAlberta — Recurring Class Events (all 19 non-admin users; 3 courses each)
 
 One DB row per occurrence — the `rrule` column is `NULL` in the DB; `expand_weekly_class` inserts one row per class meeting. Semester start = Monday ≈14 weeks before seed date; end = 17 weeks after start. The rrule column below is a logical reference only. All times UTC (MST = UTC−7).
 
-| User  | Course                                          | Location    | Schedule | Start UTC   | rrule (logical reference)    |
-| ----- | ----------------------------------------------- | ----------- | -------- | ----------- | ---------------------------- |
-| alice | CMPUT 301 — Software Process and Product Mgmt   | ETLC E1-013 | MWF      | 16:00–16:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
-| alice | MATH 214 — Intermediate Calculus                | CCIS 1-140  | TuTh     | 18:00–19:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
-| alice | ENGL 102 — Rhetoric and Writing                 | HUB 23      | MWF      | 20:00–20:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
-| eve   | BIOL 207 — Genetics                             | BIOL 146    | TuTh     | 16:00–17:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
-| eve   | PSYC 104 — Introduction to Psychology           | ECHA L1-060 | MWF      | 18:00–18:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
-| eve   | STAT 151 — Introduction to Applied Statistics I | MATH 160    | TuTh     | 20:00–21:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| User      | Course                                               | Location    | Schedule | Start UTC   | rrule (logical reference)    |
+| --------- | ---------------------------------------------------- | ----------- | -------- | ----------- | ---------------------------- |
+| alice     | CMPUT 301 — Software Process and Product Management  | ETLC E1-013 | MWF      | 16:00–16:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| alice     | MATH 214 — Intermediate Calculus                     | CCIS 1-140  | TuTh     | 18:00–19:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| alice     | ENGL 102 — Rhetoric and Writing                      | HUB 23      | MWF      | 20:00–20:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| eve       | BIOL 207 — Genetics                                  | BIOL 146    | TuTh     | 16:00–17:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| eve       | PSYC 104 — Introduction to Psychology                | ECHA L1-060 | MWF      | 18:00–18:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| eve       | STAT 151 — Introduction to Applied Statistics I      | MATH 160    | TuTh     | 20:00–21:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| fatima    | CMPUT 175 — Foundations of Computation I             | ETLC E1-017 | TuTh     | 15:00–16:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| fatima    | PHIL 120 — Symbolic Logic                            | HUB 14      | MWF      | 18:00–18:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| fatima    | SOC 100 — Introduction to Sociology                  | ECHA L1-060 | TuTh     | 20:00–21:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| marcus    | CMPUT 174 — Introduction to the Study of Computers   | ETLC E1-013 | MWF      | 15:00–15:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| marcus    | MATH 113 — Calculus I                                | CCIS 1-160  | TuTh     | 16:00–17:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| marcus    | PHYS 130 — Wave Motion, Optics and Sound             | CCIS 1-140  | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| priya     | CHEM 101 — General Chemistry                         | E1-001      | MWF      | 16:00–16:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| priya     | BIOL 107 — Introduction to Biology I                 | SAB 3-46    | TuTh     | 18:00–19:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| priya     | MATH 100 — Calculus I for Engineers                  | ETLC E1-008 | TuTh     | 21:00–22:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| tyler     | ECON 101 — Introduction to Microeconomics            | BUS 2-09    | TuTh     | 15:00–16:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| tyler     | SOC 100 — Introduction to Sociology                  | ECHA L1-190 | MWF      | 17:00–17:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| tyler     | MUS 100 — Introduction to Music                      | FAB 3-66    | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| aisha     | MATH 125 — Linear Algebra I                          | CAB 239     | MWF      | 16:00–16:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| aisha     | POLS 101 — Introduction to Political Science         | ECHA L1-060 | TuTh     | 17:00–18:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| aisha     | HIST 103 — Western Civilization to 1500              | HUB 23      | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| jake      | PHYS 124 — Particles and Waves                       | CCIS 1-140  | MWF      | 15:00–15:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| jake      | CHEM 103 — General Chemistry for Engineers           | E1-001      | TuTh     | 18:00–19:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| jake      | MATH 114 — Calculus II                               | CAB 239     | MWF      | 20:00–20:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| mei       | ENGL 103 — The Craft of Writing                      | HUB 23      | MWF      | 16:00–16:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| mei       | ART 100 — Introduction to Art History                | FAB 1-64    | TuTh     | 17:00–18:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| mei       | SOC 210 — Social Inequality                          | ECHA L1-060 | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| omar      | BIOL 108 — Cell Biology and Genetics                 | SAB 3-46    | MWF      | 15:00–15:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| omar      | PSYC 225 — Psychology of Personality                 | ECHA L1-190 | TuTh     | 16:00–17:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| omar      | CHEM 261 — Organic Chemistry I                       | E1-001      | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| chloe     | PSYC 104 — Introduction to Psychology                | ECHA L1-060 | MWF      | 17:00–17:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| chloe     | SOC 225 — Race, Ethnicity and Society                | HUB 14      | TuTh     | 18:00–19:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| chloe     | ENGL 135 — Reading Popular Culture                   | HUB 23      | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| ethan     | CMPUT 325 — Non-Procedural Programming               | ETLC E1-013 | MWF      | 16:00–16:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| ethan     | ECE 240 — Electronic Systems                         | ETLC E1-017 | TuTh     | 18:00–19:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| ethan     | MATH 228 — Numerical Methods I                       | CCIS 1-160  | MWF      | 20:00–20:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| nadia     | CHEM 102 — Introductory University Chemistry II      | E1-001      | TuTh     | 15:00–16:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| nadia     | MATH 315 — Ordinary Differential Equations           | CAB 239     | MWF      | 17:00–17:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| nadia     | BIOL 208 — Molecular Biology of the Cell             | SAB 3-46    | TuTh     | 20:00–21:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| sam       | ECON 282 — Intermediate Microeconomic Theory         | BUS 2-09    | MWF      | 15:00–15:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| sam       | BUS 201 — Business Writing and Communication         | BUS 3-12    | TuTh     | 17:00–18:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| sam       | SOC 350 — Media and Society                          | HUB 14      | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| bob       | CMPUT 229 — Computer Organization and Architecture I | ETLC E1-013 | MWF      | 15:00–15:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| bob       | MATH 225 — Linear Algebra I                          | CAB 239     | TuTh     | 17:00–18:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| bob       | POLS 101 — Introduction to Political Science         | HUB 14      | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| carol     | ENGL 303 — Introduction to Creative Writing          | HUB 14      | MWF      | 16:00–16:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| carol     | ART 110 — Introduction to Visual Arts                | FAB 1-64    | TuTh     | 18:00–19:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| carol     | LING 101 — Introduction to Linguistics               | HUB 23      | MWF      | 20:00–20:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| dave      | CMPUT 272 — Formal Systems and Logic in Computing    | ETLC E1-017 | TuTh     | 16:00–17:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| dave      | MATH 264 — Multivariable Calculus for Engineers      | CCIS 1-140  | MWF      | 18:00–18:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| dave      | PHYS 244 — Modern Physics Experiments                | CCIS 1-160  | TuTh     | 21:00–22:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| president | POLS 306 — Canadian Government and Politics          | HUB 14      | MWF      | 16:00–16:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| president | LAW 101 — Introduction to Law                        | LAW 106     | TuTh     | 18:00–19:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| president | HIST 248 — Canadian History Since Confederation      | HUB 23      | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| jordan    | BUS 311 — Introduction to Marketing                  | BUS 2-09    | MWF      | 16:00–16:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| jordan    | ECON 102 — Introduction to Macroeconomics            | BUS 3-12    | TuTh     | 17:00–18:20 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| jordan    | ENGL 225 — Survey of British Literature              | HUB 23      | MWF      | 20:00–20:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
 
 ### UBC — One-off Personal Events
 
@@ -285,7 +406,7 @@ One DB row per occurrence — the `rrule` column is `NULL` in the DB; `expand_we
 | james | Robotics Competition Prep    | Past (−4 days)    |
 | james | Robotics Exec Meeting        | Future (+2 days)  |
 
-### UBC — Recurring Class Events (sarah & james)
+### UBC — Recurring Class Events (all 7 users; 3 courses each)
 
 One DB row per occurrence — the `rrule` column is `NULL` in the DB; `expand_weekly_class` inserts one row per class meeting. Semester start = Monday ≈14 weeks before seed date; end = 17 weeks after start. The rrule column below is a logical reference only. All times UTC (PST = UTC−8).
 
@@ -297,6 +418,21 @@ One DB row per occurrence — the `rrule` column is `NULL` in the DB; `expand_we
 | james | CPSC 213 — Introduction to Computer Systems       | DMP 110       | TuTh     | 19:00–20:30 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
 | james | STAT 200 — Elementary Statistics for Applications | WESB 100      | MWF      | 18:00–18:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
 | james | PHYS 101 — Energy and Waves                       | Hebb Theatre  | MWF      | 22:00–22:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| liam  | POLI 260 — Introduction to Canadian Politics      | Buchanan A201 | MWF      | 17:00–17:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| liam  | LAW 201 — Introduction to Business Law            | BUCH D228     | TuTh     | 19:00–20:30 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| liam  | COMM 292 — Organizational Behaviour               | BUCH A104     | MWF      | 22:00–22:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| maya  | COMM 296 — Introduction to Marketing              | BUCH A202     | MWF      | 17:00–17:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| maya  | PSYC 217 — Research Methods                       | BUCH D228     | TuTh     | 17:30–19:00 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| maya  | ENGL 301 — Introduction to Research Writing       | Buchanan A201 | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| priya | CPSC 221 — Basic Algorithms and Data Structures   | DMP 110       | TuTh     | 17:30–19:00 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| priya | MATH 302 — Introduction to Differential Equations | MATH 100      | MWF      | 19:00–19:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| priya | PHYS 158 — Introductory Physics for Engineers II  | Hebb Theatre  | MWF      | 22:00–22:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| henry | CPSC 110 — Computation, Programs and Programming  | DMP 110       | MWF      | 17:00–17:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| henry | MATH 103 — Integral Calculus with Applications    | MATH 100      | TuTh     | 19:00–20:30 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| henry | COMM 291 — Application of Statistics in Business  | BUCH A104     | MWF      | 22:00–22:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| nina  | ENGL 220 — Introduction to Literary Studies       | Buchanan A201 | MWF      | 17:00–17:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
+| nina  | POLI 363 — International Relations                | BUCH D228     | TuTh     | 17:30–19:00 | `FREQ=WEEKLY;BYDAY=TU,TH`    |
+| nina  | PHIL 220 — Ethics                                 | Buchanan A201 | MWF      | 21:00–21:50 | `FREQ=WEEKLY;BYDAY=MO,WE,FR` |
 
 ---
 
